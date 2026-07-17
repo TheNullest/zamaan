@@ -2,11 +2,11 @@ const fs = require('fs');
 const path = require('path');
 
 // Base directory where the operation will start
-const baseDir = path.join(__dirname, '../lib');
+const baseDir = path.join(__dirname, '../lib/features/task_center/domain/usecases');
 
 // Words to replace - make sure spelling/case here matches what you want to replace
-const targetWord = "FetcBatchAllUseCase";      // <-- fix spelling / case as needed
-const replacementWord = 'GetAllUseCase';
+const targetWord = "program";      // <-- fix spelling / case as needed
+const replacementWord = 'project';
 
 // =============================================
 // REPLACEMENT CONDITION OPTIONS - CHOOSE MULTIPLE

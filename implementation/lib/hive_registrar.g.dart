@@ -7,6 +7,7 @@ import 'package:zamaan/features/sync/domain/enums/os.dart';
 import 'package:zamaan/features/task_center/data/models/local/category_hive_model.dart';
 import 'package:zamaan/features/task_center/data/models/local/custom_measurement_unit_hive_model.dart';
 import 'package:zamaan/features/task_center/data/models/local/goal_hive_model.dart';
+import 'package:zamaan/features/task_center/data/models/local/project_hive_model.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/date_range_hive_model.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/schedule_constraints_hive_model.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/scheduled_day_time_hive_model.dart';
@@ -49,6 +50,7 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(OSAdapter());
     registerAdapter(OccurrenceStatusAdapter());
     registerAdapter(PriorityAdapter());
+    registerAdapter(ProjectHiveModelAdapter());
     registerAdapter(ReferenceTypeAdapter());
     registerAdapter(RegistrationStatusAdapter());
     registerAdapter(RepetitionTypeAdapter());
@@ -84,6 +86,7 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(OSAdapter());
     registerAdapter(OccurrenceStatusAdapter());
     registerAdapter(PriorityAdapter());
+    registerAdapter(ProjectHiveModelAdapter());
     registerAdapter(ReferenceTypeAdapter());
     registerAdapter(RegistrationStatusAdapter());
     registerAdapter(RepetitionTypeAdapter());

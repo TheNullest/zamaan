@@ -38,6 +38,9 @@ class TaskHiveModel extends BaseHiveOwnedModel {
   @HiveField(18)
   final TaskStatus taskStatus;
 
+  @HiveField(19)
+  final String? projectId;
+
   TaskHiveModel({
     required super.id,
     required super.createdAt,
@@ -51,6 +54,7 @@ class TaskHiveModel extends BaseHiveOwnedModel {
     required this.totalSpentTime,
     required this.archived,
     required this.taskStatus,
+    this.projectId,
     super.updatedAt,
     super.description,
     super.order,

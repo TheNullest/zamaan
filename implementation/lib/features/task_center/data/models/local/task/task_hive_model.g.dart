@@ -29,6 +29,7 @@ class TaskHiveModelAdapter extends TypeAdapter<TaskHiveModel> {
       totalSpentTime: fields[16] as Duration,
       archived: fields[17] as bool,
       taskStatus: fields[18] as TaskStatus,
+      projectId: fields[19] as String?,
       updatedAt: fields[4] as DateTime?,
       description: fields[3] as String?,
       order: (fields[5] as num?)?.toInt(),
@@ -41,7 +42,7 @@ class TaskHiveModelAdapter extends TypeAdapter<TaskHiveModel> {
   @override
   void write(BinaryWriter writer, TaskHiveModel obj) {
     writer
-      ..writeByte(16)
+      ..writeByte(17)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -73,7 +74,9 @@ class TaskHiveModelAdapter extends TypeAdapter<TaskHiveModel> {
       ..writeByte(17)
       ..write(obj.archived)
       ..writeByte(18)
-      ..write(obj.taskStatus);
+      ..write(obj.taskStatus)
+      ..writeByte(19)
+      ..write(obj.projectId);
   }
 
   @override

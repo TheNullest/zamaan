@@ -41,6 +41,7 @@ class TaskEntity extends BaseOwnedEntity {
     required this.totalSpentTime,
     required this.archived,
     required this.taskStatus,
+    this.projectId,
     super.description,
     super.updatedAt,
     super.order,
@@ -59,6 +60,7 @@ class TaskEntity extends BaseOwnedEntity {
     required this.fixedTagIds,
     required this.archived,
     required this.taskStatus,
+    this.projectId,
     super.description,
     this.totalSpentTime = Duration.zero,
     super.order,
@@ -81,6 +83,7 @@ class TaskEntity extends BaseOwnedEntity {
     required this.totalSpentTime,
     required this.archived,
     required this.taskStatus,
+    this.projectId,
     super.description,
     super.order,
   }) : super.update();
@@ -99,6 +102,7 @@ class TaskEntity extends BaseOwnedEntity {
     Duration? totalSpentTime,
     bool? archived,
     TaskStatus? taskStatus,
+    String? projectId,
     String? description,
     int? order,
   }) {
@@ -115,6 +119,7 @@ class TaskEntity extends BaseOwnedEntity {
       totalSpentTime: totalSpentTime ?? old.totalSpentTime,
       archived: archived ?? old.archived,
       taskStatus: taskStatus ?? old.taskStatus,
+      projectId: projectId ?? old.projectId,
       description: description ?? old.description,
       order: order ?? old.order,
     );
@@ -146,6 +151,13 @@ class TaskEntity extends BaseOwnedEntity {
 
   /// Current lifecycle state
   final TaskStatus taskStatus;
+
+  /// Optional reference to the parent [ProjectEntity] this task belongs to.
+  ///
+  /// `null` when this task doesn't belong to any project. Stored as a
+  /// foreign key on this (child) side — see [ProjectEntity] for the full
+  /// rationale on why no reverse `taskIds` list is kept on the project.
+  final String? projectId;
 
   // ========================
   // Validation Methods
@@ -211,6 +223,8 @@ class TaskEntity extends BaseOwnedEntity {
     List<String>? fixedTagIds,
     Duration? totalSpentTime,
     TaskStatus? taskStatus,
+    String? projectId,
+    bool clearProjectId = false,
     int? order,
   }) => TaskEntity(
     id: id ?? this.id,
@@ -227,6 +241,7 @@ class TaskEntity extends BaseOwnedEntity {
     fixedTagIds: fixedTagIds ?? List.from(this.fixedTagIds),
     totalSpentTime: totalSpentTime ?? this.totalSpentTime,
     taskStatus: taskStatus ?? this.taskStatus,
+    projectId: clearProjectId ? null : (projectId ?? this.projectId),
     order: order ?? this.order,
   );
 
@@ -243,5 +258,6 @@ class TaskEntity extends BaseOwnedEntity {
     fixedTagIds,
     totalSpentTime,
     taskStatus,
+    projectId,
   ];
 }

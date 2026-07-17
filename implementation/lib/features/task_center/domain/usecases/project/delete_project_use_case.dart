@@ -1,0 +1,7 @@
+import 'package:zamaan/features/task_center/domain/repositories/project_repository.dart';
+import 'package:zamaan/shared/domain/use_cases/delete_use_case.dart';
+
+/// Deletes a project by ID.
+class DeleteprojectUseCase extends DeleteUseCase<ProjectRepository> {
+  DeleteprojectUseCase(super.repository);
+}

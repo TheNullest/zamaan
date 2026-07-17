@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zamaan/core/presentation/route_paths.dart';
 import '../viewmodels/auth_bootstrap_viewmodel.dart';
 
 class AuthBootstrapScreen extends StatefulWidget {
@@ -36,7 +37,7 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
     final success = await _viewModel.createLocalUser(displayName: name, email: email);
     if (success) {
       if (!mounted) return;
-      context.go('/tasks');
+      context.go(RoutePaths.tasks);
     } else {
       final msg = _viewModel.error ?? 'Failed to create user';
       if (!mounted) return;

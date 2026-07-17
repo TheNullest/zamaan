@@ -33,6 +33,7 @@ abstract class ClassHiveTypeIds {
   static const int dateRange = 23;
   static const int timeRange = 24;
   static const int remoteSession = 25;
+  static const int project = 26;
 }
 
 /// Identifiers for Enums and Value Objects (Range: 111-180).
