@@ -1,9 +1,9 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/scheduled_day_time.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/scheduled_day_time_hive_model.dart';
 
 class ScheduledDayTimeMapper
-    extends BaseDataMapper<ScheduledDayTimeEntity, ScheduledDayTimeHiveModel, void> {
+    extends LocalOnlyDataMapper<ScheduledDayTimeEntity, ScheduledDayTimeHiveModel> {
   @override
   ScheduledDayTimeHiveModel toLocalModel(ScheduledDayTimeEntity entity) =>
       ScheduledDayTimeHiveModel(
@@ -24,9 +24,6 @@ class ScheduledDayTimeMapper
       );
 
   @override
-  void toRemoteModel(ScheduledDayTimeEntity entity) {}
-
-  @override
   ScheduledDayTimeEntity toEntityFromLocal(ScheduledDayTimeHiveModel model) =>
       ScheduledDayTimeEntity(
         id: model.id,
@@ -43,7 +40,4 @@ class ScheduledDayTimeMapper
         updatedAt: model.updatedAt,
         order: model.order,
       );
-
-  @override
-  ScheduledDayTimeEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

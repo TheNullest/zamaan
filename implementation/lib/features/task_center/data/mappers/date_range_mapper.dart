@@ -1,8 +1,8 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/date_time_ranges/date_range.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/date_range_hive_model.dart';
 
-class DateRangeMapper extends BaseDataMapper<DateRangeEntity, DateRangeHiveModel, void> {
+class DateRangeMapper extends LocalOnlyDataMapper<DateRangeEntity, DateRangeHiveModel> {
   @override
   DateRangeHiveModel toLocalModel(DateRangeEntity entity) => DateRangeHiveModel(
     id: entity.id,
@@ -18,9 +18,6 @@ class DateRangeMapper extends BaseDataMapper<DateRangeEntity, DateRangeHiveModel
   );
 
   @override
-  void toRemoteModel(DateRangeEntity entity) {}
-
-  @override
   DateRangeEntity toEntityFromLocal(DateRangeHiveModel model) => DateRangeEntity(
     id: model.id,
     userId: model.ownerId,
@@ -32,7 +29,4 @@ class DateRangeMapper extends BaseDataMapper<DateRangeEntity, DateRangeHiveModel
     updatedAt: model.updatedAt,
     order: model.order,
   );
-
-  @override
-  DateRangeEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

@@ -1,9 +1,9 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/scheduled_occurrence.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/scheduled_occurrence_hive_model.dart';
 
 class ScheduledOccurrenceMapper
-    extends BaseDataMapper<ScheduledOccurrenceEntity, ScheduledOccurrenceHiveModel, void> {
+    extends LocalOnlyDataMapper<ScheduledOccurrenceEntity, ScheduledOccurrenceHiveModel> {
   @override
   ScheduledOccurrenceHiveModel toLocalModel(ScheduledOccurrenceEntity entity) =>
       ScheduledOccurrenceHiveModel(
@@ -27,9 +27,6 @@ class ScheduledOccurrenceMapper
       );
 
   @override
-  void toRemoteModel(ScheduledOccurrenceEntity entity) {}
-
-  @override
   ScheduledOccurrenceEntity toEntityFromLocal(ScheduledOccurrenceHiveModel model) =>
       ScheduledOccurrenceEntity(
         id: model.id,
@@ -49,7 +46,4 @@ class ScheduledOccurrenceMapper
         timezone: model.timezone,
         order: model.order,
       );
-
-  @override
-  ScheduledOccurrenceEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

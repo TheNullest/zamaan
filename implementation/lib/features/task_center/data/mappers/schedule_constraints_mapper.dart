@@ -1,10 +1,10 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_constraints.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/schedule_constraints_hive_model.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
 
 class ScheduleConstraintsMapper
-    extends BaseDataMapper<ScheduleConstraintsEntity, ScheduleConstraintsHiveModel, void> {
+    extends LocalOnlyDataMapper<ScheduleConstraintsEntity, ScheduleConstraintsHiveModel> {
   @override
   ScheduleConstraintsHiveModel toLocalModel(ScheduleConstraintsEntity entity) =>
       ScheduleConstraintsHiveModel(
@@ -25,9 +25,6 @@ class ScheduleConstraintsMapper
       );
 
   @override
-  void toRemoteModel(ScheduleConstraintsEntity entity) {}
-
-  @override
   ScheduleConstraintsEntity toEntityFromLocal(ScheduleConstraintsHiveModel model) =>
       ScheduleConstraintsEntity(
         id: model.id,
@@ -44,7 +41,4 @@ class ScheduleConstraintsMapper
         updatedAt: model.updatedAt,
         order: model.order,
       );
-
-  @override
-  ScheduleConstraintsEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

@@ -1,5 +1,5 @@
 // lib/shared/data/mappers/user_mapper.dart
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/shared/data/models/local/user/user_hive_model.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
@@ -12,7 +12,7 @@ import 'package:zamaan/shared/domain/entities/user_entity.dart';
 ///
 /// This mapper ensures clean separation between domain logic and data layer representations,
 /// maintaining type safety and consistency across local data operations.
-class UserMapper extends BaseDataMapper<UserEntity, UserHiveModel, void> {
+class UserMapper extends LocalOnlyDataMapper<UserEntity, UserHiveModel> {
   @override
   UserHiveModel toLocalModel(UserEntity entity) => UserHiveModel(
     id: entity.id,
@@ -28,9 +28,6 @@ class UserMapper extends BaseDataMapper<UserEntity, UserHiveModel, void> {
   );
 
   @override
-  void toRemoteModel(UserEntity entity) {}
-
-  @override
   UserEntity toEntityFromLocal(UserHiveModel model) => UserEntity(
     id: model.id,
     createdAt: model.createdAt,
@@ -43,7 +40,4 @@ class UserMapper extends BaseDataMapper<UserEntity, UserHiveModel, void> {
     description: model.description,
     order: model.order,
   );
-
-  @override
-  UserEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

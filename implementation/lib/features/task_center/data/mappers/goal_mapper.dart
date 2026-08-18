@@ -1,9 +1,9 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/goal.dart';
 import 'package:zamaan/features/task_center/data/models/local/goal_hive_model.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
 
-class GoalMapper extends BaseDataMapper<GoalEntity, GoalHiveModel, void> {
+class GoalMapper extends LocalOnlyDataMapper<GoalEntity, GoalHiveModel> {
   @override
   GoalHiveModel toLocalModel(GoalEntity entity) => GoalHiveModel(
     id: entity.id,
@@ -22,9 +22,6 @@ class GoalMapper extends BaseDataMapper<GoalEntity, GoalHiveModel, void> {
   );
 
   @override
-  void toRemoteModel(GoalEntity entity) {}
-
-  @override
   GoalEntity toEntityFromLocal(GoalHiveModel model) => GoalEntity(
     id: model.id,
     userId: model.ownerId,
@@ -39,7 +36,4 @@ class GoalMapper extends BaseDataMapper<GoalEntity, GoalHiveModel, void> {
     updatedAt: model.updatedAt,
     order: model.order,
   );
-
-  @override
-  GoalEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

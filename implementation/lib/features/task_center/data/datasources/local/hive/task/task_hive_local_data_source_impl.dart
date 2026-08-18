@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/data/datasources/local/bases/task/task_local_data_source.dart';
 import 'package:zamaan/features/task_center/data/models/local/task/task_hive_model.dart';
@@ -18,61 +17,23 @@ class TaskHiveLocalDataSourceImpl extends BaseHiveLocalDataSourceImpl<TaskHiveMo
   EResultFuture<List<TaskHiveModel>> getByStatus({
     required TaskStatus status,
     required String userId,
-  }) async {
-    try {
-      final filtered = box.values
-          .where((model) => model.ownerId == userId && model.taskStatus == status)
-          .toList();
-      return Right(filtered);
-    } catch (e, st) {
-      return toFailureEither<List<TaskHiveModel>>(e: e, stackTrace: st);
-    }
-  }
+  }) => queryOwned(userId: userId, where: (model) => model.taskStatus == status);
 
   @override
   EResultFuture<List<TaskHiveModel>> getByPriority({
     required Priority priority,
     required String userId,
-  }) async {
-    try {
-      final filtered = box.values
-          .where((model) => model.ownerId == userId && model.priority == priority)
-          .toList();
-      return Right(filtered);
-    } catch (e, st) {
-      return toFailureEither<List<TaskHiveModel>>(e: e, stackTrace: st);
-    }
-  }
+  }) => queryOwned(userId: userId, where: (model) => model.priority == priority);
 
   @override
   EResultFuture<List<TaskHiveModel>> getByCategory({
     required String categoryId,
     required String userId,
-  }) async {
-    try {
-      final filtered = box.values
-          .where((model) => model.ownerId == userId && model.categoryIds.contains(categoryId))
-          .toList();
-      return Right(filtered);
-    } catch (e, st) {
-      return toFailureEither<List<TaskHiveModel>>(e: e, stackTrace: st);
-    }
-  }
+  }) => queryOwned(userId: userId, where: (model) => model.categoryIds.contains(categoryId));
 
   @override
-  EResultFuture<List<TaskHiveModel>> getByTag({
-    required String tagId,
-    required String userId,
-  }) async {
-    try {
-      final filtered = box.values
-          .where((model) => model.ownerId == userId && model.fixedTagIds.contains(tagId))
-          .toList();
-      return Right(filtered);
-    } catch (e, st) {
-      return toFailureEither<List<TaskHiveModel>>(e: e, stackTrace: st);
-    }
-  }
+  EResultFuture<List<TaskHiveModel>> getByTag({required String tagId, required String userId}) =>
+      queryOwned(userId: userId, where: (model) => model.fixedTagIds.contains(tagId));
 
   @override
   EResultFuture<List<TaskHiveModel>> getByProject({
@@ -85,30 +46,18 @@ class TaskHiveLocalDataSourceImpl extends BaseHiveLocalDataSourceImpl<TaskHiveMo
   }
 
   @override
-  EResultFuture<List<TaskHiveModel>> getArchived({required String userId}) async {
-    try {
-      final filtered = box.values
-          .where((model) => model.ownerId == userId && model.archived)
-          .toList();
-      return Right(filtered);
-    } catch (e, st) {
-      return toFailureEither<List<TaskHiveModel>>(e: e, stackTrace: st);
-    }
-  }
+  EResultFuture<List<TaskHiveModel>> getArchived({required String userId}) =>
+      queryOwned(userId: userId, where: (model) => model.archived);
 
   @override
-  EResultFuture<List<TaskHiveModel>> search({required String query, required String userId}) async {
-    try {
-      final lowerQuery = query.toLowerCase();
-      final filtered = box.values.where((model) {
-        if (model.ownerId != userId) return false;
-        return model.title.toLowerCase().contains(lowerQuery) ||
-            (model.description?.toLowerCase().contains(lowerQuery) ?? false);
-      }).toList();
-      return Right(filtered);
-    } catch (e, st) {
-      return toFailureEither<List<TaskHiveModel>>(e: e, stackTrace: st);
-    }
+  EResultFuture<List<TaskHiveModel>> search({required String query, required String userId}) {
+    final lowerQuery = query.toLowerCase();
+    return queryOwned(
+      userId: userId,
+      where: (model) =>
+          model.title.toLowerCase().contains(lowerQuery) ||
+          (model.description?.toLowerCase().contains(lowerQuery) ?? false),
+    );
   }
 
   @override

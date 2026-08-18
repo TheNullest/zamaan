@@ -13,12 +13,15 @@ class UserRepositoryImpl implements UserRepository {
     : _dataSource = dataSource,
       _mapper = mapper;
 
-  @override
-  EResultFuture<void> createLocalUser(UserEntity user) async {
+  /// Saves [user] as the current user, refreshing its `updatedAt` timestamp.
+  EResultFuture<void> _saveCurrentUser(UserEntity user) async {
     final stamped = user.copyWith(updatedAt: DateTime.now());
     final result = await _dataSource.saveCurrentUser(_mapper.toLocalModel(stamped));
     return result.map((_) => Future.value(null));
   }
+
+  @override
+  EResultFuture<void> createLocalUser(UserEntity user) => _saveCurrentUser(user);
 
   @override
   EResultFuture<UserEntity?> getCurrentUser() async {
@@ -27,17 +30,9 @@ class UserRepositoryImpl implements UserRepository {
   }
 
   @override
-  EResultFuture<void> updateUserProfile(UserEntity user) async {
-    final stamped = user.copyWith(updatedAt: DateTime.now());
-    final result = await _dataSource.saveCurrentUser(_mapper.toLocalModel(stamped));
-    return result.map((_) => Future.value(null));
-  }
+  EResultFuture<void> updateUserProfile(UserEntity user) => _saveCurrentUser(user);
 
   @override
-  EResultFuture<void> markUserAsRegistered(UserEntity user) async {
-    final updatedUser = user.copyWith(registrationStatus: RegistrationStatus.registered);
-    final stamped = updatedUser.copyWith(updatedAt: DateTime.now());
-    final result = await _dataSource.saveCurrentUser(_mapper.toLocalModel(stamped));
-    return result.map((_) => Future.value(null));
-  }
+  EResultFuture<void> markUserAsRegistered(UserEntity user) =>
+      _saveCurrentUser(user.copyWith(registrationStatus: RegistrationStatus.registered));
 }

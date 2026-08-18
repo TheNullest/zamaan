@@ -1,9 +1,9 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/custom_measurement_unit.dart';
 import 'package:zamaan/features/task_center/data/models/local/custom_measurement_unit_hive_model.dart';
 
 class CustomMeasurementUnitMapper
-    extends BaseDataMapper<CustomMeasurementUnitEntity, CustomMeasurementUnitHiveModel, void> {
+    extends LocalOnlyDataMapper<CustomMeasurementUnitEntity, CustomMeasurementUnitHiveModel> {
   @override
   CustomMeasurementUnitHiveModel toLocalModel(CustomMeasurementUnitEntity entity) =>
       CustomMeasurementUnitHiveModel(
@@ -20,9 +20,6 @@ class CustomMeasurementUnitMapper
       );
 
   @override
-  void toRemoteModel(CustomMeasurementUnitEntity entity) {}
-
-  @override
   CustomMeasurementUnitEntity toEntityFromLocal(CustomMeasurementUnitHiveModel model) =>
       CustomMeasurementUnitEntity(
         id: model.id,
@@ -35,7 +32,4 @@ class CustomMeasurementUnitMapper
         updatedAt: model.updatedAt,
         order: model.order,
       );
-
-  @override
-  CustomMeasurementUnitEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

@@ -1,5 +1,3 @@
-import 'package:dartz/dartz.dart';
-import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/data/datasources/local/bases/task/sub_task_local_data_source.dart';
 import 'package:zamaan/features/task_center/data/models/local/task/sub_task_hive_model.dart';
@@ -24,61 +22,22 @@ class SubTaskRepositoryImpl
   }) : super(entityType: EntityType.subTask);
 
   @override
-  EResultFuture<List<SubTaskEntity>> getByTaskId(String taskId) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByTaskId(taskId: taskId, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<SubTaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get subtasks by task ID $entityType',
-      );
-    }
-  }
+  EResultFuture<List<SubTaskEntity>> getByTaskId(String taskId) => queryEntities(
+    (userId) => localDataSource.getByTaskId(taskId: taskId, userId: userId),
+    errorMessage: 'Failed to get subtasks by task ID',
+  );
 
   @override
-  EResultFuture<List<SubTaskEntity>> getByPriority(Priority priority) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByPriority(priority: priority, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<SubTaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get subtasks by priority $entityType',
-      );
-    }
-  }
+  EResultFuture<List<SubTaskEntity>> getByPriority(Priority priority) => queryEntities(
+    (userId) => localDataSource.getByPriority(priority: priority, userId: userId),
+    errorMessage: 'Failed to get subtasks by priority',
+  );
 
   @override
-  EResultFuture<List<SubTaskEntity>> getByStatus(TaskStatus status) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByStatus(status: status, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<SubTaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get subtasks by status $entityType',
-      );
-    }
-  }
+  EResultFuture<List<SubTaskEntity>> getByStatus(TaskStatus status) => queryEntities(
+    (userId) => localDataSource.getByStatus(status: status, userId: userId),
+    errorMessage: 'Failed to get subtasks by status',
+  );
 
   @override
   EResultFuture<List<SubTaskEntity>> getCompletedSubTasks() => getByStatus(TaskStatus.done);
