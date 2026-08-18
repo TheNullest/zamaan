@@ -2,8 +2,16 @@ part of 'init_dependencies.imports.dart';
 
 final sl = GetIt.instance;
 Future<void> init() async {
-  // 0. Initialise Hive (register adapters & open boxes)
-  await HiveInitializer.init();
+  // 0. Register secure storage + Hive encryption service, then initialise Hive
+  //    (register adapters & open boxes) with an AES cipher so every box is
+  //    encrypted at rest with a key held in the platform keystore.
+  sl.registerLazySingleton<FlutterSecureStorageWrapper>(FlutterSecureStorageWrapperImpl.new);
+  sl.registerLazySingleton<HiveEncryptionService>(
+    () => HiveEncryptionServiceImpl(sl<FlutterSecureStorageWrapper>()),
+  );
+
+  final encryptionKey = await sl<HiveEncryptionService>().getEncryptionKey();
+  await HiveInitializer.init(encryptionCipher: HiveAesCipher(encryptionKey));
 
   // 1. Register Hive boxes (must be after HiveInitializer.init())
   initHiveBoxes();

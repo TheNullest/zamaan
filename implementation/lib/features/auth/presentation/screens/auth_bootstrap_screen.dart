@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zamaan/core/utils/validators/email_validator.dart';
+import 'package:zamaan/core/utils/validators/name_validator.dart';
 import '../viewmodels/auth_bootstrap_viewmodel.dart';
 
 class AuthBootstrapScreen extends StatefulWidget {
@@ -21,26 +23,43 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
     super.dispose();
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _submit() async {
     final name = _displayNameController.text.trim();
     final email = _emailController.text.trim().isEmpty ? null : _emailController.text.trim();
-    if (name.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please enter a display name')));
+
+    final nameResult = NameValidator.validateName(
+      name,
+      fieldName: 'Display name',
+      allowSpaces: true,
+    );
+    if (!nameResult.isValid) {
+      _showMessage(nameResult.errorMessage ?? 'Please enter a valid display name');
       return;
+    }
+
+    if (email != null) {
+      final emailResult = EmailValidator.validate(email);
+      if (!emailResult.isValid) {
+        _showMessage(emailResult.errorMessage ?? 'Please enter a valid email address');
+        return;
+      }
     }
 
     setState(() {});
 
-    final success = await _viewModel.createLocalUser(displayName: name, email: email);
+    final success = await _viewModel.createLocalUser(
+      displayName: nameResult.name ?? name,
+      email: email,
+    );
+    if (!mounted) return;
     if (success) {
-      if (!mounted) return;
       context.go('/tasks');
     } else {
-      final msg = _viewModel.error ?? 'Failed to create user';
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showMessage(_viewModel.error ?? 'Failed to create user');
     }
   }
 
@@ -55,11 +74,14 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
           children: [
             TextField(
               controller: _displayNameController,
+              maxLength: 50,
               decoration: const InputDecoration(labelText: 'Display name'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _emailController,
+              maxLength: 254,
+              keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(labelText: 'Email (optional)'),
             ),
             const SizedBox(height: 20),
