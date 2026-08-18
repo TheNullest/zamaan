@@ -1,6 +1,7 @@
 // lib/shared/data/datasources/base_hive_local_data_source_impl.dart
 import 'package:dartz/dartz.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:zamaan/core/error/exceptions/custom_auth_exception.dart';
 import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/shared/data/datasources/local/base_local_data_source.dart';
@@ -14,10 +15,12 @@ import 'package:zamaan/shared/data/models/local/bases/hive/base_hive_owned_model
 /// is modeled as an explicit result.
 ///
 /// This implementation enforces per-user isolation by validating the
-/// model's [BaseHiveOwnedModel.ownerId] whenever it reads or removes records.
+/// model's [BaseHiveOwnedModel.ownerId] on every operation.
 /// The `get`, `getById`, `getByIds`, `delete`, `deleteBatch`, and `exists`
 /// methods all verify that returned or deleted models belong to the provided
-/// [userId].
+/// [userId]. Writes (`create`, `update`, `createBatch`, `updateBatch`,
+/// `upsertBatch`) fail when a stored record under the same key is owned by a
+/// different user, so a write can never replace another user's record.
 ///
 /// The Hive [Box] is keyed by model ID, and insert/update operations are
 /// performed with `put`/`putAll`. The `create`, `update`, and `upsertBatch`
@@ -37,6 +40,19 @@ abstract class BaseHiveLocalDataSourceImpl<Model extends BaseHiveOwnedModel>
   /// The [box] must store models of type [Model] and is used for all persistence
   /// operations in this data source.
   BaseHiveLocalDataSourceImpl({required this.box});
+
+  /// Returns a failure when a stored record with the same key is owned by a
+  /// different user, so a write can never replace another user's record.
+  CustomAuthException? _ownershipViolation(Model model) {
+    final stored = box.get(model.id);
+    if (stored != null && stored.ownerId != model.ownerId) {
+      return CustomAuthException(
+        message: 'Record ${model.id} belongs to another user.',
+        stackTrace: StackTrace.current,
+      );
+    }
+    return null;
+  }
 
   @override
   EResultFuture<List<Model>> get({required String userId}) async {
@@ -76,6 +92,9 @@ abstract class BaseHiveLocalDataSourceImpl<Model extends BaseHiveOwnedModel>
   @override
   EResultFutureVoid create(Model model) async {
     try {
+      final violation = _ownershipViolation(model);
+      if (violation != null) return Left(violation);
+
       await box.put(model.id, model);
       return const Right(null);
     } catch (e, st) {
@@ -86,6 +105,11 @@ abstract class BaseHiveLocalDataSourceImpl<Model extends BaseHiveOwnedModel>
   @override
   EResultFutureVoid createBatch(List<Model> models) async {
     try {
+      for (final model in models) {
+        final violation = _ownershipViolation(model);
+        if (violation != null) return Left(violation);
+      }
+
       final map = {for (final m in models) m.id: m};
       await box.putAll(map);
       return const Right(null);

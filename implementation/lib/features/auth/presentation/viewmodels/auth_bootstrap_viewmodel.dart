@@ -10,6 +10,8 @@ class AuthBootstrapViewModel extends ChangeNotifier {
   AuthBootstrapViewModel({CreateLocalUserUseCase? createLocalUserUseCase})
     : _createLocalUserUseCase = createLocalUserUseCase ?? sl<CreateLocalUserUseCase>();
 
+  static const _genericError = 'Could not create the local user. Please try again.';
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
@@ -26,11 +28,13 @@ class AuthBootstrapViewModel extends ChangeNotifier {
       final EResult<void> res = await _createLocalUserUseCase.call(user);
       final bool success = res.fold((l) => false, (r) => true);
       if (!success) {
-        error = res.fold((l) => l.message, (_) => null);
+        res.fold((l) => debugPrint('createLocalUser failed: ${l.message}'), (_) {});
+        error = _genericError;
       }
       return success;
     } catch (e) {
-      error = e.toString();
+      debugPrint('createLocalUser threw: $e');
+      error = _genericError;
       return false;
     } finally {
       _isLoading = false;

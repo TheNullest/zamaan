@@ -3,9 +3,14 @@ class HourMinute {
   final int hour; // 0-23
   final int minute; // 0-59
 
-  const HourMinute(this.hour, this.minute)
-    : assert(hour >= 0 && hour <= 23),
-      assert(minute >= 0 && minute <= 59);
+  HourMinute(this.hour, this.minute) {
+    if (hour < 0 || hour > 23) {
+      throw ArgumentError.value(hour, 'hour', 'must be between 0 and 23');
+    }
+    if (minute < 0 || minute > 59) {
+      throw ArgumentError.value(minute, 'minute', 'must be between 0 and 59');
+    }
+  }
 
   factory HourMinute.fromDateTime(DateTime dateTime) => HourMinute(dateTime.hour, dateTime.minute);
 
