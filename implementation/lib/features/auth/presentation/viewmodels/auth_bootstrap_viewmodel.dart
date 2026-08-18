@@ -24,13 +24,31 @@ class AuthBootstrapViewModel extends ChangeNotifier {
 
     try {
       final EResult<void> res = await _createLocalUserUseCase.call(user);
-      final bool success = res.fold((l) => false, (r) => true);
-      if (!success) {
-        error = res.fold((l) => l.message, (_) => null);
-      }
+      final bool success = res.fold<bool>((failure) {
+        error = failure.message;
+        // Keep the full failure (message + stack trace) in the logs; the UI
+        // only shows the message.
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: failure,
+            stack: failure.stackTrace,
+            library: 'zamaan',
+            context: ErrorDescription('while creating the local user'),
+          ),
+        );
+        return false;
+      }, (_) => true);
       return success;
-    } catch (e) {
+    } catch (e, stackTrace) {
       error = e.toString();
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: stackTrace,
+          library: 'zamaan',
+          context: ErrorDescription('while creating the local user'),
+        ),
+      );
       return false;
     } finally {
       _isLoading = false;

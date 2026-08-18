@@ -8,15 +8,15 @@ import 'package:zamaan/features/task_center/presentation/screens/task_list_scree
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   redirect: (context, state) {
-    try {
-      final CurrentUserProvider provider = sl<CurrentUserProvider>();
-      final user = provider.currentUser;
-      final loc = state.uri.toString();
-      if (user == null && loc != '/') return '/';
-      if (user != null && loc == '/') return '/tasks';
-    } catch (_) {
-      // If DI not ready, don't redirect
-    }
+    // Only a not-yet-registered provider is tolerated here (DI still running);
+    // anything else thrown while resolving the redirect must surface instead of
+    // being swallowed into a silent "no redirect".
+    if (!sl.isRegistered<CurrentUserProvider>()) return null;
+
+    final user = sl<CurrentUserProvider>().currentUser;
+    final loc = state.uri.toString();
+    if (user == null && loc != '/') return '/';
+    if (user != null && loc == '/') return '/tasks';
     return null;
   },
   routes: [

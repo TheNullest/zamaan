@@ -30,14 +30,25 @@ EResultFuture<T> toFailureEither<T>({
   List<Future<void> Function()>? rollbackActions,
   String? customMessage,
 }) async {
-  // Execute rollback actions before handling the error
+  // Execute rollback actions before handling the error. A failing rollback is
+  // reported alongside the original error instead of replacing it: throwing
+  // here would discard the failure this function was called to report.
+  final rollbackErrors = <Object>[];
   if (rollbackActions != null) {
     for (final action in rollbackActions) {
-      await action();
+      try {
+        await action();
+      } catch (rollbackError) {
+        rollbackErrors.add(rollbackError);
+      }
     }
   }
 
-  final formattedMessage = customMessage != null ? '\n ** $customMessage **' : '';
+  final rollbackSuffix = rollbackErrors.isEmpty
+      ? ''
+      : '\n ** Rollback also failed: ${rollbackErrors.join('; ')} **';
+  final formattedMessage =
+      (customMessage != null ? '\n ** $customMessage **' : '') + rollbackSuffix;
 
   // Already a Failure – just wrap in Left
   if (e is Failure) {
