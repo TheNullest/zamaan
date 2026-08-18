@@ -17,7 +17,7 @@ class UserRepositoryImpl implements UserRepository {
   EResultFuture<void> createLocalUser(UserEntity user) async {
     final stamped = user.copyWith(updatedAt: DateTime.now());
     final result = await _dataSource.saveCurrentUser(_mapper.toLocalModel(stamped));
-    return result.map((_) => Future.value(null));
+    return result.map((_) {});
   }
 
   @override
@@ -30,7 +30,7 @@ class UserRepositoryImpl implements UserRepository {
   EResultFuture<void> updateUserProfile(UserEntity user) async {
     final stamped = user.copyWith(updatedAt: DateTime.now());
     final result = await _dataSource.saveCurrentUser(_mapper.toLocalModel(stamped));
-    return result.map((_) => Future.value(null));
+    return result.map((_) {});
   }
 
   @override
@@ -38,6 +38,6 @@ class UserRepositoryImpl implements UserRepository {
     final updatedUser = user.copyWith(registrationStatus: RegistrationStatus.registered);
     final stamped = updatedUser.copyWith(updatedAt: DateTime.now());
     final result = await _dataSource.saveCurrentUser(_mapper.toLocalModel(stamped));
-    return result.map((_) => Future.value(null));
+    return result.map((_) {});
   }
 }

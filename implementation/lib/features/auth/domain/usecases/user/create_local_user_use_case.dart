@@ -1,5 +1,4 @@
-import 'package:dartz/dartz.dart';
-import 'package:zamaan/core/error/exceptions/local_exception.dart';
+import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
@@ -12,10 +11,12 @@ class CreateLocalUserUseCase extends UseCaseWithParams<UserRepository, void, Use
   @override
   EResultFuture<void> call(UserEntity params) async {
     try {
-      return repository.createLocalUser(params);
-    } catch (e) {
-      return Left(
-        LocalException(message: 'Failed to create local user: $e', stackTrace: StackTrace.current),
+      return await repository.createLocalUser(params);
+    } catch (e, st) {
+      return toFailureEither<void>(
+        e: e,
+        stackTrace: st,
+        customMessage: 'Failed to create local user',
       );
     }
   }

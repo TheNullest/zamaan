@@ -7,6 +7,11 @@ Future<void> initUserProvider() async {
     mapper: sl<UserMapper>(),
   );
 
-  await userProvider.load(); // Load the current user from storage
+  // Load the current user from storage. A read failure must not be mistaken
+  // for "no user yet", which would let bootstrap create a duplicate user on
+  // top of unreadable data, so it aborts initialisation instead.
+  final loadResult = await userProvider.load();
+  loadResult.fold((failure) => throw failure, (_) {});
+
   sl.registerLazySingleton<CurrentUserProvider>(() => userProvider);
 }

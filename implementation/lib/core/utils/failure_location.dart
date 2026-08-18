@@ -9,7 +9,9 @@ String getFailureLocation(StackTrace stackTrace) {
       orElse: () => chain.traces.first.frames.first,
     );
     return '${frame.uri} - ${frame.member} (line ${frame.line})';
-  } on Exception catch (_) {
+  } catch (_) {
+    // Catches Errors too (e.g. StateError on an empty frame list): formatting a
+    // failure for display must never throw and mask the original failure.
     return 'Unknown location';
   }
 }

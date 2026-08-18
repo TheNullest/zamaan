@@ -1,4 +1,5 @@
 // lib/shared/domain/repositories/current_user_provider.dart
+import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
 /// Provides the current local user's identity to domain/data services.
@@ -20,7 +21,10 @@ abstract class CurrentUserProvider {
 
   /// Loads the cached user from storage. Call once during app bootstrap,
   /// before any repository operation that reads [userId].
-  Future<void> load();
+  ///
+  /// Returns a [Failure] when storage could not be read, so callers can
+  /// distinguish "no user yet" from "storage is broken".
+  EResultFutureVoid load();
 
   /// Creates, replaces, or clears the current user.
   ///
@@ -29,5 +33,8 @@ abstract class CurrentUserProvider {
   /// - null: clears the current-user record (logout of identity only).
   ///   NOTE: this does NOT wipe owned data — wiping every box is the
   ///   responsibility of a `LogoutUseCase` / `HiveInitializer.resetAll()`.
-  Future<void> setCurrentUser(UserEntity? user);
+  ///
+  /// Returns a [Failure] when the write did not reach storage. The in-memory
+  /// cache is only updated on success, so cache and disk never diverge.
+  EResultFutureVoid setCurrentUser(UserEntity? user);
 }
