@@ -1,5 +1,3 @@
-import 'package:dartz/dartz.dart';
-import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/data/datasources/local/bases/schedule/time_range_local_data_source.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/time_range_hive_model.dart';
@@ -23,21 +21,8 @@ class TimeRangeRepositoryImpl
   }) : super(entityType: EntityType.schedule);
 
   @override
-  EResultFuture<List<TimeRangeEntity>> getByParentId(String parentId) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByParentId(parentId: parentId, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TimeRangeEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get time ranges by parent ID $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TimeRangeEntity>> getByParentId(String parentId) => queryEntities(
+    (userId) => localDataSource.getByParentId(parentId: parentId, userId: userId),
+    errorMessage: 'Failed to get time ranges by parent ID',
+  );
 }

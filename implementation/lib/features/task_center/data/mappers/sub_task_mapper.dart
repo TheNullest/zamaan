@@ -1,8 +1,8 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/task/sub_task.dart';
 import 'package:zamaan/features/task_center/data/models/local/task/sub_task_hive_model.dart';
 
-class SubTaskMapper extends BaseDataMapper<SubTaskEntity, SubTaskHiveModel, void> {
+class SubTaskMapper extends LocalOnlyDataMapper<SubTaskEntity, SubTaskHiveModel> {
   @override
   SubTaskHiveModel toLocalModel(SubTaskEntity entity) => SubTaskHiveModel(
     id: entity.id,
@@ -20,9 +20,6 @@ class SubTaskMapper extends BaseDataMapper<SubTaskEntity, SubTaskHiveModel, void
   );
 
   @override
-  void toRemoteModel(SubTaskEntity entity) {}
-
-  @override
   SubTaskEntity toEntityFromLocal(SubTaskHiveModel model) => SubTaskEntity(
     id: model.id,
     userId: model.ownerId,
@@ -36,7 +33,4 @@ class SubTaskMapper extends BaseDataMapper<SubTaskEntity, SubTaskHiveModel, void
     updatedAt: model.updatedAt,
     order: model.order,
   );
-
-  @override
-  SubTaskEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

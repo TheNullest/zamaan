@@ -1,6 +1,7 @@
 // lib/shared/data/datasources/base_hive_local_data_source_impl.dart
-import 'package:dartz/dartz.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:meta/meta.dart';
+import 'package:zamaan/core/utils/guard_either.dart';
 import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/shared/data/datasources/local/base_local_data_source.dart';
@@ -28,6 +29,16 @@ import 'package:zamaan/shared/data/models/local/bases/hive/base_hive_owned_model
 /// Exceptions thrown by Hive are caught and converted through [toFailureEither]
 /// into the error side of an [EResultFuture], allowing caller code to handle
 /// storage failures without relying on exceptions.
+///
+/// Subclasses implementing entity-specific queries should build them on
+/// [queryOwned] so owner filtering and failure conversion stay in one place:
+/// ```dart
+/// @override
+/// EResultFuture<List<SubTaskHiveModel>> getByTaskId({
+///   required String taskId,
+///   required String userId,
+/// }) => queryOwned(userId: userId, where: (model) => model.taskId == taskId);
+/// ```
 abstract class BaseHiveLocalDataSourceImpl<Model extends BaseHiveOwnedModel>
     implements BaseLocalDataSource<Model> {
   final Box<Model> box;
@@ -38,61 +49,42 @@ abstract class BaseHiveLocalDataSourceImpl<Model extends BaseHiveOwnedModel>
   /// operations in this data source.
   BaseHiveLocalDataSourceImpl({required this.box});
 
-  @override
-  EResultFuture<List<Model>> get({required String userId}) async {
-    try {
-      final all = box.values.where((m) => m.ownerId == userId).toList();
-      return Right(all);
-    } catch (e, st) {
-      return toFailureEither<List<Model>>(e: e, stackTrace: st);
-    }
+  /// Returns every model owned by [userId], optionally narrowed by [where].
+  @protected
+  EResultFuture<List<Model>> queryOwned({
+    required String userId,
+    bool Function(Model model)? where,
+  }) => guardValue(
+    () => box.values
+        .where((model) => model.ownerId == userId && (where?.call(model) ?? true))
+        .toList(),
+  );
+
+  /// Returns the model stored under [id] when it is owned by [userId].
+  Model? _ownedById({required String id, required String userId}) {
+    final model = box.get(id);
+    return model != null && model.ownerId == userId ? model : null;
   }
 
   @override
-  EResultFuture<Model?> getById({required String id, required String userId}) async {
-    try {
-      final model = box.get(id);
-      if (model != null && model.ownerId == userId) return Right(model);
-      return const Right(null);
-    } catch (e, st) {
-      return toFailureEither<Model?>(e: e, stackTrace: st);
-    }
-  }
+  EResultFuture<List<Model>> get({required String userId}) => queryOwned(userId: userId);
 
   @override
-  EResultFuture<List<Model>> getByIds({required List<String> ids, required String userId}) async {
-    try {
-      final models = ids
-          .map((id) => box.get(id))
-          .whereType<Model>()
-          .where((m) => m.ownerId == userId)
-          .toList();
-      return Right(models);
-    } catch (e, st) {
-      return toFailureEither<List<Model>>(e: e, stackTrace: st);
-    }
-  }
+  EResultFuture<Model?> getById({required String id, required String userId}) =>
+      guardValue(() => _ownedById(id: id, userId: userId));
 
   @override
-  EResultFutureVoid create(Model model) async {
-    try {
-      await box.put(model.id, model);
-      return const Right(null);
-    } catch (e, st) {
-      return toFailureEither<void>(e: e, stackTrace: st);
-    }
-  }
+  EResultFuture<List<Model>> getByIds({required List<String> ids, required String userId}) =>
+      guardValue(
+        () => ids.map((id) => _ownedById(id: id, userId: userId)).whereType<Model>().toList(),
+      );
 
   @override
-  EResultFutureVoid createBatch(List<Model> models) async {
-    try {
-      final map = {for (final m in models) m.id: m};
-      await box.putAll(map);
-      return const Right(null);
-    } catch (e, st) {
-      return toFailureEither<void>(e: e, stackTrace: st);
-    }
-  }
+  EResultFutureVoid create(Model model) => guardValue(() => box.put(model.id, model));
+
+  @override
+  EResultFutureVoid createBatch(List<Model> models) =>
+      guardValue(() => box.putAll({for (final model in models) model.id: model}));
 
   @override
   EResultFutureVoid update(Model model) => create(model);
@@ -101,43 +93,18 @@ abstract class BaseHiveLocalDataSourceImpl<Model extends BaseHiveOwnedModel>
   EResultFutureVoid updateBatch(List<Model> models) => createBatch(models);
 
   @override
-  EResultFutureVoid delete({required String id, required String userId}) async {
-    try {
-      final model = box.get(id);
-      if (model != null && model.ownerId == userId) {
-        await box.delete(id);
-      }
-      return const Right(null);
-    } catch (e, st) {
-      return toFailureEither<void>(e: e, stackTrace: st);
-    }
-  }
+  EResultFutureVoid delete({required String id, required String userId}) =>
+      deleteBatch(ids: [id], userId: userId);
 
   @override
-  EResultFutureVoid deleteBatch({required List<String> ids, required String userId}) async {
-    try {
-      for (final id in ids) {
-        final model = box.get(id);
-        if (model != null && model.ownerId == userId) {
-          await box.delete(id);
-        }
-      }
-      return const Right(null);
-    } catch (e, st) {
-      return toFailureEither<void>(e: e, stackTrace: st);
-    }
-  }
+  EResultFutureVoid deleteBatch({required List<String> ids, required String userId}) => guardValue(
+    () => box.deleteAll(ids.where((id) => _ownedById(id: id, userId: userId) != null)),
+  );
 
   @override
   EResultFutureVoid upsertBatch(List<Model> models) => createBatch(models);
 
   @override
-  EResultFuture<bool> exists({required String id, required String userId}) async {
-    try {
-      final model = box.get(id);
-      return Right(model != null && model.ownerId == userId);
-    } catch (e, st) {
-      return toFailureEither<bool>(e: e, stackTrace: st);
-    }
-  }
+  EResultFuture<bool> exists({required String id, required String userId}) =>
+      guardValue(() => _ownedById(id: id, userId: userId) != null);
 }

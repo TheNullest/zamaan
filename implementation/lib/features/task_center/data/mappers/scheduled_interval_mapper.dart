@@ -1,9 +1,9 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/scheduled_interval.dart';
 import 'package:zamaan/features/task_center/data/models/local/schedule/scheduled_interval_hive_model.dart';
 
 class ScheduledIntervalMapper
-    extends BaseDataMapper<ScheduledIntervalEntity, ScheduledIntervalHiveModel, void> {
+    extends LocalOnlyDataMapper<ScheduledIntervalEntity, ScheduledIntervalHiveModel> {
   @override
   ScheduledIntervalHiveModel toLocalModel(ScheduledIntervalEntity entity) =>
       ScheduledIntervalHiveModel(
@@ -24,9 +24,6 @@ class ScheduledIntervalMapper
       );
 
   @override
-  void toRemoteModel(ScheduledIntervalEntity entity) {}
-
-  @override
   ScheduledIntervalEntity toEntityFromLocal(ScheduledIntervalHiveModel model) =>
       ScheduledIntervalEntity(
         id: model.id,
@@ -43,7 +40,4 @@ class ScheduledIntervalMapper
         updatedAt: model.updatedAt,
         order: model.order,
       );
-
-  @override
-  ScheduledIntervalEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

@@ -1,8 +1,8 @@
-import 'package:zamaan/shared/data/mappers/base_data_mapper.dart';
+import 'package:zamaan/shared/data/mappers/local_only_data_mapper.dart';
 import 'package:zamaan/features/task_center/domain/entities/tag.dart';
 import 'package:zamaan/features/task_center/data/models/local/tag_hive_model.dart';
 
-class TagMapper extends BaseDataMapper<TagEntity, TagHiveModel, void> {
+class TagMapper extends LocalOnlyDataMapper<TagEntity, TagHiveModel> {
   @override
   TagHiveModel toLocalModel(TagEntity entity) => TagHiveModel(
     id: entity.id,
@@ -19,9 +19,6 @@ class TagMapper extends BaseDataMapper<TagEntity, TagHiveModel, void> {
   );
 
   @override
-  void toRemoteModel(TagEntity entity) {}
-
-  @override
   TagEntity toEntityFromLocal(TagHiveModel model) => TagEntity(
     id: model.id,
     userId: model.ownerId,
@@ -34,7 +31,4 @@ class TagMapper extends BaseDataMapper<TagEntity, TagHiveModel, void> {
     updatedAt: model.updatedAt,
     order: model.order,
   );
-
-  @override
-  TagEntity toEntityFromRemote(void remote) => throw UnimplementedError();
 }

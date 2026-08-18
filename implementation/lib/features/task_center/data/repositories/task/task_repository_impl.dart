@@ -1,5 +1,3 @@
-import 'package:dartz/dartz.dart';
-import 'package:zamaan/core/utils/to_failure_either.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/data/datasources/local/bases/task/task_local_data_source.dart';
 import 'package:zamaan/features/task_center/data/models/local/task/task_hive_model.dart';
@@ -23,158 +21,53 @@ class TaskRepositoryImpl
   // ----------------------------------------------------------------------
 
   @override
-  EResultFuture<List<TaskEntity>> getByStatus(TaskStatus status) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        // Assumes your BaseLocalDataSource has a method `getByStatus`
-        final result = await localDataSource.getByStatus(status: status, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get tasks by status $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getByStatus(TaskStatus status) => queryEntities(
+    (userId) => localDataSource.getByStatus(status: status, userId: userId),
+    errorMessage: 'Failed to get tasks by status',
+  );
 
   @override
   EResultFuture<List<TaskEntity>> getCompletedTasks() => getByStatus(TaskStatus.done);
 
   @override
-  EResultFuture<List<TaskEntity>> getByPriority(Priority priority) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByPriority(priority: priority, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get tasks by priority $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getByPriority(Priority priority) => queryEntities(
+    (userId) => localDataSource.getByPriority(priority: priority, userId: userId),
+    errorMessage: 'Failed to get tasks by priority',
+  );
 
   @override
-  EResultFuture<List<TaskEntity>> getByCategory(String categoryId) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByCategory(categoryId: categoryId, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get tasks by category $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getByCategory(String categoryId) => queryEntities(
+    (userId) => localDataSource.getByCategory(categoryId: categoryId, userId: userId),
+    errorMessage: 'Failed to get tasks by category',
+  );
 
   @override
-  EResultFuture<List<TaskEntity>> getByTag(String tagId) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByTag(tagId: tagId, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get tasks by tag $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getByTag(String tagId) => queryEntities(
+    (userId) => localDataSource.getByTag(tagId: tagId, userId: userId),
+    errorMessage: 'Failed to get tasks by tag',
+  );
 
   @override
-  EResultFuture<List<TaskEntity>> getByProject(String projectId) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getByProject(projectId: projectId, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get tasks by project $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getByProject(String projectId) => queryEntities(
+    (userId) => localDataSource.getByProject(projectId: projectId, userId: userId),
+    errorMessage: 'Failed to get tasks by project',
+  );
 
   @override
-  EResultFuture<List<TaskEntity>> getArchived() async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getArchived(userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get archived tasks $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getArchived() => queryEntities(
+    (userId) => localDataSource.getArchived(userId: userId),
+    errorMessage: 'Failed to get archived tasks',
+  );
 
   @override
-  EResultFuture<List<TaskEntity>> search(String query) async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.search(query: query, userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to search tasks $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> search(String query) => queryEntities(
+    (userId) => localDataSource.search(query: query, userId: userId),
+    errorMessage: 'Failed to search tasks',
+  );
 
   @override
-  EResultFuture<List<TaskEntity>> getOverdue() async {
-    try {
-      return await currentUserId().fold((failure) async => Left(failure), (userId) async {
-        final result = await localDataSource.getOverdue(now: DateTime.now(), userId: userId);
-        return result.fold(
-          (failure) => Left(failure),
-          (models) => Right(dataMapper.toEntitiesFromLocal(models)),
-        );
-      });
-    } catch (e, st) {
-      return toFailureEither<List<TaskEntity>>(
-        e: e,
-        stackTrace: st,
-        customMessage: 'Failed to get overdue tasks $entityType',
-      );
-    }
-  }
+  EResultFuture<List<TaskEntity>> getOverdue() => queryEntities(
+    (userId) => localDataSource.getOverdue(now: DateTime.now(), userId: userId),
+    errorMessage: 'Failed to get overdue tasks',
+  );
 }
