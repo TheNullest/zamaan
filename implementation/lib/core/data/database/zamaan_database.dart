@@ -1,4 +1,4 @@
-// Owns schema v3 and startup-only transactional migration from frozen v1/v2 layouts. Unknown
+// Owns schema v4 and startup-only transactional migration from frozen v1/v2/v3 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if ((from != 1 && from != 2) || to != 3) {
+      if (from < 1 || from > 3 || to != 4) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -44,8 +44,8 @@ class ZamaanDatabase extends _$ZamaanDatabase {
         'subtasks_owner_parent',
         'task_tags_owner_tag',
       };
-      // Rebuilding time_sessions must not invoke foreign-key delete actions on
-      // its dependent historical segments. Disable enforcement outside the
+      // Rebuilding schedules and sessions must not invoke foreign-key actions on
+      // their dependent historical records. Disable enforcement outside the
       // transaction, validate all references before commit, and restore it even
       // when migration fails. No application services exist during this window.
       await customStatement('PRAGMA foreign_keys = OFF');
@@ -58,7 +58,10 @@ class ZamaanDatabase extends _$ZamaanDatabase {
               }
             }
           } else {
-            await migrator.alterTable(TableMigration(timeSessions));
+            if (from == 2) {
+              await migrator.alterTable(TableMigration(timeSessions));
+            }
+            await _upgradeSchedules(migrator);
           }
           if ((await customSelect(
             'PRAGMA foreign_key_check',
@@ -80,6 +83,64 @@ class ZamaanDatabase extends _$ZamaanDatabase {
       }
     },
   );
+
+  /// Copies every v2/v3 revision and occurrence into the constrained v4 tables.
+  /// Runs inside the startup transaction with foreign keys disabled; the caller
+  /// validates them before commit. No original slot or segment is fabricated.
+  Future<void> _upgradeSchedules(Migrator migrator) async {
+    const countsSql = '''
+      SELECT (SELECT count(*) FROM schedule_revisions) AS revisions,
+             (SELECT count(*) FROM scheduled_occurrences) AS occurrences''';
+    final before = await customSelect(countsSql).getSingle();
+    // Drift copies old columns verbatim, omitting only the listed additions.
+    // The new shape defaults to legacy; all unknown coordinates remain null.
+    await migrator.alterTable(
+      TableMigration(
+        scheduleRevisions,
+        newColumns: [
+          scheduleRevisions.shape,
+          scheduleRevisions.endMinute,
+          scheduleRevisions.endDayOffset,
+          scheduleRevisions.inclusiveEndDate,
+        ],
+      ),
+    );
+    await migrator.alterTable(
+      TableMigration(
+        scheduledOccurrences,
+        newColumns: [
+          scheduledOccurrences.originRevision,
+          scheduledOccurrences.originalSlot,
+          scheduledOccurrences.shape,
+          scheduledOccurrences.civilDay,
+          scheduledOccurrences.retired,
+          scheduledOccurrences.retained,
+        ],
+      ),
+    );
+    final after = await customSelect(countsSql).getSingle();
+    if (before.read<int>('revisions') != after.read<int>('revisions') ||
+        before.read<int>('occurrences') != after.read<int>('occurrences')) {
+      throw StateError('Schedule migration did not preserve all records.');
+    }
+    // Drift uses CREATE IF NOT EXISTS for these tables. Refuse an unexpected
+    // object with a v4 name rather than accepting an unrelated shape silently.
+    final collisions = await customSelect(
+      "SELECT name FROM sqlite_master WHERE name IN ('schedule_segments', "
+      "'schedule_exceptions', 'occurrences_owner_civil', "
+      "'progress_occurrence_history', 'sessions_occurrence_history')",
+    ).get();
+    if (collisions.isNotEmpty) {
+      throw StateError(
+        'Existing schema conflicts with the v4 scheduling migration.',
+      );
+    }
+    await migrator.createTable(scheduleSegments);
+    await migrator.createTable(scheduleExceptions);
+    await migrator.createIndex(occurrencesOwnerCivil);
+    await migrator.createIndex(progressOccurrenceHistory);
+    await migrator.createIndex(sessionsOccurrenceHistory);
+  }
 
   /// Opens and validates the connection before application services are exposed.
   Future<void> initialize() async {

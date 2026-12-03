@@ -66,11 +66,11 @@ class WorkRecordAccess {
   }
 
   /// Checks that an optional occurrence belongs to the same target/owner; null needs no
-  /// lookup.
+  /// lookup. An obsolete projection cannot acquire new activity.
   Future<void> validateOccurrence(WorkTarget work, String? id) async {
     if (id == null) return;
     final row = await sql.select(
-      'SELECT s.task_id,s.subtask_id FROM scheduled_occurrences o JOIN schedules s ON s.id=o.schedule_id WHERE o.id=? AND o.owner_id=?',
+      'SELECT s.task_id,s.subtask_id FROM scheduled_occurrences o JOIN schedules s ON s.id=o.schedule_id WHERE o.id=? AND o.owner_id=? AND o.retired=0',
       [id, owner],
     ).getSingleOrNull();
     if (row == null || target(row) != work) {

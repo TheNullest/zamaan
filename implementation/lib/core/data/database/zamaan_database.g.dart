@@ -5871,10 +5871,10 @@ class ScheduleRevisions extends Table
   late final GeneratedColumn<String> frequencyCode = GeneratedColumn<String>(
     'frequency_code',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (frequency_code IN (\'daily\', \'weekly\', \'monthly\', \'yearly\', \'interval\'))',
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (frequency_code IN (\'daily\', \'weekly\', \'monthly\', \'yearly\', \'interval\'))',
   );
   static const VerificationMeta _intervalCountMeta = const VerificationMeta(
     'intervalCount',
@@ -5882,10 +5882,10 @@ class ScheduleRevisions extends Table
   late final GeneratedColumn<int> intervalCount = GeneratedColumn<int>(
     'interval_count',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (interval_count > 0)',
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (interval_count > 0)',
   );
   static const VerificationMeta _intervalUnitMeta = const VerificationMeta(
     'intervalUnit',
@@ -5909,16 +5909,48 @@ class ScheduleRevisions extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _shapeMeta = const VerificationMeta('shape');
+  late final GeneratedColumn<String> shape = GeneratedColumn<String>(
+    'shape',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'legacy\' CHECK (shape IN (\'legacy\', \'date\', \'point\', \'range\'))',
+    defaultValue: const CustomExpression('\'legacy\''),
+  );
   static const VerificationMeta _minuteOfDayMeta = const VerificationMeta(
     'minuteOfDay',
   );
   late final GeneratedColumn<int> minuteOfDay = GeneratedColumn<int>(
     'minute_of_day',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (minute_of_day BETWEEN 0 AND 1439)',
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (minute_of_day BETWEEN 0 AND 1439)',
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (end_minute BETWEEN 0 AND 1439)',
+  );
+  static const VerificationMeta _endDayOffsetMeta = const VerificationMeta(
+    'endDayOffset',
+  );
+  late final GeneratedColumn<int> endDayOffset = GeneratedColumn<int>(
+    'end_day_offset',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (end_day_offset IN (0, 1))',
   );
   static const VerificationMeta _weekdaysMaskMeta = const VerificationMeta(
     'weekdaysMask',
@@ -5937,11 +5969,10 @@ class ScheduleRevisions extends Table
   late final GeneratedColumn<String> timezoneMode = GeneratedColumn<String>(
     'timezone_mode',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints:
-        'NOT NULL CHECK (timezone_mode IN (\'fixed\', \'device\'))',
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (timezone_mode IN (\'fixed\', \'device\'))',
   );
   static const VerificationMeta _timezoneIdMeta = const VerificationMeta(
     'timezoneId',
@@ -5961,11 +5992,11 @@ class ScheduleRevisions extends Table
       GeneratedColumn<String>(
         'invalid_date_policy',
         aliasedName,
-        false,
+        true,
         type: DriftSqlType.string,
-        requiredDuringInsert: true,
+        requiredDuringInsert: false,
         $customConstraints:
-            'NOT NULL CHECK (invalid_date_policy IN (\'skip\', \'clamp\'))',
+            'CHECK (invalid_date_policy IN (\'skip\', \'clamp\'))',
       );
   static const VerificationMeta _occurrenceLimitMeta = const VerificationMeta(
     'occurrenceLimit',
@@ -5977,6 +6008,17 @@ class ScheduleRevisions extends Table
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     $customConstraints: 'CHECK (occurrence_limit > 0)',
+  );
+  static const VerificationMeta _inclusiveEndDateMeta = const VerificationMeta(
+    'inclusiveEndDate',
+  );
+  late final GeneratedColumn<String> inclusiveEndDate = GeneratedColumn<String>(
+    'inclusive_end_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
     'createdAtMs',
@@ -5999,12 +6041,16 @@ class ScheduleRevisions extends Table
     intervalCount,
     intervalUnit,
     anchorDate,
+    shape,
     minuteOfDay,
+    endMinute,
+    endDayOffset,
     weekdaysMask,
     timezoneMode,
     timezoneId,
     invalidDatePolicy,
     occurrenceLimit,
+    inclusiveEndDate,
     createdAtMs,
   ];
   @override
@@ -6062,8 +6108,6 @@ class ScheduleRevisions extends Table
           _frequencyCodeMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_frequencyCodeMeta);
     }
     if (data.containsKey('interval_count')) {
       context.handle(
@@ -6073,8 +6117,6 @@ class ScheduleRevisions extends Table
           _intervalCountMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_intervalCountMeta);
     }
     if (data.containsKey('interval_unit')) {
       context.handle(
@@ -6093,6 +6135,12 @@ class ScheduleRevisions extends Table
     } else if (isInserting) {
       context.missing(_anchorDateMeta);
     }
+    if (data.containsKey('shape')) {
+      context.handle(
+        _shapeMeta,
+        shape.isAcceptableOrUnknown(data['shape']!, _shapeMeta),
+      );
+    }
     if (data.containsKey('minute_of_day')) {
       context.handle(
         _minuteOfDayMeta,
@@ -6101,8 +6149,21 @@ class ScheduleRevisions extends Table
           _minuteOfDayMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_minuteOfDayMeta);
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    }
+    if (data.containsKey('end_day_offset')) {
+      context.handle(
+        _endDayOffsetMeta,
+        endDayOffset.isAcceptableOrUnknown(
+          data['end_day_offset']!,
+          _endDayOffsetMeta,
+        ),
+      );
     }
     if (data.containsKey('weekdays_mask')) {
       context.handle(
@@ -6123,8 +6184,6 @@ class ScheduleRevisions extends Table
           _timezoneModeMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_timezoneModeMeta);
     }
     if (data.containsKey('timezone_id')) {
       context.handle(
@@ -6140,8 +6199,6 @@ class ScheduleRevisions extends Table
           _invalidDatePolicyMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_invalidDatePolicyMeta);
     }
     if (data.containsKey('occurrence_limit')) {
       context.handle(
@@ -6149,6 +6206,15 @@ class ScheduleRevisions extends Table
         occurrenceLimit.isAcceptableOrUnknown(
           data['occurrence_limit']!,
           _occurrenceLimitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('inclusive_end_date')) {
+      context.handle(
+        _inclusiveEndDateMeta,
+        inclusiveEndDate.isAcceptableOrUnknown(
+          data['inclusive_end_date']!,
+          _inclusiveEndDateMeta,
         ),
       );
     }
@@ -6168,6 +6234,10 @@ class ScheduleRevisions extends Table
 
   @override
   Set<GeneratedColumn> get $primaryKey => {scheduleId, revision};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {scheduleId, revision, ownerId},
+  ];
   @override
   ScheduleRevision map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -6191,11 +6261,11 @@ class ScheduleRevisions extends Table
       frequencyCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}frequency_code'],
-      )!,
+      ),
       intervalCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}interval_count'],
-      )!,
+      ),
       intervalUnit: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}interval_unit'],
@@ -6204,10 +6274,22 @@ class ScheduleRevisions extends Table
         DriftSqlType.string,
         data['${effectivePrefix}anchor_date'],
       )!,
+      shape: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shape'],
+      )!,
       minuteOfDay: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}minute_of_day'],
-      )!,
+      ),
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      ),
+      endDayOffset: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_day_offset'],
+      ),
       weekdaysMask: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}weekdays_mask'],
@@ -6215,7 +6297,7 @@ class ScheduleRevisions extends Table
       timezoneMode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}timezone_mode'],
-      )!,
+      ),
       timezoneId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}timezone_id'],
@@ -6223,10 +6305,14 @@ class ScheduleRevisions extends Table
       invalidDatePolicy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}invalid_date_policy'],
-      )!,
+      ),
       occurrenceLimit: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}occurrence_limit'],
+      ),
+      inclusiveEndDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inclusive_end_date'],
       ),
       createdAtMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -6242,9 +6328,16 @@ class ScheduleRevisions extends Table
 
   @override
   List<String> get customConstraints => const [
-    'CHECK((timezone_mode = \'fixed\' AND timezone_id IS NOT NULL)OR(timezone_mode = \'device\' AND timezone_id IS NULL))',
-    'CHECK((frequency_code = \'interval\' AND interval_unit IS NOT NULL)OR(frequency_code != \'interval\' AND interval_unit IS NULL))',
+    'CHECK(CASE shape WHEN \'date\' THEN minute_of_day IS NULL AND timezone_mode IS NULL ELSE minute_of_day IS NOT NULL AND timezone_mode IS NOT NULL END)',
+    'CHECK(CASE shape WHEN \'range\' THEN end_minute IS NOT NULL AND end_day_offset IS NOT NULL AND end_minute + end_day_offset * 1440 > minute_of_day ELSE end_minute IS NULL AND end_day_offset IS NULL END)',
+    'CHECK(CASE WHEN timezone_mode = \'fixed\' THEN timezone_id IS NOT NULL ELSE timezone_id IS NULL END)',
+    'CHECK(CASE WHEN frequency_code IS NULL THEN interval_count IS NULL AND interval_unit IS NULL AND invalid_date_policy IS NULL AND weekdays_mask = 0 AND occurrence_limit IS NULL AND inclusive_end_date IS NULL ELSE interval_count IS NOT NULL AND invalid_date_policy IS NOT NULL AND((frequency_code = \'interval\')=(interval_unit IS NOT NULL))END)',
+    'CHECK(shape = \'legacy\' OR(frequency_code IS NOT \'weekly\' AND weekdays_mask = 0)OR(frequency_code = \'weekly\' AND weekdays_mask > 0))',
+    'CHECK(shape != \'date\' OR interval_unit IS NULL OR interval_unit NOT IN (\'hours\', \'minutes\'))',
+    'CHECK(occurrence_limit IS NULL OR inclusive_end_date IS NULL)',
+    'CHECK(inclusive_end_date IS NULL OR inclusive_end_date >= anchor_date)',
     'PRIMARY KEY(schedule_id, revision)',
+    'UNIQUE(schedule_id, revision, owner_id)',
     'FOREIGN KEY(schedule_id, owner_id)REFERENCES schedules(id, owner_id)ON DELETE RESTRICT',
   ];
   @override
@@ -6257,32 +6350,40 @@ class ScheduleRevision extends DataClass
   final String ownerId;
   final int revision;
   final String calendarCode;
-  final String frequencyCode;
-  final int intervalCount;
+  final String? frequencyCode;
+  final int? intervalCount;
   final String? intervalUnit;
   final String anchorDate;
-  final int minuteOfDay;
+  final String shape;
+  final int? minuteOfDay;
+  final int? endMinute;
+  final int? endDayOffset;
   final int weekdaysMask;
-  final String timezoneMode;
+  final String? timezoneMode;
   final String? timezoneId;
-  final String invalidDatePolicy;
+  final String? invalidDatePolicy;
   final int? occurrenceLimit;
+  final String? inclusiveEndDate;
   final int createdAtMs;
   const ScheduleRevision({
     required this.scheduleId,
     required this.ownerId,
     required this.revision,
     required this.calendarCode,
-    required this.frequencyCode,
-    required this.intervalCount,
+    this.frequencyCode,
+    this.intervalCount,
     this.intervalUnit,
     required this.anchorDate,
-    required this.minuteOfDay,
+    required this.shape,
+    this.minuteOfDay,
+    this.endMinute,
+    this.endDayOffset,
     required this.weekdaysMask,
-    required this.timezoneMode,
+    this.timezoneMode,
     this.timezoneId,
-    required this.invalidDatePolicy,
+    this.invalidDatePolicy,
     this.occurrenceLimit,
+    this.inclusiveEndDate,
     required this.createdAtMs,
   });
   @override
@@ -6292,21 +6393,41 @@ class ScheduleRevision extends DataClass
     map['owner_id'] = Variable<String>(ownerId);
     map['revision'] = Variable<int>(revision);
     map['calendar_code'] = Variable<String>(calendarCode);
-    map['frequency_code'] = Variable<String>(frequencyCode);
-    map['interval_count'] = Variable<int>(intervalCount);
+    if (!nullToAbsent || frequencyCode != null) {
+      map['frequency_code'] = Variable<String>(frequencyCode);
+    }
+    if (!nullToAbsent || intervalCount != null) {
+      map['interval_count'] = Variable<int>(intervalCount);
+    }
     if (!nullToAbsent || intervalUnit != null) {
       map['interval_unit'] = Variable<String>(intervalUnit);
     }
     map['anchor_date'] = Variable<String>(anchorDate);
-    map['minute_of_day'] = Variable<int>(minuteOfDay);
+    map['shape'] = Variable<String>(shape);
+    if (!nullToAbsent || minuteOfDay != null) {
+      map['minute_of_day'] = Variable<int>(minuteOfDay);
+    }
+    if (!nullToAbsent || endMinute != null) {
+      map['end_minute'] = Variable<int>(endMinute);
+    }
+    if (!nullToAbsent || endDayOffset != null) {
+      map['end_day_offset'] = Variable<int>(endDayOffset);
+    }
     map['weekdays_mask'] = Variable<int>(weekdaysMask);
-    map['timezone_mode'] = Variable<String>(timezoneMode);
+    if (!nullToAbsent || timezoneMode != null) {
+      map['timezone_mode'] = Variable<String>(timezoneMode);
+    }
     if (!nullToAbsent || timezoneId != null) {
       map['timezone_id'] = Variable<String>(timezoneId);
     }
-    map['invalid_date_policy'] = Variable<String>(invalidDatePolicy);
+    if (!nullToAbsent || invalidDatePolicy != null) {
+      map['invalid_date_policy'] = Variable<String>(invalidDatePolicy);
+    }
     if (!nullToAbsent || occurrenceLimit != null) {
       map['occurrence_limit'] = Variable<int>(occurrenceLimit);
+    }
+    if (!nullToAbsent || inclusiveEndDate != null) {
+      map['inclusive_end_date'] = Variable<String>(inclusiveEndDate);
     }
     map['created_at_ms'] = Variable<int>(createdAtMs);
     return map;
@@ -6318,22 +6439,42 @@ class ScheduleRevision extends DataClass
       ownerId: Value(ownerId),
       revision: Value(revision),
       calendarCode: Value(calendarCode),
-      frequencyCode: Value(frequencyCode),
-      intervalCount: Value(intervalCount),
+      frequencyCode: frequencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frequencyCode),
+      intervalCount: intervalCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intervalCount),
       intervalUnit: intervalUnit == null && nullToAbsent
           ? const Value.absent()
           : Value(intervalUnit),
       anchorDate: Value(anchorDate),
-      minuteOfDay: Value(minuteOfDay),
+      shape: Value(shape),
+      minuteOfDay: minuteOfDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minuteOfDay),
+      endMinute: endMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endMinute),
+      endDayOffset: endDayOffset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDayOffset),
       weekdaysMask: Value(weekdaysMask),
-      timezoneMode: Value(timezoneMode),
+      timezoneMode: timezoneMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timezoneMode),
       timezoneId: timezoneId == null && nullToAbsent
           ? const Value.absent()
           : Value(timezoneId),
-      invalidDatePolicy: Value(invalidDatePolicy),
+      invalidDatePolicy: invalidDatePolicy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(invalidDatePolicy),
       occurrenceLimit: occurrenceLimit == null && nullToAbsent
           ? const Value.absent()
           : Value(occurrenceLimit),
+      inclusiveEndDate: inclusiveEndDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inclusiveEndDate),
       createdAtMs: Value(createdAtMs),
     );
   }
@@ -6348,18 +6489,24 @@ class ScheduleRevision extends DataClass
       ownerId: serializer.fromJson<String>(json['owner_id']),
       revision: serializer.fromJson<int>(json['revision']),
       calendarCode: serializer.fromJson<String>(json['calendar_code']),
-      frequencyCode: serializer.fromJson<String>(json['frequency_code']),
-      intervalCount: serializer.fromJson<int>(json['interval_count']),
+      frequencyCode: serializer.fromJson<String?>(json['frequency_code']),
+      intervalCount: serializer.fromJson<int?>(json['interval_count']),
       intervalUnit: serializer.fromJson<String?>(json['interval_unit']),
       anchorDate: serializer.fromJson<String>(json['anchor_date']),
-      minuteOfDay: serializer.fromJson<int>(json['minute_of_day']),
+      shape: serializer.fromJson<String>(json['shape']),
+      minuteOfDay: serializer.fromJson<int?>(json['minute_of_day']),
+      endMinute: serializer.fromJson<int?>(json['end_minute']),
+      endDayOffset: serializer.fromJson<int?>(json['end_day_offset']),
       weekdaysMask: serializer.fromJson<int>(json['weekdays_mask']),
-      timezoneMode: serializer.fromJson<String>(json['timezone_mode']),
+      timezoneMode: serializer.fromJson<String?>(json['timezone_mode']),
       timezoneId: serializer.fromJson<String?>(json['timezone_id']),
-      invalidDatePolicy: serializer.fromJson<String>(
+      invalidDatePolicy: serializer.fromJson<String?>(
         json['invalid_date_policy'],
       ),
       occurrenceLimit: serializer.fromJson<int?>(json['occurrence_limit']),
+      inclusiveEndDate: serializer.fromJson<String?>(
+        json['inclusive_end_date'],
+      ),
       createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
     );
   }
@@ -6371,16 +6518,20 @@ class ScheduleRevision extends DataClass
       'owner_id': serializer.toJson<String>(ownerId),
       'revision': serializer.toJson<int>(revision),
       'calendar_code': serializer.toJson<String>(calendarCode),
-      'frequency_code': serializer.toJson<String>(frequencyCode),
-      'interval_count': serializer.toJson<int>(intervalCount),
+      'frequency_code': serializer.toJson<String?>(frequencyCode),
+      'interval_count': serializer.toJson<int?>(intervalCount),
       'interval_unit': serializer.toJson<String?>(intervalUnit),
       'anchor_date': serializer.toJson<String>(anchorDate),
-      'minute_of_day': serializer.toJson<int>(minuteOfDay),
+      'shape': serializer.toJson<String>(shape),
+      'minute_of_day': serializer.toJson<int?>(minuteOfDay),
+      'end_minute': serializer.toJson<int?>(endMinute),
+      'end_day_offset': serializer.toJson<int?>(endDayOffset),
       'weekdays_mask': serializer.toJson<int>(weekdaysMask),
-      'timezone_mode': serializer.toJson<String>(timezoneMode),
+      'timezone_mode': serializer.toJson<String?>(timezoneMode),
       'timezone_id': serializer.toJson<String?>(timezoneId),
-      'invalid_date_policy': serializer.toJson<String>(invalidDatePolicy),
+      'invalid_date_policy': serializer.toJson<String?>(invalidDatePolicy),
       'occurrence_limit': serializer.toJson<int?>(occurrenceLimit),
+      'inclusive_end_date': serializer.toJson<String?>(inclusiveEndDate),
       'created_at_ms': serializer.toJson<int>(createdAtMs),
     };
   }
@@ -6390,34 +6541,50 @@ class ScheduleRevision extends DataClass
     String? ownerId,
     int? revision,
     String? calendarCode,
-    String? frequencyCode,
-    int? intervalCount,
+    Value<String?> frequencyCode = const Value.absent(),
+    Value<int?> intervalCount = const Value.absent(),
     Value<String?> intervalUnit = const Value.absent(),
     String? anchorDate,
-    int? minuteOfDay,
+    String? shape,
+    Value<int?> minuteOfDay = const Value.absent(),
+    Value<int?> endMinute = const Value.absent(),
+    Value<int?> endDayOffset = const Value.absent(),
     int? weekdaysMask,
-    String? timezoneMode,
+    Value<String?> timezoneMode = const Value.absent(),
     Value<String?> timezoneId = const Value.absent(),
-    String? invalidDatePolicy,
+    Value<String?> invalidDatePolicy = const Value.absent(),
     Value<int?> occurrenceLimit = const Value.absent(),
+    Value<String?> inclusiveEndDate = const Value.absent(),
     int? createdAtMs,
   }) => ScheduleRevision(
     scheduleId: scheduleId ?? this.scheduleId,
     ownerId: ownerId ?? this.ownerId,
     revision: revision ?? this.revision,
     calendarCode: calendarCode ?? this.calendarCode,
-    frequencyCode: frequencyCode ?? this.frequencyCode,
-    intervalCount: intervalCount ?? this.intervalCount,
+    frequencyCode: frequencyCode.present
+        ? frequencyCode.value
+        : this.frequencyCode,
+    intervalCount: intervalCount.present
+        ? intervalCount.value
+        : this.intervalCount,
     intervalUnit: intervalUnit.present ? intervalUnit.value : this.intervalUnit,
     anchorDate: anchorDate ?? this.anchorDate,
-    minuteOfDay: minuteOfDay ?? this.minuteOfDay,
+    shape: shape ?? this.shape,
+    minuteOfDay: minuteOfDay.present ? minuteOfDay.value : this.minuteOfDay,
+    endMinute: endMinute.present ? endMinute.value : this.endMinute,
+    endDayOffset: endDayOffset.present ? endDayOffset.value : this.endDayOffset,
     weekdaysMask: weekdaysMask ?? this.weekdaysMask,
-    timezoneMode: timezoneMode ?? this.timezoneMode,
+    timezoneMode: timezoneMode.present ? timezoneMode.value : this.timezoneMode,
     timezoneId: timezoneId.present ? timezoneId.value : this.timezoneId,
-    invalidDatePolicy: invalidDatePolicy ?? this.invalidDatePolicy,
+    invalidDatePolicy: invalidDatePolicy.present
+        ? invalidDatePolicy.value
+        : this.invalidDatePolicy,
     occurrenceLimit: occurrenceLimit.present
         ? occurrenceLimit.value
         : this.occurrenceLimit,
+    inclusiveEndDate: inclusiveEndDate.present
+        ? inclusiveEndDate.value
+        : this.inclusiveEndDate,
     createdAtMs: createdAtMs ?? this.createdAtMs,
   );
   ScheduleRevision copyWithCompanion(ScheduleRevisionsCompanion data) {
@@ -6442,9 +6609,14 @@ class ScheduleRevision extends DataClass
       anchorDate: data.anchorDate.present
           ? data.anchorDate.value
           : this.anchorDate,
+      shape: data.shape.present ? data.shape.value : this.shape,
       minuteOfDay: data.minuteOfDay.present
           ? data.minuteOfDay.value
           : this.minuteOfDay,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+      endDayOffset: data.endDayOffset.present
+          ? data.endDayOffset.value
+          : this.endDayOffset,
       weekdaysMask: data.weekdaysMask.present
           ? data.weekdaysMask.value
           : this.weekdaysMask,
@@ -6460,6 +6632,9 @@ class ScheduleRevision extends DataClass
       occurrenceLimit: data.occurrenceLimit.present
           ? data.occurrenceLimit.value
           : this.occurrenceLimit,
+      inclusiveEndDate: data.inclusiveEndDate.present
+          ? data.inclusiveEndDate.value
+          : this.inclusiveEndDate,
       createdAtMs: data.createdAtMs.present
           ? data.createdAtMs.value
           : this.createdAtMs,
@@ -6477,12 +6652,16 @@ class ScheduleRevision extends DataClass
           ..write('intervalCount: $intervalCount, ')
           ..write('intervalUnit: $intervalUnit, ')
           ..write('anchorDate: $anchorDate, ')
+          ..write('shape: $shape, ')
           ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('endDayOffset: $endDayOffset, ')
           ..write('weekdaysMask: $weekdaysMask, ')
           ..write('timezoneMode: $timezoneMode, ')
           ..write('timezoneId: $timezoneId, ')
           ..write('invalidDatePolicy: $invalidDatePolicy, ')
           ..write('occurrenceLimit: $occurrenceLimit, ')
+          ..write('inclusiveEndDate: $inclusiveEndDate, ')
           ..write('createdAtMs: $createdAtMs')
           ..write(')'))
         .toString();
@@ -6498,12 +6677,16 @@ class ScheduleRevision extends DataClass
     intervalCount,
     intervalUnit,
     anchorDate,
+    shape,
     minuteOfDay,
+    endMinute,
+    endDayOffset,
     weekdaysMask,
     timezoneMode,
     timezoneId,
     invalidDatePolicy,
     occurrenceLimit,
+    inclusiveEndDate,
     createdAtMs,
   );
   @override
@@ -6518,12 +6701,16 @@ class ScheduleRevision extends DataClass
           other.intervalCount == this.intervalCount &&
           other.intervalUnit == this.intervalUnit &&
           other.anchorDate == this.anchorDate &&
+          other.shape == this.shape &&
           other.minuteOfDay == this.minuteOfDay &&
+          other.endMinute == this.endMinute &&
+          other.endDayOffset == this.endDayOffset &&
           other.weekdaysMask == this.weekdaysMask &&
           other.timezoneMode == this.timezoneMode &&
           other.timezoneId == this.timezoneId &&
           other.invalidDatePolicy == this.invalidDatePolicy &&
           other.occurrenceLimit == this.occurrenceLimit &&
+          other.inclusiveEndDate == this.inclusiveEndDate &&
           other.createdAtMs == this.createdAtMs);
 }
 
@@ -6532,16 +6719,20 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
   final Value<String> ownerId;
   final Value<int> revision;
   final Value<String> calendarCode;
-  final Value<String> frequencyCode;
-  final Value<int> intervalCount;
+  final Value<String?> frequencyCode;
+  final Value<int?> intervalCount;
   final Value<String?> intervalUnit;
   final Value<String> anchorDate;
-  final Value<int> minuteOfDay;
+  final Value<String> shape;
+  final Value<int?> minuteOfDay;
+  final Value<int?> endMinute;
+  final Value<int?> endDayOffset;
   final Value<int> weekdaysMask;
-  final Value<String> timezoneMode;
+  final Value<String?> timezoneMode;
   final Value<String?> timezoneId;
-  final Value<String> invalidDatePolicy;
+  final Value<String?> invalidDatePolicy;
   final Value<int?> occurrenceLimit;
+  final Value<String?> inclusiveEndDate;
   final Value<int> createdAtMs;
   final Value<int> rowid;
   const ScheduleRevisionsCompanion({
@@ -6553,12 +6744,16 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
     this.intervalCount = const Value.absent(),
     this.intervalUnit = const Value.absent(),
     this.anchorDate = const Value.absent(),
+    this.shape = const Value.absent(),
     this.minuteOfDay = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.endDayOffset = const Value.absent(),
     this.weekdaysMask = const Value.absent(),
     this.timezoneMode = const Value.absent(),
     this.timezoneId = const Value.absent(),
     this.invalidDatePolicy = const Value.absent(),
     this.occurrenceLimit = const Value.absent(),
+    this.inclusiveEndDate = const Value.absent(),
     this.createdAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -6567,29 +6762,28 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
     required String ownerId,
     required int revision,
     required String calendarCode,
-    required String frequencyCode,
-    required int intervalCount,
+    this.frequencyCode = const Value.absent(),
+    this.intervalCount = const Value.absent(),
     this.intervalUnit = const Value.absent(),
     required String anchorDate,
-    required int minuteOfDay,
+    this.shape = const Value.absent(),
+    this.minuteOfDay = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.endDayOffset = const Value.absent(),
     required int weekdaysMask,
-    required String timezoneMode,
+    this.timezoneMode = const Value.absent(),
     this.timezoneId = const Value.absent(),
-    required String invalidDatePolicy,
+    this.invalidDatePolicy = const Value.absent(),
     this.occurrenceLimit = const Value.absent(),
+    this.inclusiveEndDate = const Value.absent(),
     required int createdAtMs,
     this.rowid = const Value.absent(),
   }) : scheduleId = Value(scheduleId),
        ownerId = Value(ownerId),
        revision = Value(revision),
        calendarCode = Value(calendarCode),
-       frequencyCode = Value(frequencyCode),
-       intervalCount = Value(intervalCount),
        anchorDate = Value(anchorDate),
-       minuteOfDay = Value(minuteOfDay),
        weekdaysMask = Value(weekdaysMask),
-       timezoneMode = Value(timezoneMode),
-       invalidDatePolicy = Value(invalidDatePolicy),
        createdAtMs = Value(createdAtMs);
   static Insertable<ScheduleRevision> custom({
     Expression<String>? scheduleId,
@@ -6600,12 +6794,16 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
     Expression<int>? intervalCount,
     Expression<String>? intervalUnit,
     Expression<String>? anchorDate,
+    Expression<String>? shape,
     Expression<int>? minuteOfDay,
+    Expression<int>? endMinute,
+    Expression<int>? endDayOffset,
     Expression<int>? weekdaysMask,
     Expression<String>? timezoneMode,
     Expression<String>? timezoneId,
     Expression<String>? invalidDatePolicy,
     Expression<int>? occurrenceLimit,
+    Expression<String>? inclusiveEndDate,
     Expression<int>? createdAtMs,
     Expression<int>? rowid,
   }) {
@@ -6618,12 +6816,16 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
       if (intervalCount != null) 'interval_count': intervalCount,
       if (intervalUnit != null) 'interval_unit': intervalUnit,
       if (anchorDate != null) 'anchor_date': anchorDate,
+      if (shape != null) 'shape': shape,
       if (minuteOfDay != null) 'minute_of_day': minuteOfDay,
+      if (endMinute != null) 'end_minute': endMinute,
+      if (endDayOffset != null) 'end_day_offset': endDayOffset,
       if (weekdaysMask != null) 'weekdays_mask': weekdaysMask,
       if (timezoneMode != null) 'timezone_mode': timezoneMode,
       if (timezoneId != null) 'timezone_id': timezoneId,
       if (invalidDatePolicy != null) 'invalid_date_policy': invalidDatePolicy,
       if (occurrenceLimit != null) 'occurrence_limit': occurrenceLimit,
+      if (inclusiveEndDate != null) 'inclusive_end_date': inclusiveEndDate,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6634,16 +6836,20 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
     Value<String>? ownerId,
     Value<int>? revision,
     Value<String>? calendarCode,
-    Value<String>? frequencyCode,
-    Value<int>? intervalCount,
+    Value<String?>? frequencyCode,
+    Value<int?>? intervalCount,
     Value<String?>? intervalUnit,
     Value<String>? anchorDate,
-    Value<int>? minuteOfDay,
+    Value<String>? shape,
+    Value<int?>? minuteOfDay,
+    Value<int?>? endMinute,
+    Value<int?>? endDayOffset,
     Value<int>? weekdaysMask,
-    Value<String>? timezoneMode,
+    Value<String?>? timezoneMode,
     Value<String?>? timezoneId,
-    Value<String>? invalidDatePolicy,
+    Value<String?>? invalidDatePolicy,
     Value<int?>? occurrenceLimit,
+    Value<String?>? inclusiveEndDate,
     Value<int>? createdAtMs,
     Value<int>? rowid,
   }) {
@@ -6656,12 +6862,16 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
       intervalCount: intervalCount ?? this.intervalCount,
       intervalUnit: intervalUnit ?? this.intervalUnit,
       anchorDate: anchorDate ?? this.anchorDate,
+      shape: shape ?? this.shape,
       minuteOfDay: minuteOfDay ?? this.minuteOfDay,
+      endMinute: endMinute ?? this.endMinute,
+      endDayOffset: endDayOffset ?? this.endDayOffset,
       weekdaysMask: weekdaysMask ?? this.weekdaysMask,
       timezoneMode: timezoneMode ?? this.timezoneMode,
       timezoneId: timezoneId ?? this.timezoneId,
       invalidDatePolicy: invalidDatePolicy ?? this.invalidDatePolicy,
       occurrenceLimit: occurrenceLimit ?? this.occurrenceLimit,
+      inclusiveEndDate: inclusiveEndDate ?? this.inclusiveEndDate,
       createdAtMs: createdAtMs ?? this.createdAtMs,
       rowid: rowid ?? this.rowid,
     );
@@ -6694,8 +6904,17 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
     if (anchorDate.present) {
       map['anchor_date'] = Variable<String>(anchorDate.value);
     }
+    if (shape.present) {
+      map['shape'] = Variable<String>(shape.value);
+    }
     if (minuteOfDay.present) {
       map['minute_of_day'] = Variable<int>(minuteOfDay.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    if (endDayOffset.present) {
+      map['end_day_offset'] = Variable<int>(endDayOffset.value);
     }
     if (weekdaysMask.present) {
       map['weekdays_mask'] = Variable<int>(weekdaysMask.value);
@@ -6711,6 +6930,9 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
     }
     if (occurrenceLimit.present) {
       map['occurrence_limit'] = Variable<int>(occurrenceLimit.value);
+    }
+    if (inclusiveEndDate.present) {
+      map['inclusive_end_date'] = Variable<String>(inclusiveEndDate.value);
     }
     if (createdAtMs.present) {
       map['created_at_ms'] = Variable<int>(createdAtMs.value);
@@ -6732,13 +6954,560 @@ class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
           ..write('intervalCount: $intervalCount, ')
           ..write('intervalUnit: $intervalUnit, ')
           ..write('anchorDate: $anchorDate, ')
+          ..write('shape: $shape, ')
           ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('endDayOffset: $endDayOffset, ')
           ..write('weekdaysMask: $weekdaysMask, ')
           ..write('timezoneMode: $timezoneMode, ')
           ..write('timezoneId: $timezoneId, ')
           ..write('invalidDatePolicy: $invalidDatePolicy, ')
           ..write('occurrenceLimit: $occurrenceLimit, ')
+          ..write('inclusiveEndDate: $inclusiveEndDate, ')
           ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ScheduleSegments extends Table
+    with TableInfo<ScheduleSegments, ScheduleSegment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ScheduleSegments(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  late final GeneratedColumn<String> scheduleId = GeneratedColumn<String>(
+    'schedule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _originRevisionMeta = const VerificationMeta(
+    'originRevision',
+  );
+  late final GeneratedColumn<int> originRevision = GeneratedColumn<int>(
+    'origin_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _replacesRevisionMeta = const VerificationMeta(
+    'replacesRevision',
+  );
+  late final GeneratedColumn<int> replacesRevision = GeneratedColumn<int>(
+    'replaces_revision',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _lowerSlotMeta = const VerificationMeta(
+    'lowerSlot',
+  );
+  late final GeneratedColumn<String> lowerSlot = GeneratedColumn<String>(
+    'lower_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _upperSlotMeta = const VerificationMeta(
+    'upperSlot',
+  );
+  late final GeneratedColumn<String> upperSlot = GeneratedColumn<String>(
+    'upper_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  late final GeneratedColumn<int> active = GeneratedColumn<int>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (active IN (0, 1))',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scheduleId,
+    revision,
+    ownerId,
+    originRevision,
+    replacesRevision,
+    lowerSlot,
+    upperSlot,
+    active,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'schedule_segments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduleSegment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('origin_revision')) {
+      context.handle(
+        _originRevisionMeta,
+        originRevision.isAcceptableOrUnknown(
+          data['origin_revision']!,
+          _originRevisionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originRevisionMeta);
+    }
+    if (data.containsKey('replaces_revision')) {
+      context.handle(
+        _replacesRevisionMeta,
+        replacesRevision.isAcceptableOrUnknown(
+          data['replaces_revision']!,
+          _replacesRevisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lower_slot')) {
+      context.handle(
+        _lowerSlotMeta,
+        lowerSlot.isAcceptableOrUnknown(data['lower_slot']!, _lowerSlotMeta),
+      );
+    }
+    if (data.containsKey('upper_slot')) {
+      context.handle(
+        _upperSlotMeta,
+        upperSlot.isAcceptableOrUnknown(data['upper_slot']!, _upperSlotMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scheduleId, revision};
+  @override
+  ScheduleSegment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduleSegment(
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      originRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}origin_revision'],
+      )!,
+      replacesRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}replaces_revision'],
+      ),
+      lowerSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lower_slot'],
+      ),
+      upperSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upper_slot'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active'],
+      )!,
+    );
+  }
+
+  @override
+  ScheduleSegments createAlias(String alias) {
+    return ScheduleSegments(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK(lower_slot IS NULL OR upper_slot IS NULL OR lower_slot < upper_slot)',
+    'PRIMARY KEY(schedule_id, revision)',
+    'FOREIGN KEY(schedule_id, revision, owner_id)REFERENCES schedule_revisions(schedule_id, revision, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(schedule_id, origin_revision, owner_id)REFERENCES schedule_revisions(schedule_id, revision, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(schedule_id, replaces_revision)REFERENCES schedule_segments(schedule_id, revision)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
+  final String scheduleId;
+  final int revision;
+  final String ownerId;
+  final int originRevision;
+  final int? replacesRevision;
+  final String? lowerSlot;
+  final String? upperSlot;
+  final int active;
+  const ScheduleSegment({
+    required this.scheduleId,
+    required this.revision,
+    required this.ownerId,
+    required this.originRevision,
+    this.replacesRevision,
+    this.lowerSlot,
+    this.upperSlot,
+    required this.active,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schedule_id'] = Variable<String>(scheduleId);
+    map['revision'] = Variable<int>(revision);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['origin_revision'] = Variable<int>(originRevision);
+    if (!nullToAbsent || replacesRevision != null) {
+      map['replaces_revision'] = Variable<int>(replacesRevision);
+    }
+    if (!nullToAbsent || lowerSlot != null) {
+      map['lower_slot'] = Variable<String>(lowerSlot);
+    }
+    if (!nullToAbsent || upperSlot != null) {
+      map['upper_slot'] = Variable<String>(upperSlot);
+    }
+    map['active'] = Variable<int>(active);
+    return map;
+  }
+
+  ScheduleSegmentsCompanion toCompanion(bool nullToAbsent) {
+    return ScheduleSegmentsCompanion(
+      scheduleId: Value(scheduleId),
+      revision: Value(revision),
+      ownerId: Value(ownerId),
+      originRevision: Value(originRevision),
+      replacesRevision: replacesRevision == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replacesRevision),
+      lowerSlot: lowerSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lowerSlot),
+      upperSlot: upperSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(upperSlot),
+      active: Value(active),
+    );
+  }
+
+  factory ScheduleSegment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduleSegment(
+      scheduleId: serializer.fromJson<String>(json['schedule_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      originRevision: serializer.fromJson<int>(json['origin_revision']),
+      replacesRevision: serializer.fromJson<int?>(json['replaces_revision']),
+      lowerSlot: serializer.fromJson<String?>(json['lower_slot']),
+      upperSlot: serializer.fromJson<String?>(json['upper_slot']),
+      active: serializer.fromJson<int>(json['active']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'schedule_id': serializer.toJson<String>(scheduleId),
+      'revision': serializer.toJson<int>(revision),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'origin_revision': serializer.toJson<int>(originRevision),
+      'replaces_revision': serializer.toJson<int?>(replacesRevision),
+      'lower_slot': serializer.toJson<String?>(lowerSlot),
+      'upper_slot': serializer.toJson<String?>(upperSlot),
+      'active': serializer.toJson<int>(active),
+    };
+  }
+
+  ScheduleSegment copyWith({
+    String? scheduleId,
+    int? revision,
+    String? ownerId,
+    int? originRevision,
+    Value<int?> replacesRevision = const Value.absent(),
+    Value<String?> lowerSlot = const Value.absent(),
+    Value<String?> upperSlot = const Value.absent(),
+    int? active,
+  }) => ScheduleSegment(
+    scheduleId: scheduleId ?? this.scheduleId,
+    revision: revision ?? this.revision,
+    ownerId: ownerId ?? this.ownerId,
+    originRevision: originRevision ?? this.originRevision,
+    replacesRevision: replacesRevision.present
+        ? replacesRevision.value
+        : this.replacesRevision,
+    lowerSlot: lowerSlot.present ? lowerSlot.value : this.lowerSlot,
+    upperSlot: upperSlot.present ? upperSlot.value : this.upperSlot,
+    active: active ?? this.active,
+  );
+  ScheduleSegment copyWithCompanion(ScheduleSegmentsCompanion data) {
+    return ScheduleSegment(
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      originRevision: data.originRevision.present
+          ? data.originRevision.value
+          : this.originRevision,
+      replacesRevision: data.replacesRevision.present
+          ? data.replacesRevision.value
+          : this.replacesRevision,
+      lowerSlot: data.lowerSlot.present ? data.lowerSlot.value : this.lowerSlot,
+      upperSlot: data.upperSlot.present ? data.upperSlot.value : this.upperSlot,
+      active: data.active.present ? data.active.value : this.active,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleSegment(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('revision: $revision, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('originRevision: $originRevision, ')
+          ..write('replacesRevision: $replacesRevision, ')
+          ..write('lowerSlot: $lowerSlot, ')
+          ..write('upperSlot: $upperSlot, ')
+          ..write('active: $active')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    scheduleId,
+    revision,
+    ownerId,
+    originRevision,
+    replacesRevision,
+    lowerSlot,
+    upperSlot,
+    active,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduleSegment &&
+          other.scheduleId == this.scheduleId &&
+          other.revision == this.revision &&
+          other.ownerId == this.ownerId &&
+          other.originRevision == this.originRevision &&
+          other.replacesRevision == this.replacesRevision &&
+          other.lowerSlot == this.lowerSlot &&
+          other.upperSlot == this.upperSlot &&
+          other.active == this.active);
+}
+
+class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
+  final Value<String> scheduleId;
+  final Value<int> revision;
+  final Value<String> ownerId;
+  final Value<int> originRevision;
+  final Value<int?> replacesRevision;
+  final Value<String?> lowerSlot;
+  final Value<String?> upperSlot;
+  final Value<int> active;
+  final Value<int> rowid;
+  const ScheduleSegmentsCompanion({
+    this.scheduleId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.originRevision = const Value.absent(),
+    this.replacesRevision = const Value.absent(),
+    this.lowerSlot = const Value.absent(),
+    this.upperSlot = const Value.absent(),
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduleSegmentsCompanion.insert({
+    required String scheduleId,
+    required int revision,
+    required String ownerId,
+    required int originRevision,
+    this.replacesRevision = const Value.absent(),
+    this.lowerSlot = const Value.absent(),
+    this.upperSlot = const Value.absent(),
+    required int active,
+    this.rowid = const Value.absent(),
+  }) : scheduleId = Value(scheduleId),
+       revision = Value(revision),
+       ownerId = Value(ownerId),
+       originRevision = Value(originRevision),
+       active = Value(active);
+  static Insertable<ScheduleSegment> custom({
+    Expression<String>? scheduleId,
+    Expression<int>? revision,
+    Expression<String>? ownerId,
+    Expression<int>? originRevision,
+    Expression<int>? replacesRevision,
+    Expression<String>? lowerSlot,
+    Expression<String>? upperSlot,
+    Expression<int>? active,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (revision != null) 'revision': revision,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (originRevision != null) 'origin_revision': originRevision,
+      if (replacesRevision != null) 'replaces_revision': replacesRevision,
+      if (lowerSlot != null) 'lower_slot': lowerSlot,
+      if (upperSlot != null) 'upper_slot': upperSlot,
+      if (active != null) 'active': active,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduleSegmentsCompanion copyWith({
+    Value<String>? scheduleId,
+    Value<int>? revision,
+    Value<String>? ownerId,
+    Value<int>? originRevision,
+    Value<int?>? replacesRevision,
+    Value<String?>? lowerSlot,
+    Value<String?>? upperSlot,
+    Value<int>? active,
+    Value<int>? rowid,
+  }) {
+    return ScheduleSegmentsCompanion(
+      scheduleId: scheduleId ?? this.scheduleId,
+      revision: revision ?? this.revision,
+      ownerId: ownerId ?? this.ownerId,
+      originRevision: originRevision ?? this.originRevision,
+      replacesRevision: replacesRevision ?? this.replacesRevision,
+      lowerSlot: lowerSlot ?? this.lowerSlot,
+      upperSlot: upperSlot ?? this.upperSlot,
+      active: active ?? this.active,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<String>(scheduleId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (originRevision.present) {
+      map['origin_revision'] = Variable<int>(originRevision.value);
+    }
+    if (replacesRevision.present) {
+      map['replaces_revision'] = Variable<int>(replacesRevision.value);
+    }
+    if (lowerSlot.present) {
+      map['lower_slot'] = Variable<String>(lowerSlot.value);
+    }
+    if (upperSlot.present) {
+      map['upper_slot'] = Variable<String>(upperSlot.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<int>(active.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleSegmentsCompanion(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('revision: $revision, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('originRevision: $originRevision, ')
+          ..write('replacesRevision: $replacesRevision, ')
+          ..write('lowerSlot: $lowerSlot, ')
+          ..write('upperSlot: $upperSlot, ')
+          ..write('active: $active, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6804,16 +7573,59 @@ class ScheduledOccurrences extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (length(nominal_key) > 0)',
   );
+  static const VerificationMeta _originRevisionMeta = const VerificationMeta(
+    'originRevision',
+  );
+  late final GeneratedColumn<int> originRevision = GeneratedColumn<int>(
+    'origin_revision',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _originalSlotMeta = const VerificationMeta(
+    'originalSlot',
+  );
+  late final GeneratedColumn<String> originalSlot = GeneratedColumn<String>(
+    'original_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _shapeMeta = const VerificationMeta('shape');
+  late final GeneratedColumn<String> shape = GeneratedColumn<String>(
+    'shape',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'legacy\' CHECK (shape IN (\'legacy\', \'date\', \'point\', \'range\'))',
+    defaultValue: const CustomExpression('\'legacy\''),
+  );
+  static const VerificationMeta _civilDayMeta = const VerificationMeta(
+    'civilDay',
+  );
+  late final GeneratedColumn<int> civilDay = GeneratedColumn<int>(
+    'civil_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _startMsMeta = const VerificationMeta(
     'startMs',
   );
   late final GeneratedColumn<int> startMs = GeneratedColumn<int>(
     'start_ms',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
+    requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _endMsMeta = const VerificationMeta('endMs');
   late final GeneratedColumn<int> endMs = GeneratedColumn<int>(
@@ -6822,7 +7634,7 @@ class ScheduledOccurrences extends Table
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'CHECK (end_ms IS NULL OR end_ms >= start_ms)',
+    $customConstraints: '',
   );
   static const VerificationMeta _resolvedTimezoneMeta = const VerificationMeta(
     'resolvedTimezone',
@@ -6830,10 +7642,10 @@ class ScheduledOccurrences extends Table
   late final GeneratedColumn<String> resolvedTimezone = GeneratedColumn<String>(
     'resolved_timezone',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
+    requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -6844,6 +7656,30 @@ class ScheduledOccurrences extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (status IN (\'planned\', \'completed\', \'cancelled\'))',
   );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  late final GeneratedColumn<int> retired = GeneratedColumn<int>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (retired IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _retainedMeta = const VerificationMeta(
+    'retained',
+  );
+  late final GeneratedColumn<int> retained = GeneratedColumn<int>(
+    'retained',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (retained IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6851,10 +7687,16 @@ class ScheduledOccurrences extends Table
     scheduleId,
     scheduleRevision,
     nominalKey,
+    originRevision,
+    originalSlot,
+    shape,
+    civilDay,
     startMs,
     endMs,
     resolvedTimezone,
     status,
+    retired,
+    retained,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6908,13 +7750,41 @@ class ScheduledOccurrences extends Table
     } else if (isInserting) {
       context.missing(_nominalKeyMeta);
     }
+    if (data.containsKey('origin_revision')) {
+      context.handle(
+        _originRevisionMeta,
+        originRevision.isAcceptableOrUnknown(
+          data['origin_revision']!,
+          _originRevisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('original_slot')) {
+      context.handle(
+        _originalSlotMeta,
+        originalSlot.isAcceptableOrUnknown(
+          data['original_slot']!,
+          _originalSlotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('shape')) {
+      context.handle(
+        _shapeMeta,
+        shape.isAcceptableOrUnknown(data['shape']!, _shapeMeta),
+      );
+    }
+    if (data.containsKey('civil_day')) {
+      context.handle(
+        _civilDayMeta,
+        civilDay.isAcceptableOrUnknown(data['civil_day']!, _civilDayMeta),
+      );
+    }
     if (data.containsKey('start_ms')) {
       context.handle(
         _startMsMeta,
         startMs.isAcceptableOrUnknown(data['start_ms']!, _startMsMeta),
       );
-    } else if (isInserting) {
-      context.missing(_startMsMeta);
     }
     if (data.containsKey('end_ms')) {
       context.handle(
@@ -6930,8 +7800,6 @@ class ScheduledOccurrences extends Table
           _resolvedTimezoneMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_resolvedTimezoneMeta);
     }
     if (data.containsKey('status')) {
       context.handle(
@@ -6941,6 +7809,18 @@ class ScheduledOccurrences extends Table
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('retained')) {
+      context.handle(
+        _retainedMeta,
+        retained.isAcceptableOrUnknown(data['retained']!, _retainedMeta),
+      );
+    }
     return context;
   }
 
@@ -6949,7 +7829,9 @@ class ScheduledOccurrences extends Table
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
     {scheduleId, nominalKey},
+    {scheduleId, originRevision, originalSlot},
     {id, ownerId},
+    {scheduleId, nominalKey, ownerId},
   ];
   @override
   ScheduledOccurrence map(Map<String, dynamic> data, {String? tablePrefix}) {
@@ -6975,10 +7857,26 @@ class ScheduledOccurrences extends Table
         DriftSqlType.string,
         data['${effectivePrefix}nominal_key'],
       )!,
+      originRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}origin_revision'],
+      ),
+      originalSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_slot'],
+      ),
+      shape: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shape'],
+      )!,
+      civilDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}civil_day'],
+      ),
       startMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}start_ms'],
-      )!,
+      ),
       endMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}end_ms'],
@@ -6986,10 +7884,18 @@ class ScheduledOccurrences extends Table
       resolvedTimezone: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}resolved_timezone'],
-      )!,
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}retired'],
+      )!,
+      retained: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}retained'],
       )!,
     );
   }
@@ -7001,10 +7907,15 @@ class ScheduledOccurrences extends Table
 
   @override
   List<String> get customConstraints => const [
+    'CHECK(retired = 0 OR retained = 0)',
+    'CHECK((shape = \'legacy\' AND origin_revision IS NULL AND original_slot IS NULL AND civil_day IS NULL)OR(shape != \'legacy\' AND origin_revision IS NOT NULL AND original_slot IS NOT NULL AND civil_day IS NOT NULL))',
+    'CHECK(CASE shape WHEN \'date\' THEN start_ms IS NULL AND end_ms IS NULL AND resolved_timezone IS NULL WHEN \'point\' THEN start_ms IS NOT NULL AND end_ms IS NULL AND resolved_timezone IS NOT NULL WHEN \'range\' THEN start_ms IS NOT NULL AND end_ms IS NOT NULL AND end_ms > start_ms AND resolved_timezone IS NOT NULL ELSE start_ms IS NOT NULL AND resolved_timezone IS NOT NULL AND(end_ms IS NULL OR end_ms >= start_ms)END)',
     'UNIQUE(schedule_id, nominal_key)',
+    'UNIQUE(schedule_id, origin_revision, original_slot)',
     'UNIQUE(id, owner_id)',
-    'FOREIGN KEY(schedule_id, owner_id)REFERENCES schedules(id, owner_id)ON DELETE RESTRICT',
-    'FOREIGN KEY(schedule_id, schedule_revision)REFERENCES schedule_revisions(schedule_id, revision)ON DELETE RESTRICT',
+    'UNIQUE(schedule_id, nominal_key, owner_id)',
+    'FOREIGN KEY(schedule_id, schedule_revision, owner_id)REFERENCES schedule_revisions(schedule_id, revision, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(schedule_id, origin_revision, owner_id)REFERENCES schedule_revisions(schedule_id, revision, owner_id)ON DELETE RESTRICT',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -7017,20 +7928,32 @@ class ScheduledOccurrence extends DataClass
   final String scheduleId;
   final int scheduleRevision;
   final String nominalKey;
-  final int startMs;
+  final int? originRevision;
+  final String? originalSlot;
+  final String shape;
+  final int? civilDay;
+  final int? startMs;
   final int? endMs;
-  final String resolvedTimezone;
+  final String? resolvedTimezone;
   final String status;
+  final int retired;
+  final int retained;
   const ScheduledOccurrence({
     required this.id,
     required this.ownerId,
     required this.scheduleId,
     required this.scheduleRevision,
     required this.nominalKey,
-    required this.startMs,
+    this.originRevision,
+    this.originalSlot,
+    required this.shape,
+    this.civilDay,
+    this.startMs,
     this.endMs,
-    required this.resolvedTimezone,
+    this.resolvedTimezone,
     required this.status,
+    required this.retired,
+    required this.retained,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7040,12 +7963,28 @@ class ScheduledOccurrence extends DataClass
     map['schedule_id'] = Variable<String>(scheduleId);
     map['schedule_revision'] = Variable<int>(scheduleRevision);
     map['nominal_key'] = Variable<String>(nominalKey);
-    map['start_ms'] = Variable<int>(startMs);
+    if (!nullToAbsent || originRevision != null) {
+      map['origin_revision'] = Variable<int>(originRevision);
+    }
+    if (!nullToAbsent || originalSlot != null) {
+      map['original_slot'] = Variable<String>(originalSlot);
+    }
+    map['shape'] = Variable<String>(shape);
+    if (!nullToAbsent || civilDay != null) {
+      map['civil_day'] = Variable<int>(civilDay);
+    }
+    if (!nullToAbsent || startMs != null) {
+      map['start_ms'] = Variable<int>(startMs);
+    }
     if (!nullToAbsent || endMs != null) {
       map['end_ms'] = Variable<int>(endMs);
     }
-    map['resolved_timezone'] = Variable<String>(resolvedTimezone);
+    if (!nullToAbsent || resolvedTimezone != null) {
+      map['resolved_timezone'] = Variable<String>(resolvedTimezone);
+    }
     map['status'] = Variable<String>(status);
+    map['retired'] = Variable<int>(retired);
+    map['retained'] = Variable<int>(retained);
     return map;
   }
 
@@ -7056,12 +7995,28 @@ class ScheduledOccurrence extends DataClass
       scheduleId: Value(scheduleId),
       scheduleRevision: Value(scheduleRevision),
       nominalKey: Value(nominalKey),
-      startMs: Value(startMs),
+      originRevision: originRevision == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originRevision),
+      originalSlot: originalSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalSlot),
+      shape: Value(shape),
+      civilDay: civilDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(civilDay),
+      startMs: startMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startMs),
       endMs: endMs == null && nullToAbsent
           ? const Value.absent()
           : Value(endMs),
-      resolvedTimezone: Value(resolvedTimezone),
+      resolvedTimezone: resolvedTimezone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedTimezone),
       status: Value(status),
+      retired: Value(retired),
+      retained: Value(retained),
     );
   }
 
@@ -7076,10 +8031,16 @@ class ScheduledOccurrence extends DataClass
       scheduleId: serializer.fromJson<String>(json['schedule_id']),
       scheduleRevision: serializer.fromJson<int>(json['schedule_revision']),
       nominalKey: serializer.fromJson<String>(json['nominal_key']),
-      startMs: serializer.fromJson<int>(json['start_ms']),
+      originRevision: serializer.fromJson<int?>(json['origin_revision']),
+      originalSlot: serializer.fromJson<String?>(json['original_slot']),
+      shape: serializer.fromJson<String>(json['shape']),
+      civilDay: serializer.fromJson<int?>(json['civil_day']),
+      startMs: serializer.fromJson<int?>(json['start_ms']),
       endMs: serializer.fromJson<int?>(json['end_ms']),
-      resolvedTimezone: serializer.fromJson<String>(json['resolved_timezone']),
+      resolvedTimezone: serializer.fromJson<String?>(json['resolved_timezone']),
       status: serializer.fromJson<String>(json['status']),
+      retired: serializer.fromJson<int>(json['retired']),
+      retained: serializer.fromJson<int>(json['retained']),
     );
   }
   @override
@@ -7091,10 +8052,16 @@ class ScheduledOccurrence extends DataClass
       'schedule_id': serializer.toJson<String>(scheduleId),
       'schedule_revision': serializer.toJson<int>(scheduleRevision),
       'nominal_key': serializer.toJson<String>(nominalKey),
-      'start_ms': serializer.toJson<int>(startMs),
+      'origin_revision': serializer.toJson<int?>(originRevision),
+      'original_slot': serializer.toJson<String?>(originalSlot),
+      'shape': serializer.toJson<String>(shape),
+      'civil_day': serializer.toJson<int?>(civilDay),
+      'start_ms': serializer.toJson<int?>(startMs),
       'end_ms': serializer.toJson<int?>(endMs),
-      'resolved_timezone': serializer.toJson<String>(resolvedTimezone),
+      'resolved_timezone': serializer.toJson<String?>(resolvedTimezone),
       'status': serializer.toJson<String>(status),
+      'retired': serializer.toJson<int>(retired),
+      'retained': serializer.toJson<int>(retained),
     };
   }
 
@@ -7104,20 +8071,36 @@ class ScheduledOccurrence extends DataClass
     String? scheduleId,
     int? scheduleRevision,
     String? nominalKey,
-    int? startMs,
+    Value<int?> originRevision = const Value.absent(),
+    Value<String?> originalSlot = const Value.absent(),
+    String? shape,
+    Value<int?> civilDay = const Value.absent(),
+    Value<int?> startMs = const Value.absent(),
     Value<int?> endMs = const Value.absent(),
-    String? resolvedTimezone,
+    Value<String?> resolvedTimezone = const Value.absent(),
     String? status,
+    int? retired,
+    int? retained,
   }) => ScheduledOccurrence(
     id: id ?? this.id,
     ownerId: ownerId ?? this.ownerId,
     scheduleId: scheduleId ?? this.scheduleId,
     scheduleRevision: scheduleRevision ?? this.scheduleRevision,
     nominalKey: nominalKey ?? this.nominalKey,
-    startMs: startMs ?? this.startMs,
+    originRevision: originRevision.present
+        ? originRevision.value
+        : this.originRevision,
+    originalSlot: originalSlot.present ? originalSlot.value : this.originalSlot,
+    shape: shape ?? this.shape,
+    civilDay: civilDay.present ? civilDay.value : this.civilDay,
+    startMs: startMs.present ? startMs.value : this.startMs,
     endMs: endMs.present ? endMs.value : this.endMs,
-    resolvedTimezone: resolvedTimezone ?? this.resolvedTimezone,
+    resolvedTimezone: resolvedTimezone.present
+        ? resolvedTimezone.value
+        : this.resolvedTimezone,
     status: status ?? this.status,
+    retired: retired ?? this.retired,
+    retained: retained ?? this.retained,
   );
   ScheduledOccurrence copyWithCompanion(ScheduledOccurrencesCompanion data) {
     return ScheduledOccurrence(
@@ -7132,12 +8115,22 @@ class ScheduledOccurrence extends DataClass
       nominalKey: data.nominalKey.present
           ? data.nominalKey.value
           : this.nominalKey,
+      originRevision: data.originRevision.present
+          ? data.originRevision.value
+          : this.originRevision,
+      originalSlot: data.originalSlot.present
+          ? data.originalSlot.value
+          : this.originalSlot,
+      shape: data.shape.present ? data.shape.value : this.shape,
+      civilDay: data.civilDay.present ? data.civilDay.value : this.civilDay,
       startMs: data.startMs.present ? data.startMs.value : this.startMs,
       endMs: data.endMs.present ? data.endMs.value : this.endMs,
       resolvedTimezone: data.resolvedTimezone.present
           ? data.resolvedTimezone.value
           : this.resolvedTimezone,
       status: data.status.present ? data.status.value : this.status,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      retained: data.retained.present ? data.retained.value : this.retained,
     );
   }
 
@@ -7149,10 +8142,16 @@ class ScheduledOccurrence extends DataClass
           ..write('scheduleId: $scheduleId, ')
           ..write('scheduleRevision: $scheduleRevision, ')
           ..write('nominalKey: $nominalKey, ')
+          ..write('originRevision: $originRevision, ')
+          ..write('originalSlot: $originalSlot, ')
+          ..write('shape: $shape, ')
+          ..write('civilDay: $civilDay, ')
           ..write('startMs: $startMs, ')
           ..write('endMs: $endMs, ')
           ..write('resolvedTimezone: $resolvedTimezone, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('retired: $retired, ')
+          ..write('retained: $retained')
           ..write(')'))
         .toString();
   }
@@ -7164,10 +8163,16 @@ class ScheduledOccurrence extends DataClass
     scheduleId,
     scheduleRevision,
     nominalKey,
+    originRevision,
+    originalSlot,
+    shape,
+    civilDay,
     startMs,
     endMs,
     resolvedTimezone,
     status,
+    retired,
+    retained,
   );
   @override
   bool operator ==(Object other) =>
@@ -7178,10 +8183,16 @@ class ScheduledOccurrence extends DataClass
           other.scheduleId == this.scheduleId &&
           other.scheduleRevision == this.scheduleRevision &&
           other.nominalKey == this.nominalKey &&
+          other.originRevision == this.originRevision &&
+          other.originalSlot == this.originalSlot &&
+          other.shape == this.shape &&
+          other.civilDay == this.civilDay &&
           other.startMs == this.startMs &&
           other.endMs == this.endMs &&
           other.resolvedTimezone == this.resolvedTimezone &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.retired == this.retired &&
+          other.retained == this.retained);
 }
 
 class ScheduledOccurrencesCompanion
@@ -7191,10 +8202,16 @@ class ScheduledOccurrencesCompanion
   final Value<String> scheduleId;
   final Value<int> scheduleRevision;
   final Value<String> nominalKey;
-  final Value<int> startMs;
+  final Value<int?> originRevision;
+  final Value<String?> originalSlot;
+  final Value<String> shape;
+  final Value<int?> civilDay;
+  final Value<int?> startMs;
   final Value<int?> endMs;
-  final Value<String> resolvedTimezone;
+  final Value<String?> resolvedTimezone;
   final Value<String> status;
+  final Value<int> retired;
+  final Value<int> retained;
   final Value<int> rowid;
   const ScheduledOccurrencesCompanion({
     this.id = const Value.absent(),
@@ -7202,10 +8219,16 @@ class ScheduledOccurrencesCompanion
     this.scheduleId = const Value.absent(),
     this.scheduleRevision = const Value.absent(),
     this.nominalKey = const Value.absent(),
+    this.originRevision = const Value.absent(),
+    this.originalSlot = const Value.absent(),
+    this.shape = const Value.absent(),
+    this.civilDay = const Value.absent(),
     this.startMs = const Value.absent(),
     this.endMs = const Value.absent(),
     this.resolvedTimezone = const Value.absent(),
     this.status = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.retained = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ScheduledOccurrencesCompanion.insert({
@@ -7214,18 +8237,22 @@ class ScheduledOccurrencesCompanion
     required String scheduleId,
     required int scheduleRevision,
     required String nominalKey,
-    required int startMs,
+    this.originRevision = const Value.absent(),
+    this.originalSlot = const Value.absent(),
+    this.shape = const Value.absent(),
+    this.civilDay = const Value.absent(),
+    this.startMs = const Value.absent(),
     this.endMs = const Value.absent(),
-    required String resolvedTimezone,
+    this.resolvedTimezone = const Value.absent(),
     required String status,
+    this.retired = const Value.absent(),
+    this.retained = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        ownerId = Value(ownerId),
        scheduleId = Value(scheduleId),
        scheduleRevision = Value(scheduleRevision),
        nominalKey = Value(nominalKey),
-       startMs = Value(startMs),
-       resolvedTimezone = Value(resolvedTimezone),
        status = Value(status);
   static Insertable<ScheduledOccurrence> custom({
     Expression<String>? id,
@@ -7233,10 +8260,16 @@ class ScheduledOccurrencesCompanion
     Expression<String>? scheduleId,
     Expression<int>? scheduleRevision,
     Expression<String>? nominalKey,
+    Expression<int>? originRevision,
+    Expression<String>? originalSlot,
+    Expression<String>? shape,
+    Expression<int>? civilDay,
     Expression<int>? startMs,
     Expression<int>? endMs,
     Expression<String>? resolvedTimezone,
     Expression<String>? status,
+    Expression<int>? retired,
+    Expression<int>? retained,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7245,10 +8278,16 @@ class ScheduledOccurrencesCompanion
       if (scheduleId != null) 'schedule_id': scheduleId,
       if (scheduleRevision != null) 'schedule_revision': scheduleRevision,
       if (nominalKey != null) 'nominal_key': nominalKey,
+      if (originRevision != null) 'origin_revision': originRevision,
+      if (originalSlot != null) 'original_slot': originalSlot,
+      if (shape != null) 'shape': shape,
+      if (civilDay != null) 'civil_day': civilDay,
       if (startMs != null) 'start_ms': startMs,
       if (endMs != null) 'end_ms': endMs,
       if (resolvedTimezone != null) 'resolved_timezone': resolvedTimezone,
       if (status != null) 'status': status,
+      if (retired != null) 'retired': retired,
+      if (retained != null) 'retained': retained,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7259,10 +8298,16 @@ class ScheduledOccurrencesCompanion
     Value<String>? scheduleId,
     Value<int>? scheduleRevision,
     Value<String>? nominalKey,
-    Value<int>? startMs,
+    Value<int?>? originRevision,
+    Value<String?>? originalSlot,
+    Value<String>? shape,
+    Value<int?>? civilDay,
+    Value<int?>? startMs,
     Value<int?>? endMs,
-    Value<String>? resolvedTimezone,
+    Value<String?>? resolvedTimezone,
     Value<String>? status,
+    Value<int>? retired,
+    Value<int>? retained,
     Value<int>? rowid,
   }) {
     return ScheduledOccurrencesCompanion(
@@ -7271,10 +8316,16 @@ class ScheduledOccurrencesCompanion
       scheduleId: scheduleId ?? this.scheduleId,
       scheduleRevision: scheduleRevision ?? this.scheduleRevision,
       nominalKey: nominalKey ?? this.nominalKey,
+      originRevision: originRevision ?? this.originRevision,
+      originalSlot: originalSlot ?? this.originalSlot,
+      shape: shape ?? this.shape,
+      civilDay: civilDay ?? this.civilDay,
       startMs: startMs ?? this.startMs,
       endMs: endMs ?? this.endMs,
       resolvedTimezone: resolvedTimezone ?? this.resolvedTimezone,
       status: status ?? this.status,
+      retired: retired ?? this.retired,
+      retained: retained ?? this.retained,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7297,6 +8348,18 @@ class ScheduledOccurrencesCompanion
     if (nominalKey.present) {
       map['nominal_key'] = Variable<String>(nominalKey.value);
     }
+    if (originRevision.present) {
+      map['origin_revision'] = Variable<int>(originRevision.value);
+    }
+    if (originalSlot.present) {
+      map['original_slot'] = Variable<String>(originalSlot.value);
+    }
+    if (shape.present) {
+      map['shape'] = Variable<String>(shape.value);
+    }
+    if (civilDay.present) {
+      map['civil_day'] = Variable<int>(civilDay.value);
+    }
     if (startMs.present) {
       map['start_ms'] = Variable<int>(startMs.value);
     }
@@ -7308,6 +8371,12 @@ class ScheduledOccurrencesCompanion
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<int>(retired.value);
+    }
+    if (retained.present) {
+      map['retained'] = Variable<int>(retained.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -7323,10 +8392,784 @@ class ScheduledOccurrencesCompanion
           ..write('scheduleId: $scheduleId, ')
           ..write('scheduleRevision: $scheduleRevision, ')
           ..write('nominalKey: $nominalKey, ')
+          ..write('originRevision: $originRevision, ')
+          ..write('originalSlot: $originalSlot, ')
+          ..write('shape: $shape, ')
+          ..write('civilDay: $civilDay, ')
           ..write('startMs: $startMs, ')
           ..write('endMs: $endMs, ')
           ..write('resolvedTimezone: $resolvedTimezone, ')
           ..write('status: $status, ')
+          ..write('retired: $retired, ')
+          ..write('retained: $retained, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ScheduleExceptions extends Table
+    with TableInfo<ScheduleExceptions, ScheduleException> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ScheduleExceptions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  late final GeneratedColumn<String> scheduleId = GeneratedColumn<String>(
+    'schedule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _nominalKeyMeta = const VerificationMeta(
+    'nominalKey',
+  );
+  late final GeneratedColumn<String> nominalKey = GeneratedColumn<String>(
+    'nominal_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (version > 0)',
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (kind IN (\'skip\', \'move\'))',
+  );
+  static const VerificationMeta _replacementDateMeta = const VerificationMeta(
+    'replacementDate',
+  );
+  late final GeneratedColumn<String> replacementDate = GeneratedColumn<String>(
+    'replacement_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _replacementCalendarMeta =
+      const VerificationMeta('replacementCalendar');
+  late final GeneratedColumn<String> replacementCalendar =
+      GeneratedColumn<String>(
+        'replacement_calendar',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints:
+            'CHECK (replacement_calendar IN (\'gregorian\', \'jalali\'))',
+      );
+  static const VerificationMeta _minuteOfDayMeta = const VerificationMeta(
+    'minuteOfDay',
+  );
+  late final GeneratedColumn<int> minuteOfDay = GeneratedColumn<int>(
+    'minute_of_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (minute_of_day BETWEEN 0 AND 1439)',
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (end_minute BETWEEN 0 AND 1439)',
+  );
+  static const VerificationMeta _endDayOffsetMeta = const VerificationMeta(
+    'endDayOffset',
+  );
+  late final GeneratedColumn<int> endDayOffset = GeneratedColumn<int>(
+    'end_day_offset',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (end_day_offset IN (0, 1))',
+  );
+  static const VerificationMeta _timezoneModeMeta = const VerificationMeta(
+    'timezoneMode',
+  );
+  late final GeneratedColumn<String> timezoneMode = GeneratedColumn<String>(
+    'timezone_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (timezone_mode IN (\'fixed\', \'device\'))',
+  );
+  static const VerificationMeta _timezoneIdMeta = const VerificationMeta(
+    'timezoneId',
+  );
+  late final GeneratedColumn<String> timezoneId = GeneratedColumn<String>(
+    'timezone_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scheduleId,
+    nominalKey,
+    ownerId,
+    version,
+    kind,
+    replacementDate,
+    replacementCalendar,
+    minuteOfDay,
+    endMinute,
+    endDayOffset,
+    timezoneMode,
+    timezoneId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'schedule_exceptions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduleException> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleIdMeta);
+    }
+    if (data.containsKey('nominal_key')) {
+      context.handle(
+        _nominalKeyMeta,
+        nominalKey.isAcceptableOrUnknown(data['nominal_key']!, _nominalKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nominalKeyMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('replacement_date')) {
+      context.handle(
+        _replacementDateMeta,
+        replacementDate.isAcceptableOrUnknown(
+          data['replacement_date']!,
+          _replacementDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('replacement_calendar')) {
+      context.handle(
+        _replacementCalendarMeta,
+        replacementCalendar.isAcceptableOrUnknown(
+          data['replacement_calendar']!,
+          _replacementCalendarMeta,
+        ),
+      );
+    }
+    if (data.containsKey('minute_of_day')) {
+      context.handle(
+        _minuteOfDayMeta,
+        minuteOfDay.isAcceptableOrUnknown(
+          data['minute_of_day']!,
+          _minuteOfDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    }
+    if (data.containsKey('end_day_offset')) {
+      context.handle(
+        _endDayOffsetMeta,
+        endDayOffset.isAcceptableOrUnknown(
+          data['end_day_offset']!,
+          _endDayOffsetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timezone_mode')) {
+      context.handle(
+        _timezoneModeMeta,
+        timezoneMode.isAcceptableOrUnknown(
+          data['timezone_mode']!,
+          _timezoneModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timezone_id')) {
+      context.handle(
+        _timezoneIdMeta,
+        timezoneId.isAcceptableOrUnknown(data['timezone_id']!, _timezoneIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scheduleId, nominalKey};
+  @override
+  ScheduleException map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduleException(
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      nominalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nominal_key'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      replacementDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}replacement_date'],
+      ),
+      replacementCalendar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}replacement_calendar'],
+      ),
+      minuteOfDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute_of_day'],
+      ),
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      ),
+      endDayOffset: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_day_offset'],
+      ),
+      timezoneMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_mode'],
+      ),
+      timezoneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_id'],
+      ),
+    );
+  }
+
+  @override
+  ScheduleExceptions createAlias(String alias) {
+    return ScheduleExceptions(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((kind = \'move\')=(replacement_date IS NOT NULL))',
+    'CHECK((replacement_date IS NULL)=(replacement_calendar IS NULL))',
+    'CHECK((minute_of_day IS NULL)=(timezone_mode IS NULL))',
+    'CHECK(replacement_date IS NOT NULL OR minute_of_day IS NULL)',
+    'CHECK(CASE WHEN timezone_mode = \'fixed\' THEN timezone_id IS NOT NULL ELSE timezone_id IS NULL END)',
+    'CHECK((end_minute IS NULL AND end_day_offset IS NULL)OR(end_minute IS NOT NULL AND end_day_offset IS NOT NULL AND minute_of_day IS NOT NULL AND end_minute + end_day_offset * 1440 > minute_of_day))',
+    'PRIMARY KEY(schedule_id, nominal_key)',
+    'FOREIGN KEY(schedule_id, nominal_key, owner_id)REFERENCES scheduled_occurrences(schedule_id, nominal_key, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ScheduleException extends DataClass
+    implements Insertable<ScheduleException> {
+  final String scheduleId;
+  final String nominalKey;
+  final String ownerId;
+  final int version;
+  final String kind;
+  final String? replacementDate;
+  final String? replacementCalendar;
+  final int? minuteOfDay;
+  final int? endMinute;
+  final int? endDayOffset;
+  final String? timezoneMode;
+  final String? timezoneId;
+  const ScheduleException({
+    required this.scheduleId,
+    required this.nominalKey,
+    required this.ownerId,
+    required this.version,
+    required this.kind,
+    this.replacementDate,
+    this.replacementCalendar,
+    this.minuteOfDay,
+    this.endMinute,
+    this.endDayOffset,
+    this.timezoneMode,
+    this.timezoneId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schedule_id'] = Variable<String>(scheduleId);
+    map['nominal_key'] = Variable<String>(nominalKey);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || replacementDate != null) {
+      map['replacement_date'] = Variable<String>(replacementDate);
+    }
+    if (!nullToAbsent || replacementCalendar != null) {
+      map['replacement_calendar'] = Variable<String>(replacementCalendar);
+    }
+    if (!nullToAbsent || minuteOfDay != null) {
+      map['minute_of_day'] = Variable<int>(minuteOfDay);
+    }
+    if (!nullToAbsent || endMinute != null) {
+      map['end_minute'] = Variable<int>(endMinute);
+    }
+    if (!nullToAbsent || endDayOffset != null) {
+      map['end_day_offset'] = Variable<int>(endDayOffset);
+    }
+    if (!nullToAbsent || timezoneMode != null) {
+      map['timezone_mode'] = Variable<String>(timezoneMode);
+    }
+    if (!nullToAbsent || timezoneId != null) {
+      map['timezone_id'] = Variable<String>(timezoneId);
+    }
+    return map;
+  }
+
+  ScheduleExceptionsCompanion toCompanion(bool nullToAbsent) {
+    return ScheduleExceptionsCompanion(
+      scheduleId: Value(scheduleId),
+      nominalKey: Value(nominalKey),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      kind: Value(kind),
+      replacementDate: replacementDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replacementDate),
+      replacementCalendar: replacementCalendar == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replacementCalendar),
+      minuteOfDay: minuteOfDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minuteOfDay),
+      endMinute: endMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endMinute),
+      endDayOffset: endDayOffset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDayOffset),
+      timezoneMode: timezoneMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timezoneMode),
+      timezoneId: timezoneId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timezoneId),
+    );
+  }
+
+  factory ScheduleException.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduleException(
+      scheduleId: serializer.fromJson<String>(json['schedule_id']),
+      nominalKey: serializer.fromJson<String>(json['nominal_key']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      version: serializer.fromJson<int>(json['version']),
+      kind: serializer.fromJson<String>(json['kind']),
+      replacementDate: serializer.fromJson<String?>(json['replacement_date']),
+      replacementCalendar: serializer.fromJson<String?>(
+        json['replacement_calendar'],
+      ),
+      minuteOfDay: serializer.fromJson<int?>(json['minute_of_day']),
+      endMinute: serializer.fromJson<int?>(json['end_minute']),
+      endDayOffset: serializer.fromJson<int?>(json['end_day_offset']),
+      timezoneMode: serializer.fromJson<String?>(json['timezone_mode']),
+      timezoneId: serializer.fromJson<String?>(json['timezone_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'schedule_id': serializer.toJson<String>(scheduleId),
+      'nominal_key': serializer.toJson<String>(nominalKey),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'kind': serializer.toJson<String>(kind),
+      'replacement_date': serializer.toJson<String?>(replacementDate),
+      'replacement_calendar': serializer.toJson<String?>(replacementCalendar),
+      'minute_of_day': serializer.toJson<int?>(minuteOfDay),
+      'end_minute': serializer.toJson<int?>(endMinute),
+      'end_day_offset': serializer.toJson<int?>(endDayOffset),
+      'timezone_mode': serializer.toJson<String?>(timezoneMode),
+      'timezone_id': serializer.toJson<String?>(timezoneId),
+    };
+  }
+
+  ScheduleException copyWith({
+    String? scheduleId,
+    String? nominalKey,
+    String? ownerId,
+    int? version,
+    String? kind,
+    Value<String?> replacementDate = const Value.absent(),
+    Value<String?> replacementCalendar = const Value.absent(),
+    Value<int?> minuteOfDay = const Value.absent(),
+    Value<int?> endMinute = const Value.absent(),
+    Value<int?> endDayOffset = const Value.absent(),
+    Value<String?> timezoneMode = const Value.absent(),
+    Value<String?> timezoneId = const Value.absent(),
+  }) => ScheduleException(
+    scheduleId: scheduleId ?? this.scheduleId,
+    nominalKey: nominalKey ?? this.nominalKey,
+    ownerId: ownerId ?? this.ownerId,
+    version: version ?? this.version,
+    kind: kind ?? this.kind,
+    replacementDate: replacementDate.present
+        ? replacementDate.value
+        : this.replacementDate,
+    replacementCalendar: replacementCalendar.present
+        ? replacementCalendar.value
+        : this.replacementCalendar,
+    minuteOfDay: minuteOfDay.present ? minuteOfDay.value : this.minuteOfDay,
+    endMinute: endMinute.present ? endMinute.value : this.endMinute,
+    endDayOffset: endDayOffset.present ? endDayOffset.value : this.endDayOffset,
+    timezoneMode: timezoneMode.present ? timezoneMode.value : this.timezoneMode,
+    timezoneId: timezoneId.present ? timezoneId.value : this.timezoneId,
+  );
+  ScheduleException copyWithCompanion(ScheduleExceptionsCompanion data) {
+    return ScheduleException(
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      nominalKey: data.nominalKey.present
+          ? data.nominalKey.value
+          : this.nominalKey,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      replacementDate: data.replacementDate.present
+          ? data.replacementDate.value
+          : this.replacementDate,
+      replacementCalendar: data.replacementCalendar.present
+          ? data.replacementCalendar.value
+          : this.replacementCalendar,
+      minuteOfDay: data.minuteOfDay.present
+          ? data.minuteOfDay.value
+          : this.minuteOfDay,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+      endDayOffset: data.endDayOffset.present
+          ? data.endDayOffset.value
+          : this.endDayOffset,
+      timezoneMode: data.timezoneMode.present
+          ? data.timezoneMode.value
+          : this.timezoneMode,
+      timezoneId: data.timezoneId.present
+          ? data.timezoneId.value
+          : this.timezoneId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleException(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('nominalKey: $nominalKey, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('kind: $kind, ')
+          ..write('replacementDate: $replacementDate, ')
+          ..write('replacementCalendar: $replacementCalendar, ')
+          ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('endDayOffset: $endDayOffset, ')
+          ..write('timezoneMode: $timezoneMode, ')
+          ..write('timezoneId: $timezoneId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    scheduleId,
+    nominalKey,
+    ownerId,
+    version,
+    kind,
+    replacementDate,
+    replacementCalendar,
+    minuteOfDay,
+    endMinute,
+    endDayOffset,
+    timezoneMode,
+    timezoneId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduleException &&
+          other.scheduleId == this.scheduleId &&
+          other.nominalKey == this.nominalKey &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.kind == this.kind &&
+          other.replacementDate == this.replacementDate &&
+          other.replacementCalendar == this.replacementCalendar &&
+          other.minuteOfDay == this.minuteOfDay &&
+          other.endMinute == this.endMinute &&
+          other.endDayOffset == this.endDayOffset &&
+          other.timezoneMode == this.timezoneMode &&
+          other.timezoneId == this.timezoneId);
+}
+
+class ScheduleExceptionsCompanion extends UpdateCompanion<ScheduleException> {
+  final Value<String> scheduleId;
+  final Value<String> nominalKey;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<String> kind;
+  final Value<String?> replacementDate;
+  final Value<String?> replacementCalendar;
+  final Value<int?> minuteOfDay;
+  final Value<int?> endMinute;
+  final Value<int?> endDayOffset;
+  final Value<String?> timezoneMode;
+  final Value<String?> timezoneId;
+  final Value<int> rowid;
+  const ScheduleExceptionsCompanion({
+    this.scheduleId = const Value.absent(),
+    this.nominalKey = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.replacementDate = const Value.absent(),
+    this.replacementCalendar = const Value.absent(),
+    this.minuteOfDay = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.endDayOffset = const Value.absent(),
+    this.timezoneMode = const Value.absent(),
+    this.timezoneId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduleExceptionsCompanion.insert({
+    required String scheduleId,
+    required String nominalKey,
+    required String ownerId,
+    required int version,
+    required String kind,
+    this.replacementDate = const Value.absent(),
+    this.replacementCalendar = const Value.absent(),
+    this.minuteOfDay = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.endDayOffset = const Value.absent(),
+    this.timezoneMode = const Value.absent(),
+    this.timezoneId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : scheduleId = Value(scheduleId),
+       nominalKey = Value(nominalKey),
+       ownerId = Value(ownerId),
+       version = Value(version),
+       kind = Value(kind);
+  static Insertable<ScheduleException> custom({
+    Expression<String>? scheduleId,
+    Expression<String>? nominalKey,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<String>? kind,
+    Expression<String>? replacementDate,
+    Expression<String>? replacementCalendar,
+    Expression<int>? minuteOfDay,
+    Expression<int>? endMinute,
+    Expression<int>? endDayOffset,
+    Expression<String>? timezoneMode,
+    Expression<String>? timezoneId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (nominalKey != null) 'nominal_key': nominalKey,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (kind != null) 'kind': kind,
+      if (replacementDate != null) 'replacement_date': replacementDate,
+      if (replacementCalendar != null)
+        'replacement_calendar': replacementCalendar,
+      if (minuteOfDay != null) 'minute_of_day': minuteOfDay,
+      if (endMinute != null) 'end_minute': endMinute,
+      if (endDayOffset != null) 'end_day_offset': endDayOffset,
+      if (timezoneMode != null) 'timezone_mode': timezoneMode,
+      if (timezoneId != null) 'timezone_id': timezoneId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduleExceptionsCompanion copyWith({
+    Value<String>? scheduleId,
+    Value<String>? nominalKey,
+    Value<String>? ownerId,
+    Value<int>? version,
+    Value<String>? kind,
+    Value<String?>? replacementDate,
+    Value<String?>? replacementCalendar,
+    Value<int?>? minuteOfDay,
+    Value<int?>? endMinute,
+    Value<int?>? endDayOffset,
+    Value<String?>? timezoneMode,
+    Value<String?>? timezoneId,
+    Value<int>? rowid,
+  }) {
+    return ScheduleExceptionsCompanion(
+      scheduleId: scheduleId ?? this.scheduleId,
+      nominalKey: nominalKey ?? this.nominalKey,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      kind: kind ?? this.kind,
+      replacementDate: replacementDate ?? this.replacementDate,
+      replacementCalendar: replacementCalendar ?? this.replacementCalendar,
+      minuteOfDay: minuteOfDay ?? this.minuteOfDay,
+      endMinute: endMinute ?? this.endMinute,
+      endDayOffset: endDayOffset ?? this.endDayOffset,
+      timezoneMode: timezoneMode ?? this.timezoneMode,
+      timezoneId: timezoneId ?? this.timezoneId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<String>(scheduleId.value);
+    }
+    if (nominalKey.present) {
+      map['nominal_key'] = Variable<String>(nominalKey.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (replacementDate.present) {
+      map['replacement_date'] = Variable<String>(replacementDate.value);
+    }
+    if (replacementCalendar.present) {
+      map['replacement_calendar'] = Variable<String>(replacementCalendar.value);
+    }
+    if (minuteOfDay.present) {
+      map['minute_of_day'] = Variable<int>(minuteOfDay.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    if (endDayOffset.present) {
+      map['end_day_offset'] = Variable<int>(endDayOffset.value);
+    }
+    if (timezoneMode.present) {
+      map['timezone_mode'] = Variable<String>(timezoneMode.value);
+    }
+    if (timezoneId.present) {
+      map['timezone_id'] = Variable<String>(timezoneId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleExceptionsCompanion(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('nominalKey: $nominalKey, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('kind: $kind, ')
+          ..write('replacementDate: $replacementDate, ')
+          ..write('replacementCalendar: $replacementCalendar, ')
+          ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('endDayOffset: $endDayOffset, ')
+          ..write('timezoneMode: $timezoneMode, ')
+          ..write('timezoneId: $timezoneId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8856,8 +10699,8 @@ class EffectiveTimeSegments
     'tasks',
     'subtasks',
     'scheduled_occurrences',
-    'schedules',
     'schedule_revisions',
+    'schedules',
     'projects',
     'categories',
   };
@@ -9452,6 +11295,7 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
   late final GoalRevisions goalRevisions = GoalRevisions(this);
   late final Schedules schedules = Schedules(this);
   late final ScheduleRevisions scheduleRevisions = ScheduleRevisions(this);
+  late final ScheduleSegments scheduleSegments = ScheduleSegments(this);
   late final ScheduledOccurrences scheduledOccurrences = ScheduledOccurrences(
     this,
   );
@@ -9459,6 +11303,11 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     'occurrences_owner_window',
     'CREATE INDEX occurrences_owner_window ON scheduled_occurrences (owner_id, start_ms)',
   );
+  late final Index occurrencesOwnerCivil = Index(
+    'occurrences_owner_civil',
+    'CREATE INDEX occurrences_owner_civil ON scheduled_occurrences (owner_id, civil_day) WHERE shape = \'date\'',
+  );
+  late final ScheduleExceptions scheduleExceptions = ScheduleExceptions(this);
   late final TimeSessions timeSessions = TimeSessions(this);
   late final Index oneActiveTimer = Index(
     'one_active_timer',
@@ -9480,6 +11329,14 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
   late final Index progressOwnerScope = Index(
     'progress_owner_scope',
     'CREATE INDEX progress_owner_scope ON goal_progress (owner_id, goal_id, occurrence_id)',
+  );
+  late final Index progressOccurrenceHistory = Index(
+    'progress_occurrence_history',
+    'CREATE INDEX progress_occurrence_history ON goal_progress (owner_id, occurrence_id) WHERE occurrence_id IS NOT NULL',
+  );
+  late final Index sessionsOccurrenceHistory = Index(
+    'sessions_occurrence_history',
+    'CREATE INDEX sessions_occurrence_history ON time_sessions (owner_id, occurrence_id) WHERE occurrence_id IS NOT NULL',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -9506,8 +11363,11 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     goalRevisions,
     schedules,
     scheduleRevisions,
+    scheduleSegments,
     scheduledOccurrences,
     occurrencesOwnerWindow,
+    occurrencesOwnerCivil,
+    scheduleExceptions,
     timeSessions,
     oneActiveTimer,
     timeSegments,
@@ -9517,6 +11377,8 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     effectiveTimeSegments,
     goalProgress,
     progressOwnerScope,
+    progressOccurrenceHistory,
+    sessionsOccurrenceHistory,
   ];
 }
 
@@ -14409,16 +16271,20 @@ typedef $ScheduleRevisionsCreateCompanionBuilder =
       required String ownerId,
       required int revision,
       required String calendarCode,
-      required String frequencyCode,
-      required int intervalCount,
+      Value<String?> frequencyCode,
+      Value<int?> intervalCount,
       Value<String?> intervalUnit,
       required String anchorDate,
-      required int minuteOfDay,
+      Value<String> shape,
+      Value<int?> minuteOfDay,
+      Value<int?> endMinute,
+      Value<int?> endDayOffset,
       required int weekdaysMask,
-      required String timezoneMode,
+      Value<String?> timezoneMode,
       Value<String?> timezoneId,
-      required String invalidDatePolicy,
+      Value<String?> invalidDatePolicy,
       Value<int?> occurrenceLimit,
+      Value<String?> inclusiveEndDate,
       required int createdAtMs,
       Value<int> rowid,
     });
@@ -14428,16 +16294,20 @@ typedef $ScheduleRevisionsUpdateCompanionBuilder =
       Value<String> ownerId,
       Value<int> revision,
       Value<String> calendarCode,
-      Value<String> frequencyCode,
-      Value<int> intervalCount,
+      Value<String?> frequencyCode,
+      Value<int?> intervalCount,
       Value<String?> intervalUnit,
       Value<String> anchorDate,
-      Value<int> minuteOfDay,
+      Value<String> shape,
+      Value<int?> minuteOfDay,
+      Value<int?> endMinute,
+      Value<int?> endDayOffset,
       Value<int> weekdaysMask,
-      Value<String> timezoneMode,
+      Value<String?> timezoneMode,
       Value<String?> timezoneId,
-      Value<String> invalidDatePolicy,
+      Value<String?> invalidDatePolicy,
       Value<int?> occurrenceLimit,
+      Value<String?> inclusiveEndDate,
       Value<int> createdAtMs,
       Value<int> rowid,
     });
@@ -14491,8 +16361,23 @@ class $ScheduleRevisionsFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get shape => $composableBuilder(
+    column: $table.shape,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get minuteOfDay => $composableBuilder(
     column: $table.minuteOfDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endDayOffset => $composableBuilder(
+    column: $table.endDayOffset,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14518,6 +16403,11 @@ class $ScheduleRevisionsFilterComposer
 
   ColumnFilters<int> get occurrenceLimit => $composableBuilder(
     column: $table.occurrenceLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inclusiveEndDate => $composableBuilder(
+    column: $table.inclusiveEndDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14576,8 +16466,23 @@ class $ScheduleRevisionsOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get shape => $composableBuilder(
+    column: $table.shape,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get minuteOfDay => $composableBuilder(
     column: $table.minuteOfDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endDayOffset => $composableBuilder(
+    column: $table.endDayOffset,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14603,6 +16508,11 @@ class $ScheduleRevisionsOrderingComposer
 
   ColumnOrderings<int> get occurrenceLimit => $composableBuilder(
     column: $table.occurrenceLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inclusiveEndDate => $composableBuilder(
+    column: $table.inclusiveEndDate,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14657,8 +16567,19 @@ class $ScheduleRevisionsAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get shape =>
+      $composableBuilder(column: $table.shape, builder: (column) => column);
+
   GeneratedColumn<int> get minuteOfDay => $composableBuilder(
     column: $table.minuteOfDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  GeneratedColumn<int> get endDayOffset => $composableBuilder(
+    column: $table.endDayOffset,
     builder: (column) => column,
   );
 
@@ -14684,6 +16605,11 @@ class $ScheduleRevisionsAnnotationComposer
 
   GeneratedColumn<int> get occurrenceLimit => $composableBuilder(
     column: $table.occurrenceLimit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get inclusiveEndDate => $composableBuilder(
+    column: $table.inclusiveEndDate,
     builder: (column) => column,
   );
 
@@ -14732,16 +16658,20 @@ class $ScheduleRevisionsTableManager
                 Value<String> ownerId = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<String> calendarCode = const Value.absent(),
-                Value<String> frequencyCode = const Value.absent(),
-                Value<int> intervalCount = const Value.absent(),
+                Value<String?> frequencyCode = const Value.absent(),
+                Value<int?> intervalCount = const Value.absent(),
                 Value<String?> intervalUnit = const Value.absent(),
                 Value<String> anchorDate = const Value.absent(),
-                Value<int> minuteOfDay = const Value.absent(),
+                Value<String> shape = const Value.absent(),
+                Value<int?> minuteOfDay = const Value.absent(),
+                Value<int?> endMinute = const Value.absent(),
+                Value<int?> endDayOffset = const Value.absent(),
                 Value<int> weekdaysMask = const Value.absent(),
-                Value<String> timezoneMode = const Value.absent(),
+                Value<String?> timezoneMode = const Value.absent(),
                 Value<String?> timezoneId = const Value.absent(),
-                Value<String> invalidDatePolicy = const Value.absent(),
+                Value<String?> invalidDatePolicy = const Value.absent(),
                 Value<int?> occurrenceLimit = const Value.absent(),
+                Value<String?> inclusiveEndDate = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduleRevisionsCompanion(
@@ -14753,12 +16683,16 @@ class $ScheduleRevisionsTableManager
                 intervalCount: intervalCount,
                 intervalUnit: intervalUnit,
                 anchorDate: anchorDate,
+                shape: shape,
                 minuteOfDay: minuteOfDay,
+                endMinute: endMinute,
+                endDayOffset: endDayOffset,
                 weekdaysMask: weekdaysMask,
                 timezoneMode: timezoneMode,
                 timezoneId: timezoneId,
                 invalidDatePolicy: invalidDatePolicy,
                 occurrenceLimit: occurrenceLimit,
+                inclusiveEndDate: inclusiveEndDate,
                 createdAtMs: createdAtMs,
                 rowid: rowid,
               ),
@@ -14768,16 +16702,20 @@ class $ScheduleRevisionsTableManager
                 required String ownerId,
                 required int revision,
                 required String calendarCode,
-                required String frequencyCode,
-                required int intervalCount,
+                Value<String?> frequencyCode = const Value.absent(),
+                Value<int?> intervalCount = const Value.absent(),
                 Value<String?> intervalUnit = const Value.absent(),
                 required String anchorDate,
-                required int minuteOfDay,
+                Value<String> shape = const Value.absent(),
+                Value<int?> minuteOfDay = const Value.absent(),
+                Value<int?> endMinute = const Value.absent(),
+                Value<int?> endDayOffset = const Value.absent(),
                 required int weekdaysMask,
-                required String timezoneMode,
+                Value<String?> timezoneMode = const Value.absent(),
                 Value<String?> timezoneId = const Value.absent(),
-                required String invalidDatePolicy,
+                Value<String?> invalidDatePolicy = const Value.absent(),
                 Value<int?> occurrenceLimit = const Value.absent(),
+                Value<String?> inclusiveEndDate = const Value.absent(),
                 required int createdAtMs,
                 Value<int> rowid = const Value.absent(),
               }) => ScheduleRevisionsCompanion.insert(
@@ -14789,12 +16727,16 @@ class $ScheduleRevisionsTableManager
                 intervalCount: intervalCount,
                 intervalUnit: intervalUnit,
                 anchorDate: anchorDate,
+                shape: shape,
                 minuteOfDay: minuteOfDay,
+                endMinute: endMinute,
+                endDayOffset: endDayOffset,
                 weekdaysMask: weekdaysMask,
                 timezoneMode: timezoneMode,
                 timezoneId: timezoneId,
                 invalidDatePolicy: invalidDatePolicy,
                 occurrenceLimit: occurrenceLimit,
+                inclusiveEndDate: inclusiveEndDate,
                 createdAtMs: createdAtMs,
                 rowid: rowid,
               ),
@@ -14832,6 +16774,278 @@ typedef $ScheduleRevisionsProcessedTableManager =
       ScheduleRevision,
       PrefetchHooks Function()
     >;
+typedef $ScheduleSegmentsCreateCompanionBuilder =
+    ScheduleSegmentsCompanion Function({
+      required String scheduleId,
+      required int revision,
+      required String ownerId,
+      required int originRevision,
+      Value<int?> replacesRevision,
+      Value<String?> lowerSlot,
+      Value<String?> upperSlot,
+      required int active,
+      Value<int> rowid,
+    });
+typedef $ScheduleSegmentsUpdateCompanionBuilder =
+    ScheduleSegmentsCompanion Function({
+      Value<String> scheduleId,
+      Value<int> revision,
+      Value<String> ownerId,
+      Value<int> originRevision,
+      Value<int?> replacesRevision,
+      Value<String?> lowerSlot,
+      Value<String?> upperSlot,
+      Value<int> active,
+      Value<int> rowid,
+    });
+
+class $ScheduleSegmentsFilterComposer
+    extends Composer<_$ZamaanDatabase, ScheduleSegments> {
+  $ScheduleSegmentsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originRevision => $composableBuilder(
+    column: $table.originRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get replacesRevision => $composableBuilder(
+    column: $table.replacesRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lowerSlot => $composableBuilder(
+    column: $table.lowerSlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get upperSlot => $composableBuilder(
+    column: $table.upperSlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ScheduleSegmentsOrderingComposer
+    extends Composer<_$ZamaanDatabase, ScheduleSegments> {
+  $ScheduleSegmentsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originRevision => $composableBuilder(
+    column: $table.originRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get replacesRevision => $composableBuilder(
+    column: $table.replacesRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lowerSlot => $composableBuilder(
+    column: $table.lowerSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get upperSlot => $composableBuilder(
+    column: $table.upperSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ScheduleSegmentsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ScheduleSegments> {
+  $ScheduleSegmentsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get originRevision => $composableBuilder(
+    column: $table.originRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get replacesRevision => $composableBuilder(
+    column: $table.replacesRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lowerSlot =>
+      $composableBuilder(column: $table.lowerSlot, builder: (column) => column);
+
+  GeneratedColumn<String> get upperSlot =>
+      $composableBuilder(column: $table.upperSlot, builder: (column) => column);
+
+  GeneratedColumn<int> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+}
+
+class $ScheduleSegmentsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ScheduleSegments,
+          ScheduleSegment,
+          $ScheduleSegmentsFilterComposer,
+          $ScheduleSegmentsOrderingComposer,
+          $ScheduleSegmentsAnnotationComposer,
+          $ScheduleSegmentsCreateCompanionBuilder,
+          $ScheduleSegmentsUpdateCompanionBuilder,
+          (
+            ScheduleSegment,
+            BaseReferences<_$ZamaanDatabase, ScheduleSegments, ScheduleSegment>,
+          ),
+          ScheduleSegment,
+          PrefetchHooks Function()
+        > {
+  $ScheduleSegmentsTableManager(_$ZamaanDatabase db, ScheduleSegments table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ScheduleSegmentsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ScheduleSegmentsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ScheduleSegmentsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> scheduleId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> originRevision = const Value.absent(),
+                Value<int?> replacesRevision = const Value.absent(),
+                Value<String?> lowerSlot = const Value.absent(),
+                Value<String?> upperSlot = const Value.absent(),
+                Value<int> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleSegmentsCompanion(
+                scheduleId: scheduleId,
+                revision: revision,
+                ownerId: ownerId,
+                originRevision: originRevision,
+                replacesRevision: replacesRevision,
+                lowerSlot: lowerSlot,
+                upperSlot: upperSlot,
+                active: active,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scheduleId,
+                required int revision,
+                required String ownerId,
+                required int originRevision,
+                Value<int?> replacesRevision = const Value.absent(),
+                Value<String?> lowerSlot = const Value.absent(),
+                Value<String?> upperSlot = const Value.absent(),
+                required int active,
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleSegmentsCompanion.insert(
+                scheduleId: scheduleId,
+                revision: revision,
+                ownerId: ownerId,
+                originRevision: originRevision,
+                replacesRevision: replacesRevision,
+                lowerSlot: lowerSlot,
+                upperSlot: upperSlot,
+                active: active,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ScheduleSegments, ScheduleSegment>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ScheduleSegments,
+                    ScheduleSegment
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ScheduleSegmentsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ScheduleSegments,
+      ScheduleSegment,
+      $ScheduleSegmentsFilterComposer,
+      $ScheduleSegmentsOrderingComposer,
+      $ScheduleSegmentsAnnotationComposer,
+      $ScheduleSegmentsCreateCompanionBuilder,
+      $ScheduleSegmentsUpdateCompanionBuilder,
+      (
+        ScheduleSegment,
+        BaseReferences<_$ZamaanDatabase, ScheduleSegments, ScheduleSegment>,
+      ),
+      ScheduleSegment,
+      PrefetchHooks Function()
+    >;
 typedef $ScheduledOccurrencesCreateCompanionBuilder =
     ScheduledOccurrencesCompanion Function({
       required String id,
@@ -14839,10 +17053,16 @@ typedef $ScheduledOccurrencesCreateCompanionBuilder =
       required String scheduleId,
       required int scheduleRevision,
       required String nominalKey,
-      required int startMs,
+      Value<int?> originRevision,
+      Value<String?> originalSlot,
+      Value<String> shape,
+      Value<int?> civilDay,
+      Value<int?> startMs,
       Value<int?> endMs,
-      required String resolvedTimezone,
+      Value<String?> resolvedTimezone,
       required String status,
+      Value<int> retired,
+      Value<int> retained,
       Value<int> rowid,
     });
 typedef $ScheduledOccurrencesUpdateCompanionBuilder =
@@ -14852,10 +17072,16 @@ typedef $ScheduledOccurrencesUpdateCompanionBuilder =
       Value<String> scheduleId,
       Value<int> scheduleRevision,
       Value<String> nominalKey,
-      Value<int> startMs,
+      Value<int?> originRevision,
+      Value<String?> originalSlot,
+      Value<String> shape,
+      Value<int?> civilDay,
+      Value<int?> startMs,
       Value<int?> endMs,
-      Value<String> resolvedTimezone,
+      Value<String?> resolvedTimezone,
       Value<String> status,
+      Value<int> retired,
+      Value<int> retained,
       Value<int> rowid,
     });
 
@@ -14893,6 +17119,26 @@ class $ScheduledOccurrencesFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get originRevision => $composableBuilder(
+    column: $table.originRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalSlot => $composableBuilder(
+    column: $table.originalSlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shape => $composableBuilder(
+    column: $table.shape,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get civilDay => $composableBuilder(
+    column: $table.civilDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get startMs => $composableBuilder(
     column: $table.startMs,
     builder: (column) => ColumnFilters(column),
@@ -14910,6 +17156,16 @@ class $ScheduledOccurrencesFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get retained => $composableBuilder(
+    column: $table.retained,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -14948,6 +17204,26 @@ class $ScheduledOccurrencesOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get originRevision => $composableBuilder(
+    column: $table.originRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalSlot => $composableBuilder(
+    column: $table.originalSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shape => $composableBuilder(
+    column: $table.shape,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get civilDay => $composableBuilder(
+    column: $table.civilDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get startMs => $composableBuilder(
     column: $table.startMs,
     builder: (column) => ColumnOrderings(column),
@@ -14965,6 +17241,16 @@ class $ScheduledOccurrencesOrderingComposer
 
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get retained => $composableBuilder(
+    column: $table.retained,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -14999,6 +17285,22 @@ class $ScheduledOccurrencesAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get originRevision => $composableBuilder(
+    column: $table.originRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get originalSlot => $composableBuilder(
+    column: $table.originalSlot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get shape =>
+      $composableBuilder(column: $table.shape, builder: (column) => column);
+
+  GeneratedColumn<int> get civilDay =>
+      $composableBuilder(column: $table.civilDay, builder: (column) => column);
+
   GeneratedColumn<int> get startMs =>
       $composableBuilder(column: $table.startMs, builder: (column) => column);
 
@@ -15012,6 +17314,12 @@ class $ScheduledOccurrencesAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<int> get retained =>
+      $composableBuilder(column: $table.retained, builder: (column) => column);
 }
 
 class $ScheduledOccurrencesTableManager
@@ -15056,10 +17364,16 @@ class $ScheduledOccurrencesTableManager
                 Value<String> scheduleId = const Value.absent(),
                 Value<int> scheduleRevision = const Value.absent(),
                 Value<String> nominalKey = const Value.absent(),
-                Value<int> startMs = const Value.absent(),
+                Value<int?> originRevision = const Value.absent(),
+                Value<String?> originalSlot = const Value.absent(),
+                Value<String> shape = const Value.absent(),
+                Value<int?> civilDay = const Value.absent(),
+                Value<int?> startMs = const Value.absent(),
                 Value<int?> endMs = const Value.absent(),
-                Value<String> resolvedTimezone = const Value.absent(),
+                Value<String?> resolvedTimezone = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<int> retired = const Value.absent(),
+                Value<int> retained = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduledOccurrencesCompanion(
                 id: id,
@@ -15067,10 +17381,16 @@ class $ScheduledOccurrencesTableManager
                 scheduleId: scheduleId,
                 scheduleRevision: scheduleRevision,
                 nominalKey: nominalKey,
+                originRevision: originRevision,
+                originalSlot: originalSlot,
+                shape: shape,
+                civilDay: civilDay,
                 startMs: startMs,
                 endMs: endMs,
                 resolvedTimezone: resolvedTimezone,
                 status: status,
+                retired: retired,
+                retained: retained,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15080,10 +17400,16 @@ class $ScheduledOccurrencesTableManager
                 required String scheduleId,
                 required int scheduleRevision,
                 required String nominalKey,
-                required int startMs,
+                Value<int?> originRevision = const Value.absent(),
+                Value<String?> originalSlot = const Value.absent(),
+                Value<String> shape = const Value.absent(),
+                Value<int?> civilDay = const Value.absent(),
+                Value<int?> startMs = const Value.absent(),
                 Value<int?> endMs = const Value.absent(),
-                required String resolvedTimezone,
+                Value<String?> resolvedTimezone = const Value.absent(),
                 required String status,
+                Value<int> retired = const Value.absent(),
+                Value<int> retained = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduledOccurrencesCompanion.insert(
                 id: id,
@@ -15091,10 +17417,16 @@ class $ScheduledOccurrencesTableManager
                 scheduleId: scheduleId,
                 scheduleRevision: scheduleRevision,
                 nominalKey: nominalKey,
+                originRevision: originRevision,
+                originalSlot: originalSlot,
+                shape: shape,
+                civilDay: civilDay,
                 startMs: startMs,
                 endMs: endMs,
                 resolvedTimezone: resolvedTimezone,
                 status: status,
+                retired: retired,
+                retained: retained,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -15133,6 +17465,368 @@ typedef $ScheduledOccurrencesProcessedTableManager =
         >,
       ),
       ScheduledOccurrence,
+      PrefetchHooks Function()
+    >;
+typedef $ScheduleExceptionsCreateCompanionBuilder =
+    ScheduleExceptionsCompanion Function({
+      required String scheduleId,
+      required String nominalKey,
+      required String ownerId,
+      required int version,
+      required String kind,
+      Value<String?> replacementDate,
+      Value<String?> replacementCalendar,
+      Value<int?> minuteOfDay,
+      Value<int?> endMinute,
+      Value<int?> endDayOffset,
+      Value<String?> timezoneMode,
+      Value<String?> timezoneId,
+      Value<int> rowid,
+    });
+typedef $ScheduleExceptionsUpdateCompanionBuilder =
+    ScheduleExceptionsCompanion Function({
+      Value<String> scheduleId,
+      Value<String> nominalKey,
+      Value<String> ownerId,
+      Value<int> version,
+      Value<String> kind,
+      Value<String?> replacementDate,
+      Value<String?> replacementCalendar,
+      Value<int?> minuteOfDay,
+      Value<int?> endMinute,
+      Value<int?> endDayOffset,
+      Value<String?> timezoneMode,
+      Value<String?> timezoneId,
+      Value<int> rowid,
+    });
+
+class $ScheduleExceptionsFilterComposer
+    extends Composer<_$ZamaanDatabase, ScheduleExceptions> {
+  $ScheduleExceptionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nominalKey => $composableBuilder(
+    column: $table.nominalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get replacementDate => $composableBuilder(
+    column: $table.replacementDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get replacementCalendar => $composableBuilder(
+    column: $table.replacementCalendar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endDayOffset => $composableBuilder(
+    column: $table.endDayOffset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneMode => $composableBuilder(
+    column: $table.timezoneMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ScheduleExceptionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, ScheduleExceptions> {
+  $ScheduleExceptionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nominalKey => $composableBuilder(
+    column: $table.nominalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get replacementDate => $composableBuilder(
+    column: $table.replacementDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get replacementCalendar => $composableBuilder(
+    column: $table.replacementCalendar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endDayOffset => $composableBuilder(
+    column: $table.endDayOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneMode => $composableBuilder(
+    column: $table.timezoneMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ScheduleExceptionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ScheduleExceptions> {
+  $ScheduleExceptionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nominalKey => $composableBuilder(
+    column: $table.nominalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get replacementDate => $composableBuilder(
+    column: $table.replacementDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get replacementCalendar => $composableBuilder(
+    column: $table.replacementCalendar,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  GeneratedColumn<int> get endDayOffset => $composableBuilder(
+    column: $table.endDayOffset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezoneMode => $composableBuilder(
+    column: $table.timezoneMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => column,
+  );
+}
+
+class $ScheduleExceptionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ScheduleExceptions,
+          ScheduleException,
+          $ScheduleExceptionsFilterComposer,
+          $ScheduleExceptionsOrderingComposer,
+          $ScheduleExceptionsAnnotationComposer,
+          $ScheduleExceptionsCreateCompanionBuilder,
+          $ScheduleExceptionsUpdateCompanionBuilder,
+          (
+            ScheduleException,
+            BaseReferences<
+              _$ZamaanDatabase,
+              ScheduleExceptions,
+              ScheduleException
+            >,
+          ),
+          ScheduleException,
+          PrefetchHooks Function()
+        > {
+  $ScheduleExceptionsTableManager(_$ZamaanDatabase db, ScheduleExceptions table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ScheduleExceptionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ScheduleExceptionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ScheduleExceptionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> scheduleId = const Value.absent(),
+                Value<String> nominalKey = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> replacementDate = const Value.absent(),
+                Value<String?> replacementCalendar = const Value.absent(),
+                Value<int?> minuteOfDay = const Value.absent(),
+                Value<int?> endMinute = const Value.absent(),
+                Value<int?> endDayOffset = const Value.absent(),
+                Value<String?> timezoneMode = const Value.absent(),
+                Value<String?> timezoneId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleExceptionsCompanion(
+                scheduleId: scheduleId,
+                nominalKey: nominalKey,
+                ownerId: ownerId,
+                version: version,
+                kind: kind,
+                replacementDate: replacementDate,
+                replacementCalendar: replacementCalendar,
+                minuteOfDay: minuteOfDay,
+                endMinute: endMinute,
+                endDayOffset: endDayOffset,
+                timezoneMode: timezoneMode,
+                timezoneId: timezoneId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scheduleId,
+                required String nominalKey,
+                required String ownerId,
+                required int version,
+                required String kind,
+                Value<String?> replacementDate = const Value.absent(),
+                Value<String?> replacementCalendar = const Value.absent(),
+                Value<int?> minuteOfDay = const Value.absent(),
+                Value<int?> endMinute = const Value.absent(),
+                Value<int?> endDayOffset = const Value.absent(),
+                Value<String?> timezoneMode = const Value.absent(),
+                Value<String?> timezoneId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleExceptionsCompanion.insert(
+                scheduleId: scheduleId,
+                nominalKey: nominalKey,
+                ownerId: ownerId,
+                version: version,
+                kind: kind,
+                replacementDate: replacementDate,
+                replacementCalendar: replacementCalendar,
+                minuteOfDay: minuteOfDay,
+                endMinute: endMinute,
+                endDayOffset: endDayOffset,
+                timezoneMode: timezoneMode,
+                timezoneId: timezoneId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ScheduleExceptions, ScheduleException>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ScheduleExceptions,
+                    ScheduleException
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ScheduleExceptionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ScheduleExceptions,
+      ScheduleException,
+      $ScheduleExceptionsFilterComposer,
+      $ScheduleExceptionsOrderingComposer,
+      $ScheduleExceptionsAnnotationComposer,
+      $ScheduleExceptionsCreateCompanionBuilder,
+      $ScheduleExceptionsUpdateCompanionBuilder,
+      (
+        ScheduleException,
+        BaseReferences<_$ZamaanDatabase, ScheduleExceptions, ScheduleException>,
+      ),
+      ScheduleException,
       PrefetchHooks Function()
     >;
 typedef $TimeSessionsCreateCompanionBuilder = TimeSessionsCompanion Function({
@@ -16560,8 +19254,12 @@ class $ZamaanDatabaseManager {
       $SchedulesTableManager(_db, _db.schedules);
   $ScheduleRevisionsTableManager get scheduleRevisions =>
       $ScheduleRevisionsTableManager(_db, _db.scheduleRevisions);
+  $ScheduleSegmentsTableManager get scheduleSegments =>
+      $ScheduleSegmentsTableManager(_db, _db.scheduleSegments);
   $ScheduledOccurrencesTableManager get scheduledOccurrences =>
       $ScheduledOccurrencesTableManager(_db, _db.scheduledOccurrences);
+  $ScheduleExceptionsTableManager get scheduleExceptions =>
+      $ScheduleExceptionsTableManager(_db, _db.scheduleExceptions);
   $TimeSessionsTableManager get timeSessions =>
       $TimeSessionsTableManager(_db, _db.timeSessions);
   $TimeSegmentsTableManager get timeSegments =>

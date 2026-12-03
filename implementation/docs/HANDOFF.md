@@ -3,9 +3,9 @@
 Updated: 2026-12-03. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md).
-Phase 7.3 (timer workflow completion) is implemented and validated. No scheduling
-or recurrence implementation was started. The user approved staging, committing
-and pushing this validated milestone to `origin/feature/presentation-layer`.
+Phase 7.3 was accepted and published at `b50bd05` on
+`feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
+implements approved S1–S3 and S6.
 
 ## Completed work and publication
 - Phases 6-7.2 remain intact: Drift schema v3, local identity/startup/DI,
@@ -77,10 +77,37 @@ Deferred findings from Phase 7.2-D, outside the timer workflow scope:
 - Legacy task attention includes exactly high priority, not critical; confirm the
   intended behavior in a later task. International name checks remain heuristics.
 
+## Phase 7.4-B scheduling foundation
+
+- Typed floating dates, wall-clock points and explicit same-/next-day ranges.
+  Once, unlimited recurrence, valid-slot counts and inclusive civil end dates
+  retain the original Gregorian/Jalali anchor. Suppression preserves valid slot
+  identity; invalid dates are not treated as manually skipped slots.
+- Effective segments, immutable rule snapshots and versioned skip/move overrides
+  use original coordinates. Owner-scoped commands and reactive queries share the
+  existing composition wiring. Protected and elapsed matches keep their source
+  revision, placement and associations. Unprovable remapping fails atomically.
+- Drift schema v4 copies v2/v3 occurrence keys, placements, state and links as
+  stored. The [frozen v3 fixture](../test/fixtures/schema_v3.sql) records the
+  exact pre-upgrade schema. Legacy series without reliable original coordinates
+  remain readable, but edits/expansion require separate reconciliation.
+- Verified: formatting on all nine changed handwritten Dart files, static
+  analysis, **83 unit/widget tests** and **three Windows integration scenarios**.
+  Migration tests exercised v1/v2/v3 to v4, a populated opaque-key upgrade,
+  foreign keys, rollback and reopening. The Windows debug runner reopened a
+  temporary database through production DI and recovered a moved slot, a skip
+  and their rule revision. Android/web durability was not tested.
+- Approved checkpoint: `feat(scheduling): add revisioned schedule persistence`
+  on `origin/feature/presentation-layer`. Scope includes the generated Drift
+  source and frozen fixture and excludes pre-existing unrelated changes.
+
 ## Remaining work / next step
-Recommended next milestone: schedule/occurrence workflow preparation, resolving the
-specific outstanding recurrence/temporal policies before implementation. Stop
-here until instructed; Phase 7.3 was assigned to timers, not scheduling.
+
+Follow the [phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
+7.4-C is not started. The recurrence/zone engine is deferred to 7.5; slot
+enumeration, remaining-count previews and DST resolution are not performed by
+the repository. The per-occurrence goal query can compute a bucket but does not
+choose the historical target revision for the caller (S8).
 
 Advanced clock recovery remains open: no automatic historical repair is chosen,
 and changes to the device clock while the process was stopped cannot be separated

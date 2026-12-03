@@ -1,6 +1,6 @@
 # Approved requirements
 
-Authority: user approvals through Phase 6. Product approval does not prescribe a
+Authority: user approvals through Phase 7.4-B (S1–S3 and S6). Product approval does not prescribe a
 particular class/table layout. Historical material is retained in
 [Documentation](../../Documentation).
 
@@ -30,15 +30,31 @@ particular class/table layout. Historical material is retained in
 | NFR-SEC-01 | Threat model and recovery requirements precede encryption selection. Never activate unsafe legacy key rotation. | PD-20 |
 | NFR-QUAL-01 | Meaningful automated tests for integrity, repositories, reactive updates, timers, goals and migrations; separately validate platform runtimes. | Phase 6 |
 
-## Unresolved policies
-- Missed-occurrence behavior and reminder catch-up.
+## Scheduling decision register
+
+The FR rows above remain authoritative. **S1, S2, S3 and S6 were approved for
+Phase 7.4-B.** S4, S5, S7 and S8 remain proposed except where their entries
+restate existing approvals. B/C/5/6 denote phases 7.4-B, 7.4-C, 7.5 and 7.6.
+Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-temporal-model.md).
+
+| ID / first dependent work | Approved policy or proposed default | Alternative and consequence |
+|---|---|---|
+| S1 Shape / B | Once or repeating; date-only is a floating civil day, point is a local minute, range has explicit local end on same or following day, strictly positive after resolution. Disallow sub-day steps for date-only. Show a projection error if a DST adjustment collapses/reverses a range. | Elapsed-duration ranges preserve minutes across DST but move the displayed end; arbitrary multi-day ranges need a wider editing/query contract. |
+| S2 Grammar / B | Every N days/weeks/months/years from anchor. Weekly uses ISO Monday-based weeks and nonempty weekday set (editor initializes anchor weekday); no dates before anchor. Monthly/yearly use original anchor components, no nth-weekday selectors. Interval = positive N plus one unit; minutes/hours advance nominal wall minutes, larger units use calendar steps (weeks on anchor weekday). No mixed units/selectors. | Elapsed sub-day steps keep exact spacing across DST/travel but not wall time; configurable week origin or compound rules change which slots exist. |
+| S3 Termination / B | Unbounded, positive count **or** inclusive last civil date in the rule calendar, never before anchor. Count valid nominal slots before manual skips/moves; invalid SKIP dates do not consume count. A valid anchor matching selectors counts. A split defaults to remaining count (prefix slots already consumed) or retains original end; show new limit before save. | Counting attempted or actually performed events changes end date after invalid days/skips; allowing both limits needs an earliest-limit rule. |
+| S4 Calendar/zone edges / C,5 | Offer SKIP initially, always persist the explicit per-rule choice; CLAMP means last valid day of that month. Shift by the actual gap length (02:30 → 03:30 for a one-hour gap), not a hard-coded hour. Distinct nominal slots that project together stay distinct; a fall overlap never creates an extra slot. | Default CLAMP yields a slot in short months; first-valid-minute gap handling bunches events at the transition. Earlier overlap instant and forward direction are already approved. |
+| S5 Lateness / C,5 | Derive missed for still-planned slots after point start, range end, or end of civil day in the effective zone for a date-only slot. Allow late completion or explicit skip. Never auto-complete, auto-skip or manufacture time. Freeze elapsed placements when reevaluating follow-device rules; only future unprotected placements move. | Persist automatic missed transitions or rebase past unattended slots: results depend on wake/travel history and require recovery rules. For reminders later, default no retroactive delivery; catch-up would need age/dedup limits. |
+| S6 Bulk edits / B,C | Keep completed/activity-linked slots and explicit exceptions. Match unchanged original slots only; when a change removes an overridden slot or correspondence with retained history is ambiguous, block the edit and identify conflicts; allow choosing a later split. No silent discard. For whole-series edits preserve elapsed slots, change current/future editable slots only. | Let users explicitly reconcile each conflict, or rewrite unattended past slots: more UI or a different historical agenda. |
+| S7 Subtasks / C | Allow a child its own full recurrence rule. No inheritance of parent rules, exceptions, completion or reminders; so a parent edit never reschedules its child. | Restrict children to once-only, or introduce explicit inherited defaults; these limit independent plans or require precedence rules. |
+| S8 Goal target attribution / 6 | Bind an occurrence-scoped goal revision on first associated activity for that goal/slot; until then show the current target as a preview. Persist the binding atomically with first quantity/time activity, not just at UI read. Retain the binding through corrections. For a goal added after activity, require explicit selection of historical target before reporting historical attainment. | Bind at occurrence creation (prefetch timing may affect targets) or by effective civil date (needs revision validity intervals). All options retain actual progress and never imply completion. |
+
+## Other unresolved policies
 - Reporting semantics for overlapping time.
 - Restore merge versus replacement, active-timer recovery, and encryption mechanisms.
 - Detailed goal revision/persistence mechanisms and behavior when units change.
-- Independent subtask recurrence, reminder inheritance, completion propagation,
-  archival/deletion consequences and historical attribution after moves.
-- Precise interval grammar, recurrence count/end semantics, default invalid-date
-  policy, and precise DST forward-shift behavior.
+- Archival/deletion consequences and historical attribution after target moves
+  remain deferred; no destructive cascade. Reminder-specific decisions need not
+  block schedule storage.
 
 These do not block unrelated foundation work. Implementations must not silently
 turn proposals into product requirements or perform destructive cascades.

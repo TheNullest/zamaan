@@ -1,21 +1,12 @@
-// Immutable schedule revisions and stable occurrence identities, distinct from projected
-// execution instants.
-//
 import 'package:equatable/equatable.dart';
 
 import '../work_target.dart';
 import 'recurrence_rule.dart';
 
-/// Current or retained schedule revision pairing owner/target with nominal recurrence intent.
+/// Immutable rule snapshot for one stable, owned work target.
 final class ScheduleDefinition extends Equatable {
-  /// Creates ScheduleDefinition from its explicit dependencies and values.
-  ///
-  /// [id]: Stable identity retained across edits and rehydration.
-  /// [ownerId]: Stable local-profile owner used by scoped relationships.
-  /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
-  /// record.
-  /// [rule]: Validated nominal recurrence intent; storage does not expand it.
-  /// [revision]: Persisted revision number used for history and stale-edit checks.
+  /// Pairs stable [id], [ownerId] and [target] with the numbered [revision]
+  /// and its [rule]. A revision token is not an effective timeline.
   const ScheduleDefinition({
     required this.id,
     required this.ownerId,
@@ -24,98 +15,297 @@ final class ScheduleDefinition extends Equatable {
     required this.revision,
   });
 
-  /// [id]: Stable identity retained across edits and rehydration.
-  /// [ownerId]: Stable local-profile owner used by scoped relationships.
-  final String id, ownerId;
+  /// Stable schedule identity.
+  final String id;
 
-  /// Associated task/subtask; where nullable, null denotes a standalone manual record.
+  /// Local profile owning the target and all schedule records.
+  final String ownerId;
+
+  /// Exactly one saved task or subtask.
   final WorkTarget target;
 
-  /// Validated nominal recurrence intent; storage does not expand it.
+  /// Immutable intent for this revision.
   final RecurrenceRule rule;
 
-  /// Persisted revision number used for history and stale-edit checks.
+  /// Revision token, beginning at one.
   final int revision;
 
-  /// Fields participating in value equality, exactly as listed below.
+  /// Snapshot identity and persisted intent.
   @override
   List<Object?> get props => [id, ownerId, target, rule, revision];
 }
 
-/// Immutable schedule revisions and stable occurrence identities, distinct from
-/// projected execution instants.
+/// Effective interval in an original slot sequence. A replacement can start a
+/// new origin without interpreting the previous sequence in its new calendar.
+final class ScheduleSegment {
+  /// Describes [definition] at [originRevision], with inclusive [lowerSlot]
+  /// and exclusive [upperSlot] coordinates. Null boundaries are unbounded.
+  /// [replacesRevision] records the previous effective segment at the cut.
+  const ScheduleSegment({
+    required this.definition,
+    required this.originRevision,
+    this.lowerSlot,
+    this.upperSlot,
+    this.replacesRevision,
+  });
+
+  /// Immutable rule and owner/target.
+  final ScheduleDefinition definition;
+
+  /// First revision that introduced this original sequence.
+  final int originRevision;
+
+  /// Inclusive lower coordinate within the original sequence.
+  final String? lowerSlot;
+
+  /// Exclusive upper coordinate within the original sequence.
+  final String? upperSlot;
+
+  /// Replaced segment at the cut, if any.
+  final int? replacesRevision;
+
+  /// Tests original-sequence membership, not effective placement.
+  bool contains(OriginalScheduleSlot slot) =>
+      slot.originRevision == originRevision &&
+      slot.calendar == definition.rule.calendar &&
+      (lowerSlot == null || slot.coordinate.compareTo(lowerSlot!) >= 0) &&
+      (upperSlot == null || slot.coordinate.compareTo(upperSlot!) < 0);
+}
+
+/// Original civil coordinates before clamping, zone resolution or a move.
+final class OriginalScheduleSlot extends Equatable {
+  /// Constructs a structured slot in the given [originRevision] and [calendar].
+  /// [date] may be an invalid month day eligible for clamping. [minuteOfDay]
+  /// is null for a floating date. Invalid origin or minute throws [ArgumentError].
+  OriginalScheduleSlot({
+    required this.originRevision,
+    required this.calendar,
+    required this.date,
+    this.minuteOfDay,
+  }) {
+    if (originRevision < 1 ||
+        (minuteOfDay != null && (minuteOfDay! < 0 || minuteOfDay! > 1439))) {
+      throw ArgumentError('Invalid original slot.');
+    }
+    date.dayNumber(calendar, clamp: true);
+  }
+
+  /// Stable origin, independent of later placement-only revisions.
+  final int originRevision;
+
+  /// Original calendar, not necessarily the display or replacement calendar.
+  final ScheduleCalendar calendar;
+
+  /// Original nominal date, which can retain an unclamped month day.
+  final CivilDate date;
+
+  /// Original wall minute; null for a floating day.
+  final int? minuteOfDay;
+
+  /// Sortable within one origin/calendar, including sub-day recurrence.
+  String get coordinate =>
+      '${date.coordinate}/${minuteOfDay?.toString().padLeft(4, '0') ?? 'date'}';
+
+  /// Versioned lookup identity. Never derived from the UTC or moved placement.
+  String get key => 'v1:$originRevision:${calendar.name}:$coordinate';
+
+  /// All coordinates used for stable slot identity.
+  @override
+  List<Object?> get props => [originRevision, calendar, date, minuteOfDay];
+}
+
+/// Persisted execution state. An override is not an execution transition.
 enum ScheduledOccurrenceState {
-  /// Planned variant of ScheduledOccurrenceState.
+  /// Eligible for explicit completion.
   planned,
 
-  /// Completed variant of ScheduledOccurrenceState.
+  /// Explicitly completed; its placement and revision remain historical.
   completed,
 
-  /// Cancelled variant of ScheduledOccurrenceState.
+  /// Preserved legacy cancellation, not a manual skip or a missed state.
   cancelled,
 }
 
-/// Stable occurrence identity, rule revision and projected start/zone. Completion history
-/// must not be rewritten by later series changes.
+/// Placement of an occurrence, separate from the rule and original identity.
+final class SchedulePlacement extends Equatable {
+  /// Stores a floating [civilDay] ordinal and no instant or resolved zone.
+  const SchedulePlacement.date(int this.civilDay)
+    : shape = ScheduleShape.date,
+      startsAt = null,
+      endsAt = null,
+      resolvedTimezone = null;
+
+  /// Stores a timed placement at [startsAt], optionally ending at [endsAt].
+  /// The [civilDay] still represents the effective civil date. A nonpositive
+  /// resolved range (including DST collapse) or invalid zone throws [ArgumentError].
+  SchedulePlacement.timed({
+    required int this.civilDay,
+    required DateTime startsAt,
+    required String this.resolvedTimezone,
+    DateTime? endsAt,
+  }) : startsAt = _utcMillis(startsAt),
+       endsAt = endsAt == null ? null : _utcMillis(endsAt),
+       shape = endsAt == null ? ScheduleShape.point : ScheduleShape.range {
+    if (!isNamedScheduleZone(resolvedTimezone) ||
+        (this.endsAt != null && !this.endsAt!.isAfter(this.startsAt!))) {
+      throw ArgumentError('Invalid resolved schedule placement.');
+    }
+  }
+
+  /// Reads historical UTC timing as stored, without inferring civil placement
+  /// or a range rule from a legacy projected end.
+  const SchedulePlacement.fromLegacy(
+    DateTime this.startsAt,
+    this.endsAt,
+    String this.resolvedTimezone,
+  ) : civilDay = null,
+      shape = ScheduleShape.legacy;
+
+  /// Canonicalizes a projection to SQLite's stored UTC millisecond precision
+  /// so an exact replay observes the same value it inserted.
+  static DateTime _utcMillis(DateTime instant) =>
+      DateTime.fromMillisecondsSinceEpoch(
+        instant.millisecondsSinceEpoch,
+        isUtc: true,
+      );
+
+  /// Temporal representation of the effective placement.
+  final ScheduleShape shape;
+
+  /// Effective day ordinal; absent only when historical coordinates are unknown.
+  final int? civilDay;
+
+  /// Resolved start for timed placements only.
+  final DateTime? startsAt;
+
+  /// Resolved end for ranges or legacy projections with a stored end.
+  final DateTime? endsAt;
+
+  /// Named zone snapshot, absent for date-only placements.
+  final String? resolvedTimezone;
+
+  /// Effective placement facts, independent of slot identity.
+  @override
+  List<Object?> get props => [
+    shape,
+    civilDay,
+    startsAt,
+    endsAt,
+    resolvedTimezone,
+  ];
+}
+
+/// An opaque persistent identity with original coordinates and projected placement.
 final class ScheduleOccurrence extends Equatable {
-  /// Constructs ScheduleOccurrence from supplied fields, rejecting the invariant
-  /// violations below with ArgumentError before the value is used.
-  ///
-  /// [id]: Stable identity retained across edits and rehydration.
-  /// [scheduleId]: Stable schedule identity owning the occurrence.
-  /// [scheduleRevision]: Rule revision used for the occurrence projection.
-  /// [nominalKey]: Stable nominal identity independent of occurrence projection.
-  /// [startsAt]: Start instant, distinct from a nominal calendar date.
-  /// [resolvedTimezone]: Zone label used for the stored occurrence projection.
-  /// [endsAt]: End instant; null on an open segment means no saved elapsed interval yet.
-  /// [state]: Current state/payload; reading it does not execute a transition.
+  /// Constructs a known slot with stable [id]. [scheduleRevision] identifies
+  /// the source rule snapshot, [original] the unchanged slot, and [placement]
+  /// the effective placement. [state] is execution state, not an exception.
   ScheduleOccurrence({
     required this.id,
     required this.scheduleId,
     required this.scheduleRevision,
-    required this.nominalKey,
-    required this.startsAt,
-    required this.resolvedTimezone,
-    this.endsAt,
+    required OriginalScheduleSlot this.original,
+    required this.placement,
     this.state = ScheduledOccurrenceState.planned,
-  }) {
+  }) : nominalKey = original.key {
     if (id.isEmpty ||
-        nominalKey.isEmpty ||
-        resolvedTimezone.isEmpty ||
+        scheduleId.isEmpty ||
         scheduleRevision < 1 ||
-        (endsAt != null && endsAt!.isBefore(startsAt))) {
-      throw ArgumentError('Invalid occurrence.');
+        placement.shape == ScheduleShape.legacy) {
+      throw ArgumentError('Invalid structured occurrence.');
     }
   }
 
-  /// [id]: Stable identity retained across edits and rehydration.
-  /// [scheduleId]: Stable schedule identity owning the occurrence.
-  /// [nominalKey]: Stable nominal identity independent of occurrence projection.
-  /// [resolvedTimezone]: Zone label used for the stored occurrence projection.
-  final String id, scheduleId, nominalKey, resolvedTimezone;
+  /// Rehydrates a pre-v4 row byte-for-byte without parsing [nominalKey].
+  const ScheduleOccurrence.fromLegacy({
+    required this.id,
+    required this.scheduleId,
+    required this.scheduleRevision,
+    required this.nominalKey,
+    required this.placement,
+    required this.state,
+  }) : original = null;
 
-  /// Rule revision used for the occurrence projection.
+  /// Opaque ID referenced by progress and time records.
+  final String id;
+
+  /// Stable owning schedule ID.
+  final String scheduleId;
+
+  /// Source snapshot (retained for protected slots).
   final int scheduleRevision;
 
-  /// Start instant, distinct from a nominal calendar date.
-  final DateTime startsAt;
+  /// Versioned slot key, or an untouched opaque pre-v4 key.
+  final String nominalKey;
 
-  /// End instant; null on an open segment means no saved elapsed interval yet.
-  final DateTime? endsAt;
+  /// Original sequence coordinates; absent only on pre-v4 records.
+  final OriginalScheduleSlot? original;
 
-  /// Current state/payload; reading it does not execute a transition.
+  /// Effective projection, potentially replaced by a move.
+  final SchedulePlacement placement;
+
+  /// Independent execution state.
   final ScheduledOccurrenceState state;
 
-  /// Fields participating in value equality, exactly as listed below.
+  /// Convenience start for existing timed consumers; null on date-only slots.
+  DateTime? get startsAt => placement.startsAt;
+
+  /// Identity, provenance, placement and execution state.
   @override
   List<Object?> get props => [
     id,
     scheduleId,
     scheduleRevision,
     nominalKey,
-    startsAt,
-    endsAt,
-    resolvedTimezone,
+    placement,
     state,
   ];
+}
+
+/// Nominal destination of a moved slot, before time-zone projection.
+final class ScheduleDestination extends Equatable {
+  /// Validates [date] in [calendar], with [time] as the replacement wall intent.
+  ScheduleDestination({
+    required this.calendar,
+    required this.date,
+    required this.time,
+  }) {
+    date.dayNumber(calendar);
+    if (time.shape == ScheduleShape.legacy) {
+      throw ArgumentError('A move requires a known temporal shape.');
+    }
+  }
+
+  /// Calendar of the destination, which may differ from the original calendar.
+  final ScheduleCalendar calendar;
+
+  /// Actual destination date, not the original slot coordinate.
+  final CivilDate date;
+
+  /// Floating day or replacement wall timing and zone intent.
+  final ScheduleTime time;
+
+  /// Nominal destination components persisted independently of projection.
+  @override
+  List<Object?> get props => [calendar, date, time];
+}
+
+/// One durable, versioned override per original occurrence.
+final class ScheduleException {
+  /// Pairs [nominalKey] with [version] and optional move [destination].
+  /// A null destination represents manual suppression, not cancellation.
+  const ScheduleException({
+    required this.nominalKey,
+    required this.version,
+    this.destination,
+  });
+
+  /// Original identity, never the move destination.
+  final String nominalKey;
+
+  /// Comparison token, incremented on each committed edit.
+  final int version;
+
+  /// Replacement intent, or null for a manual skip.
+  final ScheduleDestination? destination;
 }

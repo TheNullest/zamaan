@@ -12,6 +12,9 @@ import 'package:zamaan/core/data/database/open_database_native.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart'
     show DurationGoalTarget, DurationProgress;
@@ -295,4 +298,133 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
+  testWidgets(
+    'native schedule revisions, moves, skips and identities survive reopen',
+    (tester) async {
+      // Bootstrap the production DI graph twice against the same temporary
+      // file. The SQLite background isolate must release it at each reset.
+      final directory = await Directory.systemTemp.createTemp(
+        'zamaan-native-schedules-',
+      );
+      final file = File('${directory.path}/schedules.sqlite');
+      const calendar = ScheduleCalendar.gregorian;
+      final target = WorkTarget.task('task');
+      final first = CivilDate(2032, 1, 2);
+      final second = CivilDate(2032, 1, 3);
+      final destination = CivilDate(2032, 1, 4);
+      final ordinal = first.dayNumber(calendar);
+      try {
+        await init(database: ZamaanDatabase(openNativeDatabase(file)));
+        await sl<CurrentUserProvider>().setCurrentUser(
+          UserEntity.createLocal(displayName: 'Schedule validation'),
+        );
+        final owner = sl<CurrentUserProvider>().userId;
+        await sl<ZamaanDatabase>().customStatement(
+          "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
+          [owner],
+        );
+        final repository = sl<ScheduleRepository>();
+
+        /// Supplies known daily floating placements; no agenda expansion runs.
+        RecurrenceRule rule(int count) => RecurrenceRule(
+          calendar: calendar,
+          anchor: first,
+          time: const ScheduleTime.date(),
+          frequency: RecurrenceFrequency.daily,
+          interval: 1,
+          invalidDatePolicy: InvalidDatePolicy.skip,
+          occurrenceLimit: count,
+        );
+
+        final schedule = (await repository.create(
+          id: 'series',
+          target: target,
+          rule: rule(3),
+        )).fold((failure) => throw failure, (value) => value);
+
+        /// Supplies a materialized original [date] with a provisional [id].
+        ScheduleOccurrence slot(CivilDate date, String id) =>
+            ScheduleOccurrence(
+              id: id,
+              scheduleId: schedule.id,
+              scheduleRevision: 1,
+              original: OriginalScheduleSlot(
+                originRevision: 1,
+                calendar: calendar,
+                date: date,
+              ),
+              placement: SchedulePlacement.date(date.dayNumber(calendar)),
+            );
+
+        for (final (date, id) in [(first, 'moved'), (second, 'skipped')]) {
+          final saved = (await repository.saveOccurrence(slot(date, id)))
+              .fold((failure) => throw failure, (value) => value);
+          expect(saved.id, id);
+        }
+        final moved = (await repository.overrideOccurrence(
+          schedule,
+          'moved',
+          expectedVersion: null,
+          destination: ScheduleDestination(
+            date: destination,
+            calendar: calendar,
+            time: const ScheduleTime.date(),
+          ),
+          placement: SchedulePlacement.date(destination.dayNumber(calendar)),
+        )).fold((failure) => throw failure, (value) => value);
+        expect(moved.version, 1);
+        expect(
+          (await repository.overrideOccurrence(
+            schedule,
+            'skipped',
+            expectedVersion: null,
+          )).isRight(),
+          isTrue,
+        );
+        expect(
+          (await repository.revise(
+            schedule,
+            rule(5),
+            civilToday: ordinal,
+          )).isRight(),
+          isTrue,
+        );
+
+        await sl.reset();
+        await init(database: ZamaanDatabase(openNativeDatabase(file)));
+        expect(sl<CurrentUserProvider>().userId, owner);
+        final reopened = sl<ScheduleRepository>();
+        final current = (await reopened.forTarget(target))
+            .fold((failure) => throw failure, (value) => value.single);
+        expect(current.revision, 2);
+        expect(current.rule, rule(5));
+        final agenda = await reopened
+            .watchPlacements(
+              DateTime.utc(2032, 1, 2),
+              DateTime.utc(2032, 1, 5),
+              civilFrom: ordinal,
+              civilUntil: ordinal + 3,
+              target: target,
+            )
+            .first;
+        expect(agenda.single.id, 'moved');
+        expect(agenda.single.nominalKey, moved.nominalKey);
+        expect(agenda.single.placement.civilDay, ordinal + 2);
+        expect(agenda.single.startsAt, isNull);
+        final skip = (await reopened.exceptionFor('skipped'))
+            .fold((failure) => throw failure, (value) => value);
+        expect(skip?.version, 1);
+        expect(skip?.destination, isNull);
+        expect(
+          await sl<ZamaanDatabase>()
+              .customSelect('PRAGMA foreign_key_check')
+              .get(),
+          isEmpty,
+        );
+      } finally {
+        await sl.reset();
+        await directory.delete(recursive: true);
+      }
+    },
+  );
 }

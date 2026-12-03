@@ -36,6 +36,12 @@ remain visible until explicitly cleared. Deletion requires confirmation and is
 rejected while assigned, with foreign keys as the final consistency guard.
 
 ## Goals, schedules and time
+
+For scheduling decisions, original-slot identity, revision cuts and migration
+compatibility see [AD-24](adr/024-scheduling-temporal-model.md). Phase 7.4-B
+implements the domain and SQLite foundation, not scheduling screens, background
+expansion or named-zone/DST resolution.
+
 - TaskGoal uses typed duration/quantity targets, explicit cumulative/occurrence
   scope, one goal per kind/target, quantity-unit identities and immutable revisions.
 - Quantity entries and corrections retain their original revision and scope.
@@ -46,12 +52,19 @@ rejected while assigned, with foreign keys as the final consistency guard.
   minor units. Timer progress excludes an open segment until it is saved.
 - Named measurement units can be created with explicit decimal precision. This
   screen does not edit goal revisions, change units or choose occurrence policies.
-- Schedule definitions have immutable rule revisions. Calendar, nominal civil
-  anchor, timezone mode, weekdays and invalid-date policy are distinct fields.
-- Occurrence identity is independent of its projected timestamp. Completed
-  occurrences cannot have their identity, dates or revision rewritten.
-- This increment stores rules/occurrences; it does not yet expand recurrence,
-  implement all series-edit workflows, or schedule OS reminders.
+- The existing composition root injects the schedule repository. Immutable rule
+  revisions hold civil anchors, wall timing, recurrence grammar and termination.
+  Effective segments retain half-open original-coordinate boundaries and lineage
+  independently of the current revision pointer.
+- Occurrence ID and original slot are independent of effective placement.
+  Floating dates have no UTC instant. A versioned skip or move applies to the
+  original slot without changing completion, time or goal state.
+- The Drift adapter atomically applies scoped changes and only emits committed
+  query results. Completed slots, linked activity, retained elapsed placements
+  and durable exceptions are preserved; unprovable remapping fails.
+- SQLite v4 copies v2/v3 keys, UTC values and links unchanged and does not
+  construct inferred legacy segments. Such series remain readable but blocked
+  for expansion and schedule edits until explicitly reconciled.
 - Timer transitions and explicit switching are transactional. One running session
   and one open segment per profile are database-enforced. Switching explicitly
   pauses the previous session. Restart recovery reads persisted state.

@@ -49,19 +49,34 @@ Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
 - [x] Validate timer history/goal updates, clock-divergence safety and Windows UI
   restart recovery with 72 unit/widget tests and two native integration scenarios.
 
-## Remaining increments
-1. Schedule/occurrence management workflows, resolving the affected recurrence
-   and temporal policies before implementing their behavior.
-   Cumulative goal creation/entry is implemented; occurrence entry, correction
-   and revision management UI remain.
-2. Calendar-aware recurrence expansion and complete series-edit/exception workflows,
-   resolving the remaining grammar and temporal policies explicitly.
-3. Reminder intent, platform reconciliation and bilingual UI.
-4. Production portable recovery after restore/active-timer/encryption policies are
+- [x] Phase 7.4-A: baseline v3 fit, temporal design, decision register and
+  execution gates documented; no scheduling behavior or migration shipped.
+- [x] Phase 7.4-B: scheduling domain and v4 persistence validated. Scheduling
+  screens, recurrence expansion and zone resolution are not started.
+
+## Scheduling implementation order
+
+Use [AD-24](adr/024-scheduling-temporal-model.md) and the numbered
+[policy register](REQUIREMENTS.md). Do not infer approval from this plan.
+
+| Phase / prerequisite | Bounded deliverable | Acceptance evidence before advancing |
+|---|---|---|
+| **7.4-B — domain and persistence**. S1–S3 and S6 approved. | Implemented typed once/recurring shapes, termination, effective segments, durable overrides, protected projections, target-scoped streams and atomic scoped edits. Drift v4 upgrades v1–v3; the v3 schema is frozen as a fixture. Commands operate on known slots only. | See [handoff](HANDOFF.md) for executed validation, legacy limitations and the approved Git checkpoint. |
+| **7.4-C — creation/editing**. B contracts; S4 UI default, S5 action semantics, S7 child rules decided. | Cubit/forms on saved task/subtask, calendar/zone/shape/termination inputs, explicit skip/move/completion and edit scope. Use existing materialized slots for selection; no second recurrence algorithm in UI. Preview exact scope/conflicts; defer expansion-dependent previews to 7.5. | Widget tests create/reopen once and recurring drafts, range/zone/selector errors, child independence, all three edit scopes and failed/stale save preserving draft. Verify atomic suffix split, no task/timer transitions and only committed agenda changes. |
+| **7.5 — expansion**. B persistence, C workflows, S1–S7 applicable semantics settled. | Implement calendar arithmetic and offline zone resolver, then bounded pure enumeration, projection, exception application and idempotent materialization. Connect C previews and window requests to this engine. Device-zone lookup failure is recoverable; no OS reminders. | Golden vectors: Gregorian Jan 31 and leap day, Jalali Esfand 29/30 and Nowruz, multi-week anchor/weekday masks, minute interval across midnight, count/end/exception interactions; compare whole vs concatenated pages. Test non-hour DST gap, earlier overlap, timezone travel, overnight intersection, range collapse, moved-in/out and split at a skipped slot. Race refresh/edit/completion, restart and retry across overlapping horizons without duplicate IDs or reprojected history. |
+| **7.6 — occurrence goals**. Stable 7.5 IDs/agenda, S8 decided. | Select an explicit matching slot in goal, timer and manual-entry workflows; extend the existing goal/time repositories and Cubits. Attribute historical targets per S8 (add a minimal binding only if needed). Reuse exact minor-unit input and effective segments; no second total or completion coupling. | Two slots and two targets: isolated quantities, idempotent entry/correction, pause/reopen/stop and corrected durations update just the linked bucket; historical target survives revision/edit/restart. Reject wrong owner/target, preserve unlinked cumulative and standalone history. Attainment leaves occurrence, task and subtask states unchanged. |
+
+For each implementation increment document changed source/tests, format, analyze,
+run focused regressions and update this roadmap/handoff. Validate native reopen
+on temporary SQLite; Android/web durability requires separate runtime evidence.
+
+## Other remaining increments
+1. Reminder intent, platform reconciliation and bilingual UI.
+2. Production portable recovery after restore/active-timer/encryption policies are
    resolved. Phase 5 backup evidence is not a production backup feature.
-5. Explicit clock-anomaly recovery policy (monotonic display is complete), history
+3. Explicit clock-anomaly recovery policy (monotonic display is complete), history
    filtering and localized/Jalali entry beyond the completed basic workflows.
-6. Android runtime once SDK 36/device prerequisites are provided; deploy web assets
+4. Android runtime once SDK 36/device prerequisites are provided; deploy web assets
    and verify browser storage, offline shell and multi-tab behavior.
 
 ## Safety and evidence

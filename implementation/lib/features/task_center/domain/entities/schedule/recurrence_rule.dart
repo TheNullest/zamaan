@@ -1,190 +1,449 @@
-// Validated nominal calendar/zone/rule inputs; recurrence expansion and DST projection are
-// not implemented here.
-//
 import 'package:equatable/equatable.dart';
 
-/// Calendar interpreting nominal rule anchors; display locale and execution timestamps remain
-/// separate.
+/// Calendar of original coordinates, independent of display locale or zone.
 enum ScheduleCalendar {
-  /// Nominal dates use the Gregorian calendar.
+  /// Gregorian dates use the proleptic Gregorian calendar.
   gregorian,
 
-  /// Nominal dates use the Jalali calendar; expansion is separate.
+  /// Jalali dates use the Iranian civil calendar.
   jalali,
 }
 
-/// Stored recurrence family; choosing a case does not expand occurrences.
+/// Supported recurrence grammars. A once-only schedule has no grammar.
 enum RecurrenceFrequency {
-  /// Daily variant of RecurrenceFrequency.
+  /// Count civil days from the original anchor.
   daily,
 
-  /// Weekly variant of RecurrenceFrequency.
+  /// Count ISO Monday-based weeks and select explicit ISO weekdays.
   weekly,
 
-  /// Monthly variant of RecurrenceFrequency.
+  /// Count months from the original anchor, retaining its intended day.
   monthly,
 
-  /// Yearly variant of RecurrenceFrequency.
+  /// Count years from the original anchor, retaining its month and day.
   yearly,
 
-  /// Interval variant of RecurrenceFrequency.
+  /// Count a positive step in one explicitly selected unit.
   interval,
 }
 
-/// Named-zone versus follow-device interpretation of nominal wall time.
+/// How a wall time is interpreted when a projection is requested.
 enum ScheduleZoneMode {
-  /// Wall time resolves against a named timezone.
+  /// Resolve using a specific named timezone.
   fixed,
 
-  /// Wall time follows the device timezone.
+  /// Use the named device zone captured for the projection batch.
   device,
 }
 
-/// Explicit SKIP/CLAMP choice for invalid nominal month days; no default policy is inferred.
+/// Strategy for invalid dates encountered after the original anchor.
 enum InvalidDatePolicy {
-  /// Omit an invalid nominal date.
+  /// Omit the invalid date without consuming a recurrence slot.
   skip,
 
-  /// Resolve an invalid month day to a valid boundary.
+  /// Place the slot on the last valid day without changing its original key.
   clamp,
 }
 
-/// Explicit step unit for interval recurrence, distinct from display calendar choice.
+/// One unit per interval; sub-day steps advance nominal wall time.
 enum RecurrenceStepUnit {
-  /// Minutes variant of RecurrenceStepUnit.
+  /// Nominal wall minutes.
   minutes,
 
-  /// Hours variant of RecurrenceStepUnit.
+  /// Nominal wall hours.
   hours,
 
-  /// Days variant of RecurrenceStepUnit.
+  /// Civil calendar days.
   days,
 
-  /// Weeks variant of RecurrenceStepUnit.
+  /// Civil weeks on the anchor weekday.
   weeks,
 
-  /// Months variant of RecurrenceStepUnit.
+  /// Calendar months, retaining the anchor day.
   months,
 
-  /// Years variant of RecurrenceStepUnit.
+  /// Calendar years, retaining the anchor month and day.
   years,
 }
 
-/// A nominal calendar anchor. Invalid month days are resolved by the rule policy.
-final class CivilDate extends Equatable {
-  /// Constructs CivilDate from supplied fields, rejecting the invariant violations below
-  /// with ArgumentError before the value is used.
-  ///
-  /// [year]: Nominal calendar year, interpreted by the owning rule.
-  /// [month]: Nominal month from one through twelve.
-  /// [day]: Nominal month day; actual invalid dates need the rule policy.
+/// A floating day coordinate. Nominal candidates may have an invalid month day;
+/// call [dayNumber] to require an actual date.
+final class CivilDate extends Equatable implements Comparable<CivilDate> {
+  /// Retains [year], [month] and [day] without normalizing an invalid candidate.
+  /// Throws [ArgumentError] for coordinates outside basic year/month/day bounds.
   CivilDate(this.year, this.month, this.day) {
     if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
       throw ArgumentError('Invalid civil date.');
     }
   }
 
-  /// [year]: Nominal calendar year, interpreted by the owning rule.
-  /// [month]: Nominal month from one through twelve.
-  /// [day]: Nominal month day; actual invalid dates need the rule policy.
-  final int year, month, day;
+  /// Positive nominal year; supported actual years depend on the calendar.
+  final int year;
 
-  /// Fields participating in value equality, exactly as listed below.
+  /// Nominal month, from one to twelve.
+  final int month;
+
+  /// Nominal day, from one to thirty-one.
+  final int day;
+
+  /// Sortable zero-padded coordinate for supported actual years.
+  String get coordinate =>
+      '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+
+  /// Orders coordinates in the same calendar without normalizing invalid days.
+  @override
+  int compareTo(CivilDate other) {
+    final byYear = year.compareTo(other.year);
+    if (byYear != 0) return byYear;
+    final byMonth = month.compareTo(other.month);
+    return byMonth == 0 ? day.compareTo(other.day) : byMonth;
+  }
+
+  /// Returns a calendar-independent day ordinal for a real civil date.
+  /// Throws [ArgumentError] for invalid dates or unsupported years (Gregorian
+  /// 1?9999, Jalali 1?3176). The integer
+  /// is a civil sort key, not an instant in any zone. [clamp] is for original
+  /// recurrence candidates only and never modifies this coordinate.
+  int dayNumber(ScheduleCalendar calendar, {bool clamp = false}) {
+    if (calendar == ScheduleCalendar.gregorian) {
+      if (year > 9999) throw ArgumentError('Unsupported Gregorian year.');
+      final last = DateTime.utc(year, month + 1, 0).day;
+      if (day > last && !clamp) throw ArgumentError('Invalid Gregorian date.');
+      return _gregorianDay(year, month, day > last ? last : day);
+    }
+
+    if (year >= 3177) throw ArgumentError('Unsupported Jalali year.');
+    final first = _jalaliNewYear(year);
+    final last = month <= 6
+        ? 31
+        : (month < 12 ? 30 : _jalaliNewYear(year + 1) - first - 336);
+    if (day > last && !clamp) throw ArgumentError('Invalid Jalali date.');
+    final beforeMonth = month <= 7 ? (month - 1) * 31 : 186 + (month - 7) * 30;
+    return first + beforeMonth + (day > last ? last : day) - 1;
+  }
+
+  /// Computes an ordinal using UTC only as Gregorian arithmetic, never as the
+  /// stored placement of a date-only schedule.
+  static int _gregorianDay(int year, int month, int day) =>
+      DateTime.utc(year, month, day).difference(DateTime.utc(1970)).inDays;
+
+  /// Borkowski's break-year algorithm for the Gregorian March day of Nowruz.
+  /// Counts Jalali leap years across completed intervals and the current
+  /// interval, then subtracts the Gregorian leap count. The final break is a
+  /// sentinel; it is not itself a supported Jalali year.
+  static int _jalaliNewYear(int year) {
+    const breaks = [
+      -61,
+      9,
+      38,
+      199,
+      426,
+      686,
+      756,
+      818,
+      1111,
+      1181,
+      1210,
+      1635,
+      2060,
+      2097,
+      2192,
+      2262,
+      2324,
+      2394,
+      2456,
+      3178,
+    ];
+    // Reserve the last computable New Year for Esfand length calculations.
+    if (year >= breaks.last) throw ArgumentError('Unsupported Jalali year.');
+    var previous = breaks.first;
+    var leapJalali = -14;
+    var jump = 0;
+    for (final boundary in breaks.skip(1)) {
+      jump = boundary - previous;
+      if (year < boundary) break;
+      leapJalali += (jump ~/ 33) * 8 + (jump % 33) ~/ 4;
+      previous = boundary;
+    }
+    final offset = year - previous;
+    leapJalali += (offset ~/ 33) * 8 + ((offset % 33) + 3) ~/ 4;
+    if (jump % 33 == 4 && jump - offset == 4) leapJalali++;
+    final gregorianYear = year + 621;
+    final leapGregorian =
+        gregorianYear ~/ 4 - ((gregorianYear ~/ 100 + 1) * 3) ~/ 4 - 150;
+    return _gregorianDay(gregorianYear, 3, 20 + leapJalali - leapGregorian);
+  }
+
+  /// The original coordinate components, not the clamped placement.
   @override
   List<Object?> get props => [year, month, day];
 }
 
-/// Validated nominal recurrence intent. Enforces positive steps/counts, wall-time/weekday
-/// bounds and consistent zone/interval fields. Does not validate IANA zone existence or
-/// expand a series.
-final class RecurrenceRule extends Equatable {
-  /// Constructs RecurrenceRule from supplied fields, rejecting the invariant violations
-  /// below with ArgumentError before the value is used.
-  ///
-  /// [calendar]: Calendar interpreting nominal rule dates, independent of display locale.
-  /// [frequency]: Recurrence family; expansion is a separate workflow.
-  /// [anchor]: Nominal civil starting date, not a resolved UTC instant.
-  /// [minuteOfDay]: Nominal minute of day from zero through 1439, not elapsed UTC time.
-  /// [zoneMode]: Fixed named-zone or follow-device wall-clock interpretation.
-  /// [invalidDatePolicy]: Explicit invalid-month-day policy; no default is inferred.
-  /// [timezoneId]: Named zone required by fixed mode, absent in device mode.
-  /// [weekdays]: Immutable weekday selection with values one through seven.
-  /// [occurrenceLimit]: Optional positive recurrence count carried as rule intent.
-  /// [intervalUnit]: Explicit step unit present only for interval recurrence.
-  RecurrenceRule({
-    required this.calendar,
-    required this.frequency,
-    required this.interval,
-    required this.anchor,
-    required this.minuteOfDay,
-    required this.zoneMode,
-    required this.invalidDatePolicy,
+/// Temporal intent or placement discriminator.
+enum ScheduleShape {
+  /// Floating civil date with neither a wall time nor a resolved instant.
+  date,
+
+  /// A single wall-clock minute.
+  point,
+
+  /// A pair of wall minutes with an explicit same-day or following-day end.
+  range,
+
+  /// Opaque pre-v4 timing; historical ends do not imply a range rule.
+  legacy,
+}
+
+/// Validated wall-clock intent. Projection with offline zone rules happens
+/// outside this value; only the projected range can establish DST positivity.
+final class ScheduleTime extends Equatable {
+  /// A floating day, with no synthetic midnight instant or zone.
+  const ScheduleTime.date()
+    : shape = ScheduleShape.date,
+      minuteOfDay = null,
+      endMinute = null,
+      endsNextDay = null,
+      zoneMode = null,
+      timezoneId = null;
+
+  /// A point at [minuteOfDay] in [zoneMode], with a [timezoneId] only for fixed
+  /// mode. Invalid wall minutes or zone intent throw [ArgumentError].
+  ScheduleTime.point(
+    int this.minuteOfDay,
+    ScheduleZoneMode this.zoneMode, {
     this.timezoneId,
-    Set<int> weekdays = const {},
-    this.occurrenceLimit,
-    this.intervalUnit,
-  }) : weekdays = Set.unmodifiable(weekdays) {
-    if (interval < 1 ||
-        minuteOfDay < 0 ||
-        minuteOfDay > 1439 ||
-        weekdays.any((d) => d < 1 || d > 7) ||
-        (occurrenceLimit != null && occurrenceLimit! <= 0)) {
-      throw ArgumentError('Invalid recurrence rule.');
-    }
-    if ((zoneMode == ScheduleZoneMode.fixed &&
-            (timezoneId == null || timezoneId!.trim().isEmpty)) ||
-        (zoneMode == ScheduleZoneMode.device && timezoneId != null)) {
-      throw ArgumentError('Timezone does not match the selected mode.');
-    }
-    if ((frequency == RecurrenceFrequency.interval) != (intervalUnit != null)) {
-      throw ArgumentError('Interval recurrence requires an explicit unit.');
+  }) : shape = ScheduleShape.point,
+       endMinute = null,
+       endsNextDay = null {
+    _validate();
+  }
+
+  /// A positive range from [minuteOfDay] to [endMinute]. [endsNextDay] is
+  /// explicit even when the end minute is later than the start minute.
+  /// Invalid minutes, zone intent or a nonpositive range throw [ArgumentError].
+  ScheduleTime.range({
+    required int this.minuteOfDay,
+    required int this.endMinute,
+    required bool this.endsNextDay,
+    required ScheduleZoneMode this.zoneMode,
+    this.timezoneId,
+  }) : shape = ScheduleShape.range {
+    _validate();
+    if (endMinute! + (endsNextDay! ? 1440 : 0) <= minuteOfDay!) {
+      throw ArgumentError('The wall-clock range must have positive length.');
     }
   }
 
-  /// Calendar interpreting nominal rule dates, independent of display locale.
-  final ScheduleCalendar calendar;
+  /// Restores a previously stored timed start without imposing new-write rules.
+  /// Only the repository uses this for migrated definitions.
+  const ScheduleTime.fromLegacy(
+    this.minuteOfDay,
+    this.zoneMode,
+    this.timezoneId,
+  ) : shape = ScheduleShape.legacy,
+      endMinute = null,
+      endsNextDay = null;
 
-  /// Recurrence family; expansion is a separate workflow.
-  final RecurrenceFrequency frequency;
+  /// Distinguishes floating days, timed points and timed ranges.
+  final ScheduleShape shape;
 
-  /// [interval]: Retained interval component of this value.
-  /// [minuteOfDay]: Nominal minute of day from zero through 1439, not elapsed UTC time.
-  final int interval, minuteOfDay;
+  /// Start wall minute (0–1439), absent for floating days.
+  final int? minuteOfDay;
 
-  /// Nominal civil starting date, not a resolved UTC instant.
-  final CivilDate anchor;
+  /// End wall minute (0–1439), present only for a range.
+  final int? endMinute;
 
-  /// Fixed named-zone or follow-device wall-clock interpretation.
-  final ScheduleZoneMode zoneMode;
+  /// True for a following-day end; false for a same-day end; null otherwise.
+  final bool? endsNextDay;
 
-  /// Explicit invalid-month-day policy; no default is inferred.
-  final InvalidDatePolicy invalidDatePolicy;
+  /// Fixed/device intent for timed values; null for a floating date.
+  final ScheduleZoneMode? zoneMode;
 
-  /// Named zone required by fixed mode, absent in device mode.
+  /// Named zone in fixed mode; existence is checked by the projection resolver.
   final String? timezoneId;
 
-  /// Immutable weekday selection with values one through seven.
+  /// Rejects invalid minutes and non-name offsets without consulting a device.
+  void _validate() {
+    if (minuteOfDay! < 0 ||
+        minuteOfDay! > 1439 ||
+        (endMinute != null && (endMinute! < 0 || endMinute! > 1439))) {
+      throw ArgumentError('Wall minutes must be between 0 and 1439.');
+    }
+    if (zoneMode == ScheduleZoneMode.fixed
+        ? !isNamedScheduleZone(timezoneId)
+        : timezoneId != null) {
+      throw ArgumentError('Timezone does not match the selected mode.');
+    }
+  }
+
+  /// Timing intent, including the distinction between same-day and overnight.
+  @override
+  List<Object?> get props => [
+    shape,
+    minuteOfDay,
+    endMinute,
+    endsNextDay,
+    zoneMode,
+    timezoneId,
+  ];
+}
+
+/// Checks zone identifier syntax, not membership in an IANA rules database.
+/// Rejects raw offsets and accepts named aliases and regions such as Etc/GMT+3.
+bool isNamedScheduleZone(String? value) =>
+    value != null &&
+    RegExp(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$').hasMatch(value);
+
+/// Immutable schedule intent. Once has no recurrence grammar or termination.
+final class RecurrenceRule extends Equatable {
+  /// Creates once-only intent at a real [anchor] in [calendar], with [time].
+  /// An invalid civil date or legacy timing throws [ArgumentError].
+  RecurrenceRule.once({
+    required this.calendar,
+    required this.anchor,
+    required this.time,
+  }) : frequency = null,
+       interval = null,
+       intervalUnit = null,
+       weekdays = const {},
+       invalidDatePolicy = null,
+       occurrenceLimit = null,
+       inclusiveEndDate = null {
+    _validateAnchor();
+  }
+
+  /// Creates repeating intent from the original [anchor] in [calendar].
+  /// [frequency], [interval] and optional [intervalUnit] select one grammar;
+  /// only weekly accepts [weekdays]. [invalidDatePolicy] never changes the
+  /// anchor. [occurrenceLimit] counts valid slots (including manual skips);
+  /// [inclusiveEndDate] includes the entire last civil date. Omit both for
+  /// unlimited recurrence. Invalid combinations throw [ArgumentError].
+  RecurrenceRule({
+    required this.calendar,
+    required RecurrenceFrequency this.frequency,
+    required int this.interval,
+    required this.anchor,
+    required this.time,
+    required InvalidDatePolicy this.invalidDatePolicy,
+    Set<int> weekdays = const {},
+    this.occurrenceLimit,
+    this.inclusiveEndDate,
+    this.intervalUnit,
+  }) : weekdays = Set.unmodifiable(weekdays) {
+    _validateAnchor();
+    if (interval! < 1 ||
+        (frequency == RecurrenceFrequency.interval) != (intervalUnit != null) ||
+        (frequency == RecurrenceFrequency.weekly) != weekdays.isNotEmpty ||
+        weekdays.any((day) => day < 1 || day > 7) ||
+        (occurrenceLimit != null && occurrenceLimit! < 1) ||
+        (occurrenceLimit != null && inclusiveEndDate != null) ||
+        (time.shape == ScheduleShape.date &&
+            (intervalUnit == RecurrenceStepUnit.minutes ||
+                intervalUnit == RecurrenceStepUnit.hours))) {
+      throw ArgumentError('Invalid recurrence grammar or termination.');
+    }
+    if (inclusiveEndDate case final end?) {
+      end.dayNumber(calendar);
+      if (end.compareTo(anchor) < 0) {
+        throw ArgumentError('The inclusive end cannot precede the anchor.');
+      }
+    }
+  }
+
+  /// Rehydrates old readable selectors and timing unchanged. Such a revision
+  /// has no trustworthy segment, and cannot edit or expand a legacy series.
+  RecurrenceRule.fromLegacy({
+    required this.calendar,
+    required RecurrenceFrequency this.frequency,
+    required int this.interval,
+    required this.anchor,
+    required this.time,
+    required InvalidDatePolicy this.invalidDatePolicy,
+    required Set<int> weekdays,
+    required this.occurrenceLimit,
+    required this.intervalUnit,
+  }) : weekdays = Set.unmodifiable(weekdays),
+       inclusiveEndDate = null {
+    if (time.shape != ScheduleShape.legacy) {
+      throw ArgumentError('Legacy rules require legacy timing.');
+    }
+  }
+
+  /// Calendar interpreting the original coordinates and inclusive end.
+  final ScheduleCalendar calendar;
+
+  /// Once when null, otherwise one supported recurrence family.
+  final RecurrenceFrequency? frequency;
+
+  /// Positive step from the original anchor; absent for once.
+  final int? interval;
+
+  /// Original civil anchor, never advanced by a clamp or a revision read.
+  final CivilDate anchor;
+
+  /// Floating civil date, point or range timing.
+  final ScheduleTime time;
+
+  /// Policy for invalid recurrence candidates, absent for once.
+  final InvalidDatePolicy? invalidDatePolicy;
+
+  /// Immutable ISO weekday set for weekly recurrence.
   final Set<int> weekdays;
 
-  /// Optional positive recurrence count carried as rule intent.
+  /// Optional count of valid slots, before applying manual exceptions.
   final int? occurrenceLimit;
 
-  /// Explicit step unit present only for interval recurrence.
+  /// Optional last civil date, inclusive in [calendar].
+  final CivilDate? inclusiveEndDate;
+
+  /// Single explicit unit for interval recurrence only.
   final RecurrenceStepUnit? intervalUnit;
 
-  /// Fields participating in value equality, exactly as listed below.
+  /// Rejects legacy or out-of-range anchors in new definitions.
+  void _validateAnchor() {
+    if (time.shape == ScheduleShape.legacy) {
+      throw ArgumentError('Legacy timing cannot be used for a new revision.');
+    }
+    anchor.dayNumber(calendar);
+  }
+
+  /// Compares the original sequence independently of its termination and zone.
+  /// A different anchor, selector or wall start requires a different origin.
+  bool hasSameSequence(RecurrenceRule other) =>
+      calendar == other.calendar &&
+      anchor == other.anchor &&
+      frequency == other.frequency &&
+      interval == other.interval &&
+      intervalUnit == other.intervalUnit &&
+      invalidDatePolicy == other.invalidDatePolicy &&
+      weekdays.length == other.weekdays.length &&
+      weekdays.containsAll(other.weekdays) &&
+      time.minuteOfDay == other.time.minuteOfDay;
+
+  /// Whether this rule's termination provably admits a known valid date from
+  /// [oldRule] in the same sequence. A new or reduced slot count needs its rank,
+  /// which the persistence layer deliberately does not calculate.
+  bool admitsKnownSlot(CivilDate date, RecurrenceRule oldRule) {
+    final count = occurrenceLimit;
+    final oldCount = oldRule.occurrenceLimit;
+    if (count != null && (oldCount == null || count < oldCount)) return false;
+    final end = inclusiveEndDate;
+    return end == null ||
+        date.dayNumber(calendar, clamp: true) <= end.dayNumber(calendar);
+  }
+
+  /// Full persisted intent used for value equality.
   @override
   List<Object?> get props => [
     calendar,
     frequency,
     interval,
     anchor,
-    minuteOfDay,
-    zoneMode,
+    time,
     invalidDatePolicy,
-    timezoneId,
     weekdays,
     occurrenceLimit,
+    inclusiveEndDate,
     intervalUnit,
   ];
 }

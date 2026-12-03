@@ -54,7 +54,7 @@ void main() {
             .data
             .values
             .single,
-        3,
+        4,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -278,7 +278,7 @@ void main() {
               .data
               .values
               .single,
-          3,
+          4,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(
@@ -308,4 +308,164 @@ void main() {
       }
     },
   );
+  for (final version in [2, 3]) {
+    test(
+      'v$version retains opaque schedule identity, legacy placement and activity',
+      () async {
+        final folder = await Directory.systemTemp.createTemp(
+          'zamaan-schedule-migration-',
+        );
+        final file = File('${folder.path}/legacy.sqlite');
+        final raw = sqlite.sqlite3.open(file.path);
+        try {
+          raw.execute(
+            await File('test/fixtures/schema_v$version.sql').readAsString(),
+          );
+          raw.execute('''
+          PRAGMA foreign_keys=ON;
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES ('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES ('task','owner','Task',0,1,'medium','pending',0);
+          INSERT INTO schedules VALUES ('series','owner','task',NULL,2);
+          INSERT INTO schedule_revisions VALUES ('series','owner',1,'jalali','monthly',2,NULL,'1404-12-30',
+            540,7,'device',NULL,'clamp',5,0);
+          INSERT INTO schedule_revisions VALUES ('series','owner',2,'gregorian','weekly',1,NULL,'2026-01-01',
+            600,0,'fixed','UTC','skip',NULL,1);
+          INSERT INTO scheduled_occurrences VALUES ('opaque','owner','series',1,CAST(X'D8B1002F3230' AS TEXT),
+            100,200,'Asia/Tehran','cancelled');
+          INSERT INTO quantity_units VALUES ('pages','owner','Pages',0);
+          INSERT INTO task_goals VALUES ('goal','owner','task',NULL,'quantity','occurrence',1);
+          INSERT INTO goal_revisions VALUES ('goal','owner',1,10,'pages',0);
+          INSERT INTO goal_progress VALUES ('progress','owner','goal',1,'opaque',3,NULL,300);
+          INSERT INTO time_sessions VALUES ('time','owner','task',NULL,'opaque','stopped','manual',0);
+          INSERT INTO time_segments VALUES ('segment','owner','time',110,180);
+          INSERT INTO time_corrections VALUES ('segment',1,115,185,'Correction',300);
+          PRAGMA user_version=$version;
+        ''');
+        } finally {
+          raw.close();
+        }
+
+        // Reopen the same test-owned SQLite file; legacy records must remain
+        // authoritative, including peculiar selectors and arbitrary key bytes.
+        try {
+          for (var open = 0; open < 2; open++) {
+            final db = ZamaanDatabase(NativeDatabase(file));
+            try {
+              await db.initialize();
+              final occurrence = await db.customSelect('''
+              SELECT id,schedule_id,schedule_revision,hex(nominal_key) AS key_bytes,status,
+                start_ms,end_ms,resolved_timezone,shape,original_slot,origin_revision,civil_day
+              FROM scheduled_occurrences
+            ''').getSingle();
+              expect(occurrence.data, {
+                'id': 'opaque',
+                'schedule_id': 'series',
+                'schedule_revision': 1,
+                'key_bytes': 'D8B1002F3230',
+                'status': 'cancelled',
+                'start_ms': 100,
+                'end_ms': 200,
+                'resolved_timezone': 'Asia/Tehran',
+                'shape': 'legacy',
+                'original_slot': null,
+                'origin_revision': null,
+                'civil_day': null,
+              });
+              final revisions = await db.customSelect('''
+              SELECT revision,anchor_date,weekdays_mask,occurrence_limit,shape
+              FROM schedule_revisions ORDER BY revision
+            ''').get();
+              expect(revisions.map((r) => r.read<int>('weekdays_mask')), [
+                7,
+                0,
+              ]);
+              expect(revisions.first.read<int>('occurrence_limit'), 5);
+              expect(revisions.first.read<String>('anchor_date'), '1404-12-30');
+              expect(
+                await db.customSelect('SELECT * FROM schedule_segments').get(),
+                isEmpty,
+              );
+              final links = await db.customSelect('''
+              SELECT s.occurrence_id,p.occurrence_id AS goal_occurrence,g.current_revision,
+                p.delta_value,e.ended_at_ms
+              FROM time_sessions s JOIN effective_time_segments e ON e.session_id=s.id
+              JOIN goal_progress p ON p.occurrence_id=s.occurrence_id JOIN task_goals g ON g.id=p.goal_id
+            ''').getSingle();
+              expect(links.data, {
+                'occurrence_id': 'opaque',
+                'goal_occurrence': 'opaque',
+                'current_revision': 1,
+                'delta_value': 3,
+                'ended_at_ms': 185,
+              });
+              expect(
+                await db.customSelect('PRAGMA foreign_key_check').get(),
+                isEmpty,
+              );
+            } finally {
+              await db.close();
+            }
+          }
+        } finally {
+          await folder.delete(recursive: true);
+        }
+      },
+    );
+  }
+
+  test('late v3 scheduling DDL failure rolls back both rebuilt tables', () async {
+    final folder = await Directory.systemTemp.createTemp('zamaan-v3-rollback-');
+    final file = File('${folder.path}/legacy.sqlite');
+    final raw = sqlite.sqlite3.open(file.path);
+    try {
+      raw.execute(await File('test/fixtures/schema_v3.sql').readAsString());
+      // A late name collision forces failure after revision/occurrence rebuild.
+      raw.execute('CREATE TABLE schedule_exceptions (original INTEGER)');
+      raw.execute('INSERT INTO schedule_exceptions VALUES (17)');
+      raw.execute('PRAGMA user_version=3');
+    } finally {
+      raw.close();
+    }
+    try {
+      final db = ZamaanDatabase(NativeDatabase(file));
+      try {
+        await expectLater(db.initialize(), throwsA(isA<StateError>()));
+      } finally {
+        await db.close();
+      }
+      final reopened = sqlite.sqlite3.open(file.path);
+      try {
+        expect(reopened.select('PRAGMA user_version').single.values.single, 3);
+        expect(
+          reopened
+              .select('PRAGMA table_info(schedule_revisions)')
+              .map((c) => c['name']),
+          isNot(contains('shape')),
+        );
+        expect(
+          reopened
+              .select('PRAGMA table_info(scheduled_occurrences)')
+              .map((c) => c['name']),
+          isNot(contains('civil_day')),
+        );
+        expect(
+          reopened
+              .select('SELECT original FROM schedule_exceptions')
+              .single['original'],
+          17,
+        );
+        expect(
+          reopened.select(
+            "SELECT name FROM sqlite_master WHERE name='schedule_segments'",
+          ),
+          isEmpty,
+        );
+      } finally {
+        reopened.close();
+      }
+    } finally {
+      await folder.delete(recursive: true);
+    }
+  });
 }

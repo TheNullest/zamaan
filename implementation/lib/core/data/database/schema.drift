@@ -172,47 +172,126 @@ CREATE TABLE schedules (
   FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE RESTRICT,
   FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE RESTRICT
 );
--- Nominal calendar, civil anchor, wall time and timezone intent remain distinct
--- from UTC execution instants. Revisions preserve the rule used by old history.
+-- Immutable schedule intent. Legacy rows retain all v2/v3 fields but have no
+-- trustworthy segment boundaries. New once rows have no recurrence fields.
 CREATE TABLE schedule_revisions (
   schedule_id TEXT NOT NULL,
   owner_id TEXT NOT NULL,
   revision INTEGER NOT NULL CHECK(revision>0),
   calendar_code TEXT NOT NULL CHECK(calendar_code IN ('gregorian','jalali')),
-  frequency_code TEXT NOT NULL CHECK(frequency_code IN ('daily','weekly','monthly','yearly','interval')),
-  interval_count INTEGER NOT NULL CHECK(interval_count>0),
+  frequency_code TEXT CHECK(frequency_code IN ('daily','weekly','monthly','yearly','interval')),
+  interval_count INTEGER CHECK(interval_count>0),
   interval_unit TEXT CHECK(interval_unit IN ('minutes','hours','days','weeks','months','years')),
   anchor_date TEXT NOT NULL,
-  minute_of_day INTEGER NOT NULL CHECK(minute_of_day BETWEEN 0 AND 1439),
+  shape TEXT NOT NULL DEFAULT 'legacy' CHECK(shape IN ('legacy','date','point','range')),
+  minute_of_day INTEGER CHECK(minute_of_day BETWEEN 0 AND 1439),
+  end_minute INTEGER CHECK(end_minute BETWEEN 0 AND 1439),
+  end_day_offset INTEGER CHECK(end_day_offset IN (0,1)),
   weekdays_mask INTEGER NOT NULL CHECK(weekdays_mask BETWEEN 0 AND 127),
-  timezone_mode TEXT NOT NULL CHECK(timezone_mode IN ('fixed','device')),
+  timezone_mode TEXT CHECK(timezone_mode IN ('fixed','device')),
   timezone_id TEXT,
-  invalid_date_policy TEXT NOT NULL CHECK(invalid_date_policy IN ('skip','clamp')),
+  invalid_date_policy TEXT CHECK(invalid_date_policy IN ('skip','clamp')),
   occurrence_limit INTEGER CHECK(occurrence_limit>0),
+  inclusive_end_date TEXT,
   created_at_ms INTEGER NOT NULL,
-  CHECK((timezone_mode='fixed' AND timezone_id IS NOT NULL) OR (timezone_mode='device' AND timezone_id IS NULL)),
-  CHECK((frequency_code='interval' AND interval_unit IS NOT NULL) OR (frequency_code!='interval' AND interval_unit IS NULL)),
+  CHECK(CASE shape
+    WHEN 'date' THEN minute_of_day IS NULL AND timezone_mode IS NULL
+    ELSE minute_of_day IS NOT NULL AND timezone_mode IS NOT NULL END),
+  CHECK(CASE shape WHEN 'range' THEN end_minute IS NOT NULL AND end_day_offset IS NOT NULL
+    AND end_minute + end_day_offset*1440 > minute_of_day
+    ELSE end_minute IS NULL AND end_day_offset IS NULL END),
+  CHECK(CASE WHEN timezone_mode='fixed' THEN timezone_id IS NOT NULL
+    ELSE timezone_id IS NULL END),
+  CHECK(CASE WHEN frequency_code IS NULL THEN interval_count IS NULL AND interval_unit IS NULL
+    AND invalid_date_policy IS NULL AND weekdays_mask=0 AND occurrence_limit IS NULL AND inclusive_end_date IS NULL
+    ELSE interval_count IS NOT NULL AND invalid_date_policy IS NOT NULL
+    AND ((frequency_code='interval') = (interval_unit IS NOT NULL)) END),
+  CHECK(shape='legacy' OR (frequency_code IS NOT 'weekly' AND weekdays_mask=0)
+    OR (frequency_code='weekly' AND weekdays_mask>0)),
+  CHECK(shape!='date' OR interval_unit IS NULL OR interval_unit NOT IN ('hours','minutes')),
+  CHECK(occurrence_limit IS NULL OR inclusive_end_date IS NULL),
+  CHECK(inclusive_end_date IS NULL OR inclusive_end_date>=anchor_date),
   PRIMARY KEY(schedule_id,revision),
+  UNIQUE(schedule_id,revision,owner_id),
   FOREIGN KEY(schedule_id,owner_id) REFERENCES schedules(id,owner_id) ON DELETE RESTRICT
 );
--- Stable nominal identity is independent of its projected start timestamp.
--- Repository workflows protect completed projections from later series edits.
+-- Effective windows are half-open in the original nominal coordinates of one
+-- origin, not in UTC or at a moved destination. Superseded segments keep lineage.
+CREATE TABLE schedule_segments (
+  schedule_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  owner_id TEXT NOT NULL,
+  origin_revision INTEGER NOT NULL,
+  replaces_revision INTEGER,
+  lower_slot TEXT,
+  upper_slot TEXT,
+  active INTEGER NOT NULL CHECK(active IN (0,1)),
+  CHECK(lower_slot IS NULL OR upper_slot IS NULL OR lower_slot<upper_slot),
+  PRIMARY KEY(schedule_id,revision),
+  FOREIGN KEY(schedule_id,revision,owner_id) REFERENCES schedule_revisions(schedule_id,revision,owner_id) ON DELETE RESTRICT,
+  FOREIGN KEY(schedule_id,origin_revision,owner_id) REFERENCES schedule_revisions(schedule_id,revision,owner_id) ON DELETE RESTRICT,
+  FOREIGN KEY(schedule_id,replaces_revision) REFERENCES schedule_segments(schedule_id,revision) ON DELETE RESTRICT
+);
+-- Original typed slot and effective placement are separate. A legacy row has
+-- unknown original coordinates, not a guessed key or an invented civil day.
 CREATE TABLE scheduled_occurrences (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL,
   schedule_id TEXT NOT NULL,
   schedule_revision INTEGER NOT NULL,
   nominal_key TEXT NOT NULL CHECK(length(nominal_key)>0),
-  start_ms INTEGER NOT NULL,
-  end_ms INTEGER CHECK(end_ms IS NULL OR end_ms>=start_ms),
-  resolved_timezone TEXT NOT NULL,
+  origin_revision INTEGER,
+  original_slot TEXT,
+  shape TEXT NOT NULL DEFAULT 'legacy' CHECK(shape IN ('legacy','date','point','range')),
+  civil_day INTEGER,
+  start_ms INTEGER,
+  end_ms INTEGER,
+  resolved_timezone TEXT,
   status TEXT NOT NULL CHECK(status IN ('planned','completed','cancelled')),
+  retired INTEGER NOT NULL DEFAULT 0 CHECK(retired IN (0,1)),
+  retained INTEGER NOT NULL DEFAULT 0 CHECK(retained IN (0,1)),
+  CHECK(retired=0 OR retained=0),
+  CHECK((shape='legacy' AND origin_revision IS NULL AND original_slot IS NULL AND civil_day IS NULL)
+    OR (shape!='legacy' AND origin_revision IS NOT NULL AND original_slot IS NOT NULL AND civil_day IS NOT NULL)),
+  CHECK(CASE shape WHEN 'date' THEN start_ms IS NULL AND end_ms IS NULL AND resolved_timezone IS NULL
+    WHEN 'point' THEN start_ms IS NOT NULL AND end_ms IS NULL AND resolved_timezone IS NOT NULL
+    WHEN 'range' THEN start_ms IS NOT NULL AND end_ms IS NOT NULL AND end_ms>start_ms AND resolved_timezone IS NOT NULL
+    ELSE start_ms IS NOT NULL AND resolved_timezone IS NOT NULL AND (end_ms IS NULL OR end_ms>=start_ms) END),
   UNIQUE(schedule_id,nominal_key),
+  UNIQUE(schedule_id,origin_revision,original_slot),
   UNIQUE(id,owner_id),
-  FOREIGN KEY(schedule_id,owner_id) REFERENCES schedules(id,owner_id) ON DELETE RESTRICT,
-  FOREIGN KEY(schedule_id,schedule_revision) REFERENCES schedule_revisions(schedule_id,revision) ON DELETE RESTRICT
+  UNIQUE(schedule_id,nominal_key,owner_id),
+  FOREIGN KEY(schedule_id,schedule_revision,owner_id) REFERENCES schedule_revisions(schedule_id,revision,owner_id) ON DELETE RESTRICT,
+  FOREIGN KEY(schedule_id,origin_revision,owner_id) REFERENCES schedule_revisions(schedule_id,revision,owner_id) ON DELETE RESTRICT
 );
 CREATE INDEX occurrences_owner_window ON scheduled_occurrences(owner_id,start_ms);
+CREATE INDEX occurrences_owner_civil ON scheduled_occurrences(owner_id,civil_day) WHERE shape='date';
+-- A skip or replacement is durable by original identity and compare-and-swap
+-- version. Replacement intent survives even if timed projections are refreshed.
+CREATE TABLE schedule_exceptions (
+  schedule_id TEXT NOT NULL,
+  nominal_key TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK(version>0),
+  kind TEXT NOT NULL CHECK(kind IN ('skip','move')),
+  replacement_date TEXT,
+  replacement_calendar TEXT CHECK(replacement_calendar IN ('gregorian','jalali')),
+  minute_of_day INTEGER CHECK(minute_of_day BETWEEN 0 AND 1439),
+  end_minute INTEGER CHECK(end_minute BETWEEN 0 AND 1439),
+  end_day_offset INTEGER CHECK(end_day_offset IN (0,1)),
+  timezone_mode TEXT CHECK(timezone_mode IN ('fixed','device')),
+  timezone_id TEXT,
+  CHECK((kind='move') = (replacement_date IS NOT NULL)),
+  CHECK((replacement_date IS NULL) = (replacement_calendar IS NULL)),
+  CHECK((minute_of_day IS NULL) = (timezone_mode IS NULL)),
+  CHECK(replacement_date IS NOT NULL OR minute_of_day IS NULL),
+  CHECK(CASE WHEN timezone_mode='fixed' THEN timezone_id IS NOT NULL ELSE timezone_id IS NULL END),
+  CHECK((end_minute IS NULL AND end_day_offset IS NULL)
+    OR (end_minute IS NOT NULL AND end_day_offset IS NOT NULL AND minute_of_day IS NOT NULL
+      AND end_minute+end_day_offset*1440>minute_of_day)),
+  PRIMARY KEY(schedule_id,nominal_key),
+  FOREIGN KEY(schedule_id,nominal_key,owner_id) REFERENCES scheduled_occurrences(schedule_id,nominal_key,owner_id) ON DELETE RESTRICT
+);
 -- Associated timers and completed manual records share session identity.
 -- Schema v3 permits a null target only for a stopped manual entry without an
 -- occurrence. Uniqueness still enforces a single running timer per local owner.
@@ -280,3 +359,7 @@ CREATE TABLE goal_progress (
   FOREIGN KEY(occurrence_id,owner_id) REFERENCES scheduled_occurrences(id,owner_id) ON DELETE RESTRICT
 );
 CREATE INDEX progress_owner_scope ON goal_progress(owner_id,goal_id,occurrence_id);
+-- Indexed activity lookups keep schedule protection checks proportional to the
+-- affected slots rather than all of the profile's activity.
+CREATE INDEX progress_occurrence_history ON goal_progress(owner_id,occurrence_id) WHERE occurrence_id IS NOT NULL;
+CREATE INDEX sessions_occurrence_history ON time_sessions(owner_id,occurrence_id) WHERE occurrence_id IS NOT NULL;
