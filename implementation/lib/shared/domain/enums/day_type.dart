@@ -1,3 +1,6 @@
+// Typed day type vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents different types of days with Persian translations for VM display.
@@ -65,7 +68,7 @@ enum DayType {
 
   /// Returns the English name with proper capitalization.
   ///
-  /// It extracts the enum's value from its string representation and applies [toSentenceCase()].
+  /// It extracts the enum's value from its string representation and applies [DomainStringText.toSentenceCase].
   ///
   /// **Example:**
   /// ```dart

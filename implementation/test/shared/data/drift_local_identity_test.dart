@@ -1,3 +1,6 @@
+// Behavior verification for drift local identity. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
@@ -5,7 +8,11 @@ import 'package:zamaan/core/data/database/zamaan_database.dart';
 import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   late ZamaanDatabase database;
   late DriftLocalIdentity identity;
 

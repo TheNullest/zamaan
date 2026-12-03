@@ -1,3 +1,6 @@
+// GTK/Flutter view lifecycle, argument forwarding, focus and plugin registration. Native
+// objects follow GTK ownership conventions; no time-tracking state is stored here.
+//
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
@@ -73,6 +76,7 @@ static void my_application_activate(GApplication* application) {
                            self);
   gtk_widget_realize(GTK_WIDGET(view));
 
+  // Attach plugins to the view's registry; generated registration is not edited here.
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
   gtk_widget_grab_focus(GTK_WIDGET(view));

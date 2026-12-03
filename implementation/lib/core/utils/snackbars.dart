@@ -1,3 +1,6 @@
+// Shared snackbars utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:material_ui/material_ui.dart';
 
 /// Displays a SnackBar with the given content, duration, and optional action.

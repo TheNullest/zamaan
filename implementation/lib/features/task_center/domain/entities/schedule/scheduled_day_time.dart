@@ -1,3 +1,6 @@
+// Pure scheduled day time value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/day_type.dart';
 import 'package:zamaan/shared/domain/enums/scheduled_time_mode.dart';
@@ -18,7 +21,8 @@ import 'package:zamaan/shared/domain/enums/scheduled_time_mode.dart';
 /// - Null values indicate no time constraint for that boundary
 /// - Efficient for database storage and time calculations
 class ScheduledDayTimeEntity extends BaseOwnedEntity {
-  /// Constructs a [ScheduledDayTimeEntity] defining a specific day-time pattern for task scheduling.
+  /// Constructs a [ScheduledDayTimeEntity] defining a specific day-time pattern for task
+  /// scheduling.
   ///
   /// This constructor creates a entity that specifies when tasks should occur based on:
   /// - Day type (weekday vs. month day) and specific day label
@@ -30,15 +34,20 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
   /// - [userId]: Owner of this scheduling pattern
   /// - [createdAt]: When this pattern was originally created
   /// - [taskId]: Reference to the parent schedule definition that contains this pattern
-  /// - [dayType]: Whether this pattern uses weekday or month-day logic ([DayType.weekDay] or [DayType.monthDay])
+  /// - [dayType]: Whether this pattern uses weekday or month-day logic ([DayType.weekDay]
+  /// or [DayType.monthDay])
   /// - [dayLabel]: Specific day identifier based on [dayType]:
-  ///   - For weekdays: English lowercase name (e.g., "monday", "tuesday")
-  ///   - For month days: String number (e.g., "1", "15", "31")
-  /// - [timeMode]: When `true`, task can be Done at any time during the day, ignoring [startTime] and [endTime]
-  /// - [repeatCount]: Frequency interval for repeating this pattern (e.g., 1 = every match, 2 = every second match)
+  /// - For weekdays: English lowercase name (e.g., "monday", "tuesday")
+  /// - For month days: String number (e.g., "1", "15", "31")
+  /// - [timeMode]: When `true`, task can be Done at any time during the day, ignoring
+  /// [startTime] and [endTime]
+  /// - [repeatCount]: Frequency interval for repeating this pattern (e.g., 1 = every
+  /// match, 2 = every second match)
   /// - [description]: Optional notes about this day-time pattern
-  /// - [startTime]: Start time in minutes from midnight (0-1439), or `null` for no start constraint
-  /// - [endTime]: End time in minutes from midnight (0-1439), or `null` for no end constraint
+  /// - [startTime]: Start time in minutes from midnight (0-1439), or `null` for no start
+  /// constraint
+  /// - [endTime]: End time in minutes from midnight (0-1439), or `null` for no end
+  /// constraint
   /// - [updatedAt]: When this pattern was last modified (auto-updated on changes)
   ///
   /// ## Validation:
@@ -51,21 +60,23 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
   /// ```dart
   /// // Every Monday from 9 AM to 5 PM
   /// ScheduledDayTimeEntity(
-  ///   taskId: 'weekly-schedule-123',
-  ///   dayType: DayType.weekDay,
-  ///   dayLabel: 'monday',
-  ///   allowAllDay: false,
-  ///   repeatCount: 1,
-  ///   startTime: 9 * 60,  // 9:00 AM
-  ///   endTime: 17 * 60,   // 5:00 PM
-  ///   // ... other required fields
+  /// taskId: 'weekly-schedule-123',
+  /// dayType: DayType.weekDay,
+  /// dayLabel: 'monday',
+  /// allowAllDay: false,
+  /// repeatCount: 1,
+  /// startTime: 9 * 60,  // 9:00 AM
+  /// endTime: 17 * 60,   // 5:00 PM
+  /// // ... other required fields
   /// );
   /// ```
-  //========================
-  // Constructors
-  //========================
-
+  /// //========================
+  /// // Constructors
+  /// //========================
+  ///
   /// Base constructor for fully initialized entity.
+  ///
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledDayTimeEntity({
     required super.id,
     required super.userId,
@@ -85,6 +96,11 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new entity.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledDayTimeEntity.create({
     required super.userId,
     required this.taskId,
@@ -102,6 +118,13 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [order]: Optional user sort position; identity remains the relationship key.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
   ScheduledDayTimeEntity.update({
     required super.id,
     required super.userId,
@@ -124,6 +147,11 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
   /// Factory to create the entity from input data.
   ///
   /// Simplifies initialization for UI or service layers.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduledDayTimeEntity.createFromData({
     required String userId,
     required String taskId,
@@ -149,6 +177,13 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
   );
 
   /// Factory to create an updated ScheduledDayTimeEntity from input data.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduledDayTimeEntity.updateFromData({
     required String id,
     required String userId,
@@ -238,6 +273,7 @@ class ScheduledDayTimeEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

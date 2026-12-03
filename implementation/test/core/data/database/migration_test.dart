@@ -1,3 +1,6 @@
+// Behavior verification for migration. Synthetic fixtures isolate rollback, mapping,
+// integrity and lifecycle assertions from production data.
+//
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -5,7 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:zamaan/core/data/database/zamaan_database.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   test('v2 upgrade retains timers, manual records, corrections and foreign keys', () async {
     final folder = await Directory.systemTemp.createTemp('zamaan-v2-upgrade-');
     final file = File('${folder.path}/v2.sqlite');

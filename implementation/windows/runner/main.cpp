@@ -1,3 +1,6 @@
+// Windows process entry point. Initializes COM/Flutter arguments, creates the host window
+// and pumps native messages until shutdown.
+//
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>

@@ -1,3 +1,6 @@
+// Edits cumulative goals and quantity drafts. Duration progress is derived; attaining a goal
+// never completes a task.
+//
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
@@ -5,29 +8,57 @@ import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 import 'quantity_input.dart';
 import 'task_goals_cubit.dart';
 
+/// Edits cumulative goals and quantity drafts. Duration progress is derived; attaining a
+/// goal never completes a task.
 class TaskGoalsView extends StatelessWidget {
+  /// Creates TaskGoalsView from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [createCubit]: Factory for a view-owned workflow disposed by its provider.
   const TaskGoalsView({super.key, required this.createCubit});
+
+  /// Factory for a view-owned workflow disposed by its provider.
   final TaskGoalsCubit Function() createCubit;
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) =>
       BlocProvider(create: (_) => createCubit(), child: const _GoalsForm());
 }
 
+/// Internal goals form view lifecycle/draft state; resources are released on disposal.
 class _GoalsForm extends StatefulWidget {
+  /// Creates _GoalsForm from its explicit dependencies and values.
   const _GoalsForm();
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<_GoalsForm> createState() => _GoalsFormState();
 }
 
+/// Internal goals form state view lifecycle/draft state; resources are released on
+/// disposal.
 class _GoalsFormState extends State<_GoalsForm> {
+  /// Controller retaining the minutes text draft on failure; disposed with the editor.
   final _minutes = TextEditingController();
+
+  /// Controller retaining the quantity text draft on failure; disposed with the editor.
   final _quantity = TextEditingController();
+
+  /// Controller retaining the unit name text draft on failure; disposed with the editor.
   final _unitName = TextEditingController();
+
+  /// Controller retaining the progress text draft on failure; disposed with the editor.
   final _progress = TextEditingController();
+
+  /// Stable quantity-unit identity; precision belongs to that unit.
   String? _unitId;
+
+  /// Decimal scale from zero through six for exact minor-unit quantities.
   int _decimalPlaces = 0;
 
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     _minutes.dispose();
@@ -37,6 +68,8 @@ class _GoalsFormState extends State<_GoalsForm> {
     super.dispose();
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(
     BuildContext context,
@@ -194,6 +227,8 @@ class _GoalsFormState extends State<_GoalsForm> {
     },
   );
 
+  /// Displays a goal and observed progress; duration is derived and occurrence/revision
+  /// editing remains unimplemented.
   Widget _goalCard(BuildContext context, TaskGoalsState state, TaskGoal goal) {
     final value = state.progress[goal.id];
     final unit = goal.value is QuantityGoalTarget
@@ -265,6 +300,7 @@ class _GoalsFormState extends State<_GoalsForm> {
     );
   }
 
+  /// Formats elapsed time as whole minutes and remaining seconds for goal display.
   String _duration(Duration value) =>
       '${value.inMinutes}m ${value.inSeconds.remainder(60)}s';
 }

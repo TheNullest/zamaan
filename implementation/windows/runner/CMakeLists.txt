@@ -1,3 +1,6 @@
+# Compiles the Win32/Flutter runner and embeds application resources. Generated
+# engine/plugin files are consumed, not hand maintained.
+#
 cmake_minimum_required(VERSION 3.14)
 project(runner LANGUAGES CXX)
 

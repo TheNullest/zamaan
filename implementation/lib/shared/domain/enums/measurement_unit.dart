@@ -1,3 +1,6 @@
+// Typed measurement unit vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 import 'package:zamaan/shared/domain/enums/measurement_category.dart';
 
@@ -18,110 +21,149 @@ enum MeasurementUnit {
   // Mass Category (Largest to Smallest)
   // -------------------
 
+  /// Ton measurement label; conversion is not performed by this case.
   ton('تن', MeasurementCategory.mass),
 
+  /// Kilogram measurement label; conversion is not performed by this case.
   kilogram('کیلوگرم', MeasurementCategory.mass),
 
+  /// Gram measurement label; conversion is not performed by this case.
   gram('گرم', MeasurementCategory.mass),
 
+  /// Milligram measurement label; conversion is not performed by this case.
   milligram('میلی‌گرم', MeasurementCategory.mass),
 
+  /// Microgram measurement label; conversion is not performed by this case.
   microgram('میکروگرم', MeasurementCategory.mass),
 
+  /// Ounce measurement label; conversion is not performed by this case.
   ounce('اونس', MeasurementCategory.mass), // Common imperial weight unit.
 
   // -------------------
   // Length Category (Largest to Smallest)
   // -------------------
 
+  /// Kilometer measurement label; conversion is not performed by this case.
   kilometer('کیلومتر', MeasurementCategory.length),
 
+  /// Mile measurement label; conversion is not performed by this case.
   mile('مایل', MeasurementCategory.length),
 
+  /// Meter measurement label; conversion is not performed by this case.
   meter('متر', MeasurementCategory.length),
 
+  /// Centimeter measurement label; conversion is not performed by this case.
   centimeter('سانتی‌متر', MeasurementCategory.length),
 
+  /// Millimeter measurement label; conversion is not performed by this case.
   millimeter('میلی‌متر', MeasurementCategory.length),
 
+  /// Yard measurement label; conversion is not performed by this case.
   yard('یارد', MeasurementCategory.length),
 
+  /// Foot measurement label; conversion is not performed by this case.
   foot('فوت', MeasurementCategory.length),
 
+  /// Inch measurement label; conversion is not performed by this case.
   inch('اینچ', MeasurementCategory.length),
 
   // -------------------
   // Area Category (Largest to Smallest)
   // -------------------
 
+  /// Hectare measurement label; conversion is not performed by this case.
   hectare('هکتار', MeasurementCategory.area),
 
+  /// Square meter measurement label; conversion is not performed by this case.
   squareMeter('متر مربع', MeasurementCategory.area),
 
+  /// Square centimeter measurement label; conversion is not performed by this case.
   squareCentimeter('سانتی‌متر مربع', MeasurementCategory.area),
 
   // -------------------
   // Volume Category (Largest to Smallest)
   // -------------------
 
+  /// Cubic meter measurement label; conversion is not performed by this case.
   cubicMeter(
     'متر مکعب',
     MeasurementCategory.volume,
   ), // Newly added for volume measurement.
 
+  /// Kiloliter measurement label; conversion is not performed by this case.
   kiloliter('کیلو لیتر', MeasurementCategory.volume),
 
+  /// Liter measurement label; conversion is not performed by this case.
   liter('لیتر', MeasurementCategory.volume),
 
+  /// Milliliter measurement label; conversion is not performed by this case.
   milliliter('میلی‌لیتر', MeasurementCategory.volume),
 
   // -------------------
   // Time Category (Largest to Smallest)
   // -------------------
 
+  /// Hour measurement label; conversion is not performed by this case.
   hour('ساعت', MeasurementCategory.time),
 
+  /// Minute measurement label; conversion is not performed by this case.
   minute('دقیقه', MeasurementCategory.time),
 
+  /// Second measurement label; conversion is not performed by this case.
   second('ثانیه', MeasurementCategory.time),
 
+  /// Millisecond measurement label; conversion is not performed by this case.
   millisecond('میلی‌ثانیه', MeasurementCategory.time),
 
   // -------------------
   // Currency Category (Largest to Smallest)
   // -------------------
 
+  /// Toman measurement label; conversion is not performed by this case.
   toman('تومان', MeasurementCategory.currency), // Added Persian currency.
 
+  /// Rial measurement label; conversion is not performed by this case.
   rial('ریال', MeasurementCategory.currency), // Added Persian currency.
 
+  /// Dollar measurement label; conversion is not performed by this case.
   dollar('دلار', MeasurementCategory.currency),
 
+  /// Euro measurement label; conversion is not performed by this case.
   euro('یورو', MeasurementCategory.currency),
 
   // -------------------
   // Count Category (Largest to Smallest)
   // -------------------
 
+  /// Book measurement label; conversion is not performed by this case.
   book('کتاب', MeasurementCategory.count),
 
+  /// Collection measurement label; conversion is not performed by this case.
   collection('مجموعه', MeasurementCategory.count),
 
+  /// Page measurement label; conversion is not performed by this case.
   page('صفحه', MeasurementCategory.count),
 
+  /// Item measurement label; conversion is not performed by this case.
   item('مورد', MeasurementCategory.count),
 
+  /// Number measurement label; conversion is not performed by this case.
   number('عدد', MeasurementCategory.count),
 
   // -------------------
   // Custom Category
   // -------------------
 
+  /// Custom measurement label; conversion is not performed by this case.
   custom('اختیاری', MeasurementCategory.custom);
 
   /// Persian equivalent used for VM display.
   const MeasurementUnit(this._inPersian, this.category);
+
+  /// Retained Persian display label for this enum value.
   final String _inPersian;
+
+  /// Legacy built-in measurement category used for grouping labels.
   final MeasurementCategory category;
 
   /// Maps measurement units to their "above" and "below" counterparts dynamically.

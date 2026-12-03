@@ -1,3 +1,8 @@
+/**
+ * Legacy bulk text/path replacement utility. Running it can modify files recursively
+ * using the configured target/replacement conditions. Existing user configuration is
+ * preserved, not executed by this milestone.
+ */
 const fs = require('fs');
 const path = require('path');
 
@@ -31,6 +36,12 @@ const codeExtensions = new Set([
 ]);
 
 // Build combined pattern string (no flags here)
+/**
+ * Builds alternative escaped match patterns for the requested conditions; returned
+ * text is later compiled as a regex.
+ * @param target Input consumed by this maintenance step.
+ * @param conditions Input consumed by this maintenance step.
+ */
 function getCombinedReplacementPatternString(target, conditions) {
   const patterns = [];
   const effectiveConditions = conditions && conditions.length > 0 ? conditions : ['exact'];
@@ -62,17 +73,33 @@ function getCombinedReplacementPatternString(target, conditions) {
 
 
 // Create RegExp with flags
+/**
+ * Compiles the combined pattern with configured case/global flags; does not itself
+ * edit files.
+ * @param target Input consumed by this maintenance step.
+ * @param conditions Input consumed by this maintenance step.
+ */
 function getCombinedReplacementRegex(target, conditions) {
   const patternStr = getCombinedReplacementPatternString(target, conditions);
   const flags = CASE_INSENSITIVE ? 'gi' : 'g';
   return new RegExp(patternStr, flags);
 }
 
+/**
+ * Checks configured extension/script exclusions for a candidate path without modifying
+ * it.
+ * @param filePath Input consumed by this maintenance step.
+ */
 function shouldProcessFile(filePath) {
   const ext = path.extname(filePath).toLowerCase();
   return codeExtensions.has(ext);
 }
 
+/**
+ * Recursively processes the supplied directory using this script's configured filters;
+ * filesystem mutations occur where explicitly invoked below.
+ * @param dir Input consumed by this maintenance step.
+ */
 function processDirectory(dir) {
   let items;
   try {
@@ -142,6 +169,11 @@ function processDirectory(dir) {
   }
 }
 
+/**
+ * Performs the replace in file maintenance step using configured paths and the
+ * explicit filesystem operations below.
+ * @param filePath Input consumed by this maintenance step.
+ */
 function replaceInFile(filePath) {
   try {
     const fileContent = fs.readFileSync(filePath, 'utf8');
@@ -173,6 +205,10 @@ function replaceInFile(filePath) {
   }
 }
 
+/**
+ * Escapes input text so regex metacharacters match literally.
+ * @param string Input consumed by this maintenance step.
+ */
 function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

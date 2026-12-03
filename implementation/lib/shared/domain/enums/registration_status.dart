@@ -1,10 +1,15 @@
+// Typed registration status vocabulary/labels. Declaring a value does not execute a workflow
+// or establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents the different registration statuses a user can have.
 
 enum RegistrationStatus {
+  /// Local-only profile without a remote account requirement.
   unregistered, // no remote account yet
 
+  /// Future remote-account metadata; registration is not implemented.
   registered; // full email/password account
 
   /// Converts a string name (case-insensitive) to a [RegistrationStatus] enum value.

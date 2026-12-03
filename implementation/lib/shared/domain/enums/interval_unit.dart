@@ -1,3 +1,6 @@
+// Typed interval unit vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents time interval units with corresponding Persian translations for VM display.
@@ -76,7 +79,7 @@ enum IntervalUnit {
 
   /// Returns the English name with proper capitalization.
   ///
-  /// It extracts the enum's value from its string representation and applies [toSentenceCase()].
+  /// It extracts the enum's value from its string representation and applies [DomainStringText.toSentenceCase].
   ///
   /// **Example:**
   /// ```dart

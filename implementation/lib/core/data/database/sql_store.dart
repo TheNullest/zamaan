@@ -1,3 +1,6 @@
+// Binds SQL values, declares reactive dependencies and converts persistence failures.
+// Feature repositories own business rules and transaction boundaries.
+//
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
 // The transported exception is public; only Drift's wire protocol is experimental.
@@ -11,9 +14,16 @@ import 'zamaan_database.dart';
 
 /// Shared SQL mechanics only; feature repositories enforce business behavior.
 class SqlStore {
+  /// Creates SqlStore from its explicit dependencies and values.
+  ///
+  /// [database]: SQLite connection/schema owner; composition must await disposal.
   SqlStore(this.database);
+
+  /// SQLite connection/schema owner; composition must await disposal.
   final ZamaanDatabase database;
 
+  /// Binds supported scalar SQL parameters; unsupported types are rejected rather than
+  /// interpolated.
   Variable<Object> _variable(Object? value) => switch (value) {
     String v => Variable<String>(v),
     int v => Variable<int>(v),
@@ -22,6 +32,8 @@ class SqlStore {
     _ => throw ArgumentError('Unsupported database parameter'),
   };
 
+  /// Creates a bound SELECT with explicit reactive dependency tables. Empty dependencies
+  /// are intended for one-shot reads.
   Selectable<QueryRow> select(
     String sql, [
     List<Object?> args = const [],
@@ -34,6 +46,8 @@ class SqlStore {
         .toSet(),
   );
 
+  /// Executes a bound mutation, returning affected rows. Declared updates invalidate
+  /// observers after commit.
   Future<int> write(String sql, List<Object?> args, Set<String> tables) =>
       database.customUpdate(
         sql,
@@ -43,14 +57,20 @@ class SqlStore {
             .toSet(),
       );
 
+  /// Runs asynchronous local work atomically; an escaping exception rolls included writes
+  /// back.
   Future<T> transaction<T>(Future<T> Function() action) =>
       database.transaction(action);
 
+  /// Wraps successful work in Right and failures in sanitized local results, unwrapping
+  /// transported SQLite exceptions.
   EResultFuture<T> attempt<T>(Future<T> Function() action) async {
     try {
       return Right(await action());
     } catch (error, stack) {
       Object cause = error;
+      // Background-isolate failures may be nested. Classify the actual SQLite
+      // cause while keeping raw SQL/transport diagnostics out of public messages.
       while (cause is DriftRemoteException) {
         cause = cause.remoteCause;
       }

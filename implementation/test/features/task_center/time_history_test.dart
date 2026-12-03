@@ -1,3 +1,6 @@
+// Behavior verification for time history. Synthetic fixtures isolate rollback, mapping,
+// integrity and lifecycle assertions from production data.
+//
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -17,10 +20,16 @@ import 'package:zamaan/features/task_center/presentation/history/time_history_cu
 import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
+/// Unwraps test success and throws on unexpected failure, preventing silent fallback
+/// assertions.
 T right<T>(EResult<T> result) =>
     result.fold((f) => throw StateError(f.message), (value) => value);
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   late ZamaanDatabase db;
   late DriftLocalIdentity identity;
   late DriftTimeTrackingRepository time;
@@ -30,6 +39,8 @@ void main() {
   final task = WorkTarget.task('task');
   final child = WorkTarget.subtask('child');
 
+  /// Computes connect from the supplied inputs using the explicit implementation below.
+  /// Await the returned operation before relying on its outcome.
   Future<void> connect(ZamaanDatabase database, {bool seed = true}) async {
     db = database;
     await db.initialize();

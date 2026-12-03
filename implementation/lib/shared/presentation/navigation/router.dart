@@ -1,3 +1,6 @@
+// Composes local-profile redirects, target routes and persistent tab navigation. Dependency
+// lookup is confined to this composition boundary.
+//
 import 'package:go_router/go_router.dart';
 // lightweight router - no widget imports needed here
 import 'package:zamaan/core/di/init_dependencies.imports.dart' show sl;
@@ -21,8 +24,11 @@ import 'package:zamaan/features/task_center/presentation/history/time_history_cu
 import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
 import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
 
+/// Router registered at the composition root; requires successful initialization.
 GoRouter get appRouter => sl<GoRouter>();
 
+/// Builds profile redirects/target routes from injected profile and refresh
+/// dependencies.
 GoRouter createAppRouter(
   CurrentUserProvider provider,
   RouterRefreshNotifier refresh,

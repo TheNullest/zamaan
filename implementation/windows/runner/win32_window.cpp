@@ -1,3 +1,6 @@
+// Win32 window registration/lifecycle, DPI resizing, child hosting and theme integration.
+// Native resource ownership is independent of task/timer business state.
+//
 #include "win32_window.h"
 
 #include <dwmapi.h>

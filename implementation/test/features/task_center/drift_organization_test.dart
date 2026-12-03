@@ -1,3 +1,6 @@
+// Behavior verification for drift organization. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart'
@@ -16,7 +19,11 @@ import 'package:zamaan/features/task_center/data/repositories/drift_tag_reposito
 import 'package:zamaan/features/task_center/data/repositories/drift_task_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_records.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   test('organization repositories round-trip relationships and refuse destructive deletes', () async {
     final db = ZamaanDatabase(NativeDatabase.memory());
     await db.initialize();

@@ -1,3 +1,6 @@
+// Pure custom measurement unit value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
 /// Represents a measurement unit used within the application for quantifying values.
@@ -28,14 +31,23 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
   /// Creates a [CustomMeasurementUnitEntity] with the provided properties.
   ///
   /// - [title]: The name of the measurement unit (for example, "Meter" or "Kilogram").
-  /// - [isDouble]: If true, values for this measurement unit are expected to be stored as doubles.
-  /// - [iconCode]: An integer code representing an associated icon for the measurement unit.
-
-  //========================
-  // Constructors
-  //========================
-
+  /// - [isDouble]: If true, values for this measurement unit are expected to be stored as
+  /// doubles.
+  /// - [iconCode]: An integer code representing an associated icon for the measurement
+  /// unit.
+  ///
+  /// //========================
+  /// // Constructors
+  /// //========================
+  ///
   /// Base constructor for fully initialized measurement unit (usually used internally).
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   CustomMeasurementUnitEntity({
     required super.id,
     required super.userId,
@@ -52,6 +64,12 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
   /// `description` is optional.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   CustomMeasurementUnitEntity.create({
     required super.userId,
     required this.title,
@@ -64,6 +82,14 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
   /// Named constructor for updating an existing measurement unit.
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   CustomMeasurementUnitEntity.update({
     required super.id,
     required super.userId,
@@ -82,6 +108,12 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
   /// Factory to create a measurement unit from basic input data.
   ///
   /// Simplifies initialization for UI or service layers.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory CustomMeasurementUnitEntity.createFromData({
     required String userId,
     required String title,
@@ -99,6 +131,14 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
   );
 
   /// Factory to create an updated CustomMeasurementUnitEntity from input data.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory CustomMeasurementUnitEntity.updateFromData({
     required String id,
     required String userId,
@@ -131,6 +171,8 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
 
   final int iconCode;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   CustomMeasurementUnitEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -153,6 +195,7 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
     order: order ?? this.order,
   );
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [...super.props, title, isDouble, iconCode];
 }

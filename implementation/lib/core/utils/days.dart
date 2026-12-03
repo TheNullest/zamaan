@@ -1,3 +1,6 @@
+// Shared days utilities limited to the explicit operations below; no remote or persistence
+// workflow is implied.
+//
 import 'package:zamaan/shared/domain/enums/week_day.dart';
 
 /// Returns a complete set of all possible [WeekDay] values.

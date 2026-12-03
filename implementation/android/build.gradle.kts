@@ -1,3 +1,6 @@
+// Shared Android repositories/build output placement and clean task. Mirrors and SDK
+// configuration are intentionally unchanged.
+//
 allprojects {
     repositories {
         google()

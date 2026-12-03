@@ -1,3 +1,6 @@
+// Pure schedule constraints value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/week_day.dart';
 
@@ -14,11 +17,18 @@ class ScheduleConstraintsEntity extends BaseOwnedEntity {
   ///
   /// - [taskId]: The ID of the main task associated with this schedule.
   /// - [startDate]: Defines the start and end dates for the schedule.
-  //========================
-  // Constructors
-  //========================
-
+  /// //========================
+  /// // Constructors
+  /// //========================
+  ///
   /// Base constructor for fully initialized schedule constraints entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduleConstraintsEntity({
     required super.id,
     required super.userId,
@@ -38,6 +48,11 @@ class ScheduleConstraintsEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new schedule constraints entity.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduleConstraintsEntity.create({
     required super.userId,
     required this.taskId,
@@ -55,6 +70,13 @@ class ScheduleConstraintsEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt` in the constructor.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduleConstraintsEntity.update({
     required super.id,
     required super.userId,
@@ -75,6 +97,9 @@ class ScheduleConstraintsEntity extends BaseOwnedEntity {
   //========================
 
   /// Factory to create an updated ScheduleConstraintsEntity from input data.
+  ///
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduleConstraintsEntity.updateFromData({
     required ScheduleConstraintsEntity old,
     bool? enforceScheduleBounds,
@@ -110,13 +135,19 @@ class ScheduleConstraintsEntity extends BaseOwnedEntity {
   /// This object encapsulates both the start and end times for the schedule.
   final DateTime? startDate;
 
+  /// Retained end date component of this schedule constraints entity value.
   final DateTime? endDate;
 
+  /// Retained exception dates component of this schedule constraints entity value.
   final List<DateTime> exceptionDates;
 
+  /// Retained exception week days component of this schedule constraints entity value.
   final List<WeekDay> exceptionWeekDays;
+
+  /// Retained exception month days component of this schedule constraints entity value.
   final List<int> exceptionMonthDays;
 
+  /// Retained enforce schedule bounds component of this schedule constraints entity value.
   final bool enforceScheduleBounds;
 
   /// Returns a modified copy of this [ScheduleConstraintsEntity].

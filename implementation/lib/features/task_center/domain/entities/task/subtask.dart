@@ -1,34 +1,37 @@
+// One-level child with independent status/time tracking; organization context comes from its
+// parent.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/priority.dart';
 import 'package:zamaan/shared/domain/enums/task_status.dart';
 
-/// Represents a subtask associated with a parent task, including its metadata and progress.
+/// One-level task child with its own identity, creation time, explicit status and
+/// independently recorded time. The owner must match the parent; project/category
+/// context is inherited by joining the parent rather than copied here.
 ///
-/// ## Example Usage
-/// ```dart
-/// subtaskEntity(
-///   taskId: "task_123", // Parent task ID
-///   title: "Design VM mockups",
-///   priority: Priority.medium,
-///   status: TaskStatus.inProgress,
-///   totalSpentTime: Duration(hours: 2),
-///   // Inherited fields from BaseEntityAbstraction:
-///   id: "subtask_456",
-///   userId: "user_789",
-///   createdAt: DateTime(2023, 10, 15),
-///   description: "Initial design phase",
-/// )
-/// ```
-///
-/// ## Behavior
-/// - subtasks inherit properties like `userId` and `createdAt` from their parent task.
-/// - The `totalSpentTime` is automatically aggregated from linked [TaskActivityEntity] instances.
+/// Production repositories hydrate recorded duration from effective time segments,
+/// not the legacy TaskActivityEntity draft. Constructors alone do not validate
+/// referential integrity; the repository/editor enforces it before commit.
 class SubtaskEntity extends BaseOwnedEntity {
   //========================
   // Constructors
   //========================
 
   /// Base constructor for fully initialized entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [status]: Explicit status interpreted by the owning workflow.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
+  /// [isNew]: Whether this draft is unpersisted; hydration uses false to avoid duplicate
+  /// inserts.
   SubtaskEntity({
     required super.id,
     required super.userId,
@@ -47,6 +50,15 @@ class SubtaskEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new subtask.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [status]: Explicit status interpreted by the owning workflow.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   SubtaskEntity.create({
     required super.userId,
     required this.taskId,
@@ -62,6 +74,17 @@ class SubtaskEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [status]: Explicit status interpreted by the owning workflow.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   SubtaskEntity.update({
     required super.id,
     required super.userId,
@@ -82,6 +105,15 @@ class SubtaskEntity extends BaseOwnedEntity {
   /// Factory to create a subtask entity from input data.
   ///
   /// Simplifies initialization for UI or service layers.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [status]: Explicit status interpreted by the owning workflow.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory SubtaskEntity.createFromData({
     required String userId,
     required String taskId,
@@ -105,6 +137,11 @@ class SubtaskEntity extends BaseOwnedEntity {
   /// Factory to create an updated subtask entity from input data.
   ///
   /// Simplifies updating for UI or service layers.
+  ///
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [status]: Explicit status interpreted by the owning workflow.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory SubtaskEntity.updateFromData({
     required SubtaskEntity old,
     required Priority priority,
@@ -147,16 +184,18 @@ class SubtaskEntity extends BaseOwnedEntity {
   ///
   /// Possible values include:
   /// - [TaskStatus.inProgress] ("در حال انجام")
-  /// - [TaskStatus.Done] ("انجام شده")
+  /// - [TaskStatus.done] ("انجام شده")
   /// - [TaskStatus.doneLate] ("تکمیل خارج از برنامه")
   final TaskStatus status;
 
-  /// The total time spent on this subtask, aggregated from all [TaskActivityEntity] records.
+  /// Saved duration hydrated from this subtask's effective time segments.
   ///
   /// - This value is **automatically calculated** and should not be set manually.
   /// - Will be `null` if no time has been logged yet.
   final Duration? totalSpentTime;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   SubtaskEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -184,6 +223,7 @@ class SubtaskEntity extends BaseOwnedEntity {
     isNew: isNew,
   );
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

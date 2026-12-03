@@ -1,3 +1,6 @@
+// Behavior verification for task goals workflow. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -17,7 +20,11 @@ import 'package:zamaan/features/task_center/presentation/goals/task_goals_view.d
 import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   late ZamaanDatabase database;
   late DriftLocalIdentity identity;
   late DriftTaskGoalRepository repository;

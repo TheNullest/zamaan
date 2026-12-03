@@ -1,3 +1,6 @@
+// Opens browser SQLite with deployed WASM/worker assets and refuses volatile/unsafe
+// fallbacks. Browser durability requires separate runtime validation.
+//
 import 'package:drift/drift.dart';
 import 'package:drift/wasm.dart';
 

@@ -1,23 +1,34 @@
+// Typed repetition type vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Enum representing different types of repetition for a task.
 /// This enum is used for VM purposes.
 
 enum RepetitionType {
+  /// Minutely variant of is.
   minutely('دقیقه ای'),
 
+  /// Hourly variant of is.
   hourly('ساعتی'),
 
+  /// Daily variant of is.
   daily('روزانه'),
 
+  /// Weekdays variant of is.
   weekdays('روزهای هفته'),
 
+  /// Weekly variant of is.
   weekly('هفتگی'),
 
+  /// Monthly variant of is.
   monthly('ماهانه'),
 
+  /// Yearly variant of is.
   yearly('سالانه'),
 
+  /// Custom variant of is.
   custom('سفارشی');
 
   /// Constructs a [RepetitionType] with its localized Persian string.
@@ -36,7 +47,7 @@ enum RepetitionType {
         ),
       );
 
-  /// Retrieves either the English name (formatted using [toSentenceCase])
+  /// Retrieves either the English name (formatted using [DomainStringText.toSentenceCase])
   /// or the Persian name, based on the provided [inPersian] flag.
   static String fromIndex(int index, {bool inPersian = false}) {
     final item = RepetitionType.values.firstWhere(

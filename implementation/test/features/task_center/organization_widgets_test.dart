@@ -1,3 +1,6 @@
+// Behavior verification for organization widgets. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +20,11 @@ import 'package:zamaan/shared/domain/entities/user_entity.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   setUp(() async {
     await init(database: ZamaanDatabase(NativeDatabase.memory()));
     await sl<CurrentUserProvider>().setCurrentUser(
@@ -26,6 +33,8 @@ void main() {
   });
   tearDown(() => sl.reset());
 
+  /// Persists the requested draft/command before reporting success; failed writes preserve
+  /// existing data.
   Future<void> save(WidgetTester tester, String title) async {
     await tester.enterText(
       find.byKey(const ValueKey('organization-title')),
@@ -149,6 +158,9 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Organized task'), findsOneWidget);
+
+      /// Computes choose from the supplied inputs using the explicit implementation below.
+      /// Await the returned operation before relying on its outcome.
       Future<void> choose(String field, String label) async {
         await tester.ensureVisible(find.byKey(ValueKey('assign-$field')));
         await tester.tap(find.byKey(ValueKey('assign-$field')));

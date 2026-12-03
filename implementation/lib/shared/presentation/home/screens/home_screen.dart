@@ -1,3 +1,5 @@
+// Persistent tab shell and animated task-creation action; owns its animation controller.
+//
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,19 +8,31 @@ import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/shared/presentation/home/widgets/nav_bar_item.dart';
 import 'package:zamaan/shared/presentation/navigation/tab_config.dart';
 
+/// Persistent tab shell and animated task-creation action; owns its animation
+/// controller.
 class HomeScreen extends StatefulWidget {
+  /// Creates HomeScreen from its explicit dependencies and values.
+  ///
+  /// [navigationShell]: Router-owned persistent branches/current branch.
+  /// [key]: Optional Flutter widget identity.
   const HomeScreen({required this.navigationShell, super.key});
 
+  /// Router-owned persistent branches/current branch.
   final StatefulNavigationShell navigationShell;
 
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+/// Internal home screen state view lifecycle/draft state; resources are released on
+/// disposal.
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
+  /// View-owned animation/ticker state, released on disposal.
   late final AnimationController _fabController;
 
+  /// Initializes view-owned resources once; disposal releases them.
   @override
   void initState() {
     super.initState();
@@ -28,12 +42,14 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     _fabController.dispose();
     super.dispose();
   }
 
+  /// Animates and navigates to task creation; no task is persisted by navigation.
   void _onAddPressed() {
     // Toggle animation
     _fabController.forward().then((_) => _fabController.reverse());
@@ -41,6 +57,8 @@ class _HomeScreenState extends State<HomeScreen>
     // TODO: Open creation flow based on current tab
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

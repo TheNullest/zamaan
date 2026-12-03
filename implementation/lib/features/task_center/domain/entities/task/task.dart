@@ -1,3 +1,6 @@
+// Task draft/status and explicit completion. Organization identities live on the task;
+// recorded totals are hydrated from time history.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/priority.dart';
 import 'package:zamaan/shared/domain/enums/task_status.dart';
@@ -12,7 +15,7 @@ import 'package:zamaan/shared/domain/enums/task_status.dart';
 ///   iconCode: 0xe3c9, // Material Icons "work" code
 ///   priority: Priority.high,
 ///   categoryId: 'work',
-///   fixedTagIds: [TagEntity(id: "urgent", title: "Urgent")],
+///   fixedTagIds: ['urgent'],
 ///   totalSpentTime: Duration(hours: 12),
 ///   archived: false,
 ///   taskStatus: TaskStatus.inProgress,
@@ -28,6 +31,25 @@ class TaskEntity extends BaseOwnedEntity {
   //========================
 
   /// Base constructor for fully initialized entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [categoryId]: Sole optional task category; no duplicate subtask assignment is stored.
+  /// [fixedTagIds]: Draft tag identities persisted as authoritative relationship rows.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [archived]: Stored archive flag; this value does not execute archive/delete policy.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [projectId]: Optional task-owned membership; subtasks derive context through the parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
+  /// [isNew]: Whether this draft is unpersisted; hydration uses false to avoid duplicate
+  /// inserts.
   TaskEntity({
     required super.id,
     required super.userId,
@@ -51,6 +73,20 @@ class TaskEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new entity.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [categoryId]: Sole optional task category; no duplicate subtask assignment is stored.
+  /// [fixedTagIds]: Draft tag identities persisted as authoritative relationship rows.
+  /// [archived]: Stored archive flag; this value does not execute archive/delete policy.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [projectId]: Optional task-owned membership; subtasks derive context through the parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TaskEntity.create({
     required super.userId,
     required this.title,
@@ -71,6 +107,22 @@ class TaskEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [categoryId]: Sole optional task category; no duplicate subtask assignment is stored.
+  /// [fixedTagIds]: Draft tag identities persisted as authoritative relationship rows.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [archived]: Stored archive flag; this value does not execute archive/delete policy.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [projectId]: Optional task-owned membership; subtasks derive context through the parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TaskEntity.update({
     required super.id,
     required super.userId,
@@ -92,6 +144,21 @@ class TaskEntity extends BaseOwnedEntity {
   //========================
   // Factories
   //========================
+  /// Creates an edited TaskEntity retaining supplied identity/creation time and recording
+  /// modification time.
+  ///
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [categoryId]: Sole optional task category; no duplicate subtask assignment is stored.
+  /// [fixedTagIds]: Draft tag identities persisted as authoritative relationship rows.
+  /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
+  /// production.
+  /// [archived]: Stored archive flag; this value does not execute archive/delete policy.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [projectId]: Optional task-owned membership; subtasks derive context through the parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory TaskEntity.updateFromData({
     required TaskEntity old,
     String? title,
@@ -192,6 +259,8 @@ class TaskEntity extends BaseOwnedEntity {
   // Status Checks
   // ========================
 
+  /// Whether the is active predicate below holds. This check alone does not authorize
+  /// persistence or verify remote state.
   bool get isActive =>
       !archived &&
       taskStatus != TaskStatus.done &&
@@ -199,11 +268,17 @@ class TaskEntity extends BaseOwnedEntity {
       taskStatus != TaskStatus.failed &&
       taskStatus != TaskStatus.cancelled;
 
+  /// Whether the is overdue predicate below holds. This check alone does not authorize
+  /// persistence or verify remote state.
   bool get isOverdue => taskStatus == TaskStatus.overdue;
 
+  /// True only for an active task that is overdue or exactly high priority. This legacy
+  /// predicate does not include critical priority.
   bool get requiresAttention =>
       isActive && (isOverdue || priority == Priority.high);
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   TaskEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -243,6 +318,7 @@ class TaskEntity extends BaseOwnedEntity {
     isNew: isNew,
   );
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

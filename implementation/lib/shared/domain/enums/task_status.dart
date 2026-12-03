@@ -1,28 +1,42 @@
+// Typed task status vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents the different statuses a task can have, with Persian translations.
 
 enum TaskStatus {
+  /// Task work is in progress; this alone does not start a timer.
   inProgress('در حال اجرا'),
 
+  /// Timer has no open segment and can resume explicitly.
   paused('متوقف شده'),
 
+  /// Explicit completion, independent of goal progress.
   done('انجام شده'),
 
+  /// Explicit overdue status; does not decide missed-occurrence policy.
   overdue('عقب افتاده'),
 
+  /// Done late variant of TaskStatus.
   doneLate('دیر انجام شده'),
 
+  /// Failed variant of TaskStatus.
   failed('شکست خورده'),
 
+  /// Cancelled variant of TaskStatus.
   cancelled('لغو شده'),
 
+  /// Scheduled variant of TaskStatus.
   scheduled('برنامه ریزی شده'),
 
+  /// Pending variant of TaskStatus.
   pending('در انتظار');
 
   /// Persian equivalent used for VM display.
   const TaskStatus(this._inPersian);
+
+  /// Retained Persian display label for this enum value.
   final String _inPersian;
 
   /// Converts a string name (case-insensitive) to a [TaskStatus] enum value.

@@ -1,3 +1,7 @@
+/**
+ * Developer directory-tree scanner/formatter. Reads the configured paths and emits the
+ * output specified below; not part of application runtime.
+ */
 const fs = require('fs');
 const path = require('path');
 
@@ -9,6 +13,13 @@ const MAX_DEPTH = 10;              // ← Change this to limit depth
 const EXCLUDE_DIRS = ['build', '.dart_tool', '.git', 'node_modules']; // ← Directories to exclude
 // =============================================
 
+/**
+ * Performs the scan directory maintenance step using configured paths and the explicit
+ * filesystem operations below.
+ * @param dirPath Input consumed by this maintenance step.
+ * @param indent Input consumed by this maintenance step.
+ * @param currentDepth Input consumed by this maintenance step.
+ */
 function scanDirectory(dirPath, indent = 0, currentDepth = 0) {
     if (currentDepth > MAX_DEPTH) return '';
 
@@ -61,6 +72,12 @@ function scanDirectory(dirPath, indent = 0, currentDepth = 0) {
     return result;
 }
 
+/**
+ * Performs the get file icon maintenance step using configured paths and the explicit
+ * filesystem operations below.
+ * @param extension Input consumed by this maintenance step.
+ * @param filename Input consumed by this maintenance step.
+ */
 function getFileIcon(extension, filename) {
     const icons = {
         '.dart': '🎯',

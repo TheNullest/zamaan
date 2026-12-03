@@ -1,8 +1,16 @@
+// Pure device entity value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/features/sync/domain/enums/os.dart';
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
 /// Represents a device registered within the application ecosystem.
 class DeviceEntity extends BaseOwnedEntity {
+  /// Creates DeviceEntity from its explicit dependencies and values.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
   DeviceEntity({
     required super.id,
     required super.userId,
@@ -33,6 +41,8 @@ class DeviceEntity extends BaseOwnedEntity {
   /// Timestamp indicating the last known activity of the device.
   final DateTime lastActive;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   DeviceEntity copyWith({
     String? id,
     String? userId,
@@ -57,6 +67,7 @@ class DeviceEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

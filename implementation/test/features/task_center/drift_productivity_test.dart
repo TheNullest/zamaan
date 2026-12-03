@@ -1,3 +1,6 @@
+// Behavior verification for drift productivity. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -20,12 +23,18 @@ import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 
+/// Unwraps test success and throws on unexpected failure, preventing silent fallback
+/// assertions.
 T right<T>(EResult<T> result) => result.fold(
   (failure) => throw StateError(failure.message),
   (value) => value,
 );
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases =
       true; // Tests deliberately own separate executors.
   late ZamaanDatabase db;
@@ -36,6 +45,9 @@ void main() {
   late DriftTimeTrackingRepository time;
   late DateTime clock;
   Directory? temporary;
+
+  /// Computes connect from the supplied inputs using the explicit implementation below.
+  /// Await the returned operation before relying on its outcome.
   Future<void> connect(ZamaanDatabase database, {bool seed = true}) async {
     db = database;
     await db.initialize();
@@ -72,6 +84,9 @@ void main() {
     await db.close();
     if (temporary != null) await temporary!.delete(recursive: true);
   });
+
+  /// Computes rule from the supplied inputs using the explicit implementation below. No
+  /// persistence action is implied beyond the explicit body.
   RecurrenceRule rule() => RecurrenceRule(
     calendar: ScheduleCalendar.jalali,
     frequency: RecurrenceFrequency.monthly,
@@ -81,6 +96,9 @@ void main() {
     zoneMode: ScheduleZoneMode.device,
     invalidDatePolicy: InvalidDatePolicy.clamp,
   );
+
+  /// Computes occurrence from the supplied inputs using the explicit implementation below.
+  /// Await the returned operation before relying on its outcome.
   Future<ScheduleOccurrence> occurrence() async {
     final schedule = right(
       await schedules.create(

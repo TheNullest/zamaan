@@ -1,3 +1,6 @@
+// Owns the Flutter view controller inside a Win32 host. Registers plugins, waits for the
+// first frame and forwards relevant native messages.
+//
 #include "flutter_window.h"
 
 #include <optional>
@@ -24,9 +27,11 @@ bool FlutterWindow::OnCreate() {
   if (!flutter_controller_->engine() || !flutter_controller_->view()) {
     return false;
   }
+  // Bind generated platform plugins to this engine, not a second application graph.
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
+  // Delay visible content until Flutter has a frame; engine ownership stays here.
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });

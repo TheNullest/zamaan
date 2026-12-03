@@ -1,7 +1,11 @@
+// Shared birthdate validator utilities limited to the explicit operations below; no remote
+// or persistence workflow is implied.
+//
 /// Result object returned by [BirthdateValidatorExtension.validateBirthdate], containing validation status and message.
 class BirthdateValidationResult {
-
+  /// Creates BirthdateValidationResult from its explicit dependencies and values.
   const BirthdateValidationResult({required this.isValid, this.errorMessage});
+
   /// True if birthdate is valid
   final bool isValid;
 
@@ -14,7 +18,10 @@ extension BirthdateValidatorExtension on DateTime? {
   /// Validates the current [DateTime] as a birthdate.
   ///
   /// Returns an error if the date is null, in the future, or age is outside [minAge]–[maxAge].
-  BirthdateValidationResult validateBirthdate({int minAge = 1, int maxAge = 120}) {
+  BirthdateValidationResult validateBirthdate({
+    int minAge = 1,
+    int maxAge = 120,
+  }) {
     if (this == null) {
       return const BirthdateValidationResult(
         isValid: false,
@@ -31,9 +38,13 @@ extension BirthdateValidatorExtension on DateTime? {
       );
     }
 
-    final age = now.year -
+    final age =
+        now.year -
         this!.year -
-        ((now.month < this!.month || (now.month == this!.month && now.day < this!.day)) ? 1 : 0);
+        ((now.month < this!.month ||
+                (now.month == this!.month && now.day < this!.day))
+            ? 1
+            : 0);
 
     if (age < minAge) {
       return const BirthdateValidationResult(

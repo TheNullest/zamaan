@@ -1,18 +1,18 @@
+// Pure time range value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 import 'package:zamaan/core/utils/uuid.dart';
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
-/// A [TimeRangeEntity] represents a specific time interval within a day,
-/// defined by a start and an end [Duration]. It is associated with a parent
-/// entity via the [parentId] field.
+/// Legacy minute-of-day range, distinct from an elapsed execution interval.
 ///
-/// The [start] must always be earlier than the [end]. If no [start] is specified,
-/// it defaults to `Duration.zero` (i.e. midnight). If no [end] is provided,
-/// it defaults to a value corresponding to 23:59:59.999999.
-///
-/// This entity extends [BaseEntity], inheriting common properties
-/// such as [id], [userId], [createdAt], and [description].
+/// The direct constructor asserts bounds and allows equal endpoints; assertions
+/// are disabled in release mode. The create/update constructors do not repeat
+/// these bounds checks. This is not a production recurrence validator or a
+/// timezone-resolved interval; limitations are recorded for a separate fix.
 class TimeRangeEntity extends BaseOwnedEntity {
+  /// Retained minutes per day configuration.
   static const int minutesPerDay = 1440;
 
   /// Constructs a [TimeRangeEntity].
@@ -29,6 +29,8 @@ class TimeRangeEntity extends BaseOwnedEntity {
   /// - [end]: The ending time as a [Duration]. Defaults to 23:59:59.999999 if omitted.
   ///
   /// Throws an [ArgumentError] if the resulting [start] is not before [end].
+  ///
+  /// [order]: Optional user sort position; identity remains the relationship key.
   // ------------------------------------------------------------
   // BASE CONSTRUCTOR (used for rehydration from persistence)
   // ------------------------------------------------------------
@@ -49,6 +51,12 @@ class TimeRangeEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
   // CREATE CONSTRUCTOR (internal, assigns id & createdAt via BaseEntity.create)
   // ------------------------------------------------------------
+  /// Creates a TimeRangeEntity draft from supplied fields with local identity/creation
+  /// time. Persistence still requires a successful repository command.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TimeRangeEntity.create({
     required super.userId,
     required this.parentId,
@@ -61,6 +69,14 @@ class TimeRangeEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
   // UPDATE CONSTRUCTOR (internal, assigns updatedAt via BaseEntity.update)
   // ------------------------------------------------------------
+  /// Creates an edited TimeRangeEntity retaining supplied identity/creation time and
+  /// recording modification time.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TimeRangeEntity.update({
     required super.id,
     required super.userId,
@@ -77,6 +93,10 @@ class TimeRangeEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
 
   /// Create a full-day range (optional convenience)
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory TimeRangeEntity.fullDay({
     required String userId,
     required String parentId,
@@ -98,6 +118,9 @@ class TimeRangeEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
 
   /// Update by replacing specific fields (classic partial update)
+  ///
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory TimeRangeEntity.updateFromData({
     required TimeRangeEntity old,
     int? start,
@@ -117,6 +140,9 @@ class TimeRangeEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Creates TimeRangeEntity from its explicit dependencies and values.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
   factory TimeRangeEntity.setNewTimeRange({
     required int start,
     required int end,
@@ -162,6 +188,8 @@ class TimeRangeEntity extends BaseOwnedEntity {
   /// Returns true if the given [minuteOfDay] (0‑1440) is inside this range.
   bool contains(int minuteOfDay) => minuteOfDay >= start && minuteOfDay <= end;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   TimeRangeEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -186,6 +214,7 @@ class TimeRangeEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [...super.props, parentId, start, end];
 }

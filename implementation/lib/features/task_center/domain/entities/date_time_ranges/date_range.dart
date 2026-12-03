@@ -1,3 +1,6 @@
+// Pure date range value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/core/utils/date_time.dart';
 import 'package:zamaan/core/utils/uuid.dart' as uuid;
 import 'package:zamaan/core/value_objects/hour_minute.dart';
@@ -5,9 +8,19 @@ import 'package:zamaan/features/task_center/domain/entities/date_time_ranges/tim
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
 /// Represents a date range with start & end dates.
-/// Serialized with Hive to store it inside Hive-based entities.
+/// Retained legacy range value; no Hive serialization remains and production
+/// recurrence uses separate nominal rules. Chronological bounds are not
+/// automatically validated by these constructors.
 class DateRangeEntity extends BaseOwnedEntity {
   // Base constructor (used for reconstructing from DB if needed)
+  /// Creates DateRangeEntity from its explicit dependencies and values.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   DateRangeEntity({
     required super.id,
     required super.userId,
@@ -21,6 +34,12 @@ class DateRangeEntity extends BaseOwnedEntity {
   });
 
   // CREATE
+  /// Creates a DateRangeEntity draft from supplied fields with local identity/creation
+  /// time. Persistence still requires a successful repository command.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   DateRangeEntity.create({
     required super.userId,
     required super.description,
@@ -31,6 +50,14 @@ class DateRangeEntity extends BaseOwnedEntity {
   }) : super.create();
 
   // UPDATE
+  /// Creates an edited DateRangeEntity retaining supplied identity/creation time and
+  /// recording modification time.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
+  /// [createdAt]: Creation instant preserved across edits.
   DateRangeEntity.update({
     required super.id,
     required super.userId,
@@ -46,6 +73,12 @@ class DateRangeEntity extends BaseOwnedEntity {
   // FACTORIES – CREATION
   // --------------------------------------------
 
+  /// Creates a DateRangeEntity draft from supplied fields with local identity/creation
+  /// time. Persistence still requires a successful repository command.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory DateRangeEntity.createFromDates({
     required DateTime start,
     required DateTime end,
@@ -64,7 +97,12 @@ class DateRangeEntity extends BaseOwnedEntity {
     );
   }
 
-  factory DateRangeEntity.createFromTimeRange(TimeRangeEntity time, DateTime date) {
+  /// Creates a DateRangeEntity draft from supplied fields with local identity/creation
+  /// time. Persistence still requires a successful repository command.
+  factory DateRangeEntity.createFromTimeRange(
+    TimeRangeEntity time,
+    DateTime date,
+  ) {
     return DateRangeEntity.create(
       startDate: time.startAsDateTime(date),
       endDate: time.endAsDateTime(date),
@@ -79,6 +117,11 @@ class DateRangeEntity extends BaseOwnedEntity {
   // FACTORIES – UPDATE
   // --------------------------------------------
 
+  /// Creates an edited DateRangeEntity retaining supplied identity/creation time and
+  /// recording modification time.
+  ///
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory DateRangeEntity.updateFromData({
     required DateRangeEntity old,
     required DateTime start,
@@ -99,6 +142,8 @@ class DateRangeEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Creates an edited DateRangeEntity retaining supplied identity/creation time and
+  /// recording modification time.
   factory DateRangeEntity.updateFromTimeRange({
     required DateRangeEntity old,
     required TimeRangeEntity time,
@@ -126,6 +171,7 @@ class DateRangeEntity extends BaseOwnedEntity {
   /// Always store the date in UTC for consistency.
   final DateTime? endDate;
 
+  /// Retained parent id component of this date range entity value.
   final String parentId;
 
   /// Returns duration between start and end times.
@@ -136,12 +182,15 @@ class DateRangeEntity extends BaseOwnedEntity {
   HourMinute get startTime => HourMinute.fromDateTime(startDate!);
 
   /// Extracts the **time** (hour & minute) portion from `end` as `HourMinute`, if `end` exists.
-  HourMinute? get endTime => endDate != null ? HourMinute.fromDateTime(endDate!) : null;
+  HourMinute? get endTime =>
+      endDate != null ? HourMinute.fromDateTime(endDate!) : null;
 
   /// Validates all range properties
   bool get isValid =>
       uuid.isValidUUID(id) &&
-      (endDate == null || startDate!.isBefore(endDate!) || startDate!.isAtSameMomentAs(endDate!));
+      (endDate == null ||
+          startDate!.isBefore(endDate!) ||
+          startDate!.isAtSameMomentAs(endDate!));
 
   /// Returns true if this range contains [date]
   bool overlapsWith(DateTime date) =>
@@ -173,6 +222,7 @@ class DateRangeEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [...super.props, parentId, startDate, endDate];
 }

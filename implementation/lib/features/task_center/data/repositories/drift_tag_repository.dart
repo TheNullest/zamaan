@@ -1,13 +1,28 @@
+// Persists reusable owner-scoped labels. Membership lives in task_tags; assigned tags cannot
+// be deleted.
+//
 import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/domain/entities/tag.dart';
 import 'package:zamaan/features/task_center/domain/repositories/tag_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+/// Persists reusable owner-scoped labels. Membership lives in task_tags; assigned tags
+/// cannot be deleted.
 class DriftTagRepository implements TagRepository {
+  /// Creates DriftTagRepository from its explicit dependencies and values.
+  ///
+  /// [sql]: Injected SQL/transaction mechanics; business policy remains here.
+  /// [identity]: Injected local-profile owner/selection, not remote authentication.
   DriftTagRepository(this.sql, this.identity);
+
+  /// Injected SQL/transaction mechanics; business policy remains here.
   final SqlStore sql;
+
+  /// Injected local-profile owner/selection, not remote authentication.
   final CurrentUserProvider identity;
+
+  /// Selected local-profile identity; throws StateError if none is available.
   String get owner {
     if (identity.userId.isEmpty) {
       throw StateError('A local profile is required.');
@@ -15,6 +30,8 @@ class DriftTagRepository implements TagRepository {
     return identity.userId;
   }
 
+  /// Reads owner-scoped rows in stable stored order without generating replacement
+  /// identities.
   Future<List<TagEntity>> _read() async {
     final id = owner;
     final rows = await sql.select(
@@ -47,6 +64,8 @@ class DriftTagRepository implements TagRepository {
         .toList();
   }
 
+  /// Rejects foreign-owner or invalid input before writing. Database constraints remain
+  /// the final integrity guard.
   void _validate(TagEntity entity) {
     if (entity.userId != owner) {
       throw StateError('Record belongs to another profile.');
@@ -55,6 +74,8 @@ class DriftTagRepository implements TagRepository {
     entity.validate();
   }
 
+  /// Observes owner-scoped changes after commit; subscribers must cancel when no longer
+  /// needed.
   @override
   Stream<List<TagEntity>> watch() {
     final profile = owner;
@@ -67,16 +88,25 @@ class DriftTagRepository implements TagRepository {
         });
   }
 
+  /// Returns owner-scoped records through the asynchronous success/failure result; an
+  /// empty list is valid.
   @override
   EResultFuture<List<TagEntity>> get() => sql.attempt(_read);
+
+  /// Looks up an identity within the owner scope; absence returns null.
   @override
   EResultFuture<TagEntity?> getById(String id) => sql.attempt(
     () async => (await _read()).where((e) => e.id == id).firstOrNull,
   );
+
+  /// Returns existing owner-scoped matches, omitting missing identities.
   @override
   EResultFuture<List<TagEntity>> getByIds(List<String> ids) => sql.attempt(
     () async => (await _read()).where((e) => ids.contains(e.id)).toList(),
   );
+
+  /// Persists a new owned record and returns its identity/payload after success;
+  /// validation/constraint failures remain explicit results.
   @override
   EResultFuture<String> create(TagEntity entity) => sql.attempt(() async {
     _validate(entity);
@@ -97,6 +127,9 @@ class DriftTagRepository implements TagRepository {
     );
     return entity.id;
   });
+
+  /// Edits an existing owned record; missing/foreign identities fail rather than creating
+  /// replacements.
   @override
   EResultFuture<void> update(TagEntity entity) => sql.attempt(() async {
     _validate(entity);
@@ -118,8 +151,14 @@ class DriftTagRepository implements TagRepository {
       throw StateError('Record not found.');
     }
   });
+
+  /// Deletes one identity through the repository restrictions, without silently detaching
+  /// history.
   @override
   EResultFuture<void> delete(String id) => deleteBatch([id]);
+
+  /// Deletes atomically; an assigned or missing record aborts all removals in the
+  /// transaction.
   @override
   EResultFuture<void> deleteBatch(List<String> ids) => sql.attempt(
     () => sql.transaction(() async {
@@ -145,6 +184,8 @@ class DriftTagRepository implements TagRepository {
       }
     }),
   );
+
+  /// Reports whether the identity exists within this owner scope.
   @override
   EResultFuture<bool> exists(String id) =>
       sql.attempt(() async => (await _read()).any((e) => e.id == id));

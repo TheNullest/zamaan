@@ -1,57 +1,30 @@
+// Pure scheduled occurrence value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
 
-/// Represents a single scheduled occurrence (instance) of a task within the system.
+/// Legacy occurrence draft retained for compatibility with earlier schedule types.
 ///
-/// This entity acts as the **bridge between planned scheduling and real execution**,
-/// defining *when* a task is expected to run and *how* it should behave within
-/// its scheduled lifecycle. It supports both **precise time-bound** and **flexible,
-/// anytime** scheduling modes through the [timeMode] property.
-///
-/// ## Relationship with TaskActivity
-/// - **This Entity** → Defines the **intended schedule and execution state**
-/// - **TaskActivity** → Captures the **actual execution and runtime behavior**
-///
-/// Each `ScheduledOccurrenceEntity` may have zero or more related `TaskActivity`
-/// records, enabling full traceability between *planned* and *executed* outcomes.
-///
-/// ## Key Responsibilities
-/// - Represent scheduled execution windows via [startDateTime] and [endDateTime]
-/// - Define scheduling flexibility and temporal precision via [timeMode]
-/// - Identify the originating schedule through [schedulerId] and [schedulerType]
-/// - Maintain sequence ordering across recurring or dependent occurrences
-/// - Track runtime progress and status through [occurrenceStatus] and [successPercentage]
-/// - Capture contextual notes in [description] for:
-///   - Exception handling or failure reasoning
-///   - Special scheduling conditions
-///   - Cancellations or deferrals
-///   - Rescheduling justifications
-///
-/// ## Validation Rules
-/// - [successPercentage] must be between 0–100 (inclusive)
-/// - [endDateTime] must occur after [startDateTime] (when [timeMode] is time-bound)
-/// - [sequenceNumber] must be non-negative
-///
-/// ## Hive Storage
-/// - Base entity fields (e.g., id, userId, timestamps) occupy indices 0–10
-/// - This class uses fields starting from index 11
-/// - Ensure type adapters are registered for all enum fields (e.g., [OccurrenceStatus], [ScheduledTimeMode])
-///
-/// ## Usage Notes
-/// - [timeMode] allows hybrid scheduling — from fixed hourly plans to free-form daily execution
-/// - [timezone] ensures cross-region consistency for start and end times
-/// - [copyWith] supports immutable modification for safe, predictable updates
-/// - [props] enable value-based equality for robust state management and caching
-///
-/// This entity is a **core element of the scheduling engine**, providing a unified
-/// abstraction for all task occurrences — from strictly timed reminders to flexible,
-/// day-level activities.
+/// This is not the production occurrence persistence model; the current repository
+/// uses ScheduleOccurrence and immutable rule revisions. It carries planned
+/// windows/status metadata but does not expand recurrence, validate named zones
+/// or enforce percentage/sequence/window invariants. Those missing checks are
+/// recorded for a separate implementation task.
 class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   //========================
   // Constructors
   //========================
 
   /// Base constructor for fully initialized entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledOccurrenceEntity({
     required super.id,
     required super.userId,
@@ -74,6 +47,11 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new entity.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledOccurrenceEntity.create({
     required super.userId,
     required this.taskId,
@@ -94,6 +72,13 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledOccurrenceEntity.update({
     required super.id,
     required super.userId,
@@ -119,6 +104,11 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// Factory to create the entity from input data.
   ///
   /// Simplifies initialization for UI or service layers.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduledOccurrenceEntity.createFromData({
     required String userId,
     required String taskId,
@@ -150,6 +140,13 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   );
 
   /// Factory to create an updated ScheduledOccurrenceEntity from input data.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduledOccurrenceEntity.updateFromData({
     required String id,
     required String userId,
@@ -264,8 +261,8 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// time precision is either essential (e.g., meetings) or irrelevant (e.g., open tasks).
   ///
   /// Common use cases:
-  /// - [`ScheduledTimeMode.exact`] → used for tightly scheduled events or reminders.
-  /// - [`ScheduledTimeMode.anytime`] → used for flexible, user-driven execution tasks.
+  /// - [ScheduledTimeMode.fixed] → used for tightly scheduled events or reminders.
+  /// - [ScheduledTimeMode.flexible] → used for flexible, user-driven execution tasks.
   ///
   /// Stored for each occurrence to ensure consistent behavior across recurrence generations
   /// and user time zone adjustments.
@@ -275,7 +272,7 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// Creates an immutable copy of this instance with selective field updates.
   ///
   /// Follows the copy-on-write pattern to maintain immutability while allowing
-  /// controlled modifications. Automatically handles field validation during copy.
+  /// controlled modifications. Copying does not add interval/percentage validation.
   ///
   /// **Example:**
   /// ```dart

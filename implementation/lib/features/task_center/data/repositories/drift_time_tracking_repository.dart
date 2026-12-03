@@ -1,3 +1,6 @@
+// Persists timer transitions, manual intervals and correction audits in short transactions.
+// Overlap warnings do not finalize aggregate reporting policy.
+//
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zamaan/core/utils/typedef.dart';
@@ -7,9 +10,18 @@ import '../../domain/entities/time_session.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
 import 'work_record_access.dart';
 
+/// Persists timer transitions, manual intervals and correction audits in short
+/// transactions. Overlap warnings do not finalize aggregate reporting policy.
 class DriftTimeTrackingRepository implements TimeTrackingRepository {
+  /// Creates DriftTimeTrackingRepository from its explicit dependencies and values.
+  ///
+  /// [access]: Injected ownership checks, clock and SQL mechanics.
   DriftTimeTrackingRepository(this.access);
+
+  /// Injected ownership checks, clock and SQL mechanics.
   final WorkRecordAccess access;
+
+  /// Maps an associated timer row into a pure domain session.
   TimeSession _session(QueryRow r) => TimeSession(
     id: r.read<String>('id'),
     target: access.target(r),
@@ -17,6 +29,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     createdAt: access.instant(r.read<int>('created_at_ms')),
     occurrenceId: r.readNullable<String>('occurrence_id'),
   );
+
+  /// Loads a session by identity/owner, rejecting missing or foreign records.
   Future<QueryRow> _row(String id) async {
     final row = await access.sql.select(
       'SELECT * FROM time_sessions WHERE id=? AND owner_id=?',
@@ -26,6 +40,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return row;
   }
 
+  /// Starts an associated timer/open segment or replays a matching existing identity
+  /// within the transition transaction.
   Future<TimeSession> _start(
     String id,
     WorkTarget target,
@@ -59,6 +75,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return _session(await _row(id));
   }
 
+  /// Closes the running segment at the boundary; clock reversal fails before changing
+  /// data.
   Future<void> _closeSegment(String id, int now) async {
     final open = await access.sql.select(
       'SELECT started_at_ms FROM time_segments WHERE session_id=? AND owner_id=? AND ended_at_ms IS NULL',
@@ -77,6 +95,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     );
   }
 
+  /// Closes the open segment and pauses its session at one boundary; repeated pause is
+  /// harmless.
   Future<void> _pause(String id, int now) async {
     final row = await _row(id);
     final state = row.read<String>('state');
@@ -90,6 +110,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     );
   }
 
+  /// Starts an associated timer; competing running sessions fail. Manual entries do not
+  /// occupy the active timer slot.
   @override
   EResultFuture<TimeSession> start({
     required String sessionId,
@@ -100,10 +122,15 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       () => _start(sessionId, target, occurrenceId, access.now),
     ),
   );
+
+  /// Atomically closes the segment and pauses the timer; stopped sessions are rejected.
   @override
   EResultFuture<void> pause(String id) => access.sql.attempt(
     () => access.sql.transaction(() => _pause(id, access.now)),
   );
+
+  /// Resumes a paused session with an open segment; uniqueness prevents competing running
+  /// timers.
   @override
   EResultFuture<void> resume(String id) => access.sql.attempt(
     () => access.sql.transaction(() async {
@@ -124,6 +151,9 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       );
     }),
   );
+
+  /// Atomically closes a running segment and stops its session; already-stopped sessions
+  /// add no time.
   @override
   EResultFuture<void> stop(String id) => access.sql.attempt(
     () => access.sql.transaction(() async {
@@ -139,6 +169,9 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       );
     }),
   );
+
+  /// Atomically pauses the explicitly identified timer and starts the requested target at
+  /// the same clock boundary. Failure preserves the original active timer.
   @override
   EResultFuture<TimeSession> switchTo({
     required String currentSessionId,
@@ -165,11 +198,16 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       if (old.read<String>('state') != 'running') {
         throw StateError('The active session changed.');
       }
+      // Read the clock once: the old close and new start must share one boundary
+      // so explicit switching neither duplicates nor drops time between segments.
       final boundary = access.now;
       await _pause(currentSessionId, boundary);
       return _start(newSessionId, target, occurrenceId, boundary);
     }),
   );
+
+  /// Observes the sole running session or null; paused/manual sessions are not active
+  /// timers.
   @override
   Stream<TimeSession?> watchActive() => access.sql
       .select(
@@ -180,6 +218,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       .watch()
       .map((rows) => rows.isEmpty ? null : _session(rows.single));
 
+  /// Observes original segments and ordered correction audits in a read transaction. No
+  /// target includes standalone entries; task filters do not aggregate child history.
   @override
   Stream<List<TimeHistoryEntry>> watchHistory({WorkTarget? target}) {
     final owner = access.owner;
@@ -229,6 +269,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                   [owner],
                 )
                 .get();
+            // Group the ordered audit rows once, then attach them to original
+            // segments inside this read transaction to avoid mixed-revision snapshots.
             final bySegment = <String, List<TimeCorrection>>{};
             for (final r in revisions) {
               (bySegment[r.read<String>('segment_id')] ??= []).add(
@@ -273,6 +315,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         });
   }
 
+  /// Reads retained owner-scoped history using the segment/progress representation in the
+  /// return type.
   @override
   EResultFuture<List<TimeSegment>> history(WorkTarget target) =>
       access.sql.attempt(
@@ -296,6 +340,9 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                 )
                 .toList(),
       );
+
+  /// Sums closed effective target/scope intervals arithmetically. This is not a finalized
+  /// profile-wide overlap-reporting policy.
   @override
   EResultFuture<Duration> recordedDuration(
     WorkTarget target, {
@@ -311,6 +358,9 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         .getSingle();
     return Duration(milliseconds: row.read<int>('total'));
   });
+
+  /// Finds intersecting owner-scoped half-open effective intervals; adjacent boundaries do
+  /// not overlap and open segments end at the current clock for this check.
   Future<List<String>> _overlaps(
     int from,
     int until, {
@@ -319,6 +369,10 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     'SELECT id FROM effective_time_segments WHERE owner_id=? AND started_at_ms<? AND coalesce(ended_at_ms,?)>? AND (? IS NULL OR id!=?) ORDER BY id',
     [access.owner, until, access.now, from, excluding, excluding],
   ).get()).map((r) => r.read<String>('id')).toList();
+
+  /// Atomically creates a stopped manual session/positive interval. Null target is
+  /// standalone and cannot reference an occurrence. Overlaps remain and are returned as
+  /// warnings.
   @override
   EResultFuture<ManualTimeResult> recordManual({
     required String sessionId,
@@ -371,6 +425,10 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       return ManualTimeResult(sessionId, overlaps);
     }),
   );
+
+  /// Appends a reasoned correction without replacing the original segment. Requires a
+  /// stopped owned session; expectedRevision rejects stale editors. Returns
+  /// retained-overlap warnings.
   @override
   EResultFuture<ManualTimeResult> correct({
     required String segmentId,
@@ -402,6 +460,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         'SELECT coalesce(max(revision),0)+1 AS next FROM time_corrections WHERE segment_id=?',
         [segmentId],
       ).getSingle()).read<int>('next');
+      // Compare inside the same write transaction as the append. A stale
+      // editor cannot silently replace the effective interval chosen elsewhere.
       if (expectedRevision != null && revision != expectedRevision + 1) {
         throw StateError(
           'This record changed. Reopen it before adding a correction.',

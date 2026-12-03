@@ -1,3 +1,6 @@
+// Owns project/category/tag commands and observed lists. Forms retain text drafts;
+// persistence remains the authoritative relationship source.
+//
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
@@ -11,9 +14,27 @@ import 'package:zamaan/features/task_center/domain/repositories/category_reposit
 import 'package:zamaan/features/task_center/domain/repositories/tag_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
-enum OrganizationKind { project, category, tag }
+/// Selects one of the distinct project/category/tag management workflows.
+enum OrganizationKind {
+  /// Task grouping with task-owned membership.
+  project,
 
+  /// Single optional category relationship.
+  category,
+
+  /// Reusable task label.
+  tag,
+}
+
+/// Immutable owner-scoped organization lists plus initial-read readiness, busy state and
+/// user-visible failure.
 class OrganizationState {
+  /// Creates OrganizationState from its explicit dependencies and values. Copies supplied
+  /// collections where the initializer makes them immutable.
+  ///
+  /// [ready]: Organization lists that supplied an initial snapshot in this load.
+  /// [saving]: Busy guard while awaiting a persisted mutation result.
+  /// [error]: User-visible failure; failed writes retain editable input.
   OrganizationState({
     List<ProjectEntity> projects = const [],
     List<CategoryEntity> categories = const [],
@@ -25,14 +46,30 @@ class OrganizationState {
        categories = List.unmodifiable(categories),
        tags = List.unmodifiable(tags),
        ready = Set.unmodifiable(ready);
+
+  /// Immutable observed projects list.
   final List<ProjectEntity> projects;
+
+  /// Immutable observed categories list.
   final List<CategoryEntity> categories;
+
+  /// Immutable observed tags list.
   final List<TagEntity> tags;
+
+  /// Organization lists that supplied an initial snapshot in this load.
   final Set<OrganizationKind> ready;
+
+  /// Busy guard while awaiting a persisted mutation result.
   final bool saving;
+
+  /// User-visible failure; failed writes retain editable input.
   final String? error;
+
+  /// Whether any required organization list is still missing its first snapshot.
   bool get loading => ready.length != OrganizationKind.values.length;
 
+  /// Copies list/readiness/busy state without mutating earlier snapshots. Errors persist
+  /// until replaced or explicitly cleared.
   OrganizationState copyWith({
     List<ProjectEntity>? projects,
     List<CategoryEntity>? categories,
@@ -53,6 +90,11 @@ class OrganizationState {
 
 /// Owns organization mutations and observes repository lists; forms own drafts.
 class OrganizationCubit extends Cubit<OrganizationState> {
+  /// Creates OrganizationCubit from its explicit dependencies and values. Construction starts
+  /// the repository observations/initial load shown below; the owning provider must dispose
+  /// it.
+  ///
+  /// [identity]: Injected local-profile owner/selection, not remote authentication.
   OrganizationCubit({
     required this.projects,
     required this.categories,
@@ -61,21 +103,41 @@ class OrganizationCubit extends Cubit<OrganizationState> {
   }) : super(OrganizationState()) {
     load();
   }
+
+  /// Injected projects repository.
   final ProjectRepository projects;
+
+  /// Injected categories repository.
   final CategoryRepository categories;
+
+  /// Injected tags repository.
   final TagRepository tags;
+
+  /// Injected local-profile owner/selection, not remote authentication.
   final CurrentUserProvider identity;
+
+  /// Owned observation cancelled on retry/disposal to prevent late emissions.
   final _subscriptions = <StreamSubscription<Object?>>[];
+
+  /// Lifecycle guard rejecting callbacks after disposal has started.
   bool _closing = false;
+
+  /// Observation generation used to ignore callbacks from obsolete loads/subscriptions.
   int _generation = 0;
+
+  /// Whether this workflow can still emit state before disposal starts.
   bool get _active => !isClosed && !_closing;
 
+  /// Reloads persisted/observed data; lifecycle/generation guards below prevent stale
+  /// asynchronous results.
   Future<void> load() async {
     if (!_active || state.saving) return;
     final generation = ++_generation;
     await _cancel();
     if (!_active || generation != _generation) return;
     emit(state.copyWith(ready: {}, clearError: true));
+
+    /// Routes this stream error only if its observation generation is still current.
     void failed(Object error) {
       if (generation == _generation) _failed(error);
     }
@@ -122,6 +184,8 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     }
   }
 
+  /// Publishes a user-facing error while preserving data/drafts; internal SQL details are
+  /// not exposed.
   void _failed(Object error) {
     if (!_active) return;
     emit(
@@ -135,6 +199,8 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     );
   }
 
+  /// Serializes asynchronous mutation and clears busy state in finally; failure retains
+  /// editable input.
   Future<bool> _save<T>(Future<EResult<T>> Function() action) async {
     if (!_active || state.saving || state.loading) return false;
     emit(state.copyWith(saving: true, clearError: true));
@@ -153,6 +219,8 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     }
   }
 
+  /// Creates/edits the project through its injected repository. Edit preserves
+  /// identity/other metadata; failure retains input and returns false.
   Future<bool> saveProject(
     ProjectEntity? old,
     String title,
@@ -174,6 +242,8 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     );
   });
 
+  /// Creates/edits the category through its injected repository. Edit preserves
+  /// identity/other metadata; failure retains input and returns false.
   Future<bool> saveCategory(
     CategoryEntity? old,
     String title,
@@ -195,6 +265,8 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     );
   });
 
+  /// Creates/edits the tag through its injected repository. Edit preserves identity/other
+  /// metadata; failure retains input and returns false.
   Future<bool> saveTag(TagEntity? old, String title, String description) =>
       _save(() {
         if (old != null) {
@@ -213,6 +285,8 @@ class OrganizationCubit extends Cubit<OrganizationState> {
         );
       });
 
+  /// Deletes one identity through the repository restrictions, without silently detaching
+  /// history.
   Future<bool> delete(OrganizationKind kind, String id) => _save(
     () => switch (kind) {
       OrganizationKind.project => projects.delete(id),
@@ -221,12 +295,14 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     },
   );
 
+  /// Cancels current subscriptions before replacement/disposal.
   Future<void> _cancel() async {
     final subscriptions = [..._subscriptions];
     _subscriptions.clear();
     await Future.wait(subscriptions.map((s) => s.cancel()));
   }
 
+  /// Cancels owned observations and prevents late callbacks from publishing state.
   @override
   Future<void> close() async {
     _closing = true;

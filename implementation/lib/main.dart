@@ -1,8 +1,13 @@
+// Flutter entry/startup loading and retry UI. Unreadable storage is never reset as an error
+// workaround.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart' show init;
 import 'package:zamaan/shared/presentation/navigation/router.dart'
     show appRouter;
 
+/// Initializes Flutter bindings and presents local startup/retry UI before exposing
+/// application workflows.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(ZamaanStartup(initialize: () => init()));
@@ -10,15 +15,28 @@ Future<void> main() async {
 
 /// A storage failure must never trigger automatic reset or leave a blank window.
 class ZamaanStartup extends StatefulWidget {
+  /// Creates ZamaanStartup from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [initialize]: Injected initialization operation for startup/retry and failure tests.
   const ZamaanStartup({super.key, required this.initialize});
+
+  /// Opens/validates storage before services are exposed; failure propagates to startup
+  /// retry UI.
   final Future<void> Function() initialize;
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<ZamaanStartup> createState() => _ZamaanStartupState();
 }
 
+/// Internal zamaan startup state helper confined to this component.
 class _ZamaanStartupState extends State<ZamaanStartup> {
+  /// Prevents opening concurrent editor dialogs while options load.
   late Future<bool> _opening = _open();
 
+  /// Awaits storage initialization and converts failure to false for retry UI. Errors
+  /// are caught here so failed retry futures do not escape the widget lifecycle.
   Future<bool> _open() async {
     try {
       await widget.initialize();
@@ -28,6 +46,8 @@ class _ZamaanStartupState extends State<ZamaanStartup> {
     }
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
     future: _opening,
@@ -65,9 +85,16 @@ class _ZamaanStartupState extends State<ZamaanStartup> {
   );
 }
 
+/// Flutter entry/startup loading and retry UI. Unreadable storage is never reset as an
+/// error workaround.
 class MyApp extends StatelessWidget {
+  /// Creates MyApp from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
   const MyApp({super.key});
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(

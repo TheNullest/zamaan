@@ -1,18 +1,34 @@
+// Reactive organization management with validated draft dialogs and confirmed restricted
+// deletion.
+//
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 
 import 'organization_cubit.dart';
 
+/// Reactive organization management with validated draft dialogs and confirmed
+/// restricted deletion.
 class OrganizationView extends StatelessWidget {
+  /// Creates OrganizationView from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [createCubit]: Factory for a view-owned workflow disposed by its provider.
+  /// [embedded]: Whether the view is inside the tab shell rather than a pushed route.
   const OrganizationView({
     super.key,
     required this.createCubit,
     this.embedded = false,
   });
+
+  /// Factory for a view-owned workflow disposed by its provider.
   final OrganizationCubit Function() createCubit;
+
+  /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => createCubit(),
@@ -23,10 +39,19 @@ class OrganizationView extends StatelessWidget {
   );
 }
 
+/// Internal organization content view lifecycle/draft state; resources are released on
+/// disposal.
 class _OrganizationContent extends StatelessWidget {
+  /// Creates _OrganizationContent from its explicit dependencies and values.
+  ///
+  /// [embedded]: Whether the view is inside the tab shell rather than a pushed route.
   const _OrganizationContent({required this.embedded});
+
+  /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: embedded
@@ -145,6 +170,7 @@ class _OrganizationContent extends StatelessWidget {
     ),
   );
 
+  /// Builds one reactive organization list with create/edit/delete actions.
   Widget _list(
     BuildContext context,
     OrganizationKind kind,
@@ -237,6 +263,8 @@ class _OrganizationContent extends StatelessWidget {
     ],
   );
 
+  /// Applies a draft transformation while editable, or opens the component draft dialog;
+  /// persistence is deferred to save.
   Future<void> _edit(
     BuildContext context,
     OrganizationKind kind,
@@ -257,6 +285,8 @@ class _OrganizationContent extends StatelessWidget {
     ),
   );
 
+  /// Requests visible confirmation before restricted deletion; assigned records remain on
+  /// failure.
   Future<void> _delete(
     BuildContext context,
     OrganizationKind kind,
@@ -287,26 +317,52 @@ class _OrganizationContent extends StatelessWidget {
   }
 }
 
+/// Internal organization editor view lifecycle/draft state; resources are released on
+/// disposal.
 class _OrganizationEditor extends StatefulWidget {
+  /// Creates _OrganizationEditor from its explicit dependencies and values.
+  ///
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
   const _OrganizationEditor({
     required this.kind,
     required this.save,
     this.title,
     this.description,
   });
+
+  /// Retained kind component of this organization editor value.
   final OrganizationKind kind;
+
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
   final String? title, description;
+
+  /// Persists the requested draft/command before reporting success; failed writes preserve
+  /// existing data.
   final Future<bool> Function(String, String) save;
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<_OrganizationEditor> createState() => _OrganizationEditorState();
 }
 
+/// Internal organization editor state view lifecycle/draft state; resources are released
+/// on disposal.
 class _OrganizationEditorState extends State<_OrganizationEditor> {
+  /// Controller retaining the title text draft on failure; disposed with the editor.
   late final _title = TextEditingController(text: widget.title);
+
+  /// Controller retaining the description text draft on failure; disposed with the editor.
   late final _description = TextEditingController(text: widget.description);
+
+  /// Validation identity for the current editor form.
   final _form = GlobalKey<FormState>();
+
+  /// Whether a save was attempted; gates display of asynchronous command errors.
   bool _submitted = false;
 
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     _title.dispose();
@@ -314,6 +370,8 @@ class _OrganizationEditorState extends State<_OrganizationEditor> {
     super.dispose();
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<OrganizationCubit, OrganizationState>(

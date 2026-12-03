@@ -1,3 +1,8 @@
+/**
+ * Legacy bulk file-reorganization utility with hard-coded mappings and dry-run
+ * configuration. Executing it can move files/rewrite imports; the mappings are not the
+ * current approved architecture.
+ */
 const fs = require('fs-extra');
 const path = require('path');
 
@@ -319,6 +324,11 @@ const NEW_STRUCTURE = {
 };
 
 // Helper function to get files by phase
+/**
+ * Performs the get files by phase maintenance step using configured paths and the
+ * explicit filesystem operations below.
+ * @param phaseKey Input consumed by this maintenance step.
+ */
 function getFilesByPhase(phaseKey) {
   const phases = {
     'Phase 1 - Foundation': Object.entries(FILE_MAPPINGS).filter(([oldPath]) =>
@@ -798,6 +808,10 @@ async executeMigration() {
 }
 
 // Command line interface
+/**
+ * Performs the main maintenance step using configured paths and the explicit
+ * filesystem operations below.
+ */
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0] || 'report';

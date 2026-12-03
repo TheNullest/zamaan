@@ -1,3 +1,6 @@
+// Typed measurement category vocabulary/labels. Declaring a value does not execute a
+// workflow or establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents measurement categories with Persian translations for VM display.
@@ -12,20 +15,28 @@ import 'package:zamaan/core/utils/domain_text.dart';
 /// ```
 
 enum MeasurementCategory {
+  /// Length variant of is.
   length('طول'),
 
+  /// Mass variant of is.
   mass('جرم'),
 
+  /// Area variant of is.
   area('مساحت'),
 
+  /// Time variant of is.
   time('زمان'),
 
+  /// Currency variant of is.
   currency('ارز'),
 
+  /// Volume variant of is.
   volume('حجم'),
 
+  /// Count variant of is.
   count('تعداد'), // Newly added category for countable units.
 
+  /// Custom variant of is.
   custom('اختیاری');
 
   /// Constructs a [MeasurementCategory] with its Persian translation.
@@ -66,7 +77,7 @@ enum MeasurementCategory {
   }
 
   /// Returns the English name with proper capitalization.
-  /// Extracts the enum value from the string and then applies [toSentenceCase()].
+  /// Extracts the enum value from the string and then applies [DomainStringText.toSentenceCase].
   ///
   /// Example:
   /// ```dart

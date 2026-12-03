@@ -1,3 +1,6 @@
+// Locates the configured Flutter SDK and loads Flutter/Android Gradle plugins. Local SDK
+// paths are read from ignored developer configuration.
+//
 pluginManagement {
     val flutterSdkPath =
         run {

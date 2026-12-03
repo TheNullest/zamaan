@@ -32,6 +32,14 @@ Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
   preservation, overlap warnings and reactive corrected duration-goal progress.
 - [x] Validate v2-to-v3 standalone-entry migration, rollback, timer preservation,
   owner isolation, correction audits and native Windows reopen through the UI.
+- [x] Phase 7.2-D: publish the approved three-commit Git checkpoint on the feature
+  branch with upstream/remote verification; preserve unrelated working changes.
+- [x] Document 259 handwritten Dart, schema, native/build and developer utility
+  files, including private lifecycle logic and retained legacy limitations.
+- [x] Establish mandatory source documentation/Definition of Done and approved
+  Conventional Commit checkpoint workflow in AGENTS.md.
+- [x] Verify executable-token/schema/fixture preservation, unchanged generated
+  source, clean analysis, 59 regressions and native Windows integration/build.
 
 ## Remaining increments
 1. Schedule/occurrence management workflows, resolving the affected recurrence
@@ -57,4 +65,7 @@ Phase 5 remains evidence, not the production schema.
 Existing application compile blockers were corrected. Windows integration and
 targeted persistence tests passed during development. Final diagnostic output is
 kept under the sibling Zamaan-validation directory; report only executed results.
-No Git staging/commit/push, Hive reset/importer, or remote integration is authorized.
+Git mutations require assignment-specific authorization under AGENTS.md. Phase
+7.2-D authorizes its checkpoint/documentation commits and feature-branch pushes;
+this is not blanket approval for future milestones. Hive reset/importer and
+remote application integration remain outside the approved implementation scope.

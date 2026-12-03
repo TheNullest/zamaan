@@ -1,3 +1,6 @@
+// Behavior verification for widget. Synthetic fixtures isolate rollback, mapping, integrity
+// and lifecycle assertions from production data.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
@@ -8,7 +11,11 @@ import 'package:zamaan/features/task_center/domain/repositories/time_tracking_re
 import 'package:zamaan/main.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   testWidgets('storage startup failure is visible without resetting data', (
     tester,
   ) async {

@@ -1,3 +1,6 @@
+// Behavior verification for drift task repository. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -13,7 +16,11 @@ import 'package:zamaan/features/task_center/data/repositories/drift_subtask_repo
 import 'package:zamaan/features/task_center/domain/entities/task/task.dart';
 import 'package:zamaan/features/task_center/domain/entities/task/subtask.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   late ZamaanDatabase db;
   late DriftLocalIdentity identity;
   late DriftTaskRepository tasks;
@@ -37,6 +44,9 @@ void main() {
     await identity.dispose();
     await db.close();
   });
+
+  /// Computes draft from the supplied inputs using the explicit implementation below. No
+  /// persistence action is implied beyond the explicit body.
   TaskEntity draft() => TaskEntity.create(
     userId: identity.userId,
     title: 'Read',

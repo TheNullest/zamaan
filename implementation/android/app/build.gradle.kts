@@ -1,3 +1,7 @@
+// Android application build identity, Flutter integration and SDK configuration. Existing
+// signing/build settings are preserved; this file does not configure production secret
+// storage.
+//
 plugins {
     id("com.android.application")
     id("kotlin-android")

@@ -1,3 +1,6 @@
+// Typed goal constraint vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents goal constraints with Persian translations for VM display.
@@ -12,18 +15,25 @@ import 'package:zamaan/core/utils/domain_text.dart';
 /// ```
 
 enum GoalConstraint {
+  /// Min variant of is.
   min('کمینه'), // Minimum required value
 
+  /// Max variant of is.
   max('بیشینه'), // Maximum allowed value
 
+  /// Exact variant of is.
   exact('دقیق'), // Exact value required
 
+  /// Range variant of is.
   range('محدوده'), // Range-based constraint
 
+  /// Approx variant of is.
   approx('تقریبی'), // Approximate value (doesn't need to be exact)
 
+  /// Percent variant of is.
   percent('درصد'), // Goal defined in percentage terms
 
+  /// Step variant of is.
   step('مرحله‌ای'); // Incremental goal (e.g., increase by 10 per week)
 
   /// Constructs a [GoalConstraint] with its Persian translation.
@@ -64,7 +74,7 @@ enum GoalConstraint {
   }
 
   /// Returns the English name with proper capitalization.
-  /// Extracts the enum value from the string and applies [toSentenceCase()].
+  /// Extracts the enum value from the string and applies [DomainStringText.toSentenceCase].
   ///
   /// Example:
   /// ```dart

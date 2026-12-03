@@ -1,3 +1,6 @@
+// Behavior verification for organization management. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
@@ -23,7 +26,11 @@ import 'package:zamaan/shared/domain/entities/user_entity.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
 import 'package:zamaan/shared/domain/repositories/base_repository.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   late ZamaanDatabase db;
   late SqlStore sql;
   late DriftLocalIdentity identity;
@@ -50,6 +57,8 @@ void main() {
     await db.close();
   });
 
+  /// Computes entity from the supplied inputs using the explicit implementation below. No
+  /// persistence action is implied beyond the explicit body.
   BaseOwnedEntity entity(
     OrganizationKind kind,
     String title, {
@@ -78,18 +87,27 @@ void main() {
       iconCode: 1,
     ),
   };
+
+  /// Computes renamed from the supplied inputs using the explicit implementation below. No
+  /// persistence action is implied beyond the explicit body.
   BaseOwnedEntity renamed(BaseOwnedEntity value) => switch (value) {
     ProjectEntity p => p.copyWith(title: 'Renamed', description: ''),
     CategoryEntity c => c.copyWith(title: 'Renamed', description: ''),
     TagEntity t => t.copyWith(title: 'Renamed', description: ''),
     _ => throw StateError('Unexpected organization record'),
   };
+
+  /// Computes title from the supplied inputs using the explicit implementation below. No
+  /// persistence action is implied beyond the explicit body.
   String title(BaseOwnedEntity value) => switch (value) {
     ProjectEntity p => p.title,
     CategoryEntity c => c.title,
     TagEntity t => t.title,
     _ => throw StateError('Unexpected organization record'),
   };
+
+  /// Computes task from the supplied inputs using the explicit implementation below. No
+  /// persistence action is implied beyond the explicit body.
   TaskEntity task({
     String? project,
     String? category,

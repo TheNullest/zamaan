@@ -1,22 +1,45 @@
+// Collects optional local profile details; delegates local creation without requiring a
+// network account.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
 import '../viewmodels/auth_bootstrap_viewmodel.dart';
 
+/// Collects optional local profile details; delegates local creation without requiring a
+/// network account.
 class AuthBootstrapScreen extends StatefulWidget {
+  /// Creates AuthBootstrapScreen from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [viewModel]: Injected local-onboarding presentation owner.
   const AuthBootstrapScreen({super.key, required this.viewModel});
+
+  /// Injected local-onboarding presentation owner.
   final AuthBootstrapViewModel viewModel;
 
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<AuthBootstrapScreen> createState() => _AuthBootstrapScreenState();
 }
 
+/// Internal auth bootstrap screen state view lifecycle/draft state; resources are
+/// released on disposal.
 class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
+  /// Controller retaining the display name controller text draft on failure; disposed with
+  /// the editor.
   final _displayNameController = TextEditingController();
+
+  /// Controller retaining the email controller text draft on failure; disposed with the
+  /// editor.
   final _emailController = TextEditingController();
+
+  /// Presentation owner supplied by the widget; the view does not resolve a second
+  /// instance.
   AuthBootstrapViewModel get _viewModel => widget.viewModel;
 
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     _displayNameController.dispose();
@@ -25,6 +48,7 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
     super.dispose();
   }
 
+  /// Submits local profile input and navigates only after persisted success.
   Future<void> _submit() async {
     final name = _displayNameController.text.trim();
     final email = _emailController.text.trim().isEmpty
@@ -53,6 +77,8 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
     }
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

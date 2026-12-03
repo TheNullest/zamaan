@@ -1,3 +1,6 @@
+// Typed week day vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents the days of the week, with Persian translations for VM.
@@ -14,22 +17,31 @@ import 'package:zamaan/core/utils/domain_text.dart';
 /// ```
 
 enum WeekDay {
+  /// Monday in the declared Monday-first weekday order.
   monday('دوشنبه'),
 
+  /// Tuesday in the declared Monday-first weekday order.
   tuesday('سه‌شنبه'),
 
+  /// Wednesday in the declared Monday-first weekday order.
   wednesday('چهارشنبه'),
 
+  /// Thursday in the declared Monday-first weekday order.
   thursday('پنج‌شنبه'),
 
+  /// Friday in the declared Monday-first weekday order.
   friday('جمعه'),
 
+  /// Saturday in the declared Monday-first weekday order.
   saturday('شنبه'),
 
+  /// Sunday in the declared Monday-first weekday order.
   sunday('یکشنبه');
 
   /// Persian equivalent used for VM display.
   const WeekDay(this._inPersian);
+
+  /// Retained Persian display label for this enum value.
   final String _inPersian;
 
   /// Retrieves a `WeekDay` by its English name.
@@ -62,6 +74,8 @@ enum WeekDay {
     return inPersian ? item._inPersian : item.name;
   }
 
+  /// Returns the label at a checked zero-based enum index. Despite the legacy name, it does
+  /// not accept DateTime.weekday values directly.
   static String fromDateTimeIndex(int index) {
     if (index < 0 || index >= WeekDay.values.length) {
       throw Exception('The WeekDay index $index is not valid.');
@@ -80,8 +94,11 @@ enum WeekDay {
   /// ```
   String get name => toString().substring(8).toSentenceCase();
 
+  /// Returns index plus one, matching Dart weekday numbering for the declared Monday-first
+  /// order.
   int get dateTimeWeekDayIndex => index + 1;
 
+  /// Compares this enum value with the supplied date weekday using one-based Dart numbering.
   bool dateTimeWeekDayCompare(DateTime date) =>
       dateTimeWeekDayIndex == date.weekday;
 

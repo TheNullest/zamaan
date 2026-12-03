@@ -1,8 +1,10 @@
+// Central route identifiers and encoded target paths; these strings are not persistence
+// keys.
+//
 /// Centralized route path constants for `go_router`.
 ///
-/// Follows the same "constants class" convention used by [HiveBoxNames] and
-/// [CollectionPaths]: a private constructor prevents instantiation, so this
-/// class is used purely as a namespace for static values.
+/// A private constructor makes this a namespace for route identifiers; it
+/// contains no navigation state or persistence collection names.
 ///
 /// Using these constants instead of raw strings avoids typos when calling
 /// `context.go(...)` or defining `GoRoute(path: ...)`, and gives autocomplete
@@ -11,10 +13,11 @@
 /// Example:
 /// ```dart
 /// context.go(RoutePaths.tasks);
-/// context.go('${RoutePaths.taskForm}?taskId=$taskId'); // update
+/// context.go('${RoutePaths.taskForm}?id=$taskId'); // update
 /// context.go(RoutePaths.taskForm); // create
 /// ```
 abstract class RoutePaths {
+  /// Prevents construction of this constants namespace.
   RoutePaths._();
 
   /// The initial/root route, shown before a local user exists.
@@ -26,13 +29,16 @@ abstract class RoutePaths {
   /// Task list screen.
   static const String tasks = '/tasks';
 
-  /// Task form screen – handles both **create** (no `taskId`) and **update** (with `taskId`).
+  /// Task form screen – handles both **create** (no `id`) and **update** (with `id`).
   ///
-  /// Pass `taskId` as a query parameter to switch to update mode.
-  /// Example: `context.go('${RoutePaths.taskForm}?taskId=abc123')`.
+  /// Pass `id` as a query parameter to switch to update mode.
+  /// Example: `context.go('${RoutePaths.taskForm}?id=abc123')`.
   static const String taskForm = '/tasks/form';
 
+  /// Retained goals configuration.
   static const String goals = '/goals/:kind/:id';
+
+  /// Encodes kind/id as URI path components for a saved target goal screen.
   static String goalsFor(String kind, String id) =>
       '/goals/${Uri.encodeComponent(kind)}/${Uri.encodeComponent(id)}';
 
@@ -44,6 +50,8 @@ abstract class RoutePaths {
 
   /// Projects list screen.
   static const String projects = '/projects';
+
+  /// Retained organization configuration.
   static const String organization = '/organization';
 
   /// Calendar view screen.
@@ -51,7 +59,11 @@ abstract class RoutePaths {
 
   /// History/activity log screen.
   static const String history = '/history';
+
+  /// Retained target history configuration.
   static const String targetHistory = '/time-history/:kind/:id';
+
+  /// Encodes kind/id as URI path components for a saved target history screen.
   static String historyFor(String kind, String id) =>
       '/time-history/${Uri.encodeComponent(kind)}/${Uri.encodeComponent(id)}';
 

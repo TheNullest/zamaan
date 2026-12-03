@@ -1,14 +1,28 @@
+// Legacy configurable name heuristics; not an approved universal policy for international
+// profile names.
+//
 // lib/core/utils/validators/name_validator.dart
 
+/// Legacy configurable name heuristics; not an approved universal policy for
+/// international profile names.
 class NameValidator {
   // ===========================================================================
   // Configuration
   // ===========================================================================
 
+  /// Default min length used when no override is supplied.
   static const int _defaultMinLength = 1;
+
+  /// Default max length used when no override is supplied.
   static const int _defaultMaxLength = 50;
+
+  /// Default allow spaces used when no override is supplied.
   static const bool _defaultAllowSpaces = false;
+
+  /// Default allow hyphens used when no override is supplied.
   static const bool _defaultAllowHyphens = true;
+
+  /// Default allow apostrophes used when no override is supplied.
   static const bool _defaultAllowApostrophes = true;
 
   // ===========================================================================
@@ -126,6 +140,8 @@ class NameValidator {
   // Private Implementation
   // ===========================================================================
 
+  /// Applies configurable length/character/separator/reserved-word checks and returns
+  /// structured legacy validation.
   static NameValidationResult _validateName(
     String name,
     String fieldName, {
@@ -140,7 +156,10 @@ class NameValidator {
 
     // Check empty
     if (normalizedName.isEmpty) {
-      return NameValidationResult.invalid(NameError.empty, fieldName: fieldName);
+      return NameValidationResult.invalid(
+        NameError.empty,
+        fieldName: fieldName,
+      );
     }
 
     // Check length
@@ -148,7 +167,10 @@ class NameValidator {
       return NameValidationResult.invalid(
         NameError.tooShort,
         fieldName: fieldName,
-        details: {'minLength': minLength, 'actualLength': normalizedName.length},
+        details: {
+          'minLength': minLength,
+          'actualLength': normalizedName.length,
+        },
       );
     }
 
@@ -156,12 +178,20 @@ class NameValidator {
       return NameValidationResult.invalid(
         NameError.tooLong,
         fieldName: fieldName,
-        details: {'maxLength': maxLength, 'actualLength': normalizedName.length},
+        details: {
+          'maxLength': maxLength,
+          'actualLength': normalizedName.length,
+        },
       );
     }
 
     // Check valid characters
-    if (!_hasValidCharacters(normalizedName, allowSpaces, allowHyphens, allowApostrophes)) {
+    if (!_hasValidCharacters(
+      normalizedName,
+      allowSpaces,
+      allowHyphens,
+      allowApostrophes,
+    )) {
       return NameValidationResult.invalid(
         NameError.invalidCharacters,
         fieldName: fieldName,
@@ -185,7 +215,10 @@ class NameValidator {
       additionalProhibitedWords,
     );
     if (prohibitedError != null) {
-      return NameValidationResult.invalid(prohibitedError, fieldName: fieldName);
+      return NameValidationResult.invalid(
+        prohibitedError,
+        fieldName: fieldName,
+      );
     }
 
     // Check name structure
@@ -200,10 +233,13 @@ class NameValidator {
     );
   }
 
+  /// Trims surrounding whitespace only; it does not transliterate or normalize Unicode.
   static String _normalizeName(String name) {
     return name.trim();
   }
 
+  /// Checks the configured legacy character regex and independently allowed
+  /// spaces/hyphens/apostrophes. Not a complete international-name validator.
   static bool _hasValidCharacters(
     String name,
     bool allowSpaces,
@@ -231,6 +267,7 @@ class NameValidator {
     return true;
   }
 
+  /// Returns invalidPattern at the first prohibited regex match, otherwise null.
   static NameError? _checkInvalidPatterns(String name) {
     for (final pattern in _invalidPatterns) {
       if (pattern.hasMatch(name)) {
@@ -240,17 +277,25 @@ class NameValidator {
     return null;
   }
 
+  /// Matches built-in/additional words case-insensitively as exact names or separate words;
+  /// user additions do not mutate the built-in set.
   static NameError? _checkProhibitedWords(
     String name,
     Set<String> additionalProhibitedWords,
   ) {
-    final allProhibitedWords = {..._prohibitedWords, ...additionalProhibitedWords};
+    final allProhibitedWords = {
+      ..._prohibitedWords,
+      ...additionalProhibitedWords,
+    };
     final lowerName = name.toLowerCase();
 
     for (final word in allProhibitedWords) {
       // Exact match or contains as separate word
       if (lowerName == word.toLowerCase() ||
-          RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false).hasMatch(lowerName)) {
+          RegExp(
+            '\\b${RegExp.escape(word)}\\b',
+            caseSensitive: false,
+          ).hasMatch(lowerName)) {
         return NameError.prohibitedWord;
       }
     }
@@ -258,6 +303,8 @@ class NameValidator {
     return null;
   }
 
+  /// Checks repeated character/word structure using the explicit heuristics below; returns
+  /// the first matching error or null.
   static NameError? _checkNameStructure(String name, bool allowSpaces) {
     // Check for consecutive special characters
     if (RegExp(r"''|--|\s\s").hasMatch(name)) {
@@ -314,18 +361,24 @@ class NameValidator {
 
     // Handle names with spaces (like "mary jane")
     if (trimmed.contains(' ')) {
-      return trimmed.split(' ').map((part) {
-        if (part.isEmpty) return part;
-        return part[0].toUpperCase() + part.substring(1).toLowerCase();
-      }).join(' ');
+      return trimmed
+          .split(' ')
+          .map((part) {
+            if (part.isEmpty) return part;
+            return part[0].toUpperCase() + part.substring(1).toLowerCase();
+          })
+          .join(' ');
     }
 
     // Handle hyphenated names (like "mary-anne")
     if (trimmed.contains('-')) {
-      return trimmed.split('-').map((part) {
-        if (part.isEmpty) return part;
-        return part[0].toUpperCase() + part.substring(1).toLowerCase();
-      }).join('-');
+      return trimmed
+          .split('-')
+          .map((part) {
+            if (part.isEmpty) return part;
+            return part[0].toUpperCase() + part.substring(1).toLowerCase();
+          })
+          .join('-');
     }
 
     // Simple name
@@ -357,43 +410,79 @@ class NameValidator {
 // Supporting Enums and Classes
 // ===========================================================================
 
+/// Local name-validation failure category; these heuristics are not universal identity
+/// policy.
 enum NameError {
+  /// Input is empty after normalization.
   empty,
+
+  /// Input is shorter than the configured minimum.
   tooShort,
+
+  /// Input exceeds the configured maximum length.
   tooLong,
+
+  /// Input contains characters excluded by the configured heuristic.
   invalidCharacters,
+
+  /// Input matches a prohibited local regex pattern.
   invalidPattern,
+
+  /// Input matches a built-in or caller-supplied prohibited word.
   prohibitedWord,
+
+  /// Input contains repeated separators disallowed by this helper.
   consecutiveSpecialChars,
+
+  /// Input violates the implemented word/separator structure checks.
   invalidStructure,
 }
 
+/// Legacy name-check outcome with normalized text, failure category, field label and optional
+/// suggestions.
 class NameValidationResult {
-
+  /// Creates NameValidationResult from its explicit dependencies and values.
   NameValidationResult.valid({
     required this.name,
     required this.fieldName,
     this.suggestions = const [],
-  })  : isValid = true,
-        error = null,
-        details = null;
+  }) : isValid = true,
+       error = null,
+       details = null;
 
+  /// Creates NameValidationResult from its explicit dependencies and values.
+  ///
+  /// [error]: User-visible failure; failed writes retain editable input.
   NameValidationResult.invalid(
     this.error, {
     required this.fieldName,
     this.details,
     this.suggestions = const [],
-  })  : isValid = false,
-        name = null;
+  }) : isValid = false,
+       name = null;
+
+  /// Whether the local validation checks passed; no remote state is implied.
   final bool isValid;
+
+  /// User-visible failure; failed writes retain editable input.
   final NameError? error;
+
+  /// Normalized name text returned only when local validation succeeds.
   final String? name;
+
+  /// Display field label inserted into legacy validation messages.
   final String fieldName;
+
+  /// Optional diagnostic detail attached to the local validation failure.
   final Map<String, dynamic>? details;
+
+  /// Non-binding display suggestions; input is not silently rewritten.
   final List<String> suggestions;
 
+  /// User-facing text derived from the error and associated field/details.
   String? get errorMessage => _getErrorMessage();
 
+  /// Selects the legacy English message for the stored name-check error and field label.
   String _getErrorMessage() {
     switch (error) {
       case NameError.empty:
@@ -419,21 +508,25 @@ class NameValidationResult {
     }
   }
 
+  /// Returns the to json representation using the explicit conversion below without
+  /// persisting/mutating input.
   Map<String, dynamic> toJson() => {
-        'isValid': isValid,
-        'error': error?.name,
-        'name': name,
-        'fieldName': fieldName,
-        'errorMessage': errorMessage,
-        'suggestions': suggestions,
-      };
+    'isValid': isValid,
+    'error': error?.name,
+    'name': name,
+    'fieldName': fieldName,
+    'errorMessage': errorMessage,
+    'suggestions': suggestions,
+  };
 }
 
 // ===========================================================================
 // Extension for Easy Usage
 // ===========================================================================
 
+/// String convenience methods delegating to the configurable legacy name checks.
 extension NameValidationExtension on String {
+  /// Delegates the selected length/separator options to the legacy first-name validator.
   NameValidationResult validateFirstName({
     int minLength = 1,
     int maxLength = 50,
@@ -453,6 +546,7 @@ extension NameValidationExtension on String {
     );
   }
 
+  /// Delegates the selected length/separator options to the legacy last-name validator.
   NameValidationResult validateLastName({
     int minLength = 1,
     int maxLength = 50,
@@ -472,8 +566,15 @@ extension NameValidationExtension on String {
     );
   }
 
+  /// Whether the is valid first name predicate below holds. This check alone does not
+  /// authorize persistence or verify remote state.
   bool get isValidFirstName => NameValidator.isFirstNameValid(this);
+
+  /// Whether the is valid last name predicate below holds. This check alone does not
+  /// authorize persistence or verify remote state.
   bool get isValidLastName => NameValidator.isLastNameValid(this);
 
+  /// Returns the formatted name representation using the explicit conversion below without
+  /// persisting/mutating input.
   String get formattedName => NameValidator.formatName(this);
 }

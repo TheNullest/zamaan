@@ -1,3 +1,6 @@
+// Typed schedule type vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 import 'package:zamaan/shared/domain/enums/day_type.dart';
 
@@ -7,11 +10,11 @@ import 'package:zamaan/shared/domain/enums/day_type.dart';
 /// Each enum value includes a Persian translation for localization purposes,
 /// along with helper methods to:
 /// - Retrieve values by name or index.
-/// - Convert between [`DayType`] and [`ScheduleType`].
+/// - Convert between [DayType] and [ScheduleType].
 /// - Format labels for UI presentation.
 ///
-/// This enum is persisted using Hive and used extensively in ViewModels
-/// for identifying and displaying the schedule type.
+/// Retained legacy schedule labels. Hive adapters have been removed; the current
+/// Drift scheduling foundation uses explicit recurrence-rule fields instead.
 ///
 /// ---
 ////

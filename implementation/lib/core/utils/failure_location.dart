@@ -1,5 +1,9 @@
+// Shared failure location utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:stack_trace/stack_trace.dart';
 
+/// Returns the first terse stack frame string using the stack_trace package.
 String getFailureLocation(StackTrace stackTrace) {
   try {
     final chain = Chain.forTrace(stackTrace);

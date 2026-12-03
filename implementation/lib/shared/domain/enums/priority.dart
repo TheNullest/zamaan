@@ -1,7 +1,10 @@
+// Typed priority vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
-/// Represents the priority levels with Persian translations for VM display.
-/// This enum is strictly for VM purposes and **not intended for database storage**.
+/// Priority vocabulary with legacy English/Persian display labels.
+/// Production repositories persist explicit lowercase text mappings, never ordinals.
 ///
 /// Example Usage:
 /// ```dart
@@ -12,14 +15,19 @@ import 'package:zamaan/core/utils/domain_text.dart';
 /// ```
 
 enum Priority {
+  /// Optional variant of is.
   optional('دلخواه'),
 
+  /// Low variant of is.
   low('پایین'),
 
+  /// Medium variant of is.
   medium('میانی'),
 
+  /// High variant of is.
   high('بالا'),
 
+  /// Critical variant of is.
   critical('بحرانی');
 
   /// Constructs a [Priority] with its Persian translation.
@@ -59,7 +67,7 @@ enum Priority {
   }
 
   /// Returns the English name with proper capitalization.
-  /// It extracts the enum value from the string and then applies [toSentenceCase()].
+  /// It extracts the enum value from the string and then applies [DomainStringText.toSentenceCase].
   ///
   /// Example:
   /// ```dart

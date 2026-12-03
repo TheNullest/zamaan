@@ -1,3 +1,6 @@
+// Owns a manual/correction draft with explicit Gregorian device-local input, UTC previews
+// and positive elapsed durations. Correction associations remain locked.
+//
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
@@ -5,9 +8,21 @@ import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 
 import 'time_history_cubit.dart';
 
+/// Typed time target option callback/result shape keeping dependencies and return values
+/// explicit.
 typedef TimeTargetOption = ({WorkTarget target, String label});
 
+/// Owns a manual/correction draft with explicit Gregorian device-local input, UTC
+/// previews and positive elapsed durations. Correction associations remain locked.
 class TimeEntryEditor extends StatefulWidget {
+  /// Creates TimeEntryEditor from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [options]: Display choices; their identities are revalidated on save.
+  /// [fixedTarget]: Target association locked by a scoped history route, if supplied.
+  /// [correcting]: Original history snapshot; its revision protects against stale edits.
+  /// [initialFrom]: Optional initial start instant for the manual draft.
+  /// [initialUntil]: Optional initial end instant for the manual draft.
   const TimeEntryEditor({
     super.key,
     required this.options,
@@ -16,23 +31,50 @@ class TimeEntryEditor extends StatefulWidget {
     this.initialFrom,
     this.initialUntil,
   });
+
+  /// Display choices; their identities are revalidated on save.
   final List<TimeTargetOption> options;
+
+  /// Target association locked by a scoped history route, if supplied.
   final WorkTarget? fixedTarget;
+
+  /// Original history snapshot; its revision protects against stale edits.
   final TimeHistoryEntry? correcting;
+
+  /// [initialFrom]: Optional initial start instant for the manual draft.
+  /// [initialUntil]: Optional initial end instant for the manual draft.
   final DateTime? initialFrom, initialUntil;
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<TimeEntryEditor> createState() => _TimeEntryEditorState();
 }
 
+/// Internal time entry editor state view lifecycle/draft state; resources are released
+/// on disposal.
 class _TimeEntryEditorState extends State<TimeEntryEditor> {
+  /// Retained from component of this time entry editor state value.
   late DateTime _from;
+
+  /// Retained until component of this time entry editor state value.
   late DateTime _until;
+
+  /// Associated task/subtask; where nullable, null denotes a standalone manual record.
   WorkTarget? _target;
+
+  /// Controller retaining the reason text draft on failure; disposed with the editor.
   final _reason = TextEditingController();
+
+  /// Controller retaining the minutes text draft on failure; disposed with the editor.
   final _minutes = TextEditingController();
+
+  /// User-visible failure; failed writes retain editable input.
   String? _error;
+
+  /// Whether a save was attempted; gates display of asynchronous command errors.
   bool _submitted = false;
 
+  /// Initializes view-owned resources once; disposal releases them.
   @override
   void initState() {
     super.initState();
@@ -55,6 +97,7 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     _target = widget.correcting?.target ?? widget.fixedTarget;
   }
 
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     _reason.dispose();
@@ -62,6 +105,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     super.dispose();
   }
 
+  /// Collects Gregorian device-local input, rejecting normalized nonexistent times and
+  /// preserving cancelled selections.
   Future<void> _pick(bool start, bool date) async {
     final value = start ? _from : _until;
     DateTime? next;
@@ -82,6 +127,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         value.second,
         value.millisecond,
       );
+      // DateTime normalizes impossible wall times. Detect that normalization
+      // explicitly so entering a DST-gap time is not a silent historical edit.
       if (next.year != selected.year ||
           next.month != selected.month ||
           next.day != selected.day ||
@@ -121,6 +168,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     });
   }
 
+  /// Applies positive whole-minute elapsed duration; UTC/offset previews expose
+  /// timezone-boundary changes.
   void _applyDuration() {
     final minutes = int.tryParse(_minutes.text.trim());
     if (minutes == null ||
@@ -140,6 +189,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     }
   }
 
+  /// Serializes asynchronous mutation and clears busy state in finally; failure retains
+  /// editable input.
   Future<void> _save() async {
     final cubit = context.read<TimeHistoryCubit>();
     if (cubit.state.saving) return;
@@ -166,6 +217,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     if (saved && mounted) Navigator.pop(context);
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
@@ -283,6 +336,7 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         ),
       );
 
+  /// Renders localized date/time controls, offset and selected UTC instant.
   Widget _dateRow(String label, DateTime value, bool start, bool saving) {
     final localizations = MaterialLocalizations.of(context);
     return Column(
@@ -321,6 +375,7 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
   }
 }
 
+/// Formats a signed UTC offset with hour/minute precision.
 String offsetLabel(DateTime value) {
   final offset = value.timeZoneOffset.inMinutes;
   return 'UTC${offset < 0 ? '-' : '+'}${(offset.abs() ~/ 60).toString().padLeft(2, '0')}:${(offset.abs() % 60).toString().padLeft(2, '0')}';

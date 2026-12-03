@@ -1,3 +1,6 @@
+// Typed sync action vocabulary/labels. Declaring a value does not execute a workflow or
+// establish ordinal persistence.
+//
 // Import the extension method providing 'toSentenceCase()'
 import 'package:zamaan/core/utils/domain_text.dart';
 
@@ -5,14 +8,19 @@ import 'package:zamaan/core/utils/domain_text.dart';
 /// Includes Persian translations and utility methods for lookup.
 
 enum SyncAction {
+  /// Create variant of SyncAction.
   create('ایجاد'),
 
+  /// Update variant of SyncAction.
   update('به‌روزرسانی'),
 
+  /// Delete variant of SyncAction.
   delete('حذف');
 
   /// Persian equivalent used for VM display or logging.
   const SyncAction(this._inPersian);
+
+  /// Retained Persian display label for this enum value.
   final String _inPersian;
 
   /// Retrieves a `SyncAction` constant by its standard Dart enum name (case-insensitive).

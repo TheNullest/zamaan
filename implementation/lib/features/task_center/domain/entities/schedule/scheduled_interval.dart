@@ -1,3 +1,6 @@
+// Pure scheduled interval value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/interval_unit.dart';
 
@@ -34,6 +37,15 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
   //========================
 
   /// Base constructor for fully initialized entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [intervalUnit]: Explicit step unit present only for interval recurrence.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledIntervalEntity({
     required super.id,
     required super.userId,
@@ -53,6 +65,12 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new entity.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [intervalUnit]: Explicit step unit present only for interval recurrence.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledIntervalEntity.create({
     required super.userId,
     required this.taskId,
@@ -70,6 +88,14 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [intervalUnit]: Explicit step unit present only for interval recurrence.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   ScheduledIntervalEntity.update({
     required super.id,
     required super.userId,
@@ -92,6 +118,12 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
   /// Factory to create the entity from input data.
   ///
   /// Simplifies initialization for UI or service layers.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [intervalUnit]: Explicit step unit present only for interval recurrence.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduledIntervalEntity.createFromData({
     required String userId,
     required String taskId,
@@ -117,6 +149,14 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
   );
 
   /// Factory to create an updated ScheduledIntervalEntity from input data.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [intervalUnit]: Explicit step unit present only for interval recurrence.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory ScheduledIntervalEntity.updateFromData({
     required String id,
     required String userId,
@@ -209,6 +249,7 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

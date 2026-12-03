@@ -40,3 +40,40 @@
 - Architecture owns current component responsibilities and dependency direction.
 - ADRs own consequential decisions and rationale; roadmap owns implementation status.
 - Historical scenario/UML material is evidence, not an override of approved requirements.
+
+## Mandatory source documentation and Definition of Done
+- Document all new and modified handwritten code in every implementation,
+  refactoring and bug-fixing assignment. Review affected existing comments too.
+  Undocumented implementation is incomplete, even when tests pass.
+- Use standard Dart `///` comments for declarations and valid `[symbol]`
+  references. Document responsibilities, constructor inputs, fields, enum cases,
+  parameters/results, invariants, failures, side effects and lifecycle ownership.
+  Document private code where its behavior or interaction needs explanation.
+- Explain non-obvious algorithms, transactions/rollback, concurrency guards,
+  asynchronous state transitions and platform limits with inline comments;
+  use line-by-line explanations where needed to understand complex logic.
+- Prefer accurate behavioral explanations over repetitive narration. Preserve
+  useful comments and correct outdated claims. Clearly distinguish legacy drafts,
+  unimplemented features and executed platform verification from future intent.
+- Document behavior-focused test setup, actions, expected results and isolation.
+  Use the appropriate syntax for handwritten SQL and native/build sources.
+- Never hand-edit generated files, generated plugin registrants or managed Flutter
+  build files. Frozen migration fixtures remain immutable historical evidence.
+- Definition of Done includes documentation coverage/accuracy review, formatting,
+  static analysis, relevant regressions and updated handoff/roadmap. For a
+  documentation-only change, verify executable-token/behavior preservation.
+  Record discovered defects in HANDOFF.md rather than silently changing behavior.
+
+## Git milestone checkpoints
+- Review tracked modifications, deletions and untracked files after each validated
+  milestone. Separate completed implementation from unrelated/unfinished changes.
+- Inspect the proposed staged content for credentials, private keys, databases,
+  backups and diagnostic artifacts; review ignore rules and required generated
+  source, lockfiles and migration fixtures before staging.
+- Propose logical Conventional Commit messages. Obtain explicit approval before
+  staging, committing or pushing unless the current assignment already grants it.
+- Push only to the authorized branch, establish/check its upstream when needed,
+  and verify the remote commit after pushing. Never force-push, reset, discard
+  unrelated work, rewrite history or merge into main without explicit authorization.
+- Preserve the repository's lowercase `implementation/` index paths on Windows;
+  do not introduce a second tree because the working folder uses different casing.

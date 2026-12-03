@@ -1,3 +1,6 @@
+# Compiles the handwritten GTK runner against Flutter and platform dependencies; business
+# logic remains in Dart.
+#
 cmake_minimum_required(VERSION 3.13)
 project(runner LANGUAGES CXX)
 

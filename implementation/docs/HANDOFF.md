@@ -2,87 +2,68 @@
 
 Updated: 2026-12-03. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
-[roadmap](ROADMAP.md). Phase 7.2 is complete; scheduling work has not started.
+[roadmap](ROADMAP.md), [engineering standards](../AGENTS.md).
+Phase 7.2-D completes documentation/checkpoint work only; Phase 7.3 has not started.
 
-## Completed work
-- Phase 6 Drift foundation, TaskGoal workflow and Phase 7.1 organization management
-  and task assignments remain intact.
-- Phase 7.2 adds reactive global, task and subtask time history, standalone and
-  associated manual entries, and corrections through TimeTrackingRepository.
-- History retains original intervals and every correction reason/revision/date.
-  The editor locks correction associations, rejects stale revisions, preserves
-  failed drafts and blocks duplicate in-flight submissions. Only stopped sessions
-  can be corrected. Active-timer behavior is unchanged.
-- Overlapping entries/corrections are accepted with a visible save warning.
-  History shows individual durations without choosing an aggregate overlap policy.
-  Saved corrections reactively update existing duration-goal queries.
-- Input uses explicitly Gregorian date pickers, device-local times, inherited
-  locale formatting, offset/UTC previews and optional whole-minute duration input.
-  Nonexistent local times are rejected; original UTC history is retained.
-- Necessary schema v3 migration permits unassigned stopped manual sessions only,
-  without occurrences. v1/v2 fixtures validate upgrades, preservation and rollback.
-  Drift code regenerated; no dependencies, global SDK settings or mirrors changed.
+## Completed work and publication
+- Phases 6-7.2 remain intact: Drift schema v3, local identity/startup/DI,
+  transactional task/organization/goal/timer/history workflows and tested migrations.
+- Approved checkpoint commits were pushed and independently matched against GitHub:
+  `0494cee` chore(repo): protect local data and validation artifacts;
+  `8b40849` feat: checkpoint Drift persistence and local task workflows;
+  `8e8ecfb` docs: record approved architecture and implementation status.
+- Remote: `https://github.com/TheNullest/zamaan.git`; authorized branch/upstream:
+  `feature/presentation-layer` / `origin/feature/presentation-layer`.
+- Source documentation covers **259 files**: 225 handwritten Dart files (1,906
+  declarations plus local helpers), one SQL schema, 26 native/build files and seven
+  developer utilities. Includes constructors/parameters, values, failure behavior,
+  ownership, transactions, revisions, concurrency, lifecycle and test isolation.
+- Corrected obsolete Hive, validation, example and API-reference claims. Generated
+  Dart/plugin/resource sources and Flutter-managed build files were excluded;
+  frozen migration fixtures were not edited. Utility scripts were documented,
+  never executed. No dependencies or behavioral fixes were introduced.
+- AGENTS.md now requires source documentation in the Definition of Done and explicit
+  approved Conventional Commit checkpoints. Final documentation publication uses
+  `docs: establish comprehensive code documentation standards` on the same branch;
+  its identity/remote match is verified in the execution result and Git history.
 
-## Executed validation
-- Full unit/widget regression: **59 passed**. Static analysis: **no issues**.
-  Changed Dart files formatted and checked.
-- Migration suite additionally rerun: **5 passed**, including a v2 connection with
-  foreign keys already enabled, active-timer preservation and failed rebuild rollback.
-- Native Windows integration: **1 passed** through organization/task/goal creation,
-  manual time entry, correction, overlapping standalone entry and database reopen.
-  Reopened goal progress reflects corrected time. Normal Windows debug build passed.
-- New coverage includes target isolation, standalone entries, precision/interval
-  validation, owner privacy, overlap warnings, reactive history, immutable audits,
-  stale edits, draft retry, timer uniqueness, rollback and native reopen.
-- Logs: `E:/Flutter.Dart/Zamaan-validation/phase72-tests.jsonl`,
-  `phase72-generation.txt`, `phase72-windows-runtime.txt`, `phase72-windows-build.txt`.
-- All tests use fresh temporary/in-memory SQLite. Never use tests to reset live data.
-- Preservation rechecked: all 41 development-data files (including 21 Hive files)
-  and the Phase 4 checkpoint archive still match their recorded hashes.
-- Branch remains `feature/presentation-layer`, HEAD
-  `9a6a436fb344cd56582fbc8f27c0fb15a650bd57`; nothing staged/committed/pushed.
-  Preserve substantial pre-existing and implementation working-tree changes.
+## Validation and integrity
+- Executable Dart token sequences match the pre-documentation snapshot (ignoring
+  comments, formatting commas and line-ending spelling); native/build/script code,
+  SQL definitions, generated Drift source and migration fixtures are unchanged.
+- Coverage audit found no undocumented declarations/local helpers in the selected
+  handwritten Dart scope. Formatting and static analysis passed.
+- **59 unit/widget tests passed; one native Windows integration passed; normal
+  Windows debug build passed.** Platform integration covers task/organization/goal
+  creation, manual/corrected/overlapping time and temporary SQLite reopening.
+- `dart doc --dry-run`: zero errors and no handwritten-reference warnings. Three
+  warnings remain in inherited Drift manager documentation; dependency/generated
+  code was not modified to suppress them.
+- Diagnostics/snapshots: `E:/Flutter.Dart/Zamaan-validation/phase72d-documentation`.
+  They remain outside Git. Existing Hive data/verified checkpoints are preserved.
+- Unrelated parent manifest, bulk-replacement configuration and unused collection
+  naming edits remain uncommitted. Existing line-ending differences may still
+  appear in Git status; do not reset or normalize unrelated working files.
 
-## Remaining work / known blockers
-- Schedule/occurrence workflows, recurrence expansion/series edits, reminders,
-  localization/Jalali input and advanced timer clock recovery.
-- Occurrence goal entry, quantity correction and target revision management UI;
-  portable production backup/restore. Basic time correction UI is complete.
-- Android SDK 36/device prerequisites were missing at the last platform check;
-  web worker/WASM deployment, browser durability and multi-tab runtime remain
-  unverified. Windows validation does not establish those platform guarantees.
-- Unresolved requirements still gate recurrence details, goal unit changes,
-  aggregate overlap reporting, restore behavior, encryption and history after moves.
-  No authentication, sync, collaboration, Hive importer or recurrence added.
+## Discovered limitations requiring separate implementation work
+No defects were silently fixed in this documentation milestone:
+- Dormant TaskListViewModel simulates a delay, reads no tasks and lacks a delayed
+  notification disposal guard; active task UI uses repository streams instead.
+- Legacy email domain checking always returns true, without DNS/MX verification.
+- justDateUTC converts local midnight to UTC; it does not construct UTC midnight.
+- Legacy TimeRange constructors inconsistently assert bounds; the old occurrence
+  draft does not enforce its previously documented window/percentage constraints.
+- foldEitherJob ignores its callback and synchronously unwraps/casts the result.
+- Windows UTF-16 conversion subtracts one from a zero API result before unsigned
+  size validation; review potential underflow/allocation on invalid input.
+- Legacy task attention includes exactly high priority, not critical; confirm the
+  intended behavior in a later task. International name checks remain heuristics.
 
-## Next implementation step
-Phase 7.2-D is now authorized: Git checkpoint first, then comprehensive handwritten
-code documentation and permanent documentation/Git policies. Checkpoint review is
-complete; staging, commits and push await explicit approval of the commit plan.
-No documentation implementation batch has begun. Scheduling remains out of scope.
-
-Checkpoint findings:
-- Origin is `https://github.com/TheNullest/zamaan.git`; current branch remains
-  `feature/presentation-layer`. No upstream/matching remote branch exists yet;
-  an approved push will create that feature branch without changing main.
-- Content review found no likely secrets in scanned publishable text. Root ignore
-  rules now exclude env/private keys, local databases/sidecars, backup locations
-  and validation outputs; application lockfile, generated Drift source and SQL
-  migration fixtures remain eligible. Nothing has been staged.
-- Preserve unrelated legacy root manifest and bulk-replacement tool changes.
-  Exclude unrelated line-ending-only changes. Include pre-existing contract and
-  subtask naming edits required by the validated application.
-- New files currently appear under `Implementation/` while tracked paths use
-  `implementation/`. Preserve the existing lowercase index path convention when
-  staging; do not introduce a second application tree or rename the working folder.
-- The referenced TaskListViewModel is an unused simulated loader, not the active
-  reactive task list. Its delayed callback has no disposal guard. Document that
-  limitation and record it for later implementation; do not fix behavior in this
-  documentation milestone. Other legacy placeholders remain explicitly unfinished.
-
-After the checkpoint is approved, document handwritten code in bounded batches,
-verify executable-token preservation, format/analyze/run regressions, and request
-separate approval for the final documentation commit and push.
-Preserve Hive files, verified backups,
-unrelated Git changes and configured mirrors. The Phase 4 checkpoint remains at
-`E:/Flutter.Dart/Zamaan-validation/phase4-20261203T031255Z-a14a2e`.
+## Remaining work / next step
+Schedule/occurrence workflows and recurrence policies remain pending, along with
+reminders, localization/Jalali entry, advanced clock recovery, goal revision UI and
+portable restore/encryption decisions. Android SDK 36/device and browser durability
+prerequisites remain unverified; Windows results do not establish those guarantees.
+Stop after Phase 7.2-D. A future Phase 7.3 should resolve affected temporal policies
+before schedule/occurrence implementation. No authentication, sync or collaboration
+was added. Preserve Hive files, backups, configured mirrors and unrelated Git work.

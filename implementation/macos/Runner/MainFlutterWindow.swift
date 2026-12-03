@@ -1,3 +1,6 @@
+// Creates the macOS Flutter view controller, preserves the configured window frame and
+// registers plugins. Dart owns application initialization.
+//
 import Cocoa
 import FlutterMacOS
 

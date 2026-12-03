@@ -1,3 +1,6 @@
+// Owns observed history and serialized manual/correction commands. Preserves failures and
+// guards disposal without duplicating persisted time.
+//
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
@@ -7,7 +10,17 @@ import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 
+/// Immutable observed audit rows and manual/correction command outcome; overlap warnings
+/// belong to the last committed result.
 class TimeHistoryState {
+  /// Creates TimeHistoryState from its explicit dependencies and values. Copies supplied
+  /// collections where the initializer makes them immutable.
+  ///
+  /// [entries]: Immutable query snapshot including original time and corrections.
+  /// [loading]: Whether initial/retry data is still loading.
+  /// [saving]: Busy guard while awaiting a persisted mutation result.
+  /// [error]: User-visible failure; failed writes retain editable input.
+  /// [lastResult]: Last committed manual/correction result including overlap warnings.
   TimeHistoryState({
     List<TimeHistoryEntry> entries = const [],
     this.loading = true,
@@ -15,11 +28,22 @@ class TimeHistoryState {
     this.error,
     this.lastResult,
   }) : entries = List.unmodifiable(entries);
+
+  /// Immutable query snapshot including original time and corrections.
   final List<TimeHistoryEntry> entries;
+
+  /// [loading]: Whether initial/retry data is still loading.
+  /// [saving]: Busy guard while awaiting a persisted mutation result.
   final bool loading, saving;
+
+  /// User-visible failure; failed writes retain editable input.
   final String? error;
+
+  /// Last committed manual/correction result including overlap warnings.
   final ManualTimeResult? lastResult;
 
+  /// Copies observed history/flags while retaining an earlier result and error unless
+  /// explicitly replaced or clearError is true.
   TimeHistoryState copyWith({
     List<TimeHistoryEntry>? entries,
     bool? loading,
@@ -36,18 +60,41 @@ class TimeHistoryState {
   );
 }
 
+/// Owns observed history and serialized manual/correction commands. Preserves failures
+/// and guards disposal without duplicating persisted time.
 class TimeHistoryCubit extends Cubit<TimeHistoryState> {
+  /// Creates TimeHistoryCubit from its explicit dependencies and values. Construction starts
+  /// the repository observations/initial load shown below; the owning provider must dispose
+  /// it.
+  ///
+  /// [repository]: Injected persistence contract; workflows do not resolve it globally.
+  /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
+  /// record.
   TimeHistoryCubit({required this.repository, this.target})
     : super(TimeHistoryState()) {
     load();
   }
+
+  /// Injected persistence contract; workflows do not resolve it globally.
   final TimeTrackingRepository repository;
+
+  /// Associated task/subtask; where nullable, null denotes a standalone manual record.
   final WorkTarget? target;
+
+  /// Owned observation cancelled on retry/disposal to prevent late emissions.
   StreamSubscription<List<TimeHistoryEntry>>? _subscription;
+
+  /// Lifecycle guard rejecting callbacks after disposal has started.
   bool _closing = false;
+
+  /// Observation generation used to ignore callbacks from obsolete loads/subscriptions.
   int _generation = 0;
+
+  /// Whether this workflow can still emit state before disposal starts.
   bool get _active => !_closing && !isClosed;
 
+  /// Reloads persisted/observed data; lifecycle/generation guards below prevent stale
+  /// asynchronous results.
   Future<void> load() async {
     if (!_active || state.saving) return;
     final generation = ++_generation;
@@ -72,6 +119,8 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
     }
   }
 
+  /// Publishes a user-facing error while preserving data/drafts; internal SQL details are
+  /// not exposed.
   void _failed(Object error) {
     if (!_active) return;
     emit(
@@ -86,6 +135,9 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
     );
   }
 
+  /// Serializes manual/correction persistence, converts instants to UTC and checks the
+  /// observed revision. Returns false on failure/disposal; overlaps publish only after
+  /// commit.
   Future<bool> save({
     required DateTime from,
     required DateTime until,
@@ -129,6 +181,7 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
     }
   }
 
+  /// Cancels owned observations and prevents late callbacks from publishing state.
   @override
   Future<void> close() async {
     _closing = true;

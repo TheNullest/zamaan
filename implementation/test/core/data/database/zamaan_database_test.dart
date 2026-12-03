@@ -1,3 +1,6 @@
+// Behavior verification for zamaan database. Synthetic fixtures isolate rollback, mapping,
+// integrity and lifecycle assertions from production data.
+//
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -6,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/open_database_native.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
 
+/// Creates synthetic profile data in the supplied test database for
+/// relationship/constraint assertions.
 Future<void> seedProfile(ZamaanDatabase db, String id) async {
   await db
       .into(db.localProfiles)
@@ -18,6 +23,8 @@ Future<void> seedProfile(ZamaanDatabase db, String id) async {
       );
 }
 
+/// The throws constraint value used by zamaan_database_test. Its declared type
+/// distinguishes metadata from workflow actions.
 final throwsConstraint = throwsA(
   isA<SqliteException>().having(
     (error) => error.resultCode,
@@ -26,6 +33,8 @@ final throwsConstraint = throwsA(
   ),
 );
 
+/// Creates synthetic task data in the supplied test database for relationship/constraint
+/// assertions.
 Future<void> seedTask(
   ZamaanDatabase db,
   String id, {
@@ -38,11 +47,16 @@ Future<void> seedTask(
   );
 }
 
+/// Counts a suite-controlled table to assert rollback/constraint outcomes.
 Future<int> count(ZamaanDatabase db, String table) async =>
     (await db.customSelect('SELECT count(*) AS total FROM $table').getSingle())
         .read<int>('total');
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   // This suite deliberately opens independent in-memory and file executors.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late ZamaanDatabase db;

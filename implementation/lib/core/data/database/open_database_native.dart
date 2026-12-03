@@ -1,3 +1,6 @@
+// Opens support-directory SQLite in a background isolate with WAL, FULL synchronization,
+// foreign keys and bounded busy timeout. Never opens legacy Hive paths.
+//
 import 'dart:io';
 
 import 'package:drift/drift.dart';

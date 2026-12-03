@@ -1,13 +1,24 @@
+// Future synchronization contract only. No implementation is registered and active
+// repositories do not enqueue remote writes.
+//
 import 'package:zamaan/core/utils/typedef.dart';
 
 /// Remote mutation that must eventually be synchronized.
-enum PendingSyncAction { create, update, delete }
+enum PendingSyncAction {
+  /// Create variant of PendingSyncAction.
+  create,
 
-/// Stores and flushes pending remote sync operations.
+  /// Update variant of PendingSyncAction.
+  update,
+
+  /// Delete variant of PendingSyncAction.
+  delete,
+}
+
+/// Future contract for storing/flushing remote mutations; currently unregistered.
 ///
-/// Local-first repositories write to local storage first. When the app is
-/// offline, or when a remote write fails after the local write succeeds, the
-/// repository records a pending operation in this outbox.
+/// This describes a possible later integration. Current Drift repositories write
+/// locally and do not call this contract; no outbox processor is implemented.
 ///
 /// A concrete implementation may persist full payloads, entity IDs, operation
 /// metadata, retries, timestamps, device IDs, or conflict information. This base
@@ -17,6 +28,9 @@ abstract class SyncOutbox {
   ///
   /// [entityType] lets a shared outbox route work to the correct concrete
   /// repository or remote endpoint later.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [action]: Asynchronous operation executed within this helper boundary.
   EResultFutureVoid add({
     required String entityType,
     required String entityId,

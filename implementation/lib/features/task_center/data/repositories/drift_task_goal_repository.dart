@@ -1,3 +1,6 @@
+// Stores typed goals and immutable target revisions. Quantity changes are append-only;
+// duration progress derives from effective saved time.
+//
 import 'package:drift/drift.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 
@@ -6,9 +9,18 @@ import '../../domain/entities/task_goal.dart';
 import '../../domain/repositories/task_goal_repository.dart';
 import 'work_record_access.dart';
 
+/// Stores typed goals and immutable target revisions. Quantity changes are append-only;
+/// duration progress derives from effective saved time.
 class DriftTaskGoalRepository implements TaskGoalRepository {
+  /// Creates DriftTaskGoalRepository from its explicit dependencies and values.
+  ///
+  /// [access]: Injected ownership checks, clock and SQL mechanics.
   DriftTaskGoalRepository(this.access);
+
+  /// Injected ownership checks, clock and SQL mechanics.
   final WorkRecordAccess access;
+
+  /// Rehydrates a typed current/historical target without leaking SQL rows into domain.
   TaskGoal _goal(QueryRow r) => TaskGoal(
     id: r.read<String>('id'),
     ownerId: r.read<String>('owner_id'),
@@ -24,12 +36,17 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
             unitId: r.read<String>('unit_id'),
           ),
   );
+
+  /// Loads exactly the supplied owned goal revision, rejecting missing references instead of
+  /// fabricating a target.
   Future<TaskGoal> _get(String id, int revision) async => _goal(
     await access.sql.select(
       'SELECT g.*,r.* FROM task_goals g JOIN goal_revisions r ON r.goal_id=g.id WHERE g.id=? AND g.owner_id=? AND r.revision=?',
       [id, access.owner, revision],
     ).getSingle(),
   );
+
+  /// Appends an immutable target/rule revision in the owning pointer-update transaction.
   Future<void> _revision(String id, int revision, GoalTarget value) async {
     final (amount, unit) = switch (value) {
       DurationGoalTarget v => (v.duration.inMilliseconds, null),
@@ -42,6 +59,7 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
     );
   }
 
+  /// Persists a named unit and its decimal precision; no conversion formulas are created.
   @override
   EResultFuture<void> createUnit(QuantityUnit unit) =>
       access.sql.attempt(() async {
@@ -51,6 +69,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
           {'quantity_units'},
         );
       });
+
+  /// Lists owned named units in label/identity order with fixed decimal precision.
   @override
   EResultFuture<List<QuantityUnit>> units() => access.sql.attempt(
     () async =>
@@ -67,6 +87,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
             )
             .toList(),
   );
+
+  /// Persists a new owned record and returns its identity/payload after success;
+  /// validation/constraint failures remain explicit results.
   @override
   EResultFuture<TaskGoal> create({
     required String id,
@@ -91,6 +114,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
       return _get(id, 1);
     }),
   );
+
+  /// Appends a revision and advances its current pointer only when the supplied revision
+  /// is current. Earlier targets/history remain.
   @override
   EResultFuture<TaskGoal> revise(
     TaskGoal goal,
@@ -120,6 +146,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
       return _get(goal.id, goal.revision + 1);
     }),
   );
+
+  /// Reads current definitions for exactly one owned task/subtask.
   @override
   EResultFuture<List<TaskGoal>> forTarget(WorkTarget target) =>
       access.sql.attempt(
@@ -128,6 +156,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
           [access.owner, ...access.columns(target)],
         ).get()).map(_goal).toList(),
       );
+
+  /// Observes current target goals after goal/revision commits.
   @override
   Stream<List<TaskGoal>> watchForTarget(WorkTarget target) => access.sql
       .select(
@@ -138,6 +168,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
       .watch()
       .map((rows) => rows.map(_goal).toList());
 
+  /// Observes goal/time/correction changes and recomputes scoped saved progress. Open
+  /// timer segments count only after closure.
   @override
   Stream<GoalProgressValue> watchProgress(
     TaskGoal goal, {
@@ -163,6 +195,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
         )).fold((failure) => throw failure, (value) => value),
       );
 
+  /// Returns retained targets in ascending revision order; editing never rewrites older
+  /// targets.
   @override
   EResultFuture<List<TaskGoal>> revisions(String id) => access.sql.attempt(
     () async => (await access.sql.select(
@@ -170,6 +204,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
       [access.owner, id],
     ).get()).map(_goal).toList(),
   );
+
+  /// Appends scoped quantity progress/corrections. Duration targets reject manual quantity
+  /// entries; matching repeated identities are idempotent.
   @override
   EResultFuture<void> record(GoalProgressRecord p) => access.sql.attempt(
     () => access.sql.transaction(() async {
@@ -191,6 +228,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
         'SELECT * FROM goal_progress WHERE id=?',
         [p.id],
       ).getSingleOrNull();
+      // Matching identities are safe retries; mismatched payloads must fail
+      // rather than applying a second quantity change under one identity.
       if (prior != null) {
         if (prior.read<String>('owner_id') != access.owner ||
             prior.read<String>('goal_id') != p.goalId ||
@@ -207,6 +246,8 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
           'Negative progress must identify the corrected record.',
         );
       }
+      // Corrections remain in their original revision/occurrence scope so
+      // editing a target never reattributes old quantity history.
       if (p.correctionOf != null) {
         final old = await access.sql.select(
           'SELECT * FROM goal_progress WHERE id=? AND owner_id=?',
@@ -242,6 +283,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
       );
     }),
   );
+
+  /// Reads retained owner-scoped history using the segment/progress representation in the
+  /// return type.
   @override
   EResultFuture<List<GoalProgressRecord>> history(String id) =>
       access.sql.attempt(
@@ -263,6 +307,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
                 )
                 .toList(),
       );
+
+  /// Computes exact scoped quantity or saved effective-time progress. Attainment never
+  /// changes task completion.
   @override
   EResultFuture<GoalProgressValue> progress(
     TaskGoal goal, {

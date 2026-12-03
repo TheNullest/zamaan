@@ -1,3 +1,6 @@
+// Shared to failure either utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:dartz/dartz.dart';
 import 'package:zamaan/core/error/exceptions/failure.dart';
 import 'package:zamaan/core/error/exceptions/hive_exception.dart';
@@ -37,7 +40,9 @@ EResultFuture<T> toFailureEither<T>({
     }
   }
 
-  final formattedMessage = customMessage != null ? '\n ** $customMessage **' : '';
+  final formattedMessage = customMessage != null
+      ? '\n ** $customMessage **'
+      : '';
 
   // Already a Failure – just wrap in Left
   if (e is Failure) {
@@ -56,12 +61,21 @@ EResultFuture<T> toFailureEither<T>({
   // Hive database error check via string verification or engine duck-typing
   // (Avoids importing package:hive_ce_flutter/hive_flutter.dart into core)
   final errorString = e.toString();
-  if (errorString.contains('HiveError') || e.runtimeType.toString() == 'HiveError') {
-    return Left(HiveException(message: '$errorString$formattedMessage', stackTrace: stackTrace));
+  if (errorString.contains('HiveError') ||
+      e.runtimeType.toString() == 'HiveError') {
+    return Left(
+      HiveException(
+        message: '$errorString$formattedMessage',
+        stackTrace: stackTrace,
+      ),
+    );
   }
 
   // Any other exception (including Strings, Errors, etc.)
   return Left(
-    UnexpectedException(message: '$errorString$formattedMessage', stackTrace: stackTrace),
+    UnexpectedException(
+      message: '$errorString$formattedMessage',
+      stackTrace: stackTrace,
+    ),
   );
 }

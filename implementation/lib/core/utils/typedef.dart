@@ -1,3 +1,6 @@
+// Shared typedef utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';

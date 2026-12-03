@@ -1,3 +1,6 @@
+// Presentation-oriented context extension conversions. Not a recurrence, timezone-projection
+// or persistence policy.
+//
 import 'package:material_ui/material_ui.dart';
 
 /// Extension on BuildContext to provide convenient access to common properties and methods.

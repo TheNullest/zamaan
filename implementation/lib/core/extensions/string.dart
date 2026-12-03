@@ -1,8 +1,15 @@
+// Presentation-oriented string conversions. Not a recurrence, timezone-projection or
+// persistence policy.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/core/extensions/date_time.dart';
 import 'package:zamaan/core/extensions/int.dart';
 
+/// Presentation-oriented string conversions. Not a recurrence, timezone-projection or
+/// persistence policy.
 extension StringExtensions on String {
+  /// Returns the to sentence case representation using the explicit conversion below
+  /// without persisting/mutating input.
   String toSentenceCase() {
     if (isEmpty) return this;
     return this[0].toUpperCase() + substring(1).toLowerCase();

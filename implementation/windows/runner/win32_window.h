@@ -1,3 +1,6 @@
+// Reusable Win32 window host contract with handle/message ownership and logical-pixel
+// geometry.
+//
 #ifndef RUNNER_WIN32_WINDOW_H_
 #define RUNNER_WIN32_WINDOW_H_
 

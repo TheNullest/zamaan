@@ -1,3 +1,6 @@
+// Owns persisted profile selection, cached profile and post-commit notifications. Local
+// identity is independent of remote accounts; switching profiles is not implemented.
+//
 import 'dart:async';
 
 import 'package:zamaan/core/data/database/sql_store.dart';
@@ -9,20 +12,38 @@ import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
 /// A local profile is not remote authentication. This owns the cache and its stream.
 class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
+  /// Creates DriftLocalIdentity from its explicit dependencies and values.
+  ///
+  /// [store]: Injected SQL store used before publishing committed state.
   DriftLocalIdentity(this.store);
+
+  /// Injected SQL store used before publishing committed state.
   final SqlStore store;
+
+  /// Owned broadcast channel for post-commit profile changes; closed during disposal.
   final _changes = StreamController<UserEntity?>.broadcast(sync: true);
+
+  /// Retained current component of this drift local identity value.
   UserEntity? _current;
 
+  /// Loaded local-profile cache, or null before a profile is selected.
   @override
   UserEntity? get currentUser => _current;
+
+  /// Selected local owner identity, or an empty string when no profile is selected.
   @override
   String get userId => _current?.id ?? '';
+
+  /// Remote-registration indicator; the production local identity always returns false.
   @override
   bool get isRegistered => false;
+
+  /// Broadcast profile changes after successful persistence.
   @override
   Stream<UserEntity?> get userChanges => _changes.stream;
 
+  /// Rehydrates selected profile cache without creating a missing profile or publishing a
+  /// change event.
   @override
   Future<void> load() async {
     final row = await store
@@ -51,6 +72,8 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
           );
   }
 
+  /// Persists profile selection/fields atomically before refreshing cache and
+  /// broadcasting. Null clears selection only; profile data is retained.
   @override
   Future<void> setCurrentUser(UserEntity? user) async {
     if (user == null) {
@@ -95,10 +118,14 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
         {'local_profile_selection'},
       );
     });
+    // Persistence committed before cache refresh/notification. Observers must
+    // never navigate on a profile selection that could still roll back.
     await load();
     _changes.add(_current);
   }
 
+  /// Creates/selects a local profile offline; rejects a second active profile instead of
+  /// switching silently.
   @override
   EResultFuture<void> createLocalUser(UserEntity user) => store.attempt(
     () async {
@@ -106,9 +133,14 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
       await setCurrentUser(user);
     },
   );
+
+  /// Returns the loaded local profile cache through the result contract.
   @override
   EResultFuture<UserEntity?> getCurrentUser() =>
       store.attempt(() async => _current);
+
+  /// Updates the selected profile, stamps modification time and notifies after
+  /// persistence; foreign edits fail.
   @override
   EResultFuture<void> updateUserProfile(UserEntity user) =>
       store.attempt(() async {
@@ -117,10 +149,14 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
         }
         await setCurrentUser(user.copyWith(updatedAt: DateTime.now().toUtc()));
       });
+
+  /// Returns unsupported-operation failure; remote registration is not implemented.
   @override
   EResultFuture<void> markUserAsRegistered(UserEntity user) =>
       store.attempt(() async {
         throw StateError('Remote accounts are not part of this release.');
       });
+
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   Future<void> dispose() => _changes.close();
 }

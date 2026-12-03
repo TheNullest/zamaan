@@ -1,3 +1,6 @@
+// Presentation-oriented date time conversions. Not a recurrence, timezone-projection or
+// persistence policy.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/domain/enums/week_day.dart';
 

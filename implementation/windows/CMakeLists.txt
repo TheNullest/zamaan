@@ -1,3 +1,6 @@
+# Windows build/install orchestration for the runner, Flutter plugins and bundled runtime
+# assets. Preserves existing toolchain/configuration settings.
+#
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
 project(zamaan LANGUAGES CXX)

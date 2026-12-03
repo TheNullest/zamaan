@@ -1,3 +1,6 @@
+// Edits optional project/category and many tags in the task draft. Missing selections remain
+// explicit until cleared; subtasks inherit context.
+//
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,11 +10,23 @@ import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
 import 'organization_cubit.dart';
 
+/// Edits optional project/category and many tags in the task draft. Missing selections
+/// remain explicit until cleared; subtasks inherit context.
 class TaskAssignments extends StatelessWidget {
+  /// Creates TaskAssignments from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [enabled]: Whether input is allowed; disabling does not modify the selection.
   const TaskAssignments({super.key, required this.task, required this.enabled});
+
+  /// Retained task component of this task assignments value.
   final TaskEntity task;
+
+  /// Whether input is allowed; disabling does not modify the selection.
   final bool enabled;
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<OrganizationCubit, OrganizationState>(
@@ -87,6 +102,8 @@ class TaskAssignments extends StatelessWidget {
         },
       );
 
+  /// Renders an optional assignment, retaining an unavailable selection until explicitly
+  /// cleared.
   Widget _single(
     String label,
     String? selected,

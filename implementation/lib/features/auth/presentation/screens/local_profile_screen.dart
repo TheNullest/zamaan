@@ -1,29 +1,56 @@
+// Edits local profile display fields; failed input is retained. This is not remote
+// authentication.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+/// Edits local profile display fields; failed input is retained. This is not remote
+/// authentication.
 class LocalProfileScreen extends StatefulWidget {
+  /// Creates LocalProfileScreen from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [repository]: Injected persistence contract; workflows do not resolve it globally.
+  /// [identity]: Injected local-profile owner/selection, not remote authentication.
   const LocalProfileScreen({
     super.key,
     required this.repository,
     required this.identity,
   });
+
+  /// Injected persistence contract; workflows do not resolve it globally.
   final UserRepository repository;
+
+  /// Injected local-profile owner/selection, not remote authentication.
   final CurrentUserProvider identity;
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<LocalProfileScreen> createState() => _LocalProfileScreenState();
 }
 
+/// Internal local profile screen state view lifecycle/draft state; resources are
+/// released on disposal.
 class _LocalProfileScreenState extends State<LocalProfileScreen> {
+  /// Controller retaining the name text draft on failure; disposed with the editor.
   late final _name = TextEditingController(
     text: widget.identity.currentUser?.displayName,
   );
+
+  /// Controller retaining the email text draft on failure; disposed with the editor.
   late final _email = TextEditingController(
     text: widget.identity.currentUser?.email,
   );
+
+  /// Busy guard while awaiting a persisted mutation result.
   bool _saving = false;
+
+  /// User-visible failure; failed writes retain editable input.
   String? _error;
 
+  /// Serializes asynchronous mutation and clears busy state in finally; failure retains
+  /// editable input.
   Future<void> _save() async {
     final user = widget.identity.currentUser;
     if (_saving || user == null) return;
@@ -58,6 +85,7 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
     );
   }
 
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     _name.dispose();
@@ -65,6 +93,8 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
     super.dispose();
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Local profile')),

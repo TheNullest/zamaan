@@ -1,3 +1,6 @@
+// Linux process entry point. Creates/runs the GTK application and forwards command-line
+// arguments.
+//
 #include "my_application.h"
 
 int main(int argc, char** argv) {

@@ -1,3 +1,6 @@
+// Behavior verification for windows persistence. Synthetic fixtures isolate rollback,
+// mapping, integrity and lifecycle assertions from production data.
+//
 import 'dart:io';
 
 import 'package:integration_test/integration_test.dart';
@@ -20,7 +23,11 @@ import 'package:zamaan/features/task_center/domain/repositories/category_reposit
 import 'package:zamaan/features/task_center/domain/repositories/tag_repository.dart';
 import 'package:zamaan/main.dart';
 
+/// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
+/// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Arrange only synthetic records/connections. Assertions below exercise the
+  // named success/failure scenarios; teardown must never remove live user data.
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('native local onboarding, save and database recovery', (
     tester,

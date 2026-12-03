@@ -1,3 +1,8 @@
+/**
+ * Legacy bulk filename-suffix maintenance script. Running the module can rename matching
+ * files under its configured directory; it is not part of application startup and is not
+ * run by tests.
+ */
 const fs = require('fs');
 const path = require('path');
 
@@ -18,6 +23,11 @@ const scriptFilePath = __filename;
 // Resolve the target directory relative to the script's location
 const resolvedTargetDir = path.resolve(__dirname, config.targetDirectory);
 
+/**
+ * Checks configured extension/script exclusions for a candidate path without modifying
+ * it.
+ * @param filePath Input consumed by this maintenance step.
+ */
 function shouldProcessFile(filePath) {
   const ext = path.extname(filePath).toLowerCase();
 
@@ -32,6 +42,12 @@ function shouldProcessFile(filePath) {
   return true;
 }
 
+/**
+ * Tests filename text according to configured case/match mode; prevents repeating an
+ * already-applied suffix.
+ * @param filePath Input consumed by this maintenance step.
+ * @param text Input consumed by this maintenance step.
+ */
 function fileAlreadyHasText(filePath, text) {
   const fileName = path.basename(filePath);
   const extension = path.extname(filePath);
@@ -52,6 +68,11 @@ function fileAlreadyHasText(filePath, text) {
   }
 }
 
+/**
+ * Recursively processes the supplied directory using this script's configured filters;
+ * filesystem mutations occur where explicitly invoked below.
+ * @param dir Input consumed by this maintenance step.
+ */
 function processDirectory(dir) {
   try {
     console.log(`📁 Scanning: ${dir}`);
@@ -83,6 +104,11 @@ function processDirectory(dir) {
   }
 }
 
+/**
+ * Performs the rename file maintenance step using configured paths and the explicit
+ * filesystem operations below.
+ * @param filePath Input consumed by this maintenance step.
+ */
 function renameFile(filePath) {
   const dir = path.dirname(filePath);
   const fileName = path.basename(filePath);

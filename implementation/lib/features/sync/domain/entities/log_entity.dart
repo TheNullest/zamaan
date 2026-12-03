@@ -1,9 +1,18 @@
+// Pure log entity value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/shared/domain/enums/sync_action.dart';
 
 /// Represents a log entry capturing changes within the application (Event Sourcing).
 class LogEntity extends BaseOwnedEntity {
+  /// Creates LogEntity from its explicit dependencies and values.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [action]: Asynchronous operation executed within this helper boundary.
   LogEntity({
     required super.id,
     required super.userId,
@@ -34,6 +43,8 @@ class LogEntity extends BaseOwnedEntity {
   /// Indicates whether the log entry has been synchronized across all devices.
   final bool isSynced;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   LogEntity copyWith({
     String? id,
     String? userId,
@@ -58,6 +69,7 @@ class LogEntity extends BaseOwnedEntity {
     );
   }
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

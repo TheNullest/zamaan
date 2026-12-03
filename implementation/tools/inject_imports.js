@@ -1,3 +1,7 @@
+/**
+ * Legacy Dart import-rewriting utility. Running it scans configured files and can write
+ * imports; it is not used by application dependency injection.
+ */
 const fs = require('fs');
 const path = require('path');
 
@@ -7,6 +11,12 @@ const FILE_EXTENSION = '.dart';
 
 const targetDir = path.resolve(__dirname, '../lib/');
 
+/**
+ * Performs the walk dir maintenance step using configured paths and the explicit
+ * filesystem operations below.
+ * @param dir Input consumed by this maintenance step.
+ * @param callback Input consumed by this maintenance step.
+ */
 function walkDir(dir, callback) {
   fs.readdirSync(dir).forEach(f => {
     const filePath = path.join(dir, f);
@@ -15,6 +25,12 @@ function walkDir(dir, callback) {
   });
 }
 
+/**
+ * Resolves the main Dart library referenced by a part declaration relative to the
+ * scanned file.
+ * @param content Input consumed by this maintenance step.
+ * @param partFilePath Input consumed by this maintenance step.
+ */
 function extractMainFilePath(content, partFilePath) {
   const match = content.match(/part of\s+'(.+?)';/);
   if (!match) return null;
@@ -23,6 +39,11 @@ function extractMainFilePath(content, partFilePath) {
   return path.resolve(partDir, mainFileName);
 }
 
+/**
+ * Adds the configured import when absent, preserving the script's existing insertion
+ * convention.
+ * @param mainFilePath Input consumed by this maintenance step.
+ */
 function addImportToMainFile(mainFilePath) {
   if (!fs.existsSync(mainFilePath)) return;
 
@@ -42,6 +63,11 @@ function addImportToMainFile(mainFilePath) {
   console.log(`✅ Added import to: ${mainFilePath}`);
 }
 
+/**
+ * Reads a candidate and applies the configured content/import rewrite; writes occur
+ * only in the explicit branch below.
+ * @param filePath Input consumed by this maintenance step.
+ */
 function processFile(filePath) {
   if (!filePath.endsWith(FILE_EXTENSION)) return;
 

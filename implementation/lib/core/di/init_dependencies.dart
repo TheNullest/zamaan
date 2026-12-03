@@ -1,3 +1,6 @@
+// Composition root for storage, local identity, repositories, workflow factories and
+// navigation. Owns disposal and exposes services only after storage initialization.
+//
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/core/data/database/open_database.dart';
@@ -36,6 +39,7 @@ import 'package:zamaan/features/task_center/presentation/organization/organizati
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_entry_editor.dart';
 
+/// Composition-root registry; domain workflows receive dependencies explicitly.
 final sl = GetIt.instance;
 
 /// Owns the supplied database too; tests dispose the complete graph with sl.reset().

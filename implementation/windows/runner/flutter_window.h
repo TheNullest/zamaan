@@ -1,3 +1,6 @@
+// Declares the Flutter host window and its engine-controller ownership. The controller
+// lifetime is bounded by the native window.
+//
 #ifndef RUNNER_FLUTTER_WINDOW_H_
 #define RUNNER_FLUTTER_WINDOW_H_
 

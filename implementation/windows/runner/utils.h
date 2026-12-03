@@ -1,3 +1,6 @@
+// Declares console/argument adapters; outputs are UTF-8 strings and failures return empty
+// values as documented.
+//
 #ifndef RUNNER_UTILS_H_
 #define RUNNER_UTILS_H_
 

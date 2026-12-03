@@ -1,3 +1,6 @@
+// Shared date time utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:zamaan/shared/domain/enums/interval_unit.dart';
 
 /// Creates a new [DateTime] object containing only the year, month, and day components.
@@ -12,16 +15,12 @@ import 'package:zamaan/shared/domain/enums/interval_unit.dart';
 /// ```
 DateTime justDate(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// Creates a UTC-based [DateTime] from date components, discarding time information.
-/// Returns a date at midnight in UTC, ideal for consistent date storage and comparison
-/// across different time zones.
+/// Constructs midnight using [date]'s Gregorian components in the device zone,
+/// then converts that instant to UTC.
 ///
-/// Example:
-/// ```dart
-/// DateTime localDate = DateTime(2025, 4, 20, 10, 45);  // Local timezone
-/// DateTime utcDate = justDateUTC(localDate);
-/// print(utcDate);  // 2025-04-20 00:00:00.000Z
-/// ```
+/// This is deliberately documented as implemented: it is not UTC midnight unless
+/// the local offset is zero. Callers must not use it as a calendar-neutral date
+/// key; correcting that legacy behavior requires a separate implementation task.
 DateTime justDateUTC(DateTime date) =>
     DateTime(date.year, date.month, date.day).toUtc();
 
@@ -54,6 +53,8 @@ bool isWithinDates({
       checkDate.compareTo(effectiveTo) <= 0;
 }
 
+/// Compares local date-only components; null past sorts after and null future before a
+/// present date.
 int compareDates({DateTime? past, DateTime? future}) {
   if (past == null) {
     return 1;

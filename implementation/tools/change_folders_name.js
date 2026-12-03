@@ -1,3 +1,7 @@
+/**
+ * Legacy recursive folder-renaming utility. Running the module mutates configured
+ * directories; it is not an application migration or safe production-data operation.
+ */
 const fs = require('fs');
 const path = require('path');
 
@@ -5,6 +9,11 @@ const path = require('path');
 const baseDir = path.join(__dirname, '../lib/features');
 
 // Function to recursively rename folders
+/**
+ * Recurses into the supplied directory and applies the configured naming rule;
+ * filesystem errors propagate unless caught below.
+ * @param dir Input consumed by this maintenance step.
+ */
 function renameFolders(dir) {
   // Read all items in the directory
   const items = fs.readdirSync(dir, { withFileTypes: true });

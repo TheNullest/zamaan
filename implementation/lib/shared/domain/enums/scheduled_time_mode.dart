@@ -1,3 +1,6 @@
+// Typed scheduled time mode vocabulary/labels. Declaring a value does not execute a workflow
+// or establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Defines how a schedule determines its active time configuration.

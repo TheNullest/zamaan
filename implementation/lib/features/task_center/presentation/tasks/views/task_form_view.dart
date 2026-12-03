@@ -1,3 +1,6 @@
+// Binds task drafts to their Cubit and separate reactive organization choices. Goals/history
+// require saved record identities.
+//
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +10,17 @@ import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/organization/task_assignments.dart';
 
+/// Binds task drafts to their Cubit and separate reactive organization choices.
+/// Goals/history require saved record identities.
 class TaskFormView extends StatelessWidget {
+  /// Creates TaskFormView from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [taskId]: Stable task/parent identity; one subtask has one parent.
+  /// [createCubit]: Factory for a view-owned workflow disposed by its provider.
+  /// [createOrganizationCubit]: Factory for observed choices separate from the task draft.
+  /// [openGoals]: Optional navigation callback for saved target goals.
+  /// [openHistory]: Optional navigation callback for saved target history.
   const TaskFormView({
     super.key,
     this.taskId,
@@ -16,11 +29,24 @@ class TaskFormView extends StatelessWidget {
     this.openGoals,
     this.openHistory,
   });
+
+  /// Stable task/parent identity; one subtask has one parent.
   final String? taskId;
+
+  /// Factory for a view-owned workflow disposed by its provider.
   final TaskFormCubit Function(String?) createCubit;
+
+  /// Factory for observed choices separate from the task draft.
   final OrganizationCubit Function() createOrganizationCubit;
+
+  /// Optional navigation callback for saved target goals.
   final void Function(WorkTarget)? openGoals;
+
+  /// Optional navigation callback for saved target history.
   final void Function(WorkTarget)? openHistory;
+
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [

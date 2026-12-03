@@ -1,6 +1,8 @@
 -- Initial production persistence increment: local identity and task organization.
 -- Historical Hive schemas and data files are not read by this database.
 
+-- Local identity is independent of future authentication. Stable IDs own every
+-- business row; selecting/clearing a profile must not delete its records.
 CREATE TABLE local_profiles (
   id TEXT NOT NULL PRIMARY KEY CHECK(length(id) > 0),
   display_name TEXT NOT NULL CHECK(length(trim(display_name)) > 0),
@@ -10,11 +12,15 @@ CREATE TABLE local_profiles (
   updated_at_ms INTEGER
 );
 
+-- A singleton selects the active profile. Profile creation and selection commit
+-- together; repository notifications happen only after the transaction succeeds.
 CREATE TABLE local_profile_selection (
   singleton_id INTEGER NOT NULL PRIMARY KEY DEFAULT 1 CHECK(singleton_id = 1),
   profile_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT
 );
 
+-- Organization values store metadata only. Tasks own optional membership, so no
+-- reverse task-ID collection can become inconsistent with task foreign keys.
 CREATE TABLE projects (
   id TEXT NOT NULL PRIMARY KEY CHECK(length(id) > 0),
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -29,6 +35,7 @@ CREATE TABLE projects (
   UNIQUE(id, owner_id)
 );
 
+-- Each task can reference one category. Subtasks inherit it through their parent.
 CREATE TABLE categories (
   id TEXT NOT NULL PRIMARY KEY CHECK(length(id) > 0),
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -42,6 +49,7 @@ CREATE TABLE categories (
   UNIQUE(id, owner_id)
 );
 
+-- Reusable labels are independent of categories; membership lives in task_tags.
 CREATE TABLE tags (
   id TEXT NOT NULL PRIMARY KEY CHECK(length(id) > 0),
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -55,6 +63,9 @@ CREATE TABLE tags (
   UNIQUE(id, owner_id)
 );
 
+-- Optional project/category references include the owner in their foreign keys.
+-- RESTRICT preserves existing relationships/history instead of silently detaching
+-- records. Explicit task status is independent of goal attainment.
 CREATE TABLE tasks (
   id TEXT NOT NULL PRIMARY KEY CHECK(length(id) > 0),
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -78,6 +89,8 @@ CREATE INDEX tasks_owner_project ON tasks(owner_id, project_id);
 CREATE INDEX tasks_owner_category ON tasks(owner_id, category_id);
 CREATE INDEX tasks_owner_status ON tasks(owner_id, status_code);
 
+-- Only one parent-task level exists. No project/category columns are duplicated
+-- here; queries derive that context by joining the parent with the same owner.
 CREATE TABLE subtasks (
   id TEXT NOT NULL PRIMARY KEY CHECK(length(id) > 0),
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -94,6 +107,8 @@ CREATE TABLE subtasks (
 );
 CREATE INDEX subtasks_owner_parent ON subtasks(owner_id, task_id);
 
+-- The single authoritative many-to-many tag assignment. The editor replaces
+-- these links in the same transaction as the task and child draft writes.
 CREATE TABLE task_tags (
   task_id TEXT NOT NULL,
   tag_id TEXT NOT NULL,
@@ -104,6 +119,8 @@ CREATE TABLE task_tags (
 );
 CREATE INDEX task_tags_owner_tag ON task_tags(owner_id, tag_id);
 
+-- Named units carry fixed decimal precision. Integer minor units avoid rounding;
+-- no arbitrary conversion expressions or mutable conversion rules are stored.
 CREATE TABLE quantity_units (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -111,6 +128,9 @@ CREATE TABLE quantity_units (
   decimal_places INTEGER NOT NULL CHECK(decimal_places BETWEEN 0 AND 6),
   UNIQUE(id,owner_id)
 );
+-- Target identity/scope and current revision pointer are separate from immutable
+-- target history. Partial unique indexes allow one duration and one quantity
+-- target per task/subtask, independently of explicit task completion.
 CREATE TABLE task_goals (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -126,6 +146,8 @@ CREATE TABLE task_goals (
 );
 CREATE UNIQUE INDEX task_goal_kind ON task_goals(task_id,kind) WHERE task_id IS NOT NULL;
 CREATE UNIQUE INDEX subtask_goal_kind ON task_goals(subtask_id,kind) WHERE subtask_id IS NOT NULL;
+-- Append-only target values preserve historical attribution when targets change.
+-- Revision creation and current-pointer advancement commit atomically.
 CREATE TABLE goal_revisions (
   goal_id TEXT NOT NULL,
   owner_id TEXT NOT NULL,
@@ -137,6 +159,8 @@ CREATE TABLE goal_revisions (
   FOREIGN KEY(goal_id,owner_id) REFERENCES task_goals(id,owner_id) ON DELETE RESTRICT,
   FOREIGN KEY(unit_id,owner_id) REFERENCES quantity_units(id,owner_id) ON DELETE RESTRICT
 );
+-- Stable schedule identity/current pointer. Rule storage is not recurrence
+-- expansion, reminder scheduling or a policy for missed occurrences.
 CREATE TABLE schedules (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -148,6 +172,8 @@ CREATE TABLE schedules (
   FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE RESTRICT,
   FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE RESTRICT
 );
+-- Nominal calendar, civil anchor, wall time and timezone intent remain distinct
+-- from UTC execution instants. Revisions preserve the rule used by old history.
 CREATE TABLE schedule_revisions (
   schedule_id TEXT NOT NULL,
   owner_id TEXT NOT NULL,
@@ -169,6 +195,8 @@ CREATE TABLE schedule_revisions (
   PRIMARY KEY(schedule_id,revision),
   FOREIGN KEY(schedule_id,owner_id) REFERENCES schedules(id,owner_id) ON DELETE RESTRICT
 );
+-- Stable nominal identity is independent of its projected start timestamp.
+-- Repository workflows protect completed projections from later series edits.
 CREATE TABLE scheduled_occurrences (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL,
@@ -185,6 +213,9 @@ CREATE TABLE scheduled_occurrences (
   FOREIGN KEY(schedule_id,schedule_revision) REFERENCES schedule_revisions(schedule_id,revision) ON DELETE RESTRICT
 );
 CREATE INDEX occurrences_owner_window ON scheduled_occurrences(owner_id,start_ms);
+-- Associated timers and completed manual records share session identity.
+-- Schema v3 permits a null target only for a stopped manual entry without an
+-- occurrence. Uniqueness still enforces a single running timer per local owner.
 CREATE TABLE time_sessions (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
@@ -202,6 +233,8 @@ CREATE TABLE time_sessions (
   FOREIGN KEY(occurrence_id,owner_id) REFERENCES scheduled_occurrences(id,owner_id) ON DELETE RESTRICT
 );
 CREATE UNIQUE INDEX one_active_timer ON time_sessions(owner_id) WHERE state='running';
+-- Original intervals remain the audit source. Null end means an open timer
+-- segment; uniqueness prevents competing open segments for the same owner.
 CREATE TABLE time_segments (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL,
@@ -212,6 +245,8 @@ CREATE TABLE time_segments (
 );
 CREATE UNIQUE INDEX one_active_segment ON time_segments(owner_id) WHERE ended_at_ms IS NULL;
 CREATE INDEX time_history_window ON time_segments(owner_id,started_at_ms,ended_at_ms);
+-- Append-only revisions keep original segments untouched. Repository validation
+-- requires a stopped owned session, a reason, and a positive effective interval.
 CREATE TABLE time_corrections (
   segment_id TEXT NOT NULL REFERENCES time_segments(id) ON DELETE RESTRICT,
   revision INTEGER NOT NULL CHECK(revision>0),
@@ -221,12 +256,16 @@ CREATE TABLE time_corrections (
   created_at_ms INTEGER NOT NULL,
   PRIMARY KEY(segment_id,revision)
 );
+-- Select only the last correction for effective reads; do not erase older rows.
+-- This projection updates duration goals without maintaining a second counter.
 CREATE VIEW effective_time_segments AS
 SELECT s.id,s.owner_id,s.session_id,
        coalesce(c.started_at_ms,s.started_at_ms) AS started_at_ms,
        coalesce(c.ended_at_ms,s.ended_at_ms) AS ended_at_ms
 FROM time_segments s LEFT JOIN time_corrections c ON c.segment_id=s.id
  AND c.revision=(SELECT max(prior.revision) FROM time_corrections prior WHERE prior.segment_id=s.id);
+-- Quantity progress is independent of duration/time records. Each entry retains
+-- its original target revision/scope; negative changes reference a prior entry.
 CREATE TABLE goal_progress (
   id TEXT NOT NULL PRIMARY KEY,
   owner_id TEXT NOT NULL,

@@ -1,8 +1,16 @@
+// Shared nav bar item utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:material_ui/material_ui.dart' hide AnimatedIcon;
 import 'package:zamaan/shared/presentation/home/widgets/animated_nav_bar_icon.dart';
 import 'package:zamaan/shared/presentation/navigation/tab_config.dart';
 
+/// Shared nav bar item utilities limited to the explicit operations below; no remote or
+/// persistence workflow is implied.
 class NavBarItem extends StatelessWidget {
+  /// Creates NavBarItem from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
   const NavBarItem({
     super.key,
     required this.destination,
@@ -10,10 +18,17 @@ class NavBarItem extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Retained destination component of this nav bar item value.
   final TabDetails destination;
+
+  /// Retained is selected component of this nav bar item value.
   final bool isSelected;
+
+  /// Retained on tap component of this nav bar item value.
   final VoidCallback onTap;
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;

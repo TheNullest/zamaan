@@ -1,3 +1,6 @@
+// Stores rule revisions and projected occurrences. Does not expand recurrence or schedule OS
+// reminders. Completed occurrence identity/history is protected.
+//
 import 'package:drift/drift.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 
@@ -7,9 +10,18 @@ import '../../domain/entities/schedule/schedule_definition.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import 'work_record_access.dart';
 
+/// Stores rule revisions and projected occurrences. Does not expand recurrence or
+/// schedule OS reminders. Completed occurrence identity/history is protected.
 class DriftScheduleRepository implements ScheduleRepository {
+  /// Creates DriftScheduleRepository from its explicit dependencies and values.
+  ///
+  /// [access]: Injected ownership checks, clock and SQL mechanics.
   DriftScheduleRepository(this.access);
+
+  /// Injected ownership checks, clock and SQL mechanics.
   final WorkRecordAccess access;
+
+  /// Maps a stored rule revision into recurrence intent without generating occurrences.
   ScheduleDefinition _definition(QueryRow row) {
     final date = row
         .read<String>('anchor_date')
@@ -53,12 +65,16 @@ class DriftScheduleRepository implements ScheduleRepository {
     );
   }
 
+  /// Loads exactly the supplied owned schedule revision for validation/history; storage does
+  /// not regenerate occurrences.
   Future<ScheduleDefinition> _get(String id, int revision) async => _definition(
     await access.sql.select(
       'SELECT s.*,r.* FROM schedules s JOIN schedule_revisions r ON r.schedule_id=s.id WHERE s.id=? AND s.owner_id=? AND r.revision=?',
       [id, access.owner, revision],
     ).getSingle(),
   );
+
+  /// Appends an immutable target/rule revision in the owning pointer-update transaction.
   Future<void> _revision(String id, int revision, RecurrenceRule r) async {
     final date =
         '${r.anchor.year.toString().padLeft(4, '0')}-${r.anchor.month.toString().padLeft(2, '0')}-${r.anchor.day.toString().padLeft(2, '0')}';
@@ -86,6 +102,8 @@ class DriftScheduleRepository implements ScheduleRepository {
     );
   }
 
+  /// Persists a new owned record and returns its identity/payload after success;
+  /// validation/constraint failures remain explicit results.
   @override
   EResultFuture<ScheduleDefinition> create({
     required String id,
@@ -103,6 +121,9 @@ class DriftScheduleRepository implements ScheduleRepository {
       return _get(id, 1);
     }),
   );
+
+  /// Appends a revision and advances its current pointer only when the supplied revision
+  /// is current. Earlier targets/history remain.
   @override
   EResultFuture<ScheduleDefinition> revise(
     ScheduleDefinition schedule,
@@ -124,6 +145,8 @@ class DriftScheduleRepository implements ScheduleRepository {
       return _get(schedule.id, schedule.revision + 1);
     }),
   );
+
+  /// Reads current definitions for exactly one owned task/subtask.
   @override
   EResultFuture<List<ScheduleDefinition>> forTarget(WorkTarget target) =>
       access.sql.attempt(() async {
@@ -132,6 +155,8 @@ class DriftScheduleRepository implements ScheduleRepository {
           [access.owner, ...access.columns(target)],
         ).get()).map(_definition).toList();
       });
+
+  /// Maps a stored occurrence identity/projection into a pure value.
   ScheduleOccurrence _occurrence(QueryRow r) => ScheduleOccurrence(
     id: r.read<String>('id'),
     scheduleId: r.read<String>('schedule_id'),
@@ -144,6 +169,9 @@ class DriftScheduleRepository implements ScheduleRepository {
     resolvedTimezone: r.read<String>('resolved_timezone'),
     state: ScheduledOccurrenceState.values.byName(r.read<String>('status')),
   );
+
+  /// Stores a validated projection, protecting completed occurrence
+  /// identity/dates/revision. Does not expand recurrence.
   @override
   EResultFuture<void> saveOccurrence(ScheduleOccurrence o) =>
       access.sql.attempt(
@@ -193,6 +221,8 @@ class DriftScheduleRepository implements ScheduleRepository {
           }
         }),
       );
+
+  /// Marks an owned occurrence complete without rewriting its projection/history.
   @override
   EResultFuture<void> completeOccurrence(String id) =>
       access.sql.attempt(() async {
@@ -205,6 +235,9 @@ class DriftScheduleRepository implements ScheduleRepository {
           throw StateError('Planned occurrence not found.');
         }
       });
+
+  /// Observes a half-open occurrence window and organization filters; subtask context
+  /// joins through its parent.
   @override
   Stream<List<ScheduleOccurrence>> watchAgenda(
     DateTime from,

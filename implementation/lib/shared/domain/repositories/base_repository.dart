@@ -1,3 +1,6 @@
+// Pure contract for base operations. Implementations own storage/integrity; legacy contracts
+// may remain unregistered.
+//
 import 'package:zamaan/core/utils/typedef.dart';
 
 /// Base repository for entities that are **not** owned by a user.

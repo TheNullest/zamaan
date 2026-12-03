@@ -1,3 +1,6 @@
+// Owns schema v3 and startup-only transactional migration from frozen v1/v2 layouts. Unknown
+// versions fail without resetting data; relationship checks precede commit.
+//
 import 'package:drift/drift.dart';
 
 part 'zamaan_database.g.dart';
@@ -8,11 +11,15 @@ part 'zamaan_database.g.dart';
 /// composition root owns this instance and must await [close] when disposing it.
 @DriftDatabase(include: {'schema.drift'})
 class ZamaanDatabase extends _$ZamaanDatabase {
+  /// Creates ZamaanDatabase from its explicit dependencies and values.
   ZamaanDatabase(super.executor);
 
+  /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
   int get schemaVersion => 3;
 
+  /// Creates fresh storage or transactionally upgrades supported versions. Unknown
+  /// versions fail without resetting data.
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),

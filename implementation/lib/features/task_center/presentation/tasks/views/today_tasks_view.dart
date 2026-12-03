@@ -1,3 +1,6 @@
+// Shows committed tasks and timer controls. Switching requires explicit confirmation;
+// commands are delegated to workflow/repository owners.
+//
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -12,21 +15,37 @@ import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
+/// Shows committed tasks and timer controls. Switching requires explicit confirmation;
+/// commands are delegated to workflow/repository owners.
 class TasksView extends StatefulWidget {
+  /// Creates TasksView from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
   const TasksView({super.key});
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<TasksView> createState() => _TasksViewState();
 }
 
+/// Internal tasks view state view lifecycle/draft state; resources are released on
+/// disposal.
 class _TasksViewState extends State<TasksView> {
+  /// Retained tasks component of this tasks view state value.
   late final Stream<List<TaskEntity>> _tasks = sl<TaskEditor>().watchTasks();
+
+  /// Retained timer component of this tasks view state value.
   late final TimerCubit _timer = TimerCubit(sl<TimeTrackingRepository>());
+
+  /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
     unawaited(_timer.close());
     super.dispose();
   }
 
+  /// Starts the selected task timer or requests an explicit switch; task completion is
+  /// unaffected.
   Future<void> _toggle(TaskEntity task) async {
     final target = WorkTarget.task(task.id);
     if (_timer.state.active?.target == target) {
@@ -61,6 +80,8 @@ class _TasksViewState extends State<TasksView> {
     await _timer.start(target, switchConfirmed: confirmed);
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const MainTabAppBar(title: 'Tasks'),

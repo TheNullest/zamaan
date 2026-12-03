@@ -1,3 +1,6 @@
+// Pure contract for task operations. Implementations own storage/integrity; legacy contracts
+// may remain unregistered.
+//
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/domain/entities/task/task.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
@@ -27,7 +30,7 @@ abstract class TaskRepository extends BaseRepository<TaskEntity> {
   /// Retrieves all archived tasks.
   EResultFuture<List<TaskEntity>> getArchived();
 
-  /// Performs a full‑text search on task [title] and [description].
+  /// Case-insensitive substring search over task title and description.
   EResultFuture<List<TaskEntity>> search(String query);
 
   /// Retrieves explicitly overdue tasks; no missed-occurrence policy is inferred.

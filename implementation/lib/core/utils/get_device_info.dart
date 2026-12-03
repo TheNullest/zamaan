@@ -1,3 +1,6 @@
+// Shared get device info utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:zamaan/features/sync/domain/enums/os.dart';
@@ -62,7 +65,8 @@ Future<DeviceInfo> getDeviceInfo() async {
     final MacOsDeviceInfo macos => DeviceInfo(
       deviceId: macos.systemGUID ?? 'Unknown',
       os: OS.macos,
-      osVersion: '${macos.majorVersion}.${macos.minorVersion}.${macos.patchVersion}',
+      osVersion:
+          '${macos.majorVersion}.${macos.minorVersion}.${macos.patchVersion}',
       manufacturer: 'Apple',
       model: macos.model,
       appVersion: packageInfo.version,

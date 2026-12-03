@@ -1,8 +1,17 @@
+/**
+ * Legacy project-folder scaffolding script. Running it can create directories from the
+ * configured structure; it does not define the current approved production architecture.
+ */
 const fs = require('fs');
 const path = require('path');
 
 const lib = path.join(__dirname, '../lib');
 
+/**
+ * Performs the p maintenance step using configured paths and the explicit filesystem
+ * operations below.
+ * @param ...segments Input consumed by this maintenance step.
+ */
 function p(...segments) {
   return path.join(lib, ...segments);
 }

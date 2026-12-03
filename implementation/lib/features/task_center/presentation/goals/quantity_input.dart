@@ -1,3 +1,6 @@
+// Parses/formats exact minor-unit quantities without floating-point rounding; the accepted
+// range is exact on native and JavaScript runtimes.
+//
 /// Decimal input is converted exactly, without binary floating-point rounding.
 int parseQuantity(String text, int decimalPlaces) {
   final match = RegExp(r'^(\d+)(?:\.(\d+))?$').firstMatch(text.trim());
@@ -17,6 +20,7 @@ int parseQuantity(String text, int decimalPlaces) {
   return amount.toInt();
 }
 
+/// Formats exact minor units at the specified scale without floating-point rounding.
 String formatQuantity(int amount, int decimalPlaces) {
   final digits = amount.abs().toString().padLeft(decimalPlaces + 1, '0');
   final sign = amount < 0 ? '-' : '';

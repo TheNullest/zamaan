@@ -1,27 +1,89 @@
+// Pure contract for task goal operations. Implementations own storage/integrity; legacy
+// contracts may remain unregistered.
+//
 import 'package:zamaan/core/utils/typedef.dart';
 
 import '../entities/task_goal.dart';
 import '../entities/work_target.dart';
 
+/// Contract for task goal storage/queries. Implementations enforce ownership without
+/// leaking database rows.
 abstract interface class TaskGoalRepository {
+  /// Persists a named unit and its decimal precision; no conversion formulas are created.
+  ///
+  /// [unit]: Selected named unit and fixed decimal precision.
   EResultFuture<void> createUnit(QuantityUnit unit);
+
+  /// Lists owned named units in label/identity order with fixed decimal precision.
   EResultFuture<List<QuantityUnit>> units();
+
+  /// Persists a new owned record and returns its identity/payload after success;
+  /// validation/constraint failures remain explicit results.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
+  /// record.
+  /// [scope]: Cumulative progress or progress for one matching occurrence.
+  /// [value]: Typed payload for the operation.
   EResultFuture<TaskGoal> create({
     required String id,
     required WorkTarget target,
     required TaskGoalScope scope,
     required GoalTarget value,
   });
+
+  /// Appends a revision and advances its current pointer only when the supplied revision
+  /// is current. Earlier targets/history remain.
+  ///
+  /// [goal]: Stored goal/revision whose target and scope are validated before use.
+  /// [value]: Typed payload for the operation.
   EResultFuture<TaskGoal> revise(TaskGoal goal, GoalTarget value);
+
+  /// Reads current definitions for exactly one owned task/subtask.
+  ///
+  /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
+  /// record.
   EResultFuture<List<TaskGoal>> forTarget(WorkTarget target);
+
+  /// Observes current target goals after goal/revision commits.
+  ///
+  /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
+  /// record.
   Stream<List<TaskGoal>> watchForTarget(WorkTarget target);
+
+  /// Observes goal/time/correction changes and recomputes scoped saved progress. Open
+  /// timer segments count only after closure.
+  ///
+  /// [goal]: Stored goal/revision whose target and scope are validated before use.
+  /// [occurrenceId]: Optional occurrence identity validated against the same owner/target.
   Stream<GoalProgressValue> watchProgress(
     TaskGoal goal, {
     String? occurrenceId,
   });
+
+  /// Returns retained targets in ascending revision order; editing never rewrites older
+  /// targets.
+  ///
+  /// [goalId]: Stable goal identity linking its target/progress history.
   EResultFuture<List<TaskGoal>> revisions(String goalId);
+
+  /// Appends scoped quantity progress/corrections. Duration targets reject manual quantity
+  /// entries; matching repeated identities are idempotent.
+  ///
+  /// [progress]: Observed progress keyed by goal identity, not a second stored counter.
   EResultFuture<void> record(GoalProgressRecord progress);
+
+  /// Reads retained owner-scoped history using the segment/progress representation in the
+  /// return type.
+  ///
+  /// [goalId]: Stable goal identity linking its target/progress history.
   EResultFuture<List<GoalProgressRecord>> history(String goalId);
+
+  /// Computes exact scoped quantity or saved effective-time progress. Attainment never
+  /// changes task completion.
+  ///
+  /// [goal]: Stored goal/revision whose target and scope are validated before use.
+  /// [occurrenceId]: Optional occurrence identity validated against the same owner/target.
   EResultFuture<GoalProgressValue> progress(
     TaskGoal goal, {
     String? occurrenceId,

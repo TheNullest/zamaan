@@ -1,3 +1,6 @@
+// Pure goal value with the validation/equality implemented here. Legacy scheduling/activity
+// values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/goal_constraint.dart';
 import 'package:zamaan/shared/domain/enums/measurement_unit.dart';
@@ -54,6 +57,13 @@ class GoalEntity extends BaseOwnedEntity {
   //========================
 
   /// Base constructor for fully initialized goal entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   GoalEntity({
     required super.id,
     required super.userId,
@@ -72,6 +82,10 @@ class GoalEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new goal.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   GoalEntity.create({
     required super.userId,
     required this.refType,
@@ -87,6 +101,12 @@ class GoalEntity extends BaseOwnedEntity {
   /// Named constructor for updating an existing goal.
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   GoalEntity._update({
     required super.id,
     required super.userId,
@@ -108,6 +128,10 @@ class GoalEntity extends BaseOwnedEntity {
   /// Factory to create a goal entity from minimal input data.
   ///
   /// Simplifies initialization for UI or service layers.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory GoalEntity.createFromData({
     required String userId,
     required ReferenceType refType,
@@ -131,6 +155,9 @@ class GoalEntity extends BaseOwnedEntity {
   );
 
   /// Factory to create an updated GoalEntity from input data.
+  ///
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory GoalEntity.update({
     required GoalEntity oldGoal,
     required MeasurementUnit measurementUnit,
@@ -159,7 +186,7 @@ class GoalEntity extends BaseOwnedEntity {
   /// [refId]: Associated task/sub-task identifier.
   /// [customMeasurementUnitId]: Base unit for progress tracking (e.g., liters, hours).
   /// [goalConstraint]: Success criteria (minimum/maximum thresholds).
-  /// [hourlyTarget, dailyTarget, weeklyTarget, monthlyTarget, yearlyTarget]:
+  /// `hourlyTarget`, `dailyTarget`, `weeklyTarget`, `monthlyTarget`, `yearlyTarget`:
   /// required target amounts during active time periods.
   /// [measurementUnit]: Reference to user-defined units when needed.
 
@@ -202,6 +229,8 @@ class GoalEntity extends BaseOwnedEntity {
   /// - Used when [measurementUnit] is set to [MeasurementUnit.custom].
   final String? customMeasurementUnitId;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   GoalEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -231,6 +260,7 @@ class GoalEntity extends BaseOwnedEntity {
     order: order ?? this.order,
   );
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [
     ...super.props,

@@ -1,3 +1,6 @@
+// Typed occurrence status vocabulary/labels. Declaring a value does not execute a workflow
+// or establish ordinal persistence.
+//
 import 'package:zamaan/core/utils/domain_text.dart';
 
 /// Represents the status of a scheduled occurrence with Persian translations for VM display.
@@ -228,6 +231,7 @@ enum OccurrenceStatus {
     }
   }
 
+  /// Returns the display/diagnostic representation without persisting state.
   @override
   String toString() => displayName;
 }

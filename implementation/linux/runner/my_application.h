@@ -1,3 +1,5 @@
+// Public GTK application type/factory declaration used by the Linux process entry point.
+//
 #ifndef FLUTTER_MY_APPLICATION_H_
 #define FLUTTER_MY_APPLICATION_H_
 

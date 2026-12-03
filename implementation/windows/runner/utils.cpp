@@ -1,3 +1,6 @@
+// Windows console and UTF-16/UTF-8 argument adapters. Allocated command-line buffers are
+// released after conversion; conversion errors use the explicit empty-result paths.
+//
 #include "utils.h"
 
 #include <flutter_windows.h>
@@ -45,6 +48,9 @@ std::string Utf8FromUtf16(const wchar_t* utf16_string) {
   if (utf16_string == nullptr) {
     return std::string();
   }
+  // Legacy edge case: a zero API result is decremented before conversion to
+  // unsigned, so invalid UTF-16 can underflow this size. Recorded for a separate
+  // behavior fix; the documentation milestone preserves this implementation.
   unsigned int target_length = ::WideCharToMultiByte(
       CP_UTF8, WC_ERR_INVALID_CHARS, utf16_string,
       -1, nullptr, 0, nullptr, nullptr)

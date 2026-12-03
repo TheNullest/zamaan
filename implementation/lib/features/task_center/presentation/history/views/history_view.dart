@@ -1,3 +1,6 @@
+// Shows original segments, effective intervals and every correction. Displays overlap
+// warnings without choosing an aggregate overlap total.
+//
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
@@ -6,16 +9,33 @@ import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import '../time_history_cubit.dart';
 import '../time_entry_editor.dart';
 
+/// Shows original segments, effective intervals and every correction. Displays overlap
+/// warnings without choosing an aggregate overlap total.
 class HistoryView extends StatelessWidget {
+  /// Creates HistoryView from its explicit dependencies and values.
+  ///
+  /// [key]: Optional Flutter widget identity.
+  /// [createCubit]: Factory for a view-owned workflow disposed by its provider.
+  /// [loadTargets]: Loader of display choices; writes revalidate owner integrity.
+  /// [embedded]: Whether the view is inside the tab shell rather than a pushed route.
   const HistoryView({
     super.key,
     required this.createCubit,
     required this.loadTargets,
     this.embedded = false,
   });
+
+  /// Factory for a view-owned workflow disposed by its provider.
   final TimeHistoryCubit Function() createCubit;
+
+  /// Loader of display choices; writes revalidate owner integrity.
   final Future<List<TimeTargetOption>> Function() loadTargets;
+
+  /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
+
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => createCubit(),
@@ -23,17 +43,34 @@ class HistoryView extends StatelessWidget {
   );
 }
 
+/// Internal history content view lifecycle/draft state; resources are released on
+/// disposal.
 class _HistoryContent extends StatefulWidget {
+  /// Creates _HistoryContent from its explicit dependencies and values.
+  ///
+  /// [loadTargets]: Loader of display choices; writes revalidate owner integrity.
+  /// [embedded]: Whether the view is inside the tab shell rather than a pushed route.
   const _HistoryContent({required this.loadTargets, required this.embedded});
+
+  /// Loader of display choices; writes revalidate owner integrity.
   final Future<List<TimeTargetOption>> Function() loadTargets;
+
+  /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
+
+  /// Creates the view-owned draft/controller lifecycle state.
   @override
   State<_HistoryContent> createState() => _HistoryContentState();
 }
 
+/// Internal history content state view lifecycle/draft state; resources are released on
+/// disposal.
 class _HistoryContentState extends State<_HistoryContent> {
+  /// Prevents opening concurrent editor dialogs while options load.
   bool _opening = false;
 
+  /// Applies a draft transformation while editable, or opens the component draft dialog;
+  /// persistence is deferred to save.
   Future<void> _edit([TimeHistoryEntry? entry]) async {
     if (_opening) return;
     final cubit = context.read<TimeHistoryCubit>();
@@ -68,6 +105,8 @@ class _HistoryContentState extends State<_HistoryContent> {
     }
   }
 
+  /// Renders current inputs/state; persistence commands remain delegated to workflow
+  /// owners.
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: widget.embedded
@@ -189,6 +228,8 @@ class _HistoryContentState extends State<_HistoryContent> {
     ),
   );
 
+  /// Formats the stored instant in the device zone with localized date/time text and an
+  /// explicit UTC offset.
   String _instant(DateTime instant) {
     final value = instant.toLocal();
     final locale = MaterialLocalizations.of(context);

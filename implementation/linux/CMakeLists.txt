@@ -1,3 +1,6 @@
+# Linux application build/install orchestration. Links the runner and Flutter-generated
+# plugin targets and packages required runtime assets.
+#
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.13)
 project(runner LANGUAGES CXX)

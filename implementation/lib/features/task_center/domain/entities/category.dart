@@ -1,3 +1,6 @@
+// Category distinct from projects/tags. Task.categoryId owns assignment; no reverse task
+// collection.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
 /// Represents a generic category for organizing application entities (tasks, notes, etc.),
@@ -18,13 +21,24 @@ import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 /// ```
 ///
 /// ## Behavior
-/// - Categories can be extended for specialized uses (e.g., [TagEntity])
+/// - Tags are independent values; they do not inherit category membership.
 /// - Color codes use ARGB format (0xAARRGGBB)
 /// - Icon codes typically reference Material Design icon code points
 class CategoryEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
   // BASE CONSTRUCTOR (rehydration from persistence)
   // ------------------------------------------------------------
+  /// Creates CategoryEntity from its explicit dependencies and values.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   CategoryEntity({
     required super.id,
     required super.userId,
@@ -40,6 +54,15 @@ class CategoryEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
   // CREATE CONSTRUCTOR (domain-controlled initialization)
   // ------------------------------------------------------------
+  /// Creates a CategoryEntity draft from supplied fields with local identity/creation
+  /// time. Persistence still requires a successful repository command.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   CategoryEntity.create({
     required super.userId,
     required this.title,
@@ -52,6 +75,17 @@ class CategoryEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
   // UPDATE CONSTRUCTOR (preserves id + createdAt, injects updatedAt)
   // ------------------------------------------------------------
+  /// Creates an edited CategoryEntity retaining supplied identity/creation time and
+  /// recording modification time.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   CategoryEntity.update({
     required super.id,
     required super.userId,
@@ -67,6 +101,15 @@ class CategoryEntity extends BaseOwnedEntity {
   // FACTORIES — CREATION
   // ------------------------------------------------------------
 
+  /// Creates a CategoryEntity draft from supplied fields with local identity/creation
+  /// time. Persistence still requires a successful repository command.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory CategoryEntity.createFromData({
     required String userId,
     required String title,
@@ -87,6 +130,14 @@ class CategoryEntity extends BaseOwnedEntity {
   // FACTORIES — UPDATE
   // ------------------------------------------------------------
 
+  /// Creates an edited CategoryEntity retaining supplied identity/creation time and
+  /// recording modification time.
+  ///
+  /// [title]: Human-readable name validated by the owning workflow/repository.
+  /// [colorCode]: Stored presentation color code, independent of business status.
+  /// [iconCode]: Stored icon identifier; platform rendering remains outside domain.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory CategoryEntity.updateFromData({
     required CategoryEntity old,
     String? title,
@@ -132,6 +183,8 @@ class CategoryEntity extends BaseOwnedEntity {
 
   final int iconCode;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   CategoryEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -154,6 +207,7 @@ class CategoryEntity extends BaseOwnedEntity {
     order: order ?? this.order,
   );
 
+  /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [...super.props, title, colorCode, iconCode];
 }

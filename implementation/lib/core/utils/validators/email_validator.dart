@@ -1,3 +1,6 @@
+// Legacy email syntax/heuristic checks. Domain existence is a stub, not DNS/MX verification
+// or mailbox ownership proof.
+//
 // lib/core/utils/validators/email_validator.dart
 
 import 'dart:async';
@@ -9,7 +12,7 @@ class EmailValidator {
   // Regex Patterns
   // ===========================================================================
 
-  /// RFC 5322 Official Standard Email Regex
+  /// Restricted RFC-style pattern; this is not complete RFC 5322 parsing.
   static final _rfc5322Regex = RegExp(
     r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$",
     caseSensitive: false,
@@ -31,6 +34,7 @@ class EmailValidator {
   // Disposable Email Domains
   // ===========================================================================
 
+  /// Static disposable domains heuristics; not exhaustive or remotely updated.
   static const _disposableDomains = {
     'tempmail.com',
     'guerrillamail.com',
@@ -162,7 +166,10 @@ class EmailValidator {
   }
 
   /// Quick validation for basic format checking
-  static bool isValid(String email, {ValidationLevel level = ValidationLevel.basic}) {
+  static bool isValid(
+    String email, {
+    ValidationLevel level = ValidationLevel.basic,
+  }) {
     final normalizedEmail = _normalizeEmail(email);
     if (normalizedEmail.isEmpty || normalizedEmail.length > 254) {
       return false;
@@ -170,8 +177,13 @@ class EmailValidator {
     return _validateSyntax(normalizedEmail, level);
   }
 
-  /// Async domain verification (MX record lookup)
-  static Future<EmailValidationResult> validateWithDomainCheck(String email) async {
+  /// Runs local validation followed by a placeholder domain check.
+  ///
+  /// The current check always returns true and performs no DNS/MX lookup. The
+  /// asynchronous return type is not evidence that an address is deliverable.
+  static Future<EmailValidationResult> validateWithDomainCheck(
+    String email,
+  ) async {
     final result = validate(email);
     if (!result.isValid) return result;
 
@@ -205,10 +217,12 @@ class EmailValidator {
   // Private Validation Methods
   // ===========================================================================
 
+  /// Trims and lowercases the entire email text before legacy checks.
   static String _normalizeEmail(String email) {
     return email.trim().toLowerCase();
   }
 
+  /// Selects local syntax regex/heuristics; not a complete RFC mailbox parser.
   static bool _validateSyntax(String email, ValidationLevel level) {
     switch (level) {
       case ValidationLevel.basic:
@@ -222,6 +236,7 @@ class EmailValidator {
     }
   }
 
+  /// Returns the first structural local-part/domain/TLD error or null.
   static EmailError? _validateStructure(String email) {
     final parts = email.split('@');
     if (parts.length != 2) return EmailError.invalidFormat;
@@ -254,6 +269,7 @@ class EmailValidator {
     return null;
   }
 
+  /// Applies suspicious-character/spam heuristics without contacting a server.
   static EmailError? _validateAdvanced(String email) {
     final parts = parse(email);
 
@@ -276,6 +292,7 @@ class EmailValidator {
     return null;
   }
 
+  /// Limited quoting/comment checks; not full RFC parsing.
   static bool _validateRfcCompliance(String email) {
     // Additional RFC 5322 compliance checks
     final parts = parse(email);
@@ -294,11 +311,13 @@ class EmailValidator {
     return true;
   }
 
+  /// Checks the normalized domain against the built-in static set.
   static bool _isDisposableEmail(String email) {
     final domain = parse(email).domain;
     return _disposableDomains.contains(domain);
   }
 
+  /// Checks textual domain shape only; no DNS/MX request.
   static bool _hasValidDomain(String email) {
     final domain = parse(email).domain;
     return domain.contains('.') &&
@@ -307,21 +326,26 @@ class EmailValidator {
         !domain.endsWith('.');
   }
 
+  /// Placeholder returning true without DNS/network access; not evidence of domain or
+  /// mailbox existence.
   static Future<bool> _checkDomainExists(String email) async {
     // This would typically perform DNS MX record lookup
     // For now, return true for demonstration
     return true;
   }
 
+  /// Whether the TLD parses numerically under Dart parsing.
   static bool _isNumericTld(String tld) {
     return double.tryParse(tld) != null;
   }
 
+  /// Whether the local part exceeds this heuristic character set.
   static bool _hasUnusualCharacters(String localPart) {
     final unusualCharRegex = RegExp(r"[^\w.!#$%&\'*+/=?^_`{|}~-]");
     return unusualCharRegex.hasMatch(localPart);
   }
 
+  /// Matches static heuristics; not proof of abusive intent.
   static bool _isPotentialSpam(String email) {
     final spamPatterns = [
       r'\d{6,}@', // Many numbers
@@ -332,6 +356,7 @@ class EmailValidator {
     return spamPatterns.any((pattern) => RegExp(pattern).hasMatch(email));
   }
 
+  /// Collects suggestions without silently rewriting the validated address.
   static List<String> _getSuggestions(String email) {
     final suggestions = <String>[];
     final parts = parse(email);
@@ -353,6 +378,7 @@ class EmailValidator {
     return suggestions;
   }
 
+  /// Suggests known domain spelling fixes from a static map; no remote lookup.
   static List<String> _checkDomainTypos(String domain) {
     const commonTypos = {
       'gmial.com': 'gmail.com',
@@ -380,66 +406,126 @@ class EmailValidator {
 // Supporting Classes and Enums
 // ===========================================================================
 
+/// Increasing local syntax/heuristic checks; even the RFC-labelled level is not a full RFC
+/// parser or network verification.
 enum ValidationLevel {
+  /// Basic variant of ValidationLevel.
   basic, // Simple format check
+  /// Standard variant of ValidationLevel.
   standard, // Common email validation
+  /// Strict variant of ValidationLevel.
   strict, // Additional structural checks
+  /// Rfc variant of ValidationLevel.
   rfc, // Full RFC 5322 compliance
 }
 
+/// Local email syntax/heuristic failure category used to select user-facing messages.
 enum EmailError {
+  /// Input is empty after normalization.
   empty,
+
+  /// Input exceeds the configured maximum length.
   tooLong,
+
+  /// Input does not match the selected local syntax rule.
   invalidFormat,
+
+  /// Address has no local part before the at-sign.
   emptyLocalPart,
+
+  /// Address has no domain after the at-sign.
   emptyDomain,
+
+  /// Address local part exceeds the legacy 64-character limit.
   localPartTooLong,
+
+  /// Address domain exceeds the legacy 253-character limit.
   domainTooLong,
+
+  /// Address local part violates the implemented structural restrictions.
   invalidLocalPart,
+
+  /// Domain text fails the local structural checks.
   invalidDomain,
+
+  /// Top-level domain text fails the local shape check.
   invalidTld,
+
+  /// Input contains consecutive dots.
   consecutiveDots,
+
+  /// Top-level domain text parses as a number.
   numericTld,
+
+  /// Domain appears in the built-in disposable-address list.
   disposable,
+
+  /// Local part contains characters outside the restricted heuristic set.
   suspiciousCharacters,
+
+  /// Address matches a static spam heuristic, not verified abusive behavior.
   potentialSpam,
 }
 
+/// Legacy validation outcome with normalized email, local heuristic error/suggestions and
+/// validation timestamp; not verified deliverability.
 class EmailValidationResult {
+  /// Creates EmailValidationResult from its explicit dependencies and values.
+  ///
+  /// [email]: Optional profile text, not proof of account registration.
   EmailValidationResult.valid({
     required this.email,
     this.suggestions = const [],
-  })  : isValid = true,
-        error = null,
-        validatedAt = DateTime.now();
+  }) : isValid = true,
+       error = null,
+       validatedAt = DateTime.now();
 
+  /// Creates EmailValidationResult from its explicit dependencies and values.
+  ///
+  /// [error]: User-visible failure; failed writes retain editable input.
   EmailValidationResult.invalid(this.error, {this.suggestions = const []})
-      : isValid = false,
-        email = null,
-        validatedAt = DateTime.now();
+    : isValid = false,
+      email = null,
+      validatedAt = DateTime.now();
+
+  /// Whether the local validation checks passed; no remote state is implied.
   final bool isValid;
+
+  /// User-visible failure; failed writes retain editable input.
   final EmailError? error;
+
+  /// Optional profile text, not proof of account registration.
   final String? email;
+
+  /// Non-binding display suggestions; input is not silently rewritten.
   final List<String> suggestions;
+
+  /// Local validation timestamp, independent of remote verification.
   final DateTime validatedAt;
 
+  /// User-facing text for the stored local validation error; null when no mapped error
+  /// exists.
   String? get errorMessage => _errorMessages[error];
 
+  /// Returns the to json representation using the explicit conversion below without
+  /// persisting/mutating input.
   Map<String, dynamic> toJson() => {
-        'isValid': isValid,
-        'error': error?.name,
-        'email': email,
-        'suggestions': suggestions,
-        'validatedAt': validatedAt.toIso8601String(),
-      };
+    'isValid': isValid,
+    'error': error?.name,
+    'email': email,
+    'suggestions': suggestions,
+    'validatedAt': validatedAt.toIso8601String(),
+  };
 
+  /// Legacy English display messages keyed by local validation error.
   static const Map<EmailError, String> _errorMessages = {
     EmailError.empty: 'Email cannot be empty',
     EmailError.tooLong: 'Email is too long (max 254 characters)',
     EmailError.invalidFormat: 'Invalid email format',
     EmailError.emptyLocalPart: 'Email local part cannot be empty',
     EmailError.emptyDomain: 'Email domain cannot be empty',
-    EmailError.localPartTooLong: 'Email local part is too long (max 64 characters)',
+    EmailError.localPartTooLong:
+        'Email local part is too long (max 64 characters)',
     EmailError.domainTooLong: 'Email domain is too long (max 253 characters)',
     EmailError.invalidLocalPart: 'Invalid local part format',
     EmailError.invalidDomain: 'Invalid domain format',
@@ -452,34 +538,51 @@ class EmailValidationResult {
   };
 }
 
+/// Parsed local part and domain of an address. Splitting is textual and does not establish
+/// mailbox validity.
 class EmailParts {
+  /// Creates EmailParts from its explicit dependencies and values.
   const EmailParts({
     required this.localPart,
     required this.domain,
     required this.fullEmail,
   });
+
+  /// Text before the at-sign in the normalized address.
   final String localPart;
+
+  /// Text after the at-sign; not a verified DNS destination.
   final String domain;
+
+  /// Complete normalized address from which these parts were parsed.
   final String fullEmail;
 
+  /// Last dot-separated domain component; no public-suffix or domain-existence lookup is
+  /// performed.
   String get tld => domain.split('.').last;
 
+  /// All dot-separated textual domain components in their original order.
   List<String> get domainParts => domain.split('.');
 
+  /// Returns the to json representation using the explicit conversion below without
+  /// persisting/mutating input.
   Map<String, dynamic> toJson() => {
-        'localPart': localPart,
-        'domain': domain,
-        'fullEmail': fullEmail,
-        'tld': tld,
-        'domainParts': domainParts,
-      };
+    'localPart': localPart,
+    'domain': domain,
+    'fullEmail': fullEmail,
+    'tld': tld,
+    'domainParts': domainParts,
+  };
 }
 
 // ===========================================================================
 // Extension for Easy Usage
 // ===========================================================================
 
+/// Convenience delegation from string input to the legacy local email validator.
 extension EmailValidationExtension on String {
+  /// Delegates this text and selected heuristic options to EmailValidator.validate; does not
+  /// perform DNS/MX verification.
   EmailValidationResult validateEmail({
     ValidationLevel level = ValidationLevel.standard,
     bool checkDisposable = true,
@@ -493,10 +596,14 @@ extension EmailValidationExtension on String {
     );
   }
 
+  /// Whether the is valid email predicate below holds. This check alone does not authorize
+  /// persistence or verify remote state.
   bool isValidEmail({ValidationLevel level = ValidationLevel.standard}) {
     return EmailValidator.isValid(this, level: level);
   }
 
+  /// Delegates textual splitting to EmailValidator.parse; missing at-sign throws
+  /// FormatException.
   EmailParts parseEmail() {
     return EmailValidator.parse(this);
   }

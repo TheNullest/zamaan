@@ -1,3 +1,6 @@
+// Shared fold either utilities limited to the explicit operations below; no remote or
+// persistence workflow is implied.
+//
 import 'package:dartz/dartz.dart';
 import 'package:zamaan/core/error/exceptions/failure.dart';
 
@@ -13,6 +16,8 @@ T foldEitherRight<T>(Either<Failure, dynamic> either) {
   return either.fold((left) => throw left, (right) => right as T);
 }
 
+/// Legacy synchronous unwrap: throws Left failure or casts Right to T. The callback
+/// parameter is currently ignored; this function does not await or run it.
 T foldEitherJob<T>(Either<Failure, dynamic> either, Future Function()? right) {
   return either.fold((left) => throw left, (right) => right as T);
 }

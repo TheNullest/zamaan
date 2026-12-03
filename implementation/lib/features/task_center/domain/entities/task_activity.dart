@@ -1,3 +1,6 @@
+// Pure task activity value with the validation/equality implemented here. Legacy
+// scheduling/activity values remain drafts, not an implemented recurrence engine.
+//
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
 
@@ -57,6 +60,14 @@ class TaskActivityEntity extends BaseOwnedEntity {
   //========================
 
   /// Base constructor for fully initialized entity.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [updatedAt]: Recorded modification instant, or null until updated.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TaskActivityEntity({
     required super.id,
     required super.userId,
@@ -77,6 +88,11 @@ class TaskActivityEntity extends BaseOwnedEntity {
   /// Named constructor for creating a new entity.
   ///
   /// Automatically generates `id` and `createdAt` in the domain layer.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TaskActivityEntity.create({
     required super.userId,
     required this.referenceId,
@@ -95,6 +111,13 @@ class TaskActivityEntity extends BaseOwnedEntity {
   ///
   /// Requires all fields explicitly, including `id` and `createdAt`.
   /// Does not include `updatedAt`.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   TaskActivityEntity.update({
     required super.id,
     required super.userId,
@@ -116,6 +139,11 @@ class TaskActivityEntity extends BaseOwnedEntity {
   //========================
 
   /// Factory to create a new TaskActivityEntity from input data.
+  ///
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory TaskActivityEntity.createFromData({
     required String userId,
     required String referenceId,
@@ -143,6 +171,13 @@ class TaskActivityEntity extends BaseOwnedEntity {
   );
 
   /// Factory to create an updated TaskActivityEntity from input data.
+  ///
+  /// [id]: Stable identity retained across edits and rehydration.
+  /// [userId]: Stable local-profile owner, independent of remote authentication.
+  /// [createdAt]: Creation instant preserved across edits.
+  /// [taskStatus]: Explicit completion/lifecycle state, independent of goal attainment.
+  /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
+  /// [order]: Optional user sort position; identity remains the relationship key.
   factory TaskActivityEntity.updateFromData({
     required String id,
     required String userId,
@@ -176,7 +211,7 @@ class TaskActivityEntity extends BaseOwnedEntity {
   /// The ID of the associated task or subtask.
   ///
   /// - When [referenceType] is `task`: links to [TaskEntity.id].
-  /// - When [referenceType] is `subtask`: links to [SubTaskEntity.id].
+  /// - When [referenceType] is `subtask`: links to `SubtaskEntity.id`.
   final String referenceId;
 
   /// Indicates whether this activity references a **task** or a **subtask**.
@@ -210,10 +245,12 @@ class TaskActivityEntity extends BaseOwnedEntity {
   /// The current state of this activity session.
   ///
   /// For example:
-  /// - [TaskStatus.Done] when finished successfully.
+  /// - [TaskStatus.done] when finished successfully.
   /// - [TaskStatus.doneLate] if finished outside the scheduled window.
   final TaskStatus taskStatus;
 
+  /// Returns an edited copy, retaining omitted values. Nullable fields clear only through
+  /// explicit clear flags where provided.
   TaskActivityEntity copyWith({
     String? id,
     DateTime? createdAt,

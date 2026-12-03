@@ -1,3 +1,6 @@
+// Pure contract for user operations. Implementations own storage/integrity; legacy contracts
+// may remain unregistered.
+//
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 

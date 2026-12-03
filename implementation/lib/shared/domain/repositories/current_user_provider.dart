@@ -1,3 +1,6 @@
+// Pure contract for current user provider operations. Implementations own storage/integrity;
+// legacy contracts may remain unregistered.
+//
 // lib/shared/domain/repositories/current_user_provider.dart
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
