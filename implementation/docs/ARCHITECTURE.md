@@ -1,0 +1,97 @@
+# Architecture
+
+Primary persistence is Drift/SQLite ([AD-10](adr/010-drift-primary-persistence.md)).
+Product authority is [REQUIREMENTS](REQUIREMENTS.md); delivery status is [ROADMAP](ROADMAP.md).
+
+## Running application
+The composition root in [init_dependencies.dart](../lib/core/di/init_dependencies.dart)
+opens and validates the database, loads local identity, then registers repositories
+and navigation. Startup exposes loading/retry states and never resets an unreadable
+database. GetIt owns disposal; tests dispose the graph after unmounting the UI.
+
+Native data lives in application support storage under `persistence/zamaan.sqlite`,
+separate from legacy Documents Hive files. Native SQLite runs in a background
+isolate with foreign keys, WAL, FULL synchronization and a bounded busy timeout.
+The web adapter is separate and refuses volatile or unsafe storage fallbacks.
+Its WASM/worker assets and browser runtime still need deployment validation.
+
+## Boundaries and ownership
+Domain code and its transitive local dependencies are pure Dart, checked by an
+architecture test. Generated Drift rows, SQL and platform APIs stay in data/core
+infrastructure. View construction resolves dependencies; Cubits receive contracts.
+Local identity is not authentication. One component owns its persisted selection,
+cache and post-commit change stream.
+
+Tasks alone own optional project/category references. Tags are reusable labels
+linked through task_tags. Subtasks inherit context through their parent.
+Foreign keys include owner identity; destructive cascades are not enabled.
+The task editor applies a task draft and child changes in one transaction.
+Task, timer and agenda query streams observe committed persistence.
+
+OrganizationCubit observes owner-scoped project/category/tag repository streams
+and owns their create/edit/delete workflows. Management forms own text drafts;
+task assignment drafts remain in TaskFormCubit and persist through the existing
+atomic task editor. Renamed options retain their IDs; missing unsaved selections
+remain visible until explicitly cleared. Deletion requires confirmation and is
+rejected while assigned, with foreign keys as the final consistency guard.
+
+## Goals, schedules and time
+- TaskGoal uses typed duration/quantity targets, explicit cumulative/occurrence
+  scope, one goal per kind/target, quantity-unit identities and immutable revisions.
+- Quantity entries and corrections retain their original revision and scope.
+  Duration progress derives from effective recorded time rather than a second counter.
+- TaskGoalsCubit owns cumulative goal creation and quantity-entry workflows for
+  saved tasks/subtasks. Repository streams supply goals and committed progress;
+  the screen keeps only input drafts. Decimal quantities are parsed into exact
+  minor units. Timer progress excludes an open segment until it is saved.
+- Named measurement units can be created with explicit decimal precision. This
+  screen does not edit goal revisions, change units or choose occurrence policies.
+- Schedule definitions have immutable rule revisions. Calendar, nominal civil
+  anchor, timezone mode, weekdays and invalid-date policy are distinct fields.
+- Occurrence identity is independent of its projected timestamp. Completed
+  occurrences cannot have their identity, dates or revision rewritten.
+- This increment stores rules/occurrences; it does not yet expand recurrence,
+  implement all series-edit workflows, or schedule OS reminders.
+- Timer transitions and explicit switching are transactional. One running session
+  and one open segment per profile are database-enforced. Switching explicitly
+  pauses the previous session. Restart recovery reads persisted state.
+- Manual time entries return overlap information. Corrections preserve original
+  segments and add a revision with a reason. No profile-wide overlap policy is
+  silently chosen. Clock reversal rejects a stop without destroying the session;
+  advanced clock-anomaly recovery and monotonic display behavior remain further work.
+- TimeHistoryCubit observes owner-scoped history, including original segments and
+  ordered corrections. Global history includes standalone manual entries; task
+  and subtask history remain separate. Only stopped sessions can be corrected.
+  The editor submits its observed revision to reject stale corrections and keeps
+  failed drafts. Successful overlapping writes remain allowed and show a warning.
+- Manual inputs use a clearly labelled Gregorian picker in the device timezone,
+  locale-aware date/time display, explicit offsets/UTC previews and duration input.
+  Nonexistent local times are rejected. Named-zone/Jalali entry and bilingual UI
+  remain separate work; saved UTC history is independent of later display changes.
+
+Stored execution timestamps use UTC epoch milliseconds; civil dates and wall-clock
+times are not interchangeable with them. No remote DTOs, authentication, outbox,
+sync processor or collaboration permissions have been introduced.
+
+## Schema and verification
+Schema version 3 allows an unassigned session only when it is stopped, manual and
+has no occurrence. Timer associations and single-active-timer indexes remain.
+Frozen version-1/version-2 fixtures validate direct upgrades to v3. The v2 upgrade
+transactionally rebuilds time_sessions with references checked before commit;
+foreign-key enforcement is suspended only during startup migration and restored
+on success or failure. Unknown upgrades/downgrades remain rejected.
+Tests cover migration success, failure rollback, native reopen, ownership, goals,
+timers, reactive updates and task UI workflows. A native Windows integration test
+uses a newly created temporary SQLite file, never application or Hive data.
+
+SQLite replacement removed Hive dependencies and obsolete storage implementations.
+Useful legacy domain drafts/use cases remain; first-release services use the typed
+contracts registered in the composition root. Historical Hive files and verified
+backups remain untouched. No importer exists.
+
+## Outstanding product/platform gates
+Full recurrence expansion, reminders, localization UI, portable production restore,
+encryption and advanced clock recovery require their own increments and the
+remaining product policies. Android SDK 36 is missing on this machine. Production
+storage code compiles for web, but browser durability/multi-tab behavior is not
+runtime-verified. These limits must not be described as completed functionality.
