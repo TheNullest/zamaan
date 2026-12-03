@@ -156,15 +156,52 @@ Phase 7.4-C was accepted and published at `4cc240b` on
   and **107 total regression tests**. Tests include overlapping and dense
   windows, leap/month boundaries, invalid input and overflow-safe progression.
   No platform integration was run for this pure domain increment.
-- Approved checkpoint: `feat(scheduling): calculate nominal recurrence windows`
-  on `origin/feature/presentation-layer`.
+- Accepted and published at `d094c5c` on `origin/feature/presentation-layer`:
+  `feat(scheduling): calculate nominal recurrence windows`.
 
-## Remaining work after Phase 7.5-A
+## Phase 7.5-B — offline temporal resolution (accepted)
+
+- Finalized S4 in [requirements](REQUIREMENTS.md) and
+  [AD-24](adr/024-scheduling-temporal-model.md). The pure Dart resolver
+  projects an existing nominal slot to a floating civil day or timed UTC
+  placement without altering its original coordinates or allocating an ID.
+  Fixed rules use the exact named zone; follow-device takes one explicit
+  zone snapshot. Unknown or absent identities fail without substitution.
+- Timed endpoints resolve independently, with explicit overnight intent.
+  Forward gaps shift by the actual offset change; overlaps use the earlier
+  instant. Equal or reversed UTC endpoints fail without writing a placement.
+- Bundled `timezone` 0.11.2 / IANA 2026e needs no runtime connectivity; historic
+  data can be incomplete, especially before 1970. Variable-offset zones reject
+  UTC instants from 2038 onward; constant-offset names are not subject to that
+  cutoff. This coverage limit blocks production release; 7.5-G must address it
+  before the 7.5-F audit. Native/browser zone discovery and travel refresh
+  remain deferred to 7.5-C.
+- Verified formatting, clean static analysis, **17 focused temporal tests**,
+  **35 targeted tests** including recurrence and domain isolation, and
+  **124 unit/widget regression tests**. The VS Code run also passed four
+  Windows persistence integration tests and counted `tearDownAll` as a
+  separate result, not a test. Vectors include New York, Lord Howe, Kathmandu,
+  historical Paris and Apia's skipped day. No schema, generated source, Hive,
+  backup or configured mirror changes.
+- Authorized checkpoint on `origin/feature/presentation-layer`:
+  `feat(scheduling): resolve nominal slots with offline timezone rules`.
+
+## Remaining work after Phase 7.5-B
 
 Follow the [phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
-Next: resolve the remaining S4 zone/DST decision and build projection around
-the nominal engine. Effective revision selection, exception application,
-remaining-count previews and materialization are still separate work. The
+Next: Phase 7.5-C platform device-zone discovery and snapshot refresh.
+Effective revision selection, exception application and idempotent
+materialization remain separate from this checkpoint.
+
+Phase 7.5-G must deliver offline, versioned IANA data, TZif POSIX footer
+interpretation or an equivalent reliable solution, and a documented update
+strategy. Close the release blocker with verified extended future coverage,
+explicit rejection when rules are unavailable, and preservation of historical
+IDs, nominal keys, and placements after a data update. Complete 7.5-G before
+the final temporal correctness audit (7.5-F); this checkpoint implements none
+of 7.5-G.
+
+Remaining-count previews are separate. The
 per-occurrence goal query can compute a bucket but does not choose the
 historical target revision for the caller (S8).
 

@@ -1,10 +1,12 @@
 # AD-24 — Schedule intent, projection and execution
 
 Phase 7.4-A design accepted; S1, S2, S3 and S6 approved in Phase 7.4-B.
+S4 finalized in Phase 7.5-B.
 [Requirements](../REQUIREMENTS.md) own product policy and pending choices;
 [roadmap](../ROADMAP.md) owns delivery status. AD-08, AD-10 and AD-23 remain
-in force. Phase 7.5-A implements nominal calculation only; timezone projection
-and materialization below remain implementation contracts.
+in force. Phase 7.5-A implements nominal calculation; Phase 7.5-B implements
+temporal resolution. Revision/exception orchestration and materialization
+below remain implementation contracts.
 
 ## What persists, and who may change it
 
@@ -42,9 +44,10 @@ activity. No completion propagation or archival policy is implied.
    For timed slots resolve each effective endpoint using a named zone's offline
    transition rules, not a numeric offset or the locale. Fixed retains its zone;
    device mode takes a named-zone snapshot for the batch. Reject unknown zones
-   or unresolved device identity visibly. Shift gaps forward, choose the earlier
-   overlap instant once. A resolved range that collapses or reverses is an
-   error. The exact gap displacement policy remains open in S4.
+   or unresolved device identity visibly. S4 shifts nonexistent wall times
+   forward by the actual increase in UTC offset, not to the first valid wall
+   time. Choose the earlier UTC instant on overlap. A resolved range that
+   collapses or reverses is an error.
 3. Keep the public occurrence ID opaque. Use a versioned original-slot key for
    lookup (e.g. segment origin + calendar + nominal Y/M/D + wall minute or
    date-only marker). Segment origin is stable across re-projection; do not
@@ -92,7 +95,67 @@ engine scans the relevant prefix in bounded pages rather than guessing rank.
 Each page examines at most 512 candidates; the cursor advances past examined
 candidates even if nothing is returned. Exceptions are not applied here, so
 manual skips/moves still count as valid slots. The caller will select effective
-segments and handle timezone/range projection and materialization separately.
+segments and handle temporal resolution and materialization separately.
+
+### Phase 7.5-B temporal resolution
+
+The [pure resolver](../../lib/features/task_center/domain/services/schedule_temporal_resolver.dart)
+accepts a nominal slot plus its effective rule and returns only a placement.
+It reuses the Gregorian (1–9999) and Jalali (1–3176) day axis without
+reconstructing an original key or assigning an occurrence ID. A floating
+placement uses only its civil ordinal; timed placements carry UTC instants,
+the exact resolved zone name and the effective local start day (which can
+change in a dateline gap). A range's explicit same-/next-day end is based on
+the nominal start day after calendar clamping, not the DST-adjusted start.
+Both endpoints resolve independently before elapsed ordering is checked.
+
+The domain scans offset periods in increasing UTC order over the finite set
+of possible UTC instants for a wall coordinate. The first valid match wins
+an overlap. A forward jump defines a half-open local gap; add the complete
+offset difference, preserving the requested position in that gap. Neither
+policy uses the device clock or assumes a transition is DST or lasts an hour.
+The caller supplies one exact device zone name for the batch. Missing names,
+platform-specific IDs without IANA mappings, and unknown names fail explicitly;
+fixed inputs do not depend on the device snapshot.
+
+Existing Dart calendar code suffices for civil conversion; Dart's local
+`DateTime` and the existing dependencies do not supply named IANA transitions.
+The [infrastructure adapter](../../lib/features/task_center/data/timezone/iana_schedule_timezones.dart)
+uses the maintained Dart-team `timezone` package (pinned 0.11.2, IANA 2026e).
+Its embedded `latest_all` variant contains 598 locations and names including
+aliases and available historical data. Native and web use the same embedded
+rules without HTTP, file loading, or an OS timezone database. As with IANA
+data generally, pre-1970 history can be incomplete or approximate; an initial
+offset is applied before the first recorded transition. The bundle does not
+expand POSIX future rules. For zones with varying recorded offsets the adapter
+rejects UTC instants from 2038-01-01 onward rather than silently freezing
+the latest offset indefinitely. Constant-offset names are not subject to
+that transition cutoff. This is a production release blocker, not a permanent
+scheduling limit. Until Phase 7.5-G, a pinned package update must be accompanied
+by its lockfile update and a review of the cutoff against transition vectors;
+previously persisted occurrences are not changed by this service.
+
+This phase tests offline data lookup and projection in the Flutter test runner,
+not native or browser discovery of the current device zone. Platform-to-IANA
+mapping and snapshot refresh on travel/resume belong to the 7.5-C composition
+boundary. The editor still stores intent only.
+
+### Phase 7.5-G extended timezone coverage (planned)
+
+Complete this release-blocking milestone before the Phase 7.5-F temporal
+correctness audit. The data adapter must use offline, versioned IANA rules and
+interpret TZif POSIX footers or use an equivalent reliable approach to extend
+future projection. Keep the approved gap and overlap policies in the domain.
+Missing or unsupported rules must fail explicitly, without using the last
+offset, UTC or the device timezone as a fallback.
+
+Document how IANA releases become validated, reproducible application data.
+Record the data version and supported range and run independent future
+transition and boundary vectors for each update. An update must not re-key or
+rewrite historical occurrences: preserve their opaque IDs, original slot
+coordinates and stored placements, even when the new rules differ. Verify
+this across an update as well as an offline restart. No replacement provider
+or update mechanism is implemented in Phase 7.5-B.
 
 ## Editing without rewriting history
 

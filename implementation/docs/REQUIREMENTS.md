@@ -1,6 +1,6 @@
 # Approved requirements
 
-Authority: user approvals through Phase 7.4-C. Product approval does not
+Authority: user approvals through Phase 7.5-B. Product approval does not
 prescribe a particular class/table layout. Historical material is retained in
 [Documentation](../../Documentation).
 
@@ -12,7 +12,7 @@ prescribe a particular class/table layout. Historical material is retained in
 | FR-SCH-01 | Schedule tasks and subtasks; distinguish schedule definitions, occurrences, deadlines, exceptions and execution history. | First release; PD-03/05 |
 | FR-DISPLAY-01 | Select Simple (default for new profiles) or Advanced mode locally. Mode changes affect presentation, density, navigation and disclosure only; they preserve unsaved input, hidden configuration and all persisted business records. Mode is independent of theme, locale, calendar and viewport. | Approved and implemented in Phase 7.4-C; [AD-25](adr/025-adaptive-presentation.md) |
 | FR-REC-01 | Daily, weekly, monthly, yearly and interval recurrence in Gregorian and Jalali calendars. Calendar arithmetic is domain behavior. | First release; PD-05 |
-| FR-REC-02 | Per-rule SKIP or CLAMP invalid-date policy; shift DST gaps forward, select the earlier overlap instant, and never duplicate solely for DST. | First release; PD-08/09 |
+| FR-REC-02 | Per-rule SKIP or CLAMP invalid-date policy; shift nonexistent wall times forward by the actual transition gap, select the earlier overlap instant, and never duplicate solely for timezone resolution. | First release; PD-08/09, S4 finalized in Phase 7.5-B |
 | FR-REC-03 | Edit this occurrence, this-and-future, or entire series while preserving completed occurrences and associated activity history. | First release; PD-10 |
 | FR-TZ-01 | Fixed named-zone and follow-device wall-clock modes. Display locale/zone changes must not rewrite completed execution history. | First release; PD-07 |
 | FR-TIME-01 | Start/pause/resume/stop and restart recovery. At most one active timer per local profile/device across tasks and subtasks. Switching must be explicit. | First release; PD-06 |
@@ -36,8 +36,9 @@ prescribe a particular class/table layout. Historical material is retained in
 The FR rows above remain authoritative. **S1, S2, S3 and S6 were approved for
 Phase 7.4-B.** Phase 7.4-C approves the same independent schedule definition
 capability for saved subtasks as for tasks (S7); no inheritance is introduced.
-The affected S4 zone-resolution, S5 occurrence-action and S8 goal policies
-remain proposed except where they restate existing approvals. B/C/5/6 denote
+Phase 7.5-B finalizes S4: shift by the actual gap length and retain the earlier
+overlap instant. S5 occurrence-action and S8 goal policies remain proposed
+except where they restate existing approvals. B/C/5/6 denote
 phases 7.4-B, 7.4-C, 7.5 and 7.6.
 Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-temporal-model.md).
 
@@ -46,7 +47,7 @@ Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-t
 | S1 Shape / B | Once or repeating; date-only is a floating civil day, point is a local minute, range has explicit local end on same or following day, strictly positive after resolution. Disallow sub-day steps for date-only. Show a projection error if a DST adjustment collapses/reverses a range. | Elapsed-duration ranges preserve minutes across DST but move the displayed end; arbitrary multi-day ranges need a wider editing/query contract. |
 | S2 Grammar / B | Every N days/weeks/months/years from anchor. Weekly uses ISO Monday-based weeks and nonempty weekday set (editor initializes anchor weekday); no dates before anchor. Monthly/yearly use original anchor components, no nth-weekday selectors. Interval = positive N plus one unit; minutes/hours advance nominal wall minutes, larger units use calendar steps (weeks on anchor weekday). No mixed units/selectors. | Elapsed sub-day steps keep exact spacing across DST/travel but not wall time; configurable week origin or compound rules change which slots exist. |
 | S3 Termination / B | Unbounded, positive count **or** inclusive last civil date in the rule calendar, never before anchor. Count valid nominal slots before manual skips/moves; invalid SKIP dates do not consume count. A valid anchor matching selectors counts. A split defaults to remaining count (prefix slots already consumed) or retains original end; show new limit before save. | Counting attempted or actually performed events changes end date after invalid days/skips; allowing both limits needs an earliest-limit rule. |
-| S4 Calendar/zone edges / C,5 | Offer SKIP initially, always persist the explicit per-rule choice; CLAMP means last valid day of that month. Shift by the actual gap length (02:30 → 03:30 for a one-hour gap), not a hard-coded hour. Distinct nominal slots that project together stay distinct; a fall overlap never creates an extra slot. | Default CLAMP yields a slot in short months; first-valid-minute gap handling bunches events at the transition. Earlier overlap instant and forward direction are already approved. |
+| S4 Calendar/zone edges / C,5 | Offer SKIP initially, always persist the explicit per-rule choice; CLAMP means last valid day of that month. Shift by the actual gap length (02:30 → 03:30 for a one-hour gap). Choose the earlier UTC instant on overlap; do not generate an extra slot. Distinct nominal slots that project together stay distinct. | First-valid-minute gap handling was rejected because it bunches events at the transition. Do not assume one-hour changes. |
 | S5 Lateness / C,5 | Derive missed for still-planned slots after point start, range end, or end of civil day in the effective zone for a date-only slot. Allow late completion or explicit skip. Never auto-complete, auto-skip or manufacture time. Freeze elapsed placements when reevaluating follow-device rules; only future unprotected placements move. | Persist automatic missed transitions or rebase past unattended slots: results depend on wake/travel history and require recovery rules. For reminders later, default no retroactive delivery; catch-up would need age/dedup limits. |
 | S6 Bulk edits / B,C | Keep completed/activity-linked slots and explicit exceptions. Match unchanged original slots only; when a change removes an overridden slot or correspondence with retained history is ambiguous, block the edit and identify conflicts; allow choosing a later split. No silent discard. For whole-series edits preserve elapsed slots, change current/future editable slots only. | Let users explicitly reconcile each conflict, or rewrite unattended past slots: more UI or a different historical agenda. |
 | S7 Subtasks / C | A saved child can have its own full schedule rules, independently of its parent. A parent edit does not reschedule the child. No inheritance is introduced in 7.4-C. | Restrict children to once-only, or introduce explicit inherited defaults; neither was selected. |

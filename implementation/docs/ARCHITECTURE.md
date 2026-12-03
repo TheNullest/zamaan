@@ -48,8 +48,9 @@ compatibility and adaptive component conventions.
 For scheduling decisions, original-slot identity, revision cuts and migration
 compatibility see [AD-24](adr/024-scheduling-temporal-model.md). Phase 7.4-B
 provides the domain and SQLite foundation; 7.4-C adds definition editors.
-Phase 7.5-A adds nominal recurrence calculation; neither named-zone/DST
-resolution nor occurrence materialization is implemented by that engine.
+Phase 7.5-A adds nominal recurrence calculation. Phase 7.5-B separately
+resolves those slots into temporal placements; neither service materializes
+occurrences.
 
 - TaskGoal uses typed duration/quantity targets, explicit cumulative/occurrence
   scope, one goal per kind/target, quantity-unit identities and immutable revisions.
@@ -82,7 +83,14 @@ resolution nor occurrence materialization is implemented by that engine.
   calculates original slots in bounded civil windows using pure Gregorian/Jalali
   arithmetic. Cursors continue the anchored sequence and valid-slot count.
   The engine does not read a clock, select effective revisions, resolve zones,
-  apply exceptions or write projections; later orchestration owns those steps.
+  apply exceptions or write projections.
+- The [temporal resolver](../lib/features/task_center/domain/services/schedule_temporal_resolver.dart)
+  projects a nominal slot using injected offline offset rules and a captured
+  device-zone name. Only the data adapter imports the IANA database package;
+  the pure domain owns gap/overlap policy and range ordering. The resolver
+  returns a placement, never a new nominal key or persisted occurrence ID.
+  Later orchestration owns device-zone capture, effective revision selection,
+  exception application and materialization.
 - Timer transitions and explicit switching are transactional. One running session
   and one open segment per profile are database-enforced. Switching explicitly
   pauses the previous session. Restart recovery reads persisted state.
@@ -135,6 +143,14 @@ contracts registered in the composition root. Historical Hive files and verified
 backups remain untouched. No importer exists.
 
 ## Outstanding product/platform gates
+Phase 7.5-G is a production release gate: replace the variable-offset cutoff
+at 2038-01-01 UTC with verified, extended offline IANA coverage. The provider
+must use versioned rules, interpret TZif POSIX footers or supply an equivalent
+long-term solution, and reject unsupported projections. Updating its data
+must not rewrite historical occurrence identities or placements. Complete this
+work before the 7.5-F final temporal correctness audit; see
+[AD-24](adr/024-scheduling-temporal-model.md) for the architecture contract.
+
 Full recurrence expansion, reminders, localization UI, portable production restore,
 encryption and advanced clock recovery require their own increments and the
 remaining product policies. Android SDK 36 is missing on this machine. Production
