@@ -3,7 +3,8 @@
 Phase 7.4-A design accepted; S1, S2, S3 and S6 approved in Phase 7.4-B.
 [Requirements](../REQUIREMENTS.md) own product policy and pending choices;
 [roadmap](../ROADMAP.md) owns delivery status. AD-08, AD-10 and AD-23 remain
-in force. The projection engine below is a later implementation contract.
+in force. Phase 7.5-A implements nominal calculation only; timezone projection
+and materialization below remain implementation contracts.
 
 ## What persists, and who may change it
 
@@ -72,6 +73,26 @@ activity. No completion propagation or archival policy is implied.
    Future reminder intent consumes committed occurrence ID + effective placement;
    permission checks, reconciliation and OS calls stay outside the transaction.
    Date-only reminder time, inheritance and catch-up are not inferred.
+
+### Phase 7.5-A nominal engine
+
+The [pure engine](../../lib/features/task_center/domain/services/recurrence_engine.dart)
+accepts one saved rule and stable origin revision. Its half-open window uses
+absolute civil day ordinals and, for timed slots, optional wall-minute bounds.
+Membership uses the candidate's civil start after clamping. The result remains
+an original slot: a February candidate clamped to the last actual day retains
+its nominal day in the key. An inclusive end extends through the entire civil
+date. Calendar conversion reuses the supported Gregorian and Jalali ranges
+and supports conversion back to actual dates from absolute day ordinals.
+
+Fixed steps and ISO weekly selectors seek directly from the original anchor.
+Month/year steps use indexed months so a clamped date never becomes the next
+anchor. When validity can change the rank of a count-limited SKIP rule, the
+engine scans the relevant prefix in bounded pages rather than guessing rank.
+Each page examines at most 512 candidates; the cursor advances past examined
+candidates even if nothing is returned. Exceptions are not applied here, so
+manual skips/moves still count as valid slots. The caller will select effective
+segments and handle timezone/range projection and materialization separately.
 
 ## Editing without rewriting history
 

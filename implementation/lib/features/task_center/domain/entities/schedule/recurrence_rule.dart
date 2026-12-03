@@ -6,7 +6,160 @@ enum ScheduleCalendar {
   gregorian,
 
   /// Jalali dates use the Iranian civil calendar.
-  jalali,
+  jalali;
+
+  /// Largest supported civil year. The following internal year boundary is
+  /// computed only as an exclusive bound, never returned as a civil date.
+  int get lastYear => this == gregorian ? 9999 : 3176;
+
+  /// Absolute day ordinal of this calendar's first supported date.
+  int get firstDayNumber => _firstDayOfYear(1);
+
+  /// Absolute day ordinal of this calendar's last supported date.
+  int get lastDayNumber => _firstDayOfYear(lastYear + 1) - 1;
+
+  /// Human-readable calendar name used in validation failures.
+  String get _calendarName => this == gregorian ? 'Gregorian' : 'Jalali';
+
+  /// Reports whether [year] has a leap day, or throws [ArgumentError] if the
+  /// year is unsupported. Jalali leap years follow the existing Nowruz model,
+  /// not a fixed leap cycle or a Gregorian leap-year test.
+  bool isLeapYear(int year) {
+    _validateYear(year);
+    return _firstDayOfYear(year + 1) - _firstDayOfYear(year) == 366;
+  }
+
+  /// Last valid month day for [year] and [month]. Throws [ArgumentError] if
+  /// the year is unsupported or the month is not in 1 through 12.
+  int daysInMonth(int year, int month) {
+    _validateYear(year);
+    if (month < 1 || month > 12) throw ArgumentError('Invalid civil month.');
+    return _monthLength(year, month);
+  }
+
+  /// Converts an absolute [dayNumber] back to an actual civil date in this
+  /// calendar. Throws [ArgumentError] outside its supported day range.
+  CivilDate dateFromDayNumber(int dayNumber) {
+    if (dayNumber < firstDayNumber || dayNumber > lastDayNumber) {
+      throw ArgumentError(
+        'Day number is outside the supported $_calendarName calendar.',
+      );
+    }
+    // Locate the latest year boundary not after the ordinal. The exclusive
+    // high bound always exists, including for the last supported year.
+    var low = 1;
+    var high = lastYear + 1;
+    while (high - low > 1) {
+      final mid = (low + high) ~/ 2;
+      if (_firstDayOfYear(mid) <= dayNumber) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+
+    // Subtract only actual month lengths, so a leap day never rolls into
+    // the following month during the inverse conversion.
+    var day = dayNumber - _firstDayOfYear(low) + 1;
+    var month = 1;
+    var length = _monthLength(low, month);
+    while (day > length) {
+      day -= length;
+      month++;
+      length = _monthLength(low, month);
+    }
+    return CivilDate(low, month, day);
+  }
+
+  /// Rejects unsupported public years before calculation; internal year
+  /// boundary helpers can still compute the exclusive sentinel.
+  void _validateYear(int year) {
+    if (year < 1 || year > lastYear) {
+      throw ArgumentError('Unsupported $_calendarName year.');
+    }
+  }
+
+  /// First absolute day ordinal of an actual year or exclusive sentinel.
+  int _firstDayOfYear(int year) =>
+      this == gregorian ? _gregorianDay(year, 1, 1) : _jalaliNewYear(year);
+
+  /// Computes month length from already validated components.
+  int _monthLength(int year, int month) {
+    if (this == gregorian) return DateTime.utc(year, month + 1, 0).day;
+    if (month <= 6) return 31;
+    if (month < 12) return 30;
+    return _jalaliNewYear(year + 1) - _jalaliNewYear(year) - 336;
+  }
+
+  /// Orders actual dates across calendars. If [clamp] is enabled, an invalid
+  /// month day contributes its last valid ordinal but the original coordinates
+  /// remain unchanged for recurrence identity.
+  int _dayNumber(CivilDate date, {required bool clamp}) {
+    final last = daysInMonth(date.year, date.month);
+    if (date.day > last && !clamp) {
+      throw ArgumentError('Invalid $_calendarName date.');
+    }
+    final day = date.day > last ? last : date.day;
+    if (this == gregorian) return _gregorianDay(date.year, date.month, day);
+    final month = date.month;
+    final beforeMonth = month <= 7 ? (month - 1) * 31 : 186 + (month - 7) * 30;
+    return _jalaliNewYear(date.year) + beforeMonth + day - 1;
+  }
+
+  /// Computes an ordinal using UTC only as Gregorian arithmetic, never as the
+  /// stored placement of a date-only schedule.
+  static int _gregorianDay(int year, int month, int day) =>
+      DateTime.utc(year, month, day).difference(DateTime.utc(1970)).inDays;
+
+  /// Borkowski's break-year algorithm for the Gregorian March day of Nowruz.
+  /// Counts Jalali leap years across completed intervals and the current
+  /// interval, then subtracts the Gregorian leap count. The final break is a
+  /// sentinel; it is not itself a supported Jalali year.
+  static int _jalaliNewYear(int year) {
+    const breaks = [
+      -61,
+      9,
+      38,
+      199,
+      426,
+      686,
+      756,
+      818,
+      1111,
+      1181,
+      1210,
+      1635,
+      2060,
+      2097,
+      2192,
+      2262,
+      2324,
+      2394,
+      2456,
+      3178,
+    ];
+    // Reserve the last computable New Year for Esfand length calculations.
+    if (year >= breaks.last) throw ArgumentError('Unsupported Jalali year.');
+    var previous = breaks.first;
+    var leapJalali = -14;
+    var jump = 0;
+    // Count complete break-year intervals, then stop in the interval that
+    // contains the requested year. A single fixed cycle does not span breaks.
+    for (final boundary in breaks.skip(1)) {
+      jump = boundary - previous;
+      if (year < boundary) break;
+      leapJalali += (jump ~/ 33) * 8 + (jump % 33) ~/ 4;
+      previous = boundary;
+    }
+    final offset = year - previous;
+    leapJalali += (offset ~/ 33) * 8 + ((offset % 33) + 3) ~/ 4;
+    // Borkowski's break-edge correction handles the short partial cycle.
+    if (jump % 33 == 4 && jump - offset == 4) leapJalali++;
+    final gregorianYear = year + 621;
+    final leapGregorian =
+        gregorianYear ~/ 4 - ((gregorianYear ~/ 100 + 1) * 3) ~/ 4 - 150;
+    return _gregorianDay(gregorianYear, 3, 20 + leapJalali - leapGregorian);
+  }
 }
 
 /// Supported recurrence grammars. A once-only schedule has no grammar.
@@ -104,75 +257,8 @@ final class CivilDate extends Equatable implements Comparable<CivilDate> {
   /// 1?9999, Jalali 1?3176). The integer
   /// is a civil sort key, not an instant in any zone. [clamp] is for original
   /// recurrence candidates only and never modifies this coordinate.
-  int dayNumber(ScheduleCalendar calendar, {bool clamp = false}) {
-    if (calendar == ScheduleCalendar.gregorian) {
-      if (year > 9999) throw ArgumentError('Unsupported Gregorian year.');
-      final last = DateTime.utc(year, month + 1, 0).day;
-      if (day > last && !clamp) throw ArgumentError('Invalid Gregorian date.');
-      return _gregorianDay(year, month, day > last ? last : day);
-    }
-
-    if (year >= 3177) throw ArgumentError('Unsupported Jalali year.');
-    final first = _jalaliNewYear(year);
-    final last = month <= 6
-        ? 31
-        : (month < 12 ? 30 : _jalaliNewYear(year + 1) - first - 336);
-    if (day > last && !clamp) throw ArgumentError('Invalid Jalali date.');
-    final beforeMonth = month <= 7 ? (month - 1) * 31 : 186 + (month - 7) * 30;
-    return first + beforeMonth + (day > last ? last : day) - 1;
-  }
-
-  /// Computes an ordinal using UTC only as Gregorian arithmetic, never as the
-  /// stored placement of a date-only schedule.
-  static int _gregorianDay(int year, int month, int day) =>
-      DateTime.utc(year, month, day).difference(DateTime.utc(1970)).inDays;
-
-  /// Borkowski's break-year algorithm for the Gregorian March day of Nowruz.
-  /// Counts Jalali leap years across completed intervals and the current
-  /// interval, then subtracts the Gregorian leap count. The final break is a
-  /// sentinel; it is not itself a supported Jalali year.
-  static int _jalaliNewYear(int year) {
-    const breaks = [
-      -61,
-      9,
-      38,
-      199,
-      426,
-      686,
-      756,
-      818,
-      1111,
-      1181,
-      1210,
-      1635,
-      2060,
-      2097,
-      2192,
-      2262,
-      2324,
-      2394,
-      2456,
-      3178,
-    ];
-    // Reserve the last computable New Year for Esfand length calculations.
-    if (year >= breaks.last) throw ArgumentError('Unsupported Jalali year.');
-    var previous = breaks.first;
-    var leapJalali = -14;
-    var jump = 0;
-    for (final boundary in breaks.skip(1)) {
-      jump = boundary - previous;
-      if (year < boundary) break;
-      leapJalali += (jump ~/ 33) * 8 + (jump % 33) ~/ 4;
-      previous = boundary;
-    }
-    final offset = year - previous;
-    leapJalali += (offset ~/ 33) * 8 + ((offset % 33) + 3) ~/ 4;
-    if (jump % 33 == 4 && jump - offset == 4) leapJalali++;
-    final gregorianYear = year + 621;
-    final leapGregorian =
-        gregorianYear ~/ 4 - ((gregorianYear ~/ 100 + 1) * 3) ~/ 4 - 150;
-    return _gregorianDay(gregorianYear, 3, 20 + leapJalali - leapGregorian);
-  }
+  int dayNumber(ScheduleCalendar calendar, {bool clamp = false}) =>
+      calendar._dayNumber(this, clamp: clamp);
 
   /// The original coordinate components, not the clamped placement.
   @override

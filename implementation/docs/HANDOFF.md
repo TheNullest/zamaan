@@ -1,6 +1,6 @@
 # Zamaan implementation handoff
 
-Updated: 2026-12-03. Canonical application: [Implementation](..).
+Updated: 2026-12-04. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md).
 Phase 7.3 was accepted and published at `b50bd05` on
@@ -103,8 +103,8 @@ Deferred findings from Phase 7.2-D, outside the timer workflow scope:
 
 ## Phase 7.4-C — implemented and validated
 
-Base: published `c0bc636` on `feature/presentation-layer`. Phase 7.4-C was
-accepted for publication on the same branch. No migration or dependency change.
+Phase 7.4-C was accepted and published at `4cc240b` on
+`feature/presentation-layer`. No migration or dependency change.
 
 - **Implemented:** saved tasks and subtasks have independent reactive schedule
   lists and a shared create/edit form. It handles Gregorian and Jalali civil
@@ -137,15 +137,36 @@ accepted for publication on the same branch. No migration or dependency change.
   The dark editor was captured at 390 × 844 and 1440 × 1060 logical pixels
   with app icons and without the debug banner. These are rendered UI, not mockups.
 - **Approved checkpoint:** `feat(scheduling): add adaptive schedule editors`.
-  Phase 7.5 was not started.
 
-## Remaining work after Phase 7.4-C
+## Phase 7.5-A — calendar arithmetic and nominal recurrence
+
+- Added bidirectional Gregorian/Jalali civil day ordinals, leap-year checks
+  and month lengths without changing the existing supported calendar ranges.
+  Daily, ISO weekly, monthly, yearly and single-unit intervals use the original
+  anchor. Clamping affects civil placement, not nominal identity; invalid
+  SKIP candidates do not consume count. Inclusive end dates include all
+  nominal start minutes on the effective civil day.
+- The [pure engine](../lib/features/task_center/domain/services/recurrence_engine.dart)
+  returns existing original-slot values in half-open windows. Each page
+  examines at most 512 candidates. Cursor progress includes omitted candidates
+  and any prefix needed for exact valid-slot counts. No clock, timezone,
+  database, UI, new dependency or migration is involved.
+- Verified: Dart formatting on all three touched source/test files, clean
+  static analysis, **17 focused recurrence tests**, the domain isolation test,
+  and **107 total regression tests**. Tests include overlapping and dense
+  windows, leap/month boundaries, invalid input and overflow-safe progression.
+  No platform integration was run for this pure domain increment.
+- Approved checkpoint: `feat(scheduling): calculate nominal recurrence windows`
+  on `origin/feature/presentation-layer`.
+
+## Remaining work after Phase 7.5-A
 
 Follow the [phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
-The recurrence/zone engine is deferred to 7.5; slot
-enumeration, remaining-count previews and DST resolution are not performed by
-the repository. The per-occurrence goal query can compute a bucket but does not
-choose the historical target revision for the caller (S8).
+Next: resolve the remaining S4 zone/DST decision and build projection around
+the nominal engine. Effective revision selection, exception application,
+remaining-count previews and materialization are still separate work. The
+per-occurrence goal query can compute a bucket but does not choose the
+historical target revision for the caller (S8).
 
 Advanced clock recovery remains open: no automatic historical repair is chosen,
 and changes to the device clock while the process was stopped cannot be separated

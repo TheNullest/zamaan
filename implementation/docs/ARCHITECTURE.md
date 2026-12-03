@@ -48,7 +48,8 @@ compatibility and adaptive component conventions.
 For scheduling decisions, original-slot identity, revision cuts and migration
 compatibility see [AD-24](adr/024-scheduling-temporal-model.md). Phase 7.4-B
 provides the domain and SQLite foundation; 7.4-C adds definition editors.
-Neither phase expands recurrence or resolves named zones/DST.
+Phase 7.5-A adds nominal recurrence calculation; neither named-zone/DST
+resolution nor occurrence materialization is implemented by that engine.
 
 - TaskGoal uses typed duration/quantity targets, explicit cumulative/occurrence
   scope, one goal per kind/target, quantity-unit identities and immutable revisions.
@@ -77,6 +78,11 @@ Neither phase expands recurrence or resolves named zones/DST.
   schedule editor owns raw text/selection drafts across disclosure changes;
   its route-owned Cubit commits validated definition commands with the observed
   revision and surfaces rejections without clearing input or projecting occurrences.
+- The [recurrence engine](../lib/features/task_center/domain/services/recurrence_engine.dart)
+  calculates original slots in bounded civil windows using pure Gregorian/Jalali
+  arithmetic. Cursors continue the anchored sequence and valid-slot count.
+  The engine does not read a clock, select effective revisions, resolve zones,
+  apply exceptions or write projections; later orchestration owns those steps.
 - Timer transitions and explicit switching are transactional. One running session
   and one open segment per profile are database-enforced. Switching explicitly
   pauses the previous session. Restart recovery reads persisted state.
