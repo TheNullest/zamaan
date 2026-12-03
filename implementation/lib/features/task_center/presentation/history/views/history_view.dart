@@ -8,6 +8,8 @@ import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 
 import '../time_history_cubit.dart';
 import '../time_entry_editor.dart';
+import '../../tasks/bloc/timer_cubit.dart';
+import '../../tasks/views/timer_controls.dart';
 
 /// Shows original segments, effective intervals and every correction. Displays overlap
 /// warnings without choosing an aggregate overlap total.
@@ -23,6 +25,7 @@ class HistoryView extends StatelessWidget {
     required this.createCubit,
     required this.loadTargets,
     this.embedded = false,
+    this.timer,
   });
 
   /// Factory for a view-owned workflow disposed by its provider.
@@ -34,12 +37,19 @@ class HistoryView extends StatelessWidget {
   /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
 
+  /// Shared timer workflow; the history view does not own its disposal.
+  final TimerCubit? timer;
+
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => createCubit(),
-    child: _HistoryContent(loadTargets: loadTargets, embedded: embedded),
+    child: _HistoryContent(
+      loadTargets: loadTargets,
+      embedded: embedded,
+      timer: timer,
+    ),
   );
 }
 
@@ -50,13 +60,20 @@ class _HistoryContent extends StatefulWidget {
   ///
   /// [loadTargets]: Loader of display choices; writes revalidate owner integrity.
   /// [embedded]: Whether the view is inside the tab shell rather than a pushed route.
-  const _HistoryContent({required this.loadTargets, required this.embedded});
+  const _HistoryContent({
+    required this.loadTargets,
+    required this.embedded,
+    this.timer,
+  });
 
   /// Loader of display choices; writes revalidate owner integrity.
   final Future<List<TimeTargetOption>> Function() loadTargets;
 
   /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
+
+  /// Application-owned timer shown for this history target, if provided.
+  final TimerCubit? timer;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -117,6 +134,11 @@ class _HistoryContentState extends State<_HistoryContent> {
         final result = state.lastResult;
         return Column(
           children: [
+            if (widget.timer != null)
+              TimerOverview(
+                timer: widget.timer!,
+                target: context.read<TimeHistoryCubit>().target,
+              ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Row(

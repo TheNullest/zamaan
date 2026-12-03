@@ -38,12 +38,19 @@ import 'package:zamaan/features/task_center/presentation/goals/task_goals_cubit.
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_entry_editor.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 
 /// Composition-root registry; domain workflows receive dependencies explicitly.
 final sl = GetIt.instance;
 
 /// Owns the supplied database too; tests dispose the complete graph with sl.reset().
-Future<void> init({ZamaanDatabase? database}) async {
+/// Optional [clock]/[monotonicClock] keep timer persistence and display on the
+/// same deterministic sources in tests; normal startup uses platform clocks.
+Future<void> init({
+  ZamaanDatabase? database,
+  DateTime Function()? clock,
+  Duration Function()? monotonicClock,
+}) async {
   if (sl.isRegistered<ZamaanDatabase>()) {
     throw StateError('Application already initialized.');
   }
@@ -87,7 +94,7 @@ Future<void> init({ZamaanDatabase? database}) async {
       identity: identity,
     ),
   );
-  final access = WorkRecordAccess(store, identity);
+  final access = WorkRecordAccess(store, identity, clock: clock);
   sl.registerSingleton<TaskGoalRepository>(DriftTaskGoalRepository(access));
   sl.registerFactoryParam<TaskGoalsCubit, WorkTarget, void>(
     (target, _) =>
@@ -96,6 +103,18 @@ Future<void> init({ZamaanDatabase? database}) async {
   sl.registerSingleton<ScheduleRepository>(DriftScheduleRepository(access));
   sl.registerSingleton<TimeTrackingRepository>(
     DriftTimeTrackingRepository(access),
+  );
+  // First relevant view creates this single shared workflow after local onboarding.
+  // Reverse disposal drains its commands before closing the SQLite connection.
+  sl.registerLazySingleton<TimerCubit>(
+    () => TimerCubit(
+      sl<TimeTrackingRepository>(),
+      wallClock: clock,
+      monotonicClock: monotonicClock,
+      ownerChanges: identity.userChanges.map((profile) => profile?.id ?? ''),
+      initialOwnerId: identity.userId,
+    ),
+    dispose: (timer) => timer.close(),
   );
   sl.registerFactoryParam<TimeHistoryCubit, WorkTarget?, void>(
     (target, _) => TimeHistoryCubit(

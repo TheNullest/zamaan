@@ -55,7 +55,13 @@ void main() {
       find.byKey(const ValueKey('task-title')),
       'Read 30 pages',
     );
-    await tester.ensureVisible(find.text('Save task'));
+    // Timer/organization sections can move Save beyond the lazy viewport.
+    await tester.scrollUntilVisible(
+      find.text('Save task'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save task'));
     await tester.pumpAndSettle();
     expect(find.text('Read 30 pages'), findsOneWidget);
@@ -68,7 +74,13 @@ void main() {
       find.byKey(const ValueKey('task-title')),
       'Read 40 pages',
     );
-    await tester.ensureVisible(find.text('Save task'));
+    // Timer/organization sections can move Save beyond the lazy viewport.
+    await tester.scrollUntilVisible(
+      find.text('Save task'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save task'));
     await tester.pumpAndSettle();
     expect(find.text('Read 40 pages'), findsOneWidget);
@@ -76,6 +88,7 @@ void main() {
     await tester.tap(find.text('Read 40 pages'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Task goals'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Task goals'));
     await tester.pumpAndSettle();
     expect(find.text('Cumulative goals'), findsOneWidget);

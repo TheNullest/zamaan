@@ -1,7 +1,6 @@
 // Shows committed tasks and timer controls. Switching requires explicit confirmation;
 // commands are delegated to workflow/repository owners.
 //
-import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +9,10 @@ import 'package:zamaan/core/di/init_dependencies.imports.dart' show sl;
 import 'package:zamaan/features/task_center/domain/entities/task/task.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_editor.dart';
-import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
+
+import 'timer_controls.dart';
+
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
@@ -34,51 +36,8 @@ class _TasksViewState extends State<TasksView> {
   /// Retained tasks component of this tasks view state value.
   late final Stream<List<TaskEntity>> _tasks = sl<TaskEditor>().watchTasks();
 
-  /// Retained timer component of this tasks view state value.
-  late final TimerCubit _timer = TimerCubit(sl<TimeTrackingRepository>());
-
-  /// Releases owned controllers/subscriptions before discarding this presentation owner.
-  @override
-  void dispose() {
-    unawaited(_timer.close());
-    super.dispose();
-  }
-
-  /// Starts the selected task timer or requests an explicit switch; task completion is
-  /// unaffected.
-  Future<void> _toggle(TaskEntity task) async {
-    final target = WorkTarget.task(task.id);
-    if (_timer.state.active?.target == target) {
-      await _timer.stop();
-      return;
-    }
-    var confirmed = false;
-    if (_timer.state.active != null) {
-      confirmed =
-          await showDialog<bool>(
-            context: context,
-            builder: (dialog) => AlertDialog(
-              title: const Text('Switch timer?'),
-              content: const Text(
-                'Pause the current timer and start this task?',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog, false),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialog, true),
-                  child: const Text('Switch'),
-                ),
-              ],
-            ),
-          ) ??
-          false;
-      if (!confirmed || !mounted) return;
-    }
-    await _timer.start(target, switchConfirmed: confirmed);
-  }
+  /// Composition-owned timer shared with target/history views; not disposed by this view.
+  late final TimerCubit _timer = sl<TimerCubit>();
 
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
@@ -89,14 +48,7 @@ class _TasksViewState extends State<TasksView> {
       bloc: _timer,
       builder: (context, timer) => Column(
         children: [
-          if (timer.error != null)
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text(
-                timer.error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
+          TimerOverview(timer: _timer),
           Expanded(
             child: StreamBuilder<List<TaskEntity>>(
               stream: _tasks,
@@ -119,8 +71,20 @@ class _TasksViewState extends State<TasksView> {
                   itemCount: snapshot.data!.length,
                   itemBuilder: (context, index) {
                     final task = snapshot.data![index];
+                    final target = WorkTarget.task(task.id);
+                    final matches = timer.timers
+                        .where((s) => s.session.target == target)
+                        .toList();
+                    final current =
+                        matches
+                            .where(
+                              (s) =>
+                                  s.session.state == TimerSessionState.running,
+                            )
+                            .firstOrNull ??
+                        matches.firstOrNull;
                     final active =
-                        timer.active?.target == WorkTarget.task(task.id);
+                        current?.session.state == TimerSessionState.running;
                     return ListTile(
                       title: Text(task.title),
                       subtitle: Text(
@@ -129,11 +93,24 @@ class _TasksViewState extends State<TasksView> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(
-                            tooltip: active ? 'Stop timer' : 'Start timer',
-                            onPressed: timer.busy ? null : () => _toggle(task),
-                            icon: Icon(active ? Icons.stop : Icons.play_arrow),
-                          ),
+                          if (current != null)
+                            TimerSessionActions(
+                              timer: _timer,
+                              snapshot: current,
+                            )
+                          else
+                            IconButton(
+                              tooltip: 'Start timer',
+                              onPressed:
+                                  !timer.ready || timer.busy || timer.clockIssue
+                                  ? null
+                                  : () => requestTimerStart(
+                                      context,
+                                      _timer,
+                                      target,
+                                    ),
+                              icon: const Icon(Icons.play_arrow),
+                            ),
                           const Icon(Icons.chevron_right),
                         ],
                       ),

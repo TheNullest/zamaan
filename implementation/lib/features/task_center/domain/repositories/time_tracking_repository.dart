@@ -31,7 +31,13 @@ abstract interface class TimeTrackingRepository {
   /// timers.
   ///
   /// [sessionId]: Stable time-session identity grouping pause/resume segments.
-  EResultFuture<void> resume(String sessionId);
+  /// When [switchingFromSessionId] identifies the observed running timer,
+  /// pauses it and resumes this session at one atomic boundary. Omitting it
+  /// never silently replaces another active timer.
+  EResultFuture<void> resume(
+    String sessionId, {
+    String? switchingFromSessionId,
+  });
 
   /// Atomically closes a running segment and stops its session; already-stopped sessions
   /// add no time.
@@ -55,6 +61,14 @@ abstract interface class TimeTrackingRepository {
   /// Observes the sole running session or null; paused/manual sessions are not active
   /// timers.
   Stream<TimeSession?> watchActive();
+
+  /// Observes all owned running/paused timers with saved elapsed time and open
+  /// boundaries. Stopped/manual sessions remain available through time history.
+  Stream<List<TimerSnapshot>> watchTimers();
+
+  /// Reads a complete current snapshot after an awaited command, without
+  /// depending on asynchronous stream delivery to unlock the next UI command.
+  EResultFuture<List<TimerSnapshot>> timers();
 
   /// Reads retained owner-scoped history using the segment/progress representation in the
   /// return type.

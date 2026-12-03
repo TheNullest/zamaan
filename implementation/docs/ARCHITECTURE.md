@@ -55,10 +55,24 @@ rejected while assigned, with foreign keys as the final consistency guard.
 - Timer transitions and explicit switching are transactional. One running session
   and one open segment per profile are database-enforced. Switching explicitly
   pauses the previous session. Restart recovery reads persisted state.
+- Phase 7.3 uses one composition-owned lazy TimerCubit across task, subtask and
+  history views. It serializes commands independently of stream errors, reads the
+  persisted outcome before unlocking the next command, and drains in-flight
+  writes before SQLite disposal. Paused sessions retain identity and remain
+  resumable after navigation/restart; resuming while another timer runs requires
+  confirmation and an atomic pause/resume at one shared boundary.
+- TimerSnapshot queries expose saved session time and the open segment separately.
+  Live display anchors the stored UTC boundary to a process-local monotonic clock;
+  paused intervals never accumulate time. Pausing/stopping updates existing
+  history and duration-goal streams without a second persisted elapsed counter.
 - Manual time entries return overlap information. Corrections preserve original
   segments and add a revision with a reason. No profile-wide overlap policy is
   silently chosen. Clock reversal rejects a stop without destroying the session;
-  advanced clock-anomaly recovery and monotonic display behavior remain further work.
+  detected wall/monotonic divergence also blocks timer commands without adjusting
+  timestamps. The two-second sampling tolerance is a detection guard, not a
+  historical repair policy. After process restart UTC boundaries are the available
+  recovery evidence; clock changes while the process was stopped cannot be inferred.
+  Advanced clock-anomaly recovery remains unresolved.
 - TimeHistoryCubit observes owner-scoped history, including original segments and
   ordered corrections. Global history includes standalone manual entries; task
   and subtask history remain separate. Only stopped sessions can be corrected.

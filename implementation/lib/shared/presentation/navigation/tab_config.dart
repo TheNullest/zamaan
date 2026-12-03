@@ -6,6 +6,7 @@ import 'package:zamaan/features/task_center/presentation/calendar/views/calendar
 import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
 import 'package:zamaan/core/di/init_dependencies.dart' show sl, loadTimeTargets;
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/reports/views/reports_view.dart';
@@ -63,6 +64,7 @@ class TabConfig {
       path: RoutePaths.history,
       details: TabDetails(icon: Icons.history, label: 'History'),
       viewBuilder: (_) => HistoryView(
+        timer: sl<TimerCubit>(),
         createCubit: () => sl<TimeHistoryCubit>(),
         loadTargets: loadTimeTargets,
         embedded: true,

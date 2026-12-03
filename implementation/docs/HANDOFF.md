@@ -3,7 +3,9 @@
 Updated: 2026-12-03. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md).
-Phase 7.2-D completes documentation/checkpoint work only; Phase 7.3 has not started.
+Phase 7.3 (timer workflow completion) is implemented and validated. No scheduling
+or recurrence implementation was started. The user approved staging, committing
+and pushing this validated milestone to `origin/feature/presentation-layer`.
 
 ## Completed work and publication
 - Phases 6-7.2 remain intact: Drift schema v3, local identity/startup/DI,
@@ -27,26 +29,42 @@ Phase 7.2-D completes documentation/checkpoint work only; Phase 7.3 has not star
   `docs: establish comprehensive code documentation standards` on the same branch;
   its identity/remote match is verified in the execution result and Git history.
 
-## Validation and integrity
-- Executable Dart token sequences match the pre-documentation snapshot (ignoring
-  comments, formatting commas and line-ending spelling); native/build/script code,
-  SQL definitions, generated Drift source and migration fixtures are unchanged.
-- Coverage audit found no undocumented declarations/local helpers in the selected
-  handwritten Dart scope. Formatting and static analysis passed.
-- **59 unit/widget tests passed; one native Windows integration passed; normal
-  Windows debug build passed.** Platform integration covers task/organization/goal
-  creation, manual/corrected/overlapping time and temporary SQLite reopening.
-- `dart doc --dry-run`: zero errors and no handwritten-reference warnings. Three
-  warnings remain in inherited Drift manager documentation; dependency/generated
-  code was not modified to suppress them.
-- Diagnostics/snapshots: `E:/Flutter.Dart/Zamaan-validation/phase72d-documentation`.
-  They remain outside Git. Existing Hive data/verified checkpoints are preserved.
-- Unrelated parent manifest, bulk-replacement configuration and unused collection
-  naming edits remain uncommitted. Existing line-ending differences may still
-  appear in Git status; do not reset or normalize unrelated working files.
+## Phase 7.3 completed work and verification
+- One composition-owned lazy TimerCubit shares authoritative running/paused state
+  across task lists, saved task/subtask controls and time history. Views do not
+  close it or maintain independent timer counters.
+- Start/pause/resume/stop and explicit switches work across tasks/subtasks. Resume
+  can pause another explicitly confirmed timer atomically at the same boundary.
+  Paused session identities and recorded intervals survive navigation/restart.
+- Fixed false-success reuse of manual/paused identities during starts/switches,
+  stale switch confirmations, stream-error busy unlocking and profile edits that
+  unnecessarily replaced timer observations. Shutdown drains pending transitions.
+- Live display uses a monotonic anchor plus saved UTC boundaries. Paused time is
+  excluded. Pausing/stopping reactively updates history and duration goals;
+  attaining a goal never completes a task. Significant clock divergence is
+  surfaced and blocks commands without rewriting history or guessing a repair.
+- No schema, generated code, fixture, dependency or global configuration changes.
+  Task-form Save remains accessible while timer/organization sections scroll.
+- **72 unit/widget tests passed; static analysis and formatting clean. Two native
+  Windows integration scenarios passed; normal Windows debug build passed.**
+  New scenarios cover concurrency, duplicate replay, rollback, scoped ownership,
+  failures, monotonic display, paused exclusion, goal/history updates, restart
+  recovery and closing during an in-flight write.
+- Evidence: `E:/Flutter.Dart/Zamaan-validation/phase73-tests.jsonl`,
+  `phase73-windows-runtime.txt`, `phase73-windows-build.txt`.
+- Prior checkpoint: `02b911d`. Approved Phase 7.3 publication includes only its
+  implementation, tests and documentation under
+  `feat(timer): complete persistent timer workflows`, on `feature/presentation-layer`
+  with upstream `origin/feature/presentation-layer`. Verify the publication hash
+  against GitHub; obtain the exact commit from Git history/execution results.
+- Preservation rechecked: all 41 development-data files and the Phase 4 checkpoint
+  archive still match their recorded hashes. Schema, generated source, lockfile
+  and quantity input helper remain unchanged; the sensitive-token scan is clean.
+- Preserve unrelated parent manifest, bulk-replacement configuration and unused
+  collection-name edits. Existing line-ending differences may appear in status.
 
 ## Discovered limitations requiring separate implementation work
-No defects were silently fixed in this documentation milestone:
+Deferred findings from Phase 7.2-D, outside the timer workflow scope:
 - Dormant TaskListViewModel simulates a delay, reads no tasks and lacks a delayed
   notification disposal guard; active task UI uses repository streams instead.
 - Legacy email domain checking always returns true, without DNS/MX verification.
@@ -60,10 +78,15 @@ No defects were silently fixed in this documentation milestone:
   intended behavior in a later task. International name checks remain heuristics.
 
 ## Remaining work / next step
-Schedule/occurrence workflows and recurrence policies remain pending, along with
-reminders, localization/Jalali entry, advanced clock recovery, goal revision UI and
-portable restore/encryption decisions. Android SDK 36/device and browser durability
-prerequisites remain unverified; Windows results do not establish those guarantees.
-Stop after Phase 7.2-D. A future Phase 7.3 should resolve affected temporal policies
-before schedule/occurrence implementation. No authentication, sync or collaboration
-was added. Preserve Hive files, backups, configured mirrors and unrelated Git work.
+Recommended next milestone: schedule/occurrence workflow preparation, resolving the
+specific outstanding recurrence/temporal policies before implementation. Stop
+here until instructed; Phase 7.3 was assigned to timers, not scheduling.
+
+Advanced clock recovery remains open: no automatic historical repair is chosen,
+and changes to the device clock while the process was stopped cannot be separated
+from real elapsed time using the existing persisted UTC boundary alone. Restore,
+aggregate overlap reporting, encryption and detailed goal-unit policies also remain
+unresolved. Reminders, localization/Jalali entry and richer goal revision UI remain.
+Android SDK 36/device and browser durability prerequisites remain unverified;
+Windows results do not establish those platform guarantees. Preserve Hive files,
+verified backups, mirrors and unrelated Git changes. No auth/sync/collaboration added.

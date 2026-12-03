@@ -40,6 +40,14 @@ Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
   Conventional Commit checkpoint workflow in AGENTS.md.
 - [x] Verify executable-token/schema/fixture preservation, unchanged generated
   source, clean analysis, 59 regressions and native Windows integration/build.
+- [x] Phase 7.3: shared timer start/pause/resume/stop controls, explicit task/subtask
+  switching and atomic switching back to a retained paused session.
+- [x] Recover running/paused identities after native reopen; display live elapsed
+  time monotonically and exclude paused time without persisting another counter.
+- [x] Protect duplicate/concurrent commands, stale confirmations, stream failures,
+  source-identity reuse and shutdown while an atomic transition is in flight.
+- [x] Validate timer history/goal updates, clock-divergence safety and Windows UI
+  restart recovery with 72 unit/widget tests and two native integration scenarios.
 
 ## Remaining increments
 1. Schedule/occurrence management workflows, resolving the affected recurrence
@@ -51,8 +59,8 @@ Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
 3. Reminder intent, platform reconciliation and bilingual UI.
 4. Production portable recovery after restore/active-timer/encryption policies are
    resolved. Phase 5 backup evidence is not a production backup feature.
-5. Monotonic timer display and explicit clock-anomaly recovery; history filtering
-   and localized/Jalali time entry beyond the completed basic history workflows.
+5. Explicit clock-anomaly recovery policy (monotonic display is complete), history
+   filtering and localized/Jalali entry beyond the completed basic workflows.
 6. Android runtime once SDK 36/device prerequisites are provided; deploy web assets
    and verify browser storage, offline shell and multi-tab behavior.
 

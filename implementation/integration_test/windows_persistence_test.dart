@@ -22,6 +22,10 @@ import 'package:zamaan/features/task_center/domain/repositories/project_reposito
 import 'package:zamaan/features/task_center/domain/repositories/category_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/tag_repository.dart';
 import 'package:zamaan/main.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_session.dart'
+    show TimerSessionState;
+import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
@@ -84,6 +88,7 @@ void main() {
       await tester.tap(find.text('Persist on Windows'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Task goals'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Task goals'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -182,6 +187,112 @@ void main() {
       await tester.pumpAndSettle();
       await sl.reset();
       await temporary.delete(recursive: true);
+    }
+  });
+  testWidgets('native timer transitions and retained session recovery', (
+    tester,
+  ) async {
+    // Every graph uses this test's explicit temporary file, never the live
+    // support database or preserved Hive development databases.
+    final directory = await Directory.systemTemp.createTemp(
+      'zamaan-native-timers-',
+    );
+    final file = File('${directory.path}/timers.sqlite');
+    try {
+      await init(database: ZamaanDatabase(openNativeDatabase(file)));
+      await sl<CurrentUserProvider>().setCurrentUser(
+        UserEntity.createLocal(displayName: 'Timer validation'),
+      );
+      final owner = sl<CurrentUserProvider>().userId;
+      final db = sl<ZamaanDatabase>();
+      await db.customStatement(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
+        [owner],
+      );
+      await db.customStatement(
+        "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) VALUES ('child',?,'task','Chapter','medium','pending',0)",
+        [owner],
+      );
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Start timer'));
+      await tester.pumpAndSettle();
+      final parentId = sl<TimerCubit>().state.active!.id;
+      await tester.tap(find.byTooltip('Pause timer'));
+      await tester.pumpAndSettle();
+      final saved = sl<TimerCubit>().state.timers.single.recorded;
+      await tester.tap(find.text('Read'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byTooltip('Subtask timer'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Subtask timer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start timer'));
+      await tester.pumpAndSettle();
+      final childId = sl<TimerCubit>().state.active!.id;
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      // Closing composition must retain the running child and paused parent.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await sl.reset();
+      await init(database: ZamaanDatabase(openNativeDatabase(file)));
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      expect(sl<TimerCubit>().state.active!.id, childId);
+      expect(
+        sl<TimerCubit>().state.timers
+            .singleWhere((t) => t.session.id == parentId)
+            .recorded,
+        saved,
+      );
+      expect(sl<TimerCubit>().state.elapsed.isNegative, isFalse);
+      await tester.tap(find.byTooltip('Resume timer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(sl<TimerCubit>().state.active!.id, childId);
+      await tester.tap(find.byTooltip('Resume timer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Switch'));
+      await tester.pumpAndSettle();
+      expect(sl<TimerCubit>().state.active!.id, parentId);
+      expect(
+        sl<TimerCubit>().state.timers
+            .singleWhere((t) => t.session.id == childId)
+            .session
+            .state,
+        TimerSessionState.paused,
+      );
+      await tester.tap(find.byTooltip('Stop timer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Resume saved timer'));
+      await tester.pumpAndSettle();
+      expect(sl<TimerCubit>().state.active!.id, childId);
+      await tester.tap(find.byTooltip('Stop saved timer'));
+      await tester.pumpAndSettle();
+      expect(sl<TimerCubit>().state.timers, isEmpty);
+      expect(
+        (await sl<TimeTrackingRepository>().history(WorkTarget.task('task')))
+            .getOrElse(() => [])
+            .length,
+        2,
+      );
+      expect(
+        (await sl<TimeTrackingRepository>().history(
+          WorkTarget.subtask('child'),
+        )).getOrElse(() => []).length,
+        2,
+      );
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await sl.reset();
+      await directory.delete(recursive: true);
     }
   });
 }

@@ -10,6 +10,9 @@ import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/organization/task_assignments.dart';
 
+import '../bloc/timer_cubit.dart';
+import 'timer_controls.dart';
+
 /// Binds task drafts to their Cubit and separate reactive organization choices.
 /// Goals/history require saved record identities.
 class TaskFormView extends StatelessWidget {
@@ -28,6 +31,7 @@ class TaskFormView extends StatelessWidget {
     required this.createOrganizationCubit,
     this.openGoals,
     this.openHistory,
+    this.timer,
   });
 
   /// Stable task/parent identity; one subtask has one parent.
@@ -45,6 +49,10 @@ class TaskFormView extends StatelessWidget {
   /// Optional navigation callback for saved target history.
   final void Function(WorkTarget)? openHistory;
 
+  /// Composition-owned timer shared with list/history views; null for hosts
+  /// that do not render timer controls. This form must not close it.
+  final TimerCubit? timer;
+
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
@@ -61,6 +69,21 @@ class TaskFormView extends StatelessWidget {
       },
       builder: (context, state) => Scaffold(
         appBar: AppBar(title: Text(taskId == null ? 'New task' : 'Edit task')),
+        // Timer and organization controls must not move the primary save action
+        // beyond a lazy viewport. The same awaited editor command is retained.
+        bottomNavigationBar: state is TaskFormLoaded
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: FilledButton(
+                    onPressed: state.isSaving
+                        ? null
+                        : context.read<TaskFormCubit>().saveTask,
+                    child: Text(state.isSaving ? 'Saving…' : 'Save task'),
+                  ),
+                ),
+              )
+            : null,
         body: switch (state) {
           TaskFormLoaded s => ListView(
             padding: const EdgeInsets.all(16),
@@ -79,6 +102,11 @@ class TaskFormView extends StatelessWidget {
                 onChanged: context.read<TaskFormCubit>().updateDescription,
               ),
               const SizedBox(height: 16),
+              if (!s.task.isNew && timer != null)
+                TargetTimerControls(
+                  timer: timer!,
+                  target: WorkTarget.task(s.task.id),
+                ),
               if (!s.task.isNew && openHistory != null)
                 TextButton.icon(
                   onPressed: s.isSaving
@@ -111,6 +139,29 @@ class TaskFormView extends StatelessWidget {
                         onChanged: (v) =>
                             context.read<TaskFormCubit>().updateSubtask(i, v),
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Subtask timer',
+                      onPressed:
+                          s.isSaving || s.subtasks[i].isNew || timer == null
+                          ? null
+                          : () => showDialog<void>(
+                              context: context,
+                              builder: (dialog) => AlertDialog(
+                                title: Text(s.subtasks[i].title),
+                                content: TargetTimerControls(
+                                  timer: timer!,
+                                  target: WorkTarget.subtask(s.subtasks[i].id),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialog),
+                                    child: const Text('Close'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                      icon: const Icon(Icons.timer_outlined),
                     ),
                     IconButton(
                       tooltip: 'Subtask time history',
@@ -155,12 +206,6 @@ class TaskFormView extends StatelessWidget {
                   s.error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              FilledButton(
-                onPressed: s.isSaving
-                    ? null
-                    : context.read<TaskFormCubit>().saveTask,
-                child: Text(s.isSaving ? 'Saving…' : 'Save task'),
-              ),
             ],
           ),
           TaskFormError e => Center(child: Text(e.message)),

@@ -54,7 +54,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       [id, access.owner],
     ).getSingleOrNull();
     if (previous != null) {
-      if (access.target(previous) != target ||
+      if (previous.read<String>('source') != 'timer' ||
+          access.target(previous) != target ||
           previous.readNullable<String>('occurrence_id') != occurrence) {
         throw StateError('Session identity is already used.');
       }
@@ -129,15 +130,39 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     () => access.sql.transaction(() => _pause(id, access.now)),
   );
 
-  /// Resumes a paused session with an open segment; uniqueness prevents competing running
-  /// timers.
+  /// Resumes a paused timer and optionally pauses an explicitly identified
+  /// active timer in the same transaction. Both segment boundaries use one
+  /// clock reading. Conflicts/failures roll back the entire transition.
   @override
-  EResultFuture<void> resume(String id) => access.sql.attempt(
+  EResultFuture<void> resume(
+    String id, {
+    String? switchingFromSessionId,
+  }) => access.sql.attempt(
     () => access.sql.transaction(() async {
       final row = await _row(id);
+      if (row.read<String>('source') != 'timer') {
+        throw StateError('Only timer sessions can resume.');
+      }
+      QueryRow? switchingFrom;
+      if (switchingFromSessionId != null) {
+        if (switchingFromSessionId == id) {
+          throw ArgumentError('Switching requires a different timer.');
+        }
+        switchingFrom = await _row(switchingFromSessionId);
+        if (switchingFrom.read<String>('source') != 'timer') {
+          throw StateError('Only timer sessions can switch.');
+        }
+      }
       if (row.read<String>('state') == 'running') return;
       if (row.read<String>('state') != 'paused') {
         throw StateError('Only a paused session can resume.');
+      }
+      final boundary = access.now;
+      if (switchingFrom != null) {
+        if (switchingFrom.read<String>('state') != 'running') {
+          throw StateError('The active session changed.');
+        }
+        await _pause(switchingFromSessionId!, boundary);
       }
       await access.sql.write(
         "UPDATE time_sessions SET state='running' WHERE id=? AND owner_id=?",
@@ -146,7 +171,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       );
       await access.sql.write(
         'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
-        [const Uuid().v4(), access.owner, id, access.now],
+        [const Uuid().v4(), access.owner, id, boundary],
         {'time_segments'},
       );
     }),
@@ -183,18 +208,25 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       if (currentSessionId == newSessionId) {
         throw ArgumentError('Switching requires a new session identity.');
       }
+      // Validate the old identity even on an idempotent retry; a foreign or
+      // manual session must never be accepted as the switch source.
+      final old = await _row(currentSessionId);
+      if (old.read<String>('source') != 'timer') {
+        throw StateError('Only timer sessions can switch.');
+      }
       final next = await access.sql.select(
         'SELECT * FROM time_sessions WHERE id=? AND owner_id=?',
         [newSessionId, access.owner],
       ).getSingleOrNull();
       if (next != null) {
-        if (access.target(next) != target ||
+        if (next.read<String>('source') != 'timer' ||
+            next.read<String>('state') != 'running' ||
+            access.target(next) != target ||
             next.readNullable<String>('occurrence_id') != occurrenceId) {
           throw StateError('Session identity is already used.');
         }
         return _session(next);
       }
-      final old = await _row(currentSessionId);
       if (old.read<String>('state') != 'running') {
         throw StateError('The active session changed.');
       }
@@ -217,6 +249,63 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       )
       .watch()
       .map((rows) => rows.isEmpty ? null : _session(rows.single));
+
+  /// One query supplies both observed and post-command timer snapshots.
+  Selectable<QueryRow> _timerRows(String owner) => access.sql.select(
+    '''SELECT s.*,
+      coalesce(t.title,p.title || ' / ' || c.title) AS label,
+      coalesce(sum(CASE WHEN e.ended_at_ms IS NOT NULL
+        THEN e.ended_at_ms-e.started_at_ms ELSE 0 END),0) AS recorded_ms,
+      sum(CASE WHEN e.id IS NOT NULL AND e.ended_at_ms IS NULL THEN 1 ELSE 0 END) AS open_count,
+      max(CASE WHEN e.ended_at_ms IS NULL THEN e.started_at_ms END) AS open_start,
+      max(CASE WHEN e.ended_at_ms IS NULL THEN e.id END) AS open_id
+      FROM time_sessions s
+      LEFT JOIN effective_time_segments e ON e.session_id=s.id AND e.owner_id=s.owner_id
+      LEFT JOIN tasks t ON t.id=s.task_id AND t.owner_id=s.owner_id
+      LEFT JOIN subtasks c ON c.id=s.subtask_id AND c.owner_id=s.owner_id
+      LEFT JOIN tasks p ON p.id=c.task_id AND p.owner_id=c.owner_id
+      WHERE s.owner_id=? AND s.source='timer' AND s.state!='stopped'
+      GROUP BY s.id ORDER BY s.created_at_ms,s.id''',
+    [owner],
+    {'time_sessions', 'time_segments', 'time_corrections', 'tasks', 'subtasks'},
+  );
+
+  /// Rehydrates a consistent query result and fails rather than repairing an
+  /// inconsistent running/open-segment relationship during a read.
+  List<TimerSnapshot> _timerValues(List<QueryRow> rows, String owner) {
+    if (owner != access.owner) throw StateError('Local profile changed.');
+    return rows.map((row) {
+      final session = _session(row);
+      if (row.read<int>('open_count') !=
+          (session.state == TimerSessionState.running ? 1 : 0)) {
+        throw StateError(
+          'Timer segment state is inconsistent. No data has been changed.',
+        );
+      }
+      final start = row.readNullable<int>('open_start');
+      return TimerSnapshot(
+        session: session,
+        label: row.read<String>('label'),
+        recorded: Duration(milliseconds: row.read<int>('recorded_ms')),
+        runningSince: start == null ? null : access.instant(start),
+        openSegmentId: row.readNullable<String>('open_id'),
+      );
+    }).toList();
+  }
+
+  /// Observes all owned running/paused timers after committed query changes.
+  @override
+  Stream<List<TimerSnapshot>> watchTimers() {
+    final owner = access.owner;
+    return _timerRows(owner).watch().map((rows) => _timerValues(rows, owner));
+  }
+
+  /// Reads current persisted state before unlocking an awaited UI command.
+  @override
+  EResultFuture<List<TimerSnapshot>> timers() => access.sql.attempt(() async {
+    final owner = access.owner;
+    return _timerValues(await _timerRows(owner).get(), owner);
+  });
 
   /// Observes original segments and ordered correction audits in a read transaction. No
   /// target includes standalone entries; task filters do not aggregate child history.

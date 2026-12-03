@@ -82,13 +82,55 @@ final class TimeSegment extends Equatable {
   /// End instant; null on an open segment means no saved elapsed interval yet.
   final DateTime? endsAt;
 
-  /// Sums closed effective target/scope intervals arithmetically. This is not a finalized
-  /// profile-wide overlap-reporting policy.
+  /// Difference between this original segment's end/start, or null while open.
+  /// Effective corrections and aggregate totals are separate repository queries.
   Duration? get recordedDuration => endsAt?.difference(startsAt);
 
   /// Fields participating in value equality, exactly as listed below.
   @override
   List<Object?> get props => [id, sessionId, startsAt, endsAt];
+}
+
+/// Persisted state needed to render/recover one running or paused timer.
+///
+/// Closed elapsed time is derived from effective segments. The open segment is
+/// exposed separately so presentation can advance its display monotonically
+/// without writing a second authoritative elapsed counter.
+final class TimerSnapshot extends Equatable {
+  /// Creates a repository snapshot; [runningSince]/[openSegmentId] are present
+  /// exactly when [session] is running. [recorded] excludes that open segment.
+  const TimerSnapshot({
+    required this.session,
+    required this.label,
+    required this.recorded,
+    this.runningSince,
+    this.openSegmentId,
+  });
+
+  /// Stable persisted session and association/lifecycle metadata.
+  final TimeSession session;
+
+  /// Current owner-scoped task/subtask label for presentation.
+  final String label;
+
+  /// Sum of saved intervals in this session, excluding time spent paused.
+  final Duration recorded;
+
+  /// Persisted UTC boundary of the open segment, or null while paused.
+  final DateTime? runningSince;
+
+  /// Identifies a specific resume interval, allowing a display anchor to reset
+  /// only when a new segment starts rather than on unrelated query updates.
+  final String? openSegmentId;
+
+  @override
+  List<Object?> get props => [
+    session,
+    label,
+    recorded,
+    runningSince,
+    openSegmentId,
+  ];
 }
 
 /// Committed manual/correction outcome and other intersecting segment identities. Overlaps
