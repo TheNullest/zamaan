@@ -30,6 +30,6 @@ abstract class TaskRepository extends BaseRepository<TaskEntity> {
   /// Performs a full‑text search on task [title] and [description].
   EResultFuture<List<TaskEntity>> search(String query);
 
-  /// Retrieves tasks that are overdue (current date > dueDate and not completed).
+  /// Retrieves explicitly overdue tasks; no missed-occurrence policy is inferred.
   EResultFuture<List<TaskEntity>> getOverdue();
 }

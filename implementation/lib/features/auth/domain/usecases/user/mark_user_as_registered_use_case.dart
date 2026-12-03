@@ -6,13 +6,14 @@ import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/shared/domain/use_cases/base_use_case.dart';
 
 /// Marks the current local user as registered, without requiring remote auth yet.
-class MarkUserAsRegisteredUseCase extends UseCaseWithParams<UserRepository, void, UserEntity> {
+class MarkUserAsRegisteredUseCase
+    extends UseCaseWithParams<UserRepository, void, UserEntity> {
   MarkUserAsRegisteredUseCase(super.repository);
 
   @override
   EResultFuture<void> call(UserEntity params) async {
     try {
-      return repository.markUserAsRegistered(params);
+      return await repository.markUserAsRegistered(params);
     } catch (e) {
       return Left(
         LocalException(

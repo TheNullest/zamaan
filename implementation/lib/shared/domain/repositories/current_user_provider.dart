@@ -18,6 +18,9 @@ abstract class CurrentUserProvider {
   /// The full [UserEntity] if a user is set, otherwise `null`.
   UserEntity? get currentUser;
 
+  /// Stream of user changes – presentation layer subscribes to this.
+  Stream<UserEntity?> get userChanges;
+
   /// Loads the cached user from storage. Call once during app bootstrap,
   /// before any repository operation that reads [userId].
   Future<void> load();
@@ -27,7 +30,7 @@ abstract class CurrentUserProvider {
   /// - Non-null: persists the user (refreshing `updatedAt` to now).
   ///   `createdAt` is taken from the entity as-is and is never mutated here.
   /// - null: clears the current-user record (logout of identity only).
-  ///   NOTE: this does NOT wipe owned data — wiping every box is the
-  ///   responsibility of a `LogoutUseCase` / `HiveInitializer.resetAll()`.
+
+  ///   This does not delete the local profile or its owned records.
   Future<void> setCurrentUser(UserEntity? user);
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension DurationX on Duration {
   DateTime toDateTimeForDate(DateTime date) {
@@ -6,14 +6,9 @@ extension DurationX on Duration {
     final hours = totalMinutes ~/ 60;
     final minutes = totalMinutes % 60;
 
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      hours,
-      minutes,
-    );
+    return DateTime(date.year, date.month, date.day, hours, minutes);
   }
 
-  TimeOfDay toDayTime() => TimeOfDay(hour: inMinutes ~/ 60, minute: inMinutes % 60);
+  TimeOfDay toDayTime() =>
+      TimeOfDay(hour: inMinutes ~/ 60, minute: inMinutes % 60);
 }

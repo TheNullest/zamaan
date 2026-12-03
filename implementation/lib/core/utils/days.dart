@@ -1,4 +1,4 @@
-import 'package:zamaan/shared/domain/enums/hive/week_day.dart';
+import 'package:zamaan/shared/domain/enums/week_day.dart';
 
 /// Returns a complete set of all possible [WeekDay] values.
 ///
@@ -21,4 +21,5 @@ Set<WeekDay> get weekDays => Set<WeekDay>.from(WeekDay.values);
 /// ```dart
 /// monthDays.forEach((day) => print('Day $day')); // Prints 1 to 31.
 /// ```
-Set<int> get monthDays => Set<int>.from(List.generate(31, (index) => index + 1));
+Set<int> get monthDays =>
+    Set<int>.from(List.generate(31, (index) => index + 1));

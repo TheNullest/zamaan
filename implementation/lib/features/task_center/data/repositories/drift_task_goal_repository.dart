@@ -1,0 +1,297 @@
+import 'package:drift/drift.dart';
+import 'package:zamaan/core/utils/typedef.dart';
+
+import '../../domain/entities/work_target.dart';
+import '../../domain/entities/task_goal.dart';
+import '../../domain/repositories/task_goal_repository.dart';
+import 'work_record_access.dart';
+
+class DriftTaskGoalRepository implements TaskGoalRepository {
+  DriftTaskGoalRepository(this.access);
+  final WorkRecordAccess access;
+  TaskGoal _goal(QueryRow r) => TaskGoal(
+    id: r.read<String>('id'),
+    ownerId: r.read<String>('owner_id'),
+    target: access.target(r),
+    scope: TaskGoalScope.values.byName(r.read<String>('scope')),
+    revision: r.read<int>('revision'),
+    value: r.read<String>('kind') == 'duration'
+        ? DurationGoalTarget(
+            Duration(milliseconds: r.read<int>('target_value')),
+          )
+        : QuantityGoalTarget(
+            minorUnits: r.read<int>('target_value'),
+            unitId: r.read<String>('unit_id'),
+          ),
+  );
+  Future<TaskGoal> _get(String id, int revision) async => _goal(
+    await access.sql.select(
+      'SELECT g.*,r.* FROM task_goals g JOIN goal_revisions r ON r.goal_id=g.id WHERE g.id=? AND g.owner_id=? AND r.revision=?',
+      [id, access.owner, revision],
+    ).getSingle(),
+  );
+  Future<void> _revision(String id, int revision, GoalTarget value) async {
+    final (amount, unit) = switch (value) {
+      DurationGoalTarget v => (v.duration.inMilliseconds, null),
+      QuantityGoalTarget v => (v.minorUnits, v.unitId),
+    };
+    await access.sql.write(
+      'INSERT INTO goal_revisions(goal_id,owner_id,revision,target_value,unit_id,created_at_ms) VALUES (?,?,?,?,?,?)',
+      [id, access.owner, revision, amount, unit, access.now],
+      {'goal_revisions'},
+    );
+  }
+
+  @override
+  EResultFuture<void> createUnit(QuantityUnit unit) =>
+      access.sql.attempt(() async {
+        await access.sql.write(
+          'INSERT INTO quantity_units VALUES (?,?,?,?)',
+          [unit.id, access.owner, unit.label.trim(), unit.decimalPlaces],
+          {'quantity_units'},
+        );
+      });
+  @override
+  EResultFuture<List<QuantityUnit>> units() => access.sql.attempt(
+    () async =>
+        (await access.sql.select(
+              'SELECT * FROM quantity_units WHERE owner_id=? ORDER BY label,id',
+              [access.owner],
+            ).get())
+            .map(
+              (r) => QuantityUnit(
+                id: r.read<String>('id'),
+                label: r.read<String>('label'),
+                decimalPlaces: r.read<int>('decimal_places'),
+              ),
+            )
+            .toList(),
+  );
+  @override
+  EResultFuture<TaskGoal> create({
+    required String id,
+    required WorkTarget target,
+    required TaskGoalScope scope,
+    required GoalTarget value,
+  }) => access.sql.attempt(
+    () => access.sql.transaction(() async {
+      await access.validateTarget(target);
+      await access.sql.write(
+        'INSERT INTO task_goals VALUES (?,?,?,?,?,?,1)',
+        [
+          id,
+          access.owner,
+          ...access.columns(target),
+          value.kind.name,
+          scope.name,
+        ],
+        {'task_goals'},
+      );
+      await _revision(id, 1, value);
+      return _get(id, 1);
+    }),
+  );
+  @override
+  EResultFuture<TaskGoal> revise(
+    TaskGoal goal,
+    GoalTarget value,
+  ) => access.sql.attempt(
+    () => access.sql.transaction(() async {
+      final stored = await _get(goal.id, goal.revision);
+      if (stored.ownerId != access.owner || stored.value.kind != value.kind) {
+        throw StateError('Goal kind and owner cannot change.');
+      }
+      if (stored.value case QuantityGoalTarget old) {
+        if (value is! QuantityGoalTarget || old.unitId != value.unitId) {
+          throw StateError(
+            'Changing units requires an explicit conversion/history policy.',
+          );
+        }
+      }
+      if (await access.sql.write(
+            'UPDATE task_goals SET current_revision=current_revision+1 WHERE id=? AND owner_id=? AND current_revision=?',
+            [goal.id, access.owner, goal.revision],
+            {'task_goals'},
+          ) !=
+          1) {
+        throw StateError('Goal changed. Reload before editing.');
+      }
+      await _revision(goal.id, goal.revision + 1, value);
+      return _get(goal.id, goal.revision + 1);
+    }),
+  );
+  @override
+  EResultFuture<List<TaskGoal>> forTarget(WorkTarget target) =>
+      access.sql.attempt(
+        () async => (await access.sql.select(
+          'SELECT g.*,r.* FROM task_goals g JOIN goal_revisions r ON r.goal_id=g.id AND r.revision=g.current_revision WHERE g.owner_id=? AND g.task_id IS ? AND g.subtask_id IS ? ORDER BY g.kind',
+          [access.owner, ...access.columns(target)],
+        ).get()).map(_goal).toList(),
+      );
+  @override
+  Stream<List<TaskGoal>> watchForTarget(WorkTarget target) => access.sql
+      .select(
+        'SELECT g.*,r.* FROM task_goals g JOIN goal_revisions r ON r.goal_id=g.id AND r.revision=g.current_revision WHERE g.owner_id=? AND g.task_id IS ? AND g.subtask_id IS ? ORDER BY g.kind',
+        [access.owner, ...access.columns(target)],
+        {'task_goals', 'goal_revisions'},
+      )
+      .watch()
+      .map((rows) => rows.map(_goal).toList());
+
+  @override
+  Stream<GoalProgressValue> watchProgress(
+    TaskGoal goal, {
+    String? occurrenceId,
+  }) => access.sql
+      .select(
+        'SELECT current_revision FROM task_goals WHERE id=? AND owner_id=?',
+        [goal.id, access.owner],
+        {
+          'task_goals',
+          'goal_revisions',
+          'goal_progress',
+          'time_sessions',
+          'time_segments',
+          'time_corrections',
+        },
+      )
+      .watch()
+      .asyncMap(
+        (_) async => (await progress(
+          goal,
+          occurrenceId: occurrenceId,
+        )).fold((failure) => throw failure, (value) => value),
+      );
+
+  @override
+  EResultFuture<List<TaskGoal>> revisions(String id) => access.sql.attempt(
+    () async => (await access.sql.select(
+      'SELECT g.*,r.* FROM task_goals g JOIN goal_revisions r ON r.goal_id=g.id WHERE g.owner_id=? AND g.id=? ORDER BY r.revision',
+      [access.owner, id],
+    ).get()).map(_goal).toList(),
+  );
+  @override
+  EResultFuture<void> record(GoalProgressRecord p) => access.sql.attempt(
+    () => access.sql.transaction(() async {
+      if (p.id.isEmpty || p.delta == 0) {
+        throw ArgumentError(
+          'A progress identity and nonzero amount are required.',
+        );
+      }
+      final goal = await _get(p.goalId, p.goalRevision);
+      if (goal.value is! QuantityGoalTarget) {
+        throw StateError('Duration progress is derived from time records.');
+      }
+      if ((goal.scope == TaskGoalScope.occurrence) !=
+          (p.occurrenceId != null)) {
+        throw ArgumentError('Progress scope does not match the goal.');
+      }
+      await access.validateOccurrence(goal.target, p.occurrenceId);
+      final prior = await access.sql.select(
+        'SELECT * FROM goal_progress WHERE id=?',
+        [p.id],
+      ).getSingleOrNull();
+      if (prior != null) {
+        if (prior.read<String>('owner_id') != access.owner ||
+            prior.read<String>('goal_id') != p.goalId ||
+            prior.read<int>('goal_revision') != p.goalRevision ||
+            prior.read<int>('delta_value') != p.delta ||
+            prior.readNullable<String>('occurrence_id') != p.occurrenceId ||
+            prior.readNullable<String>('correction_of') != p.correctionOf) {
+          throw StateError('Progress identity is already used.');
+        }
+        return;
+      }
+      if (p.delta < 0 && p.correctionOf == null) {
+        throw ArgumentError(
+          'Negative progress must identify the corrected record.',
+        );
+      }
+      if (p.correctionOf != null) {
+        final old = await access.sql.select(
+          'SELECT * FROM goal_progress WHERE id=? AND owner_id=?',
+          [p.correctionOf, access.owner],
+        ).getSingleOrNull();
+        if (old == null ||
+            old.read<String>('goal_id') != p.goalId ||
+            old.read<int>('goal_revision') != p.goalRevision ||
+            old.readNullable<String>('occurrence_id') != p.occurrenceId) {
+          throw ArgumentError('Correction belongs to another progress scope.');
+        }
+      }
+      final total = (await access.sql.select(
+        'SELECT coalesce(sum(delta_value),0) AS total FROM goal_progress WHERE goal_id=? AND owner_id=? AND occurrence_id IS ?',
+        [p.goalId, access.owner, p.occurrenceId],
+      ).getSingle()).read<int>('total');
+      if (total + p.delta < 0) {
+        throw ArgumentError('Progress cannot become negative.');
+      }
+      await access.sql.write(
+        'INSERT INTO goal_progress VALUES (?,?,?,?,?,?,?,?)',
+        [
+          p.id,
+          access.owner,
+          p.goalId,
+          p.goalRevision,
+          p.occurrenceId,
+          p.delta,
+          p.correctionOf,
+          p.recordedAt.toUtc().millisecondsSinceEpoch,
+        ],
+        {'goal_progress'},
+      );
+    }),
+  );
+  @override
+  EResultFuture<List<GoalProgressRecord>> history(String id) =>
+      access.sql.attempt(
+        () async =>
+            (await access.sql.select(
+                  'SELECT * FROM goal_progress WHERE owner_id=? AND goal_id=? ORDER BY recorded_at_ms,id',
+                  [access.owner, id],
+                ).get())
+                .map(
+                  (r) => GoalProgressRecord(
+                    id: r.read<String>('id'),
+                    goalId: id,
+                    goalRevision: r.read<int>('goal_revision'),
+                    delta: r.read<int>('delta_value'),
+                    recordedAt: access.instant(r.read<int>('recorded_at_ms')),
+                    occurrenceId: r.readNullable<String>('occurrence_id'),
+                    correctionOf: r.readNullable<String>('correction_of'),
+                  ),
+                )
+                .toList(),
+      );
+  @override
+  EResultFuture<GoalProgressValue> progress(
+    TaskGoal goal, {
+    String? occurrenceId,
+  }) => access.sql.attempt(() async {
+    final stored = await _get(goal.id, goal.revision);
+    if ((stored.scope == TaskGoalScope.occurrence) != (occurrenceId != null)) {
+      throw ArgumentError('Select the matching occurrence scope.');
+    }
+    await access.validateOccurrence(stored.target, occurrenceId);
+    if (stored.value case QuantityGoalTarget q) {
+      final row = await access.sql.select(
+        'SELECT coalesce(sum(delta_value),0) AS total FROM goal_progress WHERE goal_id=? AND owner_id=? AND occurrence_id IS ?',
+        [stored.id, access.owner, occurrenceId],
+      ).getSingle();
+      return QuantityProgress(row.read<int>('total'), q.unitId);
+    }
+    final row = await access.sql
+        .select(
+          '''SELECT coalesce(sum(e.ended_at_ms-e.started_at_ms),0) AS total FROM effective_time_segments e JOIN time_sessions s ON s.id=e.session_id
+      WHERE s.owner_id=? AND s.task_id IS ? AND s.subtask_id IS ? AND (? IS NULL OR s.occurrence_id=?) AND e.ended_at_ms IS NOT NULL''',
+          [
+            access.owner,
+            ...access.columns(stored.target),
+            occurrenceId,
+            occurrenceId,
+          ],
+        )
+        .getSingle();
+    return DurationProgress(Duration(milliseconds: row.read<int>('total')));
+  });
+}

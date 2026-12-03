@@ -1,6 +1,6 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
-import 'package:zamaan/shared/domain/enums/hive/priority.dart';
-import 'package:zamaan/shared/domain/enums/hive/task_status.dart';
+import 'package:zamaan/shared/domain/enums/priority.dart';
+import 'package:zamaan/shared/domain/enums/task_status.dart';
 
 /// Represents a task with configurable properties and time tracking capabilities.
 ///
@@ -11,7 +11,7 @@ import 'package:zamaan/shared/domain/enums/hive/task_status.dart';
 ///   colorCode: 0xFF2196F3, // Material Blue
 ///   iconCode: 0xe3c9, // Material Icons "work" code
 ///   priority: Priority.high,
-///   categoryIds: [CategoryEntity(id: "work", title: "Work Projects")],
+///   categoryId: 'work',
 ///   fixedTagIds: [TagEntity(id: "urgent", title: "Urgent")],
 ///   totalSpentTime: Duration(hours: 12),
 ///   archived: false,
@@ -36,7 +36,7 @@ class TaskEntity extends BaseOwnedEntity {
     required this.colorCode,
     required this.iconCode,
     required this.priority,
-    required this.categoryIds,
+    this.categoryId,
     required this.fixedTagIds,
     required this.totalSpentTime,
     required this.archived,
@@ -45,6 +45,7 @@ class TaskEntity extends BaseOwnedEntity {
     super.description,
     super.updatedAt,
     super.order,
+    super.isNew,
   });
 
   /// Named constructor for creating a new entity.
@@ -56,7 +57,7 @@ class TaskEntity extends BaseOwnedEntity {
     required this.colorCode,
     required this.iconCode,
     required this.priority,
-    required this.categoryIds,
+    this.categoryId,
     required this.fixedTagIds,
     required this.archived,
     required this.taskStatus,
@@ -78,7 +79,7 @@ class TaskEntity extends BaseOwnedEntity {
     required this.colorCode,
     required this.iconCode,
     required this.priority,
-    required this.categoryIds,
+    this.categoryId,
     required this.fixedTagIds,
     required this.totalSpentTime,
     required this.archived,
@@ -97,7 +98,7 @@ class TaskEntity extends BaseOwnedEntity {
     int? colorCode,
     int? iconCode,
     Priority? priority,
-    List<String>? categoryIds,
+    String? categoryId,
     List<String>? fixedTagIds,
     Duration? totalSpentTime,
     bool? archived,
@@ -114,7 +115,7 @@ class TaskEntity extends BaseOwnedEntity {
       colorCode: colorCode ?? old.colorCode,
       iconCode: iconCode ?? old.iconCode,
       priority: priority ?? old.priority,
-      categoryIds: categoryIds ?? old.categoryIds,
+      categoryId: categoryId ?? old.categoryId,
       fixedTagIds: fixedTagIds ?? old.fixedTagIds,
       totalSpentTime: totalSpentTime ?? old.totalSpentTime,
       archived: archived ?? old.archived,
@@ -137,8 +138,8 @@ class TaskEntity extends BaseOwnedEntity {
   /// Importance level for task prioritization
   final Priority priority;
 
-  /// Primary categorization groups
-  final List<String> categoryIds;
+  /// The single optional category. Subtasks inherit it through this task.
+  final String? categoryId;
 
   /// Permanent tags that cannot be auto-removed
   final List<String> fixedTagIds;
@@ -170,7 +171,8 @@ class TaskEntity extends BaseOwnedEntity {
   bool get isColorValid => colorCode >= 0x00000000 && colorCode <= 0xFFFFFFFF;
 
   /// Validates icon code format
-  bool get isIconValid => iconCode >= 0 && iconCode <= 0xFFFF; // Unicode BMP range
+  bool get isIconValid =>
+      iconCode >= 0 && iconCode <= 0xFFFF; // Unicode BMP range
 
   /// Validates all task properties
   bool get isValid => isTitleValid && isColorValid && isIconValid;
@@ -178,13 +180,6 @@ class TaskEntity extends BaseOwnedEntity {
   // ========================
   // Derived Properties
   // ========================
-
-  /// Progress percentage (0-100) based on spent time vs estimate
-  double get progressPercentage {
-    // Implement your estimation logic here
-    final estimatedTotal = const Duration(hours: 20).inMilliseconds;
-    return (totalSpentTime.inMilliseconds / estimatedTotal * 100).clamp(0, 100);
-  }
 
   /// Formatted time spent (e.g., "12h 30m")
   String get formattedSpentTime {
@@ -206,7 +201,8 @@ class TaskEntity extends BaseOwnedEntity {
 
   bool get isOverdue => taskStatus == TaskStatus.overdue;
 
-  bool get requiresAttention => isActive && (isOverdue || priority == Priority.high);
+  bool get requiresAttention =>
+      isActive && (isOverdue || priority == Priority.high);
 
   TaskEntity copyWith({
     String? id,
@@ -217,7 +213,7 @@ class TaskEntity extends BaseOwnedEntity {
     String? title,
     int? colorCode,
     int? iconCode,
-    List<String>? categoryIds,
+    String? categoryId,
     Priority? priority,
     bool? archived,
     List<String>? fixedTagIds,
@@ -225,6 +221,7 @@ class TaskEntity extends BaseOwnedEntity {
     TaskStatus? taskStatus,
     String? projectId,
     bool clearProjectId = false,
+    bool clearCategoryId = false,
     int? order,
   }) => TaskEntity(
     id: id ?? this.id,
@@ -235,7 +232,7 @@ class TaskEntity extends BaseOwnedEntity {
     title: title ?? this.title,
     colorCode: colorCode ?? this.colorCode,
     iconCode: iconCode ?? this.iconCode,
-    categoryIds: categoryIds ?? List.from(this.categoryIds),
+    categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
     priority: priority ?? this.priority,
     archived: archived ?? this.archived,
     fixedTagIds: fixedTagIds ?? List.from(this.fixedTagIds),
@@ -243,13 +240,14 @@ class TaskEntity extends BaseOwnedEntity {
     taskStatus: taskStatus ?? this.taskStatus,
     projectId: clearProjectId ? null : (projectId ?? this.projectId),
     order: order ?? this.order,
+    isNew: isNew,
   );
 
   @override
   List<Object?> get props => [
     ...super.props,
     title,
-    categoryIds,
+    categoryId,
     createdAt,
     colorCode,
     iconCode,

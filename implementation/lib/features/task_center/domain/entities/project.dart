@@ -1,28 +1,7 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
-/// Represents a "Project" — a container that groups several related [TaskEntity]
-/// records together (e.g., a workout project, a study course, a habit-building plan).
-///
-/// A [ProjectEntity] does **not** store a list of its child task IDs. Instead,
-/// each [TaskEntity] stores its own `projectId` pointing up to its parent
-/// project — mirroring the same foreign-key-on-the-child pattern already used
-/// throughout this codebase (e.g., [SubTaskEntity.taskId], [TagEntity.taskId]).
-///
-/// This avoids two-way list-sync bugs (dangling IDs, partial writes) at the cost
-/// of a linear scan when fetching a project's tasks — a negligible cost for a
-/// local, per-user Hive box.
-///
-/// ## Example Usage
-/// ```dart
-/// ProjectEntity.createFromData(
-///   userId: "user_456",
-///   title: "30-Day Fitness Challenge",
-///   colorCode: 0xFF4CAF50,
-///   iconCode: 0xe52f, // Material Icons "fitness_center" code point
-///   description: "Daily workouts for 30 days",
-///   taskIds: [taskId1, taskId4, taskId15]
-/// );
-/// ```
+/// Groups related tasks. TaskEntity.projectId is the sole membership source.
+/// Child tasks are queried through TaskRepository; projects store no reverse list.
 class ProjectEntity extends BaseOwnedEntity {
   // ------------------------------------------------------------
   // BASE CONSTRUCTOR (rehydration from persistence)
@@ -34,7 +13,6 @@ class ProjectEntity extends BaseOwnedEntity {
     required this.title,
     required this.colorCode,
     required this.iconCode,
-    required this.taskIds,
     this.archived = false,
     super.description,
     super.updatedAt,
@@ -49,7 +27,6 @@ class ProjectEntity extends BaseOwnedEntity {
     required this.title,
     required this.colorCode,
     required this.iconCode,
-    required this.taskIds,
     this.archived = false,
     super.description,
     super.order,
@@ -65,7 +42,6 @@ class ProjectEntity extends BaseOwnedEntity {
     required this.title,
     required this.colorCode,
     required this.iconCode,
-    required this.taskIds,
     this.archived = false,
     super.description,
     super.order,
@@ -80,7 +56,6 @@ class ProjectEntity extends BaseOwnedEntity {
     required String title,
     required int colorCode,
     required int iconCode,
-    required List<String> taskIds,
     bool archived = false,
     String? description,
     int? order,
@@ -92,7 +67,6 @@ class ProjectEntity extends BaseOwnedEntity {
     archived: archived,
     description: description,
     order: order,
-    taskIds: taskIds,
   );
 
   /// The display name of the project.
@@ -112,8 +86,6 @@ class ProjectEntity extends BaseOwnedEntity {
   /// tasks are all completed, without deleting its history.
   final bool archived;
 
-  final List<String> taskIds;
-
   ProjectEntity copyWith({
     String? id,
     DateTime? createdAt,
@@ -125,7 +97,6 @@ class ProjectEntity extends BaseOwnedEntity {
     int? iconCode,
     bool? archived,
     int? order,
-    List<String>? taskIds,
   }) => ProjectEntity(
     id: id ?? this.id,
     description: description ?? this.description,
@@ -137,9 +108,14 @@ class ProjectEntity extends BaseOwnedEntity {
     iconCode: iconCode ?? this.iconCode,
     archived: archived ?? this.archived,
     order: order ?? this.order,
-    taskIds: taskIds ?? this.taskIds,
   );
 
   @override
-  List<Object?> get props => [...super.props, title, colorCode, iconCode, archived, taskIds];
+  List<Object?> get props => [
+    ...super.props,
+    title,
+    colorCode,
+    iconCode,
+    archived,
+  ];
 }

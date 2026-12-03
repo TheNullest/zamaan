@@ -1,16 +1,197 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 
-/// History view — likely backed by TaskActivityEntity (work sessions) and/or
-/// completed/archived tasks once that data source is wired up.
+import '../time_history_cubit.dart';
+import '../time_entry_editor.dart';
+
 class HistoryView extends StatelessWidget {
-  const HistoryView({super.key});
+  const HistoryView({
+    super.key,
+    required this.createCubit,
+    required this.loadTargets,
+    this.embedded = false,
+  });
+  final TimeHistoryCubit Function() createCubit;
+  final Future<List<TimeTargetOption>> Function() loadTargets;
+  final bool embedded;
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => createCubit(),
+    child: _HistoryContent(loadTargets: loadTargets, embedded: embedded),
+  );
+}
+
+class _HistoryContent extends StatefulWidget {
+  const _HistoryContent({required this.loadTargets, required this.embedded});
+  final Future<List<TimeTargetOption>> Function() loadTargets;
+  final bool embedded;
+  @override
+  State<_HistoryContent> createState() => _HistoryContentState();
+}
+
+class _HistoryContentState extends State<_HistoryContent> {
+  bool _opening = false;
+
+  Future<void> _edit([TimeHistoryEntry? entry]) async {
+    if (_opening) return;
+    final cubit = context.read<TimeHistoryCubit>();
+    setState(() => _opening = true);
+    try {
+      final options = entry == null && cubit.target == null
+          ? await widget.loadTargets()
+          : <TimeTargetOption>[];
+      if (!mounted || cubit.isClosed) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: TimeEntryEditor(
+            options: options,
+            fixedTarget: cubit.target,
+            correcting: entry,
+          ),
+        ),
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to load time-entry options. Please retry.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const MainTabAppBar(title: 'History'),
-      body: const Center(child: Text('History — placeholder')),
-    );
+  Widget build(BuildContext context) => Scaffold(
+    appBar: widget.embedded
+        ? const MainTabAppBar(title: 'Time history')
+        : AppBar(title: const Text('Time history')),
+    body: BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
+      builder: (context, state) {
+        final result = state.lastResult;
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: state.loading || state.saving || _opening
+                          ? null
+                          : () => _edit(),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add manual entry'),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Refresh history',
+                    onPressed: state.saving
+                        ? null
+                        : context.read<TimeHistoryCubit>().load,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
+              ),
+            ),
+            if (result != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  result.overlappingSegmentIds.isEmpty
+                      ? 'Time saved.'
+                      : 'Saved with overlaps: ${result.overlappingSegmentIds.length} other record(s). Overlapping intervals were retained.',
+                  key: const ValueKey('time-save-result'),
+                ),
+              ),
+            if (state.error != null)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  state.error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'Durations are shown per record. Overlapping records are not combined into a total here.',
+              ),
+            ),
+            Expanded(
+              child: state.loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : state.entries.isEmpty
+                  ? const Center(child: Text('No time records yet.'))
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
+                      children: [
+                        for (final entry in state.entries)
+                          Card(
+                            child: ExpansionTile(
+                              key: ValueKey('time-record-${entry.original.id}'),
+                              title: Text(entry.targetLabel),
+                              subtitle: Text(
+                                '${entry.source.name} | ${entry.duration == null ? "Running" : "${entry.duration!.inSeconds} seconds"}\n${_instant(entry.startsAt)}',
+                              ),
+                              childrenPadding: const EdgeInsets.all(12),
+                              expandedCrossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Effective: ${_instant(entry.startsAt)} to ${entry.endsAt == null ? "Running" : _instant(entry.endsAt!)}',
+                                ),
+                                if (entry.occurrenceId != null)
+                                  const Text(
+                                    'Associated with a scheduled occurrence.',
+                                  ),
+                                Text(
+                                  'Original: ${entry.original.startsAt.toIso8601String()} to ${entry.original.endsAt?.toIso8601String() ?? "Open"}',
+                                ),
+                                for (final correction in entry.corrections)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      'Correction ${correction.revision}: ${correction.startsAt.toIso8601String()} to ${correction.endsAt.toIso8601String()}\n'
+                                      '${correction.reason}\nRecorded ${correction.createdAt.toIso8601String()}',
+                                    ),
+                                  ),
+                                if (!entry.canCorrect)
+                                  const Text(
+                                    'Stop this session before correcting its history.',
+                                  ),
+                                TextButton.icon(
+                                  onPressed:
+                                      !entry.canCorrect ||
+                                          state.saving ||
+                                          _opening
+                                      ? null
+                                      : () => _edit(entry),
+                                  icon: const Icon(Icons.edit_outlined),
+                                  label: const Text('Correct record'),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  String _instant(DateTime instant) {
+    final value = instant.toLocal();
+    final locale = MaterialLocalizations.of(context);
+    return '${locale.formatMediumDate(value)} ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(value), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))} ${offsetLabel(value)}';
   }
 }

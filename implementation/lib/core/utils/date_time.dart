@@ -1,4 +1,4 @@
-import 'package:zamaan/shared/domain/enums/hive/interval_unit.dart';
+import 'package:zamaan/shared/domain/enums/interval_unit.dart';
 
 /// Creates a new [DateTime] object containing only the year, month, and day components.
 /// Strips time information by returning a date at midnight in the local time zone.
@@ -22,7 +22,8 @@ DateTime justDate(DateTime date) => DateTime(date.year, date.month, date.day);
 /// DateTime utcDate = justDateUTC(localDate);
 /// print(utcDate);  // 2025-04-20 00:00:00.000Z
 /// ```
-DateTime justDateUTC(DateTime date) => DateTime(date.year, date.month, date.day).toUtc();
+DateTime justDateUTC(DateTime date) =>
+    DateTime(date.year, date.month, date.day).toUtc();
 
 /// Checks if [currentDate] falls within an inclusive range between [fromDate] and [toDate].
 /// Handles null bounds by:
@@ -40,12 +41,17 @@ DateTime justDateUTC(DateTime date) => DateTime(date.year, date.month, date.day)
 /// );
 /// print(withinRange);  // true
 /// ```
-bool isWithinDates({required DateTime currentDate, DateTime? fromDate, DateTime? toDate}) {
+bool isWithinDates({
+  required DateTime currentDate,
+  DateTime? fromDate,
+  DateTime? toDate,
+}) {
   final effectiveFrom = justDate(fromDate ?? currentDate);
   final effectiveTo = justDate(toDate ?? currentDate);
   final checkDate = justDate(currentDate);
 
-  return checkDate.compareTo(effectiveFrom) >= 0 && checkDate.compareTo(effectiveTo) <= 0;
+  return checkDate.compareTo(effectiveFrom) >= 0 &&
+      checkDate.compareTo(effectiveTo) <= 0;
 }
 
 int compareDates({DateTime? past, DateTime? future}) {
@@ -72,5 +78,7 @@ int compareDates({DateTime? past, DateTime? future}) {
 /// final query = toDateTruncQuery("created_at", unit: TimeUnit.month);
 /// print(query);  // date_trunc('month', created_at)
 /// ```
-String toDateTruncQuery(String field, {IntervalUnit unit = IntervalUnit.days}) =>
-    'date_trunc("${unit.name}", $field)';
+String toDateTruncQuery(
+  String field, {
+  IntervalUnit unit = IntervalUnit.days,
+}) => 'date_trunc("${unit.name}", $field)';

@@ -1,0 +1,270 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+
+import 'quantity_input.dart';
+import 'task_goals_cubit.dart';
+
+class TaskGoalsView extends StatelessWidget {
+  const TaskGoalsView({super.key, required this.createCubit});
+  final TaskGoalsCubit Function() createCubit;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => createCubit(), child: const _GoalsForm());
+}
+
+class _GoalsForm extends StatefulWidget {
+  const _GoalsForm();
+  @override
+  State<_GoalsForm> createState() => _GoalsFormState();
+}
+
+class _GoalsFormState extends State<_GoalsForm> {
+  final _minutes = TextEditingController();
+  final _quantity = TextEditingController();
+  final _unitName = TextEditingController();
+  final _progress = TextEditingController();
+  String? _unitId;
+  int _decimalPlaces = 0;
+
+  @override
+  void dispose() {
+    _minutes.dispose();
+    _quantity.dispose();
+    _unitName.dispose();
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<TaskGoalsCubit, TaskGoalsState>(
+    builder: (context, state) {
+      final cubit = context.read<TaskGoalsCubit>();
+      final selected =
+          state.units.where((u) => u.id == _unitId).firstOrNull ??
+          state.units.firstOrNull;
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Goals'),
+          actions: [
+            IconButton(
+              tooltip: 'Refresh goals',
+              onPressed: state.saving || state.loading ? null : cubit.load,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        body: state.loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const Text(
+                    'Cumulative goals',
+                    style: TextStyle(fontSize: 20),
+                  ),
+                  const Text(
+                    'Progress accumulates across this task or subtask. '
+                    'Reaching a goal does not complete the task.',
+                  ),
+                  if (state.error != null)
+                    Text(
+                      state.error!,
+                      key: const ValueKey('goal-error'),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  for (final goal in state.goals)
+                    _goalCard(context, state, goal),
+                  if (!state.goals.any(
+                    (g) => g.value is DurationGoalTarget,
+                  )) ...[
+                    const SizedBox(height: 16),
+                    TextField(
+                      key: const ValueKey('duration-target'),
+                      controller: _minutes,
+                      enabled: !state.saving,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Duration target (whole minutes)',
+                      ),
+                    ),
+                    FilledButton(
+                      onPressed: state.saving
+                          ? null
+                          : () => cubit.createDuration(_minutes.text),
+                      child: const Text('Add duration goal'),
+                    ),
+                  ],
+                  if (!state.goals.any(
+                    (g) => g.value is QuantityGoalTarget,
+                  )) ...[
+                    const SizedBox(height: 16),
+                    const Text('Quantity goal', style: TextStyle(fontSize: 18)),
+                    if (state.units.isNotEmpty) ...[
+                      DropdownButton<String>(
+                        isExpanded: true,
+                        value: selected?.id,
+                        items: state.units
+                            .map(
+                              (unit) => DropdownMenuItem(
+                                value: unit.id,
+                                child: Text(
+                                  '${unit.label} (${unit.decimalPlaces} decimals)',
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: state.saving
+                            ? null
+                            : (value) => setState(() => _unitId = value),
+                      ),
+                      TextField(
+                        key: const ValueKey('quantity-target'),
+                        controller: _quantity,
+                        enabled: !state.saving,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Quantity target',
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: state.saving || selected == null
+                            ? null
+                            : () => cubit.createQuantity(
+                                _quantity.text,
+                                selected,
+                              ),
+                        child: const Text('Add quantity goal'),
+                      ),
+                    ],
+                    ExpansionTile(
+                      title: const Text('Create a measurement unit'),
+                      initiallyExpanded: state.units.isEmpty,
+                      children: [
+                        TextField(
+                          key: const ValueKey('unit-name'),
+                          controller: _unitName,
+                          enabled: !state.saving,
+                          decoration: const InputDecoration(
+                            labelText: 'Unit name (e.g. pages, km)',
+                          ),
+                        ),
+                        DropdownButton<int>(
+                          isExpanded: true,
+                          value: _decimalPlaces,
+                          items: List.generate(
+                            7,
+                            (i) => DropdownMenuItem(
+                              value: i,
+                              child: Text('$i decimal places'),
+                            ),
+                          ),
+                          onChanged: state.saving
+                              ? null
+                              : (value) =>
+                                    setState(() => _decimalPlaces = value!),
+                        ),
+                        TextButton(
+                          onPressed: state.saving
+                              ? null
+                              : () async {
+                                  if (await cubit.createUnit(
+                                        _unitName.text,
+                                        _decimalPlaces,
+                                      ) &&
+                                      mounted) {
+                                    _unitName.clear();
+                                  }
+                                },
+                          child: const Text('Save unit'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+      );
+    },
+  );
+
+  Widget _goalCard(BuildContext context, TaskGoalsState state, TaskGoal goal) {
+    final value = state.progress[goal.id];
+    final unit = goal.value is QuantityGoalTarget
+        ? state.units
+              .where((u) => u.id == (goal.value as QuantityGoalTarget).unitId)
+              .firstOrNull
+        : null;
+    final label = switch (goal.value) {
+      DurationGoalTarget v => 'Duration target: ${_duration(v.duration)}',
+      QuantityGoalTarget v =>
+        'Quantity target: ${unit == null ? "Unavailable unit" : "${formatQuantity(v.minorUnits, unit.decimalPlaces)} ${unit.label}"}',
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label),
+            if (goal.scope == TaskGoalScope.occurrence)
+              const Text(
+                'Per-occurrence goal. Occurrence entry is not available on this screen.',
+              )
+            else ...[
+              Text(switch (value) {
+                DurationProgress p => 'Recorded time: ${_duration(p.value)}',
+                QuantityProgress p =>
+                  unit == null
+                      ? 'Unit unavailable'
+                      : 'Progress: ${formatQuantity(p.minorUnits, unit.decimalPlaces)} ${unit.label}',
+                _ => 'Loading progress...',
+              }),
+              if (goal.value is DurationGoalTarget)
+                const Text(
+                  'Derived from saved time records. Running segments count when paused or stopped.',
+                ),
+              if (unit != null) ...[
+                TextField(
+                  key: const ValueKey('quantity-progress'),
+                  controller: _progress,
+                  enabled: !state.saving,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Add progress (${unit.label})',
+                  ),
+                ),
+                FilledButton(
+                  onPressed: state.saving
+                      ? null
+                      : () async {
+                          if (await context.read<TaskGoalsCubit>().record(
+                                goal,
+                                _progress.text,
+                                unit,
+                              ) &&
+                              mounted) {
+                            _progress.clear();
+                          }
+                        },
+                  child: const Text('Record progress'),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _duration(Duration value) =>
+      '${value.inMinutes}m ${value.inSeconds.remainder(60)}s';
+}

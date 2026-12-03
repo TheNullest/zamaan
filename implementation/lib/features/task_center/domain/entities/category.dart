@@ -1,4 +1,3 @@
-import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
 /// Represents a generic category for organizing application entities (tasks, notes, etc.),
@@ -111,7 +110,7 @@ class CategoryEntity extends BaseOwnedEntity {
   /// The display name of the category
   ///
   /// Example: "Personal Errands"
-  @HiveField(11)
+
   final String title;
 
   /// ARGB color value for visual identification
@@ -123,14 +122,14 @@ class CategoryEntity extends BaseOwnedEntity {
   /// - BB = Blue (00-FF)
   ///
   /// Example: 0xFF2196F3 (Material Blue 500)
-  @HiveField(12)
+
   final int colorCode;
 
   /// Icon identifier using Material Design code points
   ///
   /// Find codes at: https://fonts.google.com/icons
   /// Example: 0xe318 → "light_mode" icon
-  @HiveField(13)
+
   final int iconCode;
 
   CategoryEntity copyWith({

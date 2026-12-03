@@ -1,4 +1,3 @@
-import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/shared/domain/enums/enums.dart';
 
@@ -190,28 +189,28 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// Used in conjunction with [timezone] to determine the actual local time
   /// of the occurrence. This represents the intended start time before any
   /// actual execution or rescheduling.
-  @HiveField(11)
+
   final DateTime startDateTime;
 
   /// The exact date and time when this scheduled occurrence is scheduled to end.
   ///
   /// Must always occur after [startDateTime]. Defines the scheduled duration
   /// window for task completion. Used to detect overdue or missed occurrences.
-  @HiveField(12)
+
   final DateTime endDateTime;
 
   /// Unique identifier of the scheduler entity that generated this occurrence.
   ///
   /// References the specific scheduling rule or pattern (recurring, one-time, etc.)
   /// that was used to create this occurrence instance.
-  @HiveField(13)
+
   final String schedulerId;
 
   /// Categorizes the type of scheduler that generated this occurrence.
   ///
   /// Differentiates between various scheduling strategies (recurring, interval-based,
   /// calendar-based, etc.) for proper business logic routing.
-  @HiveField(14)
+
   final ScheduleType schedulerType;
 
   /// Current execution state within the occurrence lifecycle.
@@ -219,14 +218,14 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// Tracks progress from scheduled → in-progress → completed/failed/cancelled.
   /// Use business logic methods like `markAsCompleted()` for state transitions
   /// rather than direct assignment.
-  @HiveField(15)
+
   final OccurrenceStatus occurrenceStatus;
 
   /// Positional index within a series of related occurrences.
   ///
   /// For recurring tasks, this indicates the instance number (1st, 2nd, 3rd, etc.)
   /// within the sequence. Enables proper ordering and gap detection in series.
-  @HiveField(16)
+
   final int sequenceNumber;
 
   /// Quantitative measure of completion progress for this occurrence.
@@ -234,21 +233,21 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   /// Ranges from 0 (not started) to 100 (fully completed). Provides granular
   /// progress tracking beyond binary completion states. Automatically clamped
   /// to valid range during construction and updates.
-  @HiveField(17)
+
   final int successPercentage;
 
   /// IANA timezone identifier for proper temporal calculation and display.
   ///
   /// Ensures scheduled times are correctly interpreted across different
   /// geographic regions. Defaults to 'UTC' for system-agnostic scheduling.
-  @HiveField(18)
+
   final String timezone;
 
   /// Reference to the parent task entity that this occurrence instantiates.
   ///
   /// Links this specific scheduled instance back to the overarching task
   /// definition and metadata.
-  @HiveField(19)
+
   final String taskId;
 
   /// Defines how the scheduled time is interpreted and applied within the system.
@@ -270,7 +269,7 @@ class ScheduledOccurrenceEntity extends BaseOwnedEntity {
   ///
   /// Stored for each occurrence to ensure consistent behavior across recurrence generations
   /// and user time zone adjustments.
-  @HiveField(20)
+
   final ScheduledTimeMode timeMode;
 
   /// Creates an immutable copy of this instance with selective field updates.

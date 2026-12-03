@@ -1,8 +1,8 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
-import 'package:zamaan/shared/domain/enums/hive/goal_constraint.dart';
-import 'package:zamaan/shared/domain/enums/hive/measurement_unit.dart';
-import 'package:zamaan/shared/domain/enums/hive/reference_type.dart';
-import 'package:zamaan/shared/domain/enums/hive/repetition_type.dart';
+import 'package:zamaan/shared/domain/enums/goal_constraint.dart';
+import 'package:zamaan/shared/domain/enums/measurement_unit.dart';
+import 'package:zamaan/shared/domain/enums/reference_type.dart';
+import 'package:zamaan/shared/domain/enums/repetition_type.dart';
 
 /// Represents a measurable target associated with specific tasks or activities.
 ///
@@ -36,7 +36,7 @@ import 'package:zamaan/shared/domain/enums/hive/repetition_type.dart';
 ///   id: 'water_goal_2',
 ///   userId: 'user_123',
 ///   description: 'Daily water intake target',
-///   refType: ReferenceType.subTask,
+///   refType: ReferenceType.subtask,
 ///   refId: 'sub_hydration',
 ///   measurementUnit: MeasurementUnit.liter,
 ///   goalConstraint: GoalConstraint.min,
@@ -224,7 +224,8 @@ class GoalEntity extends BaseOwnedEntity {
     refType: refType ?? this.refType,
     refId: refId ?? this.refId,
     measurementUnit: measurementUnit ?? this.measurementUnit,
-    customMeasurementUnitId: customMeasurementUnitId ?? this.customMeasurementUnitId,
+    customMeasurementUnitId:
+        customMeasurementUnitId ?? this.customMeasurementUnitId,
     goalConstraint: goalConstraint ?? this.goalConstraint,
     goalTargets: goalTargets ?? this.goalTargets,
     order: order ?? this.order,

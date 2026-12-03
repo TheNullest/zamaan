@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays a SnackBar with the given content, duration, and optional action.
 ///
@@ -17,9 +17,13 @@ import 'package:flutter/material.dart';
 void showSnackBar(
   BuildContext context,
   String content, {
-  Duration duration = const Duration(seconds: 10), // Default duration of 10 seconds
+  Duration duration = const Duration(
+    seconds: 10,
+  ), // Default duration of 10 seconds
   Color backgroundColor = Colors.black, // Default background color is black
-  TextStyle textStyle = const TextStyle(color: Colors.white), // Default text style is white color
+  TextStyle textStyle = const TextStyle(
+    color: Colors.white,
+  ), // Default text style is white color
   String actionLabel = 'Close', // Default action button label is 'Close'
   VoidCallback? actionOnPressed, // Optional callback for action button press
 }) {
@@ -30,16 +34,20 @@ void showSnackBar(
     // Show a new SnackBar with the provided content and duration
     ..showSnackBar(
       SnackBar(
-        backgroundColor: backgroundColor, // Set the background color of the SnackBar
+        backgroundColor:
+            backgroundColor, // Set the background color of the SnackBar
         content: Text(
           content,
           style: textStyle, // Set the text style of the SnackBar content
         ),
-        duration: duration, // Set the duration for which the SnackBar is displayed
+        duration:
+            duration, // Set the duration for which the SnackBar is displayed
         action: SnackBarAction(
           label: actionLabel, // Set the label for the action button
           textColor: textStyle.color, // Set the text color of the action button
-          onPressed: actionOnPressed ?? () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+          onPressed:
+              actionOnPressed ??
+              () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
           // Set the callback for the action button press
         ),
       ),

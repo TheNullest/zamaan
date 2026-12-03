@@ -1,4 +1,4 @@
-import 'package:zamaan/core/extensions/string.dart';
+import 'package:zamaan/core/utils/domain_text.dart';
 
 enum FailureType {
   validation,

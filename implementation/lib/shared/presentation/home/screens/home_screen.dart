@@ -1,10 +1,10 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zamaan/core/navigation/route_paths.dart';
-import 'package:zamaan/shared/presentation/home/models/nav_destination.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/shared/presentation/home/widgets/nav_bar_item.dart';
+import 'package:zamaan/shared/presentation/navigation/tab_config.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.navigationShell, super.key});
@@ -15,21 +15,17 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _fabController;
-
-  static const _destinations = [
-    NavDestination(icon: Icons.check_circle_outline, label: 'Tasks'),
-    NavDestination(icon: Icons.folder_outlined, label: 'Projects'),
-    NavDestination(icon: Icons.calendar_today_outlined, label: 'Calendar'),
-    NavDestination(icon: Icons.history, label: 'History'),
-    NavDestination(icon: Icons.bar_chart_outlined, label: 'Reports'),
-  ];
 
   @override
   void initState() {
     super.initState();
-    _fabController = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+    _fabController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
   }
 
   @override
@@ -41,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _onAddPressed() {
     // Toggle animation
     _fabController.forward().then((_) => _fabController.reverse());
-    context.go(RoutePaths.taskForm);
+    context.push(RoutePaths.taskForm);
     // TODO: Open creation flow based on current tab
   }
 
@@ -96,7 +92,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             decoration: BoxDecoration(
               color: colorScheme.surface.withValues(alpha: 0.7),
               border: Border(
-                top: BorderSide(color: colorScheme.primary.withValues(alpha: 0.1), width: 1),
+                top: BorderSide(
+                  color: colorScheme.primary.withValues(alpha: 0.1),
+                  width: 1,
+                ),
               ),
             ),
             child: BottomAppBar(
@@ -107,9 +106,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: _destinations.asMap().entries.map((entry) {
+                children: TabConfig.mainTabs.asMap().entries.map((entry) {
                   final index = entry.key;
-                  final destination = entry.value;
+                  final destination = entry.value.details;
                   return NavBarItem(
                     destination: destination,
                     isSelected: widget.navigationShell.currentIndex == index,

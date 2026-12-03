@@ -1,0 +1,21 @@
+import 'package:drift/drift.dart';
+import 'package:drift/wasm.dart';
+
+/// Requires version-matched SQLite WASM and Drift worker deployment assets.
+Future<QueryExecutor> openDatabaseConnection() async {
+  final opened = await WasmDatabase.open(
+    databaseName: 'zamaan',
+    sqlite3Uri: Uri.parse('sqlite3.wasm'),
+    driftWorkerUri: Uri.parse('drift_worker.dart.js'),
+  );
+  if (opened.chosenImplementation == WasmStorageImplementation.inMemory ||
+      opened.chosenImplementation ==
+          WasmStorageImplementation.unsafeIndexedDb) {
+    await opened.resolvedExecutor.executor.close();
+    throw UnsupportedError(
+      'This browser cannot provide reliable local persistence. '
+      'Use a supported browser or the native application.',
+    );
+  }
+  return opened.resolvedExecutor;
+}

@@ -1,6 +1,6 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 import 'package:zamaan/core/utils/typedef.dart';
-import 'package:zamaan/shared/domain/enums/hive/sync_action.dart';
+import 'package:zamaan/shared/domain/enums/sync_action.dart';
 
 /// Represents a log entry capturing changes within the application (Event Sourcing).
 class LogEntity extends BaseOwnedEntity {

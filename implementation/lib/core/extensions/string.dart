@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/core/extensions/date_time.dart';
 import 'package:zamaan/core/extensions/int.dart';
 
@@ -88,13 +88,7 @@ extension StringExtensions on String {
     final day = int.parse(parts[2]);
     final hour = time?.hour ?? 0;
     final minute = time?.minute ?? 0;
-    return DateTime(
-      year,
-      month,
-      day,
-      hour,
-      minute,
-    );
+    return DateTime(year, month, day, hour, minute);
   }
 
   /// Parses a date string with weekday prefix, like `Thursday, 2025/04/24`,

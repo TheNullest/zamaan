@@ -1,5 +1,5 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
-import 'package:zamaan/shared/domain/enums/hive/week_day.dart';
+import 'package:zamaan/shared/domain/enums/week_day.dart';
 
 /// Represents the scheduling definition for a task, including repetition patterns
 /// and additional custom scheduling rules.
@@ -148,8 +148,10 @@ class ScheduleConstraintsEntity extends BaseOwnedEntity {
       endDate: endDate ?? this.endDate,
       exceptionDates: exceptionDates ?? List.from(this.exceptionDates),
       exceptionWeekDays: exceptionWeekDays ?? List.from(this.exceptionWeekDays),
-      exceptionMonthDays: exceptionMonthDays ?? List.from(this.exceptionMonthDays),
-      enforceScheduleBounds: enforceScheduleBounds ?? this.enforceScheduleBounds,
+      exceptionMonthDays:
+          exceptionMonthDays ?? List.from(this.exceptionMonthDays),
+      enforceScheduleBounds:
+          enforceScheduleBounds ?? this.enforceScheduleBounds,
       order: order ?? this.order,
     );
   }

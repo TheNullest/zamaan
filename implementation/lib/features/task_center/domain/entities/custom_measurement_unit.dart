@@ -1,4 +1,3 @@
-import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 
 /// Represents a measurement unit used within the application for quantifying values.
@@ -121,15 +120,15 @@ class CustomMeasurementUnitEntity extends BaseOwnedEntity {
   );
 
   /// A human-readable title for the measurement unit.
-  @HiveField(11)
+
   final String title;
 
   /// Indicates whether values for this measurement unit should be stored as doubles.
-  @HiveField(12)
+
   final bool isDouble;
 
   /// An integer code representing the icon resource associated with this measurement unit.
-  @HiveField(13)
+
   final int iconCode;
 
   CustomMeasurementUnitEntity copyWith({

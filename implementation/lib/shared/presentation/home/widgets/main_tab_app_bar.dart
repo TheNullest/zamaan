@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zamaan/core/navigation/route_paths.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
 /// Shared AppBar used by every top-level tab (Tasks, Projects, Calendar,
 /// History, Reports). Keeps the Settings action consistent everywhere,

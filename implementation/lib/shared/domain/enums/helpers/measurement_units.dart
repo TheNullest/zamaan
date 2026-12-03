@@ -1,4 +1,4 @@
-import 'package:zamaan/shared/domain/enums/hive/measurement_unit.dart';
+import 'package:zamaan/shared/domain/enums/measurement_unit.dart';
 
 class MeasurementUnits {
   // -------------------

@@ -1,0 +1,127 @@
+import 'package:go_router/go_router.dart';
+// lightweight router - no widget imports needed here
+import 'package:zamaan/core/di/init_dependencies.imports.dart' show sl;
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/views/task_form_view.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/features/auth/presentation/screens/auth_bootstrap_screen.dart';
+import 'package:zamaan/shared/presentation/navigation/router_refresh_notifier.dart';
+import 'package:zamaan/shared/presentation/navigation/tab_config.dart';
+import 'package:zamaan/shared/presentation/home/screens/home_screen.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart';
+import 'package:zamaan/features/auth/presentation/viewmodels/auth_bootstrap_viewmodel.dart';
+import 'package:zamaan/features/auth/presentation/screens/local_profile_screen.dart';
+import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/presentation/goals/task_goals_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/goals/task_goals_view.dart';
+import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
+import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
+import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
+
+GoRouter get appRouter => sl<GoRouter>();
+
+GoRouter createAppRouter(
+  CurrentUserProvider provider,
+  RouterRefreshNotifier refresh,
+) => GoRouter(
+  initialLocation: RoutePaths.root,
+  refreshListenable: refresh,
+  redirect: (context, state) {
+    try {
+      final user = provider.currentUser;
+      final loc = state.uri.toString();
+      if (user == null && loc != RoutePaths.root) return RoutePaths.root;
+      if (user != null && loc == RoutePaths.root) return RoutePaths.home;
+    } catch (_) {
+      // If DI not ready, don't redirect
+    }
+    return null;
+  },
+  routes: [
+    GoRoute(
+      path: RoutePaths.targetHistory,
+      redirect: (_, state) =>
+          WorkTargetKind.values.any(
+            (kind) => kind.name == state.pathParameters['kind'],
+          )
+          ? null
+          : RoutePaths.home,
+      builder: (_, state) => HistoryView(
+        createCubit: () => sl<TimeHistoryCubit>(
+          param1: WorkTarget(
+            WorkTargetKind.values.byName(state.pathParameters['kind']!),
+            state.pathParameters['id']!,
+          ),
+        ),
+        loadTargets: loadTimeTargets,
+      ),
+    ),
+    GoRoute(
+      path: RoutePaths.organization,
+      builder: (_, _) =>
+          OrganizationView(createCubit: () => sl<OrganizationCubit>()),
+    ),
+    GoRoute(
+      path: RoutePaths.goals,
+      redirect: (_, state) =>
+          WorkTargetKind.values.any(
+            (kind) => kind.name == state.pathParameters['kind'],
+          )
+          ? null
+          : RoutePaths.home,
+      builder: (_, state) => TaskGoalsView(
+        createCubit: () => sl<TaskGoalsCubit>(
+          param1: WorkTarget(
+            WorkTargetKind.values.byName(state.pathParameters['kind']!),
+            state.pathParameters['id']!,
+          ),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: RoutePaths.settings,
+      builder: (_, _) => LocalProfileScreen(
+        repository: sl<UserRepository>(),
+        identity: provider,
+      ),
+    ),
+    // Sketch — merge into your router.dart manually
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          HomeScreen(navigationShell: navigationShell),
+      branches: TabConfig.mainTabs.map((tab) {
+        return StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: tab.path,
+              builder: (context, state) => tab.viewBuilder(context),
+            ),
+          ],
+        );
+      }).toList(),
+    ),
+    GoRoute(
+      path: RoutePaths.taskForm,
+      builder: (context, state) {
+        final taskId = state.uri.queryParameters['id'];
+        return TaskFormView(
+          taskId: taskId,
+          createCubit: (id) => sl<TaskFormCubit>(param1: id),
+          createOrganizationCubit: () => sl<OrganizationCubit>(),
+          openGoals: (target) =>
+              context.push(RoutePaths.goalsFor(target.kind.name, target.id)),
+          openHistory: (target) =>
+              context.push(RoutePaths.historyFor(target.kind.name, target.id)),
+        );
+      },
+    ),
+    GoRoute(
+      path: RoutePaths.root,
+      builder: (_, _) =>
+          AuthBootstrapScreen(viewModel: sl<AuthBootstrapViewModel>()),
+    ),
+  ],
+);

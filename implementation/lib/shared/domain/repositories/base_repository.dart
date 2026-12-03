@@ -42,15 +42,6 @@ abstract class BaseRepository<Entity> {
   /// Deletes multiple entities by their IDs in a single batch operation.
   EResultFutureVoid deleteBatch(List<String> ids);
 
-  /// Creates multiple entities in a single batch operation.
-  ///
-  /// All entities must be valid; partial failures are not allowed
-  /// (atomic batch – either all succeed or none).
-  EResultFutureVoid createBatch(List<Entity> entities);
-
-  /// Updates multiple entities in a single batch operation.
-  EResultFutureVoid updateBatch(List<Entity> entities);
-
   /// Checks whether an entity with the given [id] exists.
   EResultFuture<bool> exists(String id);
 }

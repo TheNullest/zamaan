@@ -1,0 +1,258 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/core/data/database/zamaan_database.dart'
+    show ZamaanDatabase;
+import 'package:zamaan/core/di/init_dependencies.dart';
+import 'package:zamaan/features/task_center/domain/repositories/project_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/category_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/tag_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/task_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/subtask_repository.dart';
+import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
+import 'package:zamaan/main.dart';
+import 'package:zamaan/shared/domain/entities/user_entity.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+
+void main() {
+  setUp(() async {
+    await init(database: ZamaanDatabase(NativeDatabase.memory()));
+    await sl<CurrentUserProvider>().setCurrentUser(
+      UserEntity.createLocal(displayName: 'Local'),
+    );
+  });
+  tearDown(() => sl.reset());
+
+  Future<void> save(WidgetTester tester, String title) async {
+    await tester.enterText(
+      find.byKey(const ValueKey('organization-title')),
+      title,
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('all organization lists create, edit, validate and delete', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OrganizationView(createCubit: () => sl<OrganizationCubit>()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final (kind, label) in [
+      ('project', 'Projects'),
+      ('category', 'Categories'),
+      ('tag', 'Tags'),
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('create-$kind')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name is required.'), findsOneWidget);
+      await save(tester, 'My $kind');
+      expect(find.text('My $kind'), findsOneWidget);
+      await tester.tap(find.byTooltip('Edit $kind'));
+      await tester.pumpAndSettle();
+      await save(tester, 'Edited $kind');
+      expect(find.text('Edited $kind'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete $kind'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edited $kind'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete $kind'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edited $kind'), findsNothing);
+    }
+    expect((await sl<ProjectRepository>().get()).getOrElse(() => []), isEmpty);
+    expect((await sl<CategoryRepository>().get()).getOrElse(() => []), isEmpty);
+    expect((await sl<TagRepository>().get()).getOrElse(() => []), isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('failed organization saves retain input for retry', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OrganizationView(createCubit: () => sl<OrganizationCubit>()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-project')));
+    await tester.pumpAndSettle();
+    await sl<ZamaanDatabase>().customStatement(
+      '''CREATE TEMP TRIGGER fail_project
+      BEFORE INSERT ON projects BEGIN SELECT RAISE(ABORT, 'Injected failure'); END''',
+    );
+    await save(tester, 'Preserved draft');
+    expect(find.text('New project'), findsWidgets);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey('organization-title')),
+          )
+          .controller!
+          .text,
+      'Preserved draft',
+    );
+    expect(
+      find.text(
+        'The operation conflicts with existing records or relationships.',
+      ),
+      findsWidgets,
+    );
+    await sl<ZamaanDatabase>().customStatement('DROP TRIGGER fail_project');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preserved draft'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+    'task organization is reactive, survives editing and can be cleared',
+    (tester) async {
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('task-title')),
+        'Organized task',
+      );
+      // Create options through the nested management route without losing the task draft.
+      await tester.tap(find.text('Manage'));
+      await tester.pumpAndSettle();
+      for (final (kind, label, title) in [
+        ('project', 'Projects', 'Work'),
+        ('category', 'Categories', 'Learning'),
+        ('tag', 'Tags', 'Focus'),
+        ('tag', 'Tags', 'Reading'),
+      ]) {
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('create-$kind')));
+        await tester.pumpAndSettle();
+        await save(tester, title);
+      }
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Organized task'), findsOneWidget);
+      Future<void> choose(String field, String label) async {
+        await tester.ensureVisible(find.byKey(ValueKey('assign-$field')));
+        await tester.tap(find.byKey(ValueKey('assign-$field')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+      }
+
+      await choose('project', 'Work');
+      await choose('category', 'Learning');
+      for (final title in ['Focus', 'Reading']) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.text('Add subtask'));
+      await tester.tap(find.text('Add subtask'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Subtask title'),
+        'Child',
+      );
+      await tester.ensureVisible(find.text('Save task'));
+      await tester.tap(find.text('Save task'));
+      await tester.pumpAndSettle();
+      final original = (await sl<TaskRepository>().get())
+          .getOrElse(() => [])
+          .single;
+      final project = (await sl<ProjectRepository>().get())
+          .getOrElse(() => [])
+          .single;
+      final category = (await sl<CategoryRepository>().get())
+          .getOrElse(() => [])
+          .single;
+      final tags = (await sl<TagRepository>().get()).getOrElse(() => []);
+      expect(original.projectId, project.id);
+      expect(original.categoryId, category.id);
+      expect(original.fixedTagIds.toSet(), tags.map((t) => t.id).toSet());
+      expect(
+        (await sl<SubtaskRepository>().getByTaskId(original.id))
+            .getOrElse(() => [])
+            .single
+            .title,
+        'Child',
+      );
+      await tester.tap(find.text('Organized task'));
+      await tester.pumpAndSettle();
+      // Rename while the task draft is open; selections retain IDs and refresh labels.
+      await sl<ProjectRepository>().update(
+        project.copyWith(title: 'Renamed work'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Renamed work'), findsOneWidget);
+      expect(
+        tester
+            .widget<DropdownButton<String>>(
+              find.byKey(const ValueKey('assign-project')),
+            )
+            .value,
+        project.id,
+      );
+      await tester.tap(find.text('Manage'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Delete project'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Remove its assignments'), findsOneWidget);
+      expect(find.text('Renamed work'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await choose('project', 'No project');
+      await choose('category', 'No category');
+      for (final title in ['Focus', 'Reading']) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.text('Save task'));
+      await tester.tap(find.text('Save task'));
+      await tester.pumpAndSettle();
+      final cleared = (await sl<TaskRepository>().get())
+          .getOrElse(() => [])
+          .single;
+      expect(cleared.projectId, isNull);
+      expect(cleared.categoryId, isNull);
+      expect(cleared.fixedTagIds, isEmpty);
+      expect(
+        (await sl<ProjectRepository>().delete(project.id)).isRight(),
+        isTrue,
+      );
+      expect(
+        (await sl<CategoryRepository>().delete(category.id)).isRight(),
+        isTrue,
+      );
+      for (final tag in tags) {
+        expect((await sl<TagRepository>().delete(tag.id)).isRight(), isTrue);
+      }
+      // Verify the tab composition also resolves the production organization factory.
+      sl<GoRouter>().go(RoutePaths.projects);
+      await tester.pumpAndSettle();
+      expect(find.text('No projects yet.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
+}

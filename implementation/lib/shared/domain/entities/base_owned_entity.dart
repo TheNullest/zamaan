@@ -11,9 +11,11 @@ abstract class BaseOwnedEntity extends BaseEntity {
     super.description,
     super.updatedAt,
     super.order,
+    super.isNew,
   });
 
-  BaseOwnedEntity.create({required this.userId, super.description, super.order}) : super.create();
+  BaseOwnedEntity.create({required this.userId, super.description, super.order, super.isNew})
+    : super.create();
 
   BaseOwnedEntity.update({
     required super.id,
@@ -21,6 +23,7 @@ abstract class BaseOwnedEntity extends BaseEntity {
     required this.userId,
     super.description,
     super.order,
+    super.isNew,
   }) : super.update();
 
   /// The ID of the owner of this entity.

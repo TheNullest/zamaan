@@ -68,6 +68,7 @@ class UserEntity extends BaseEntity {
     RegistrationStatus? registrationStatus,
     String? remoteUserId,
     String? email,
+    bool clearEmail = false,
     String? description,
     int? order,
   }) {
@@ -79,7 +80,7 @@ class UserEntity extends BaseEntity {
       avatarPath: avatarPath ?? this.avatarPath,
       registrationStatus: registrationStatus ?? this.registrationStatus,
       remoteUserId: remoteUserId ?? this.remoteUserId,
-      email: email ?? this.email,
+      email: clearEmail ? null : (email ?? this.email),
       description: description ?? this.description,
       order: order ?? this.order,
     );

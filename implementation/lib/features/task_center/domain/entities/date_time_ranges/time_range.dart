@@ -1,4 +1,4 @@
-import 'package:zamaan/core/extensions/int.dart';
+import 'package:zamaan/core/utils/domain_text.dart';
 import 'package:zamaan/core/utils/uuid.dart';
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
 

@@ -1,6 +1,6 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
-import 'package:zamaan/shared/domain/enums/hive/day_type.dart';
-import 'package:zamaan/shared/domain/enums/hive/scheduled_time_mode.dart';
+import 'package:zamaan/shared/domain/enums/day_type.dart';
+import 'package:zamaan/shared/domain/enums/scheduled_time_mode.dart';
 
 /// Defines a specific day-time pattern for task scheduling within a schedule definition.
 ///

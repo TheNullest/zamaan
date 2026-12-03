@@ -1,5 +1,5 @@
 import 'package:zamaan/shared/domain/entities/base_owned_entity.dart';
-import 'package:zamaan/shared/domain/enums/hive/interval_unit.dart';
+import 'package:zamaan/shared/domain/enums/interval_unit.dart';
 
 /// Represents an interval-based scheduling configuration.
 ///
@@ -198,11 +198,13 @@ class ScheduledIntervalEntity extends BaseOwnedEntity {
       taskId: taskId ?? this.taskId,
       intervalUnit: intervalUnit ?? this.intervalUnit,
       intervalValue: intervalValue ?? this.intervalValue,
-      consecutiveOccurrences: consecutiveOccurrences ?? this.consecutiveOccurrences,
+      consecutiveOccurrences:
+          consecutiveOccurrences ?? this.consecutiveOccurrences,
       repeatCount: repeatCount ?? this.repeatCount,
       startDate: startDate ?? this.startDate,
       scheduledTimeIds:
-          scheduledTimeIds ?? List.from(this.scheduledTimeIds), // Creates a new list instance.
+          scheduledTimeIds ??
+          List.from(this.scheduledTimeIds), // Creates a new list instance.
       order: order ?? this.order,
     );
   }

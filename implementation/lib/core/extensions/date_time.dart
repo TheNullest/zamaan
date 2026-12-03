@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:zamaan/shared/domain/enums/hive/week_day.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/shared/domain/enums/week_day.dart';
 
 /// Extension methods that provide additional utility functions for working with [DateTime].
 ///
@@ -30,7 +30,8 @@ extension DateTimeExtensions on DateTime {
   /// final date = DateTime(2025, 4, 24);
   /// print(date.toDateStringWithWeekDay); // "Thursday, 2025/04/24"
   /// ```
-  String get toDateStringWithWeekDay => '${WeekDay.fromIndex(weekday - 1)}, $toDateString';
+  String get toDateStringWithWeekDay =>
+      '${WeekDay.fromIndex(weekday - 1)}, $toDateString';
 
   /// Returns the date and time as a formatted string in `yyyy/MM/dd HH:mm` format.
   ///
@@ -40,7 +41,8 @@ extension DateTimeExtensions on DateTime {
   /// print(date.toDateTimeString); // "2025/04/24 14:30"
   /// ```
   String get toDateTimeString {
-    final time = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+    final time =
+        '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
     return '$toDateString $time';
   }
 

@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zamaan/core/presentation/route_paths.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+
 import '../viewmodels/auth_bootstrap_viewmodel.dart';
 
 class AuthBootstrapScreen extends StatefulWidget {
-  const AuthBootstrapScreen({super.key});
+  const AuthBootstrapScreen({super.key, required this.viewModel});
+  final AuthBootstrapViewModel viewModel;
 
   @override
   State<AuthBootstrapScreen> createState() => _AuthBootstrapScreenState();
@@ -13,28 +15,34 @@ class AuthBootstrapScreen extends StatefulWidget {
 class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
   final _displayNameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _viewModel = AuthBootstrapViewModel();
+  AuthBootstrapViewModel get _viewModel => widget.viewModel;
 
   @override
   void dispose() {
     _displayNameController.dispose();
     _emailController.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final name = _displayNameController.text.trim();
-    final email = _emailController.text.trim().isEmpty ? null : _emailController.text.trim();
+    final email = _emailController.text.trim().isEmpty
+        ? null
+        : _emailController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please enter a display name')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a display name')),
+      );
       return;
     }
 
     setState(() {});
 
-    final success = await _viewModel.createLocalUser(displayName: name, email: email);
+    final success = await _viewModel.createLocalUser(
+      displayName: name,
+      email: email,
+    );
     if (success) {
       if (!mounted) return;
       context.go(RoutePaths.tasks);
@@ -48,7 +56,7 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Auth Bootstrap')),
+      appBar: AppBar(title: const Text('Welcome to Zamaan')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -75,7 +83,7 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Create local user'),
+                      : const Text('Continue locally'),
                 );
               },
             ),

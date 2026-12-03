@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart' hide AnimatedIcon;
-import 'package:zamaan/shared/presentation/home/models/nav_destination.dart';
+import 'package:material_ui/material_ui.dart' hide AnimatedIcon;
 import 'package:zamaan/shared/presentation/home/widgets/animated_nav_bar_icon.dart';
+import 'package:zamaan/shared/presentation/navigation/tab_config.dart';
 
 class NavBarItem extends StatelessWidget {
   const NavBarItem({
@@ -10,7 +10,7 @@ class NavBarItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final NavDestination destination;
+  final TabDetails destination;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -31,7 +31,9 @@ class NavBarItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: isSelected ? selectedColor.withValues(alpha: 0.12) : Colors.transparent,
+          color: isSelected
+              ? selectedColor.withValues(alpha: 0.12)
+              : Colors.transparent,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

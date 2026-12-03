@@ -1,0 +1,16573 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'zamaan_database.dart';
+
+// ignore_for_file: type=lint
+class LocalProfiles extends Table with TableInfo<LocalProfiles, LocalProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  LocalProfiles(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) > 0)',
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(display_name)) > 0)',
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _avatarPathMeta = const VerificationMeta(
+    'avatarPath',
+  );
+  late final GeneratedColumn<String> avatarPath = GeneratedColumn<String>(
+    'avatar_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    displayName,
+    email,
+    avatarPath,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('avatar_path')) {
+      context.handle(
+        _avatarPathMeta,
+        avatarPath.isAcceptableOrUnknown(data['avatar_path']!, _avatarPathMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalProfile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      avatarPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_path'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  LocalProfiles createAlias(String alias) {
+    return LocalProfiles(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class LocalProfile extends DataClass implements Insertable<LocalProfile> {
+  final String id;
+  final String displayName;
+  final String? email;
+  final String? avatarPath;
+  final int createdAtMs;
+  final int? updatedAtMs;
+  const LocalProfile({
+    required this.id,
+    required this.displayName,
+    this.email,
+    this.avatarPath,
+    required this.createdAtMs,
+    this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || avatarPath != null) {
+      map['avatar_path'] = Variable<String>(avatarPath);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    return map;
+  }
+
+  LocalProfilesCompanion toCompanion(bool nullToAbsent) {
+    return LocalProfilesCompanion(
+      id: Value(id),
+      displayName: Value(displayName),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      avatarPath: avatarPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarPath),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+    );
+  }
+
+  factory LocalProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalProfile(
+      id: serializer.fromJson<String>(json['id']),
+      displayName: serializer.fromJson<String>(json['display_name']),
+      email: serializer.fromJson<String?>(json['email']),
+      avatarPath: serializer.fromJson<String?>(json['avatar_path']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+      updatedAtMs: serializer.fromJson<int?>(json['updated_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'display_name': serializer.toJson<String>(displayName),
+      'email': serializer.toJson<String?>(email),
+      'avatar_path': serializer.toJson<String?>(avatarPath),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+      'updated_at_ms': serializer.toJson<int?>(updatedAtMs),
+    };
+  }
+
+  LocalProfile copyWith({
+    String? id,
+    String? displayName,
+    Value<String?> email = const Value.absent(),
+    Value<String?> avatarPath = const Value.absent(),
+    int? createdAtMs,
+    Value<int?> updatedAtMs = const Value.absent(),
+  }) => LocalProfile(
+    id: id ?? this.id,
+    displayName: displayName ?? this.displayName,
+    email: email.present ? email.value : this.email,
+    avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+  );
+  LocalProfile copyWithCompanion(LocalProfilesCompanion data) {
+    return LocalProfile(
+      id: data.id.present ? data.id.value : this.id,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      email: data.email.present ? data.email.value : this.email,
+      avatarPath: data.avatarPath.present
+          ? data.avatarPath.value
+          : this.avatarPath,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProfile(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('email: $email, ')
+          ..write('avatarPath: $avatarPath, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, displayName, email, avatarPath, createdAtMs, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalProfile &&
+          other.id == this.id &&
+          other.displayName == this.displayName &&
+          other.email == this.email &&
+          other.avatarPath == this.avatarPath &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class LocalProfilesCompanion extends UpdateCompanion<LocalProfile> {
+  final Value<String> id;
+  final Value<String> displayName;
+  final Value<String?> email;
+  final Value<String?> avatarPath;
+  final Value<int> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int> rowid;
+  const LocalProfilesCompanion({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.email = const Value.absent(),
+    this.avatarPath = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalProfilesCompanion.insert({
+    required String id,
+    required String displayName,
+    this.email = const Value.absent(),
+    this.avatarPath = const Value.absent(),
+    required int createdAtMs,
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       displayName = Value(displayName),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<LocalProfile> custom({
+    Expression<String>? id,
+    Expression<String>? displayName,
+    Expression<String>? email,
+    Expression<String>? avatarPath,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (displayName != null) 'display_name': displayName,
+      if (email != null) 'email': email,
+      if (avatarPath != null) 'avatar_path': avatarPath,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalProfilesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? displayName,
+    Value<String?>? email,
+    Value<String?>? avatarPath,
+    Value<int>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return LocalProfilesCompanion(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      email: email ?? this.email,
+      avatarPath: avatarPath ?? this.avatarPath,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (avatarPath.present) {
+      map['avatar_path'] = Variable<String>(avatarPath.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('email: $email, ')
+          ..write('avatarPath: $avatarPath, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class LocalProfileSelection extends Table
+    with TableInfo<LocalProfileSelection, LocalProfileSelectionData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  LocalProfileSelection(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _singletonIdMeta = const VerificationMeta(
+    'singletonId',
+  );
+  late final GeneratedColumn<int> singletonId = GeneratedColumn<int>(
+    'singleton_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NOT NULL PRIMARY KEY DEFAULT 1 CHECK (singleton_id = 1)',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [singletonId, profileId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_profile_selection';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalProfileSelectionData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('singleton_id')) {
+      context.handle(
+        _singletonIdMeta,
+        singletonId.isAcceptableOrUnknown(
+          data['singleton_id']!,
+          _singletonIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {singletonId};
+  @override
+  LocalProfileSelectionData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalProfileSelectionData(
+      singletonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}singleton_id'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+    );
+  }
+
+  @override
+  LocalProfileSelection createAlias(String alias) {
+    return LocalProfileSelection(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class LocalProfileSelectionData extends DataClass
+    implements Insertable<LocalProfileSelectionData> {
+  final int singletonId;
+  final String profileId;
+  const LocalProfileSelectionData({
+    required this.singletonId,
+    required this.profileId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['singleton_id'] = Variable<int>(singletonId);
+    map['profile_id'] = Variable<String>(profileId);
+    return map;
+  }
+
+  LocalProfileSelectionCompanion toCompanion(bool nullToAbsent) {
+    return LocalProfileSelectionCompanion(
+      singletonId: Value(singletonId),
+      profileId: Value(profileId),
+    );
+  }
+
+  factory LocalProfileSelectionData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalProfileSelectionData(
+      singletonId: serializer.fromJson<int>(json['singleton_id']),
+      profileId: serializer.fromJson<String>(json['profile_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'singleton_id': serializer.toJson<int>(singletonId),
+      'profile_id': serializer.toJson<String>(profileId),
+    };
+  }
+
+  LocalProfileSelectionData copyWith({int? singletonId, String? profileId}) =>
+      LocalProfileSelectionData(
+        singletonId: singletonId ?? this.singletonId,
+        profileId: profileId ?? this.profileId,
+      );
+  LocalProfileSelectionData copyWithCompanion(
+    LocalProfileSelectionCompanion data,
+  ) {
+    return LocalProfileSelectionData(
+      singletonId: data.singletonId.present
+          ? data.singletonId.value
+          : this.singletonId,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProfileSelectionData(')
+          ..write('singletonId: $singletonId, ')
+          ..write('profileId: $profileId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(singletonId, profileId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalProfileSelectionData &&
+          other.singletonId == this.singletonId &&
+          other.profileId == this.profileId);
+}
+
+class LocalProfileSelectionCompanion
+    extends UpdateCompanion<LocalProfileSelectionData> {
+  final Value<int> singletonId;
+  final Value<String> profileId;
+  const LocalProfileSelectionCompanion({
+    this.singletonId = const Value.absent(),
+    this.profileId = const Value.absent(),
+  });
+  LocalProfileSelectionCompanion.insert({
+    this.singletonId = const Value.absent(),
+    required String profileId,
+  }) : profileId = Value(profileId);
+  static Insertable<LocalProfileSelectionData> custom({
+    Expression<int>? singletonId,
+    Expression<String>? profileId,
+  }) {
+    return RawValuesInsertable({
+      if (singletonId != null) 'singleton_id': singletonId,
+      if (profileId != null) 'profile_id': profileId,
+    });
+  }
+
+  LocalProfileSelectionCompanion copyWith({
+    Value<int>? singletonId,
+    Value<String>? profileId,
+  }) {
+    return LocalProfileSelectionCompanion(
+      singletonId: singletonId ?? this.singletonId,
+      profileId: profileId ?? this.profileId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (singletonId.present) {
+      map['singleton_id'] = Variable<int>(singletonId.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProfileSelectionCompanion(')
+          ..write('singletonId: $singletonId, ')
+          ..write('profileId: $profileId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Projects extends Table with TableInfo<Projects, Project> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Projects(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) > 0)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(title)) > 0)',
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _colorCodeMeta = const VerificationMeta(
+    'colorCode',
+  );
+  late final GeneratedColumn<int> colorCode = GeneratedColumn<int>(
+    'color_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _iconCodeMeta = const VerificationMeta(
+    'iconCode',
+  );
+  late final GeneratedColumn<int> iconCode = GeneratedColumn<int>(
+    'icon_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  late final GeneratedColumn<int> archived = GeneratedColumn<int>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    archived,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'projects';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Project> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_code')) {
+      context.handle(
+        _colorCodeMeta,
+        colorCode.isAcceptableOrUnknown(data['color_code']!, _colorCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorCodeMeta);
+    }
+    if (data.containsKey('icon_code')) {
+      context.handle(
+        _iconCodeMeta,
+        iconCode.isAcceptableOrUnknown(data['icon_code']!, _iconCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconCodeMeta);
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  Project map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Project(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      colorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color_code'],
+      )!,
+      iconCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}icon_code'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}archived'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  Projects createAlias(String alias) {
+    return Projects(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['UNIQUE(id, owner_id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Project extends DataClass implements Insertable<Project> {
+  final String id;
+  final String ownerId;
+  final String title;
+  final String? description;
+  final int colorCode;
+  final int iconCode;
+  final int archived;
+  final int? sortOrder;
+  final int createdAtMs;
+  final int? updatedAtMs;
+  const Project({
+    required this.id,
+    required this.ownerId,
+    required this.title,
+    this.description,
+    required this.colorCode,
+    required this.iconCode,
+    required this.archived,
+    this.sortOrder,
+    required this.createdAtMs,
+    this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['color_code'] = Variable<int>(colorCode);
+    map['icon_code'] = Variable<int>(iconCode);
+    map['archived'] = Variable<int>(archived);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    return map;
+  }
+
+  ProjectsCompanion toCompanion(bool nullToAbsent) {
+    return ProjectsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      colorCode: Value(colorCode),
+      iconCode: Value(iconCode),
+      archived: Value(archived),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+    );
+  }
+
+  factory Project.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Project(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      colorCode: serializer.fromJson<int>(json['color_code']),
+      iconCode: serializer.fromJson<int>(json['icon_code']),
+      archived: serializer.fromJson<int>(json['archived']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+      updatedAtMs: serializer.fromJson<int?>(json['updated_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'color_code': serializer.toJson<int>(colorCode),
+      'icon_code': serializer.toJson<int>(iconCode),
+      'archived': serializer.toJson<int>(archived),
+      'sort_order': serializer.toJson<int?>(sortOrder),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+      'updated_at_ms': serializer.toJson<int?>(updatedAtMs),
+    };
+  }
+
+  Project copyWith({
+    String? id,
+    String? ownerId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    int? colorCode,
+    int? iconCode,
+    int? archived,
+    Value<int?> sortOrder = const Value.absent(),
+    int? createdAtMs,
+    Value<int?> updatedAtMs = const Value.absent(),
+  }) => Project(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    colorCode: colorCode ?? this.colorCode,
+    iconCode: iconCode ?? this.iconCode,
+    archived: archived ?? this.archived,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+  );
+  Project copyWithCompanion(ProjectsCompanion data) {
+    return Project(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      colorCode: data.colorCode.present ? data.colorCode.value : this.colorCode,
+      iconCode: data.iconCode.present ? data.iconCode.value : this.iconCode,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Project(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('archived: $archived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    archived,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Project &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.colorCode == this.colorCode &&
+          other.iconCode == this.iconCode &&
+          other.archived == this.archived &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class ProjectsCompanion extends UpdateCompanion<Project> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<int> colorCode;
+  final Value<int> iconCode;
+  final Value<int> archived;
+  final Value<int?> sortOrder;
+  final Value<int> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int> rowid;
+  const ProjectsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.colorCode = const Value.absent(),
+    this.iconCode = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProjectsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String title,
+    this.description = const Value.absent(),
+    required int colorCode,
+    required int iconCode,
+    this.archived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required int createdAtMs,
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       title = Value(title),
+       colorCode = Value(colorCode),
+       iconCode = Value(iconCode),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<Project> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<int>? colorCode,
+    Expression<int>? iconCode,
+    Expression<int>? archived,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (colorCode != null) 'color_code': colorCode,
+      if (iconCode != null) 'icon_code': iconCode,
+      if (archived != null) 'archived': archived,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProjectsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<int>? colorCode,
+    Value<int>? iconCode,
+    Value<int>? archived,
+    Value<int?>? sortOrder,
+    Value<int>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return ProjectsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      colorCode: colorCode ?? this.colorCode,
+      iconCode: iconCode ?? this.iconCode,
+      archived: archived ?? this.archived,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (colorCode.present) {
+      map['color_code'] = Variable<int>(colorCode.value);
+    }
+    if (iconCode.present) {
+      map['icon_code'] = Variable<int>(iconCode.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<int>(archived.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('archived: $archived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Categories extends Table with TableInfo<Categories, Category> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Categories(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) > 0)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(title)) > 0)',
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _colorCodeMeta = const VerificationMeta(
+    'colorCode',
+  );
+  late final GeneratedColumn<int> colorCode = GeneratedColumn<int>(
+    'color_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _iconCodeMeta = const VerificationMeta(
+    'iconCode',
+  );
+  late final GeneratedColumn<int> iconCode = GeneratedColumn<int>(
+    'icon_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Category> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_code')) {
+      context.handle(
+        _colorCodeMeta,
+        colorCode.isAcceptableOrUnknown(data['color_code']!, _colorCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorCodeMeta);
+    }
+    if (data.containsKey('icon_code')) {
+      context.handle(
+        _iconCodeMeta,
+        iconCode.isAcceptableOrUnknown(data['icon_code']!, _iconCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconCodeMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Category(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      colorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color_code'],
+      )!,
+      iconCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}icon_code'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  Categories createAlias(String alias) {
+    return Categories(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['UNIQUE(id, owner_id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Category extends DataClass implements Insertable<Category> {
+  final String id;
+  final String ownerId;
+  final String title;
+  final String? description;
+  final int colorCode;
+  final int iconCode;
+  final int? sortOrder;
+  final int createdAtMs;
+  final int? updatedAtMs;
+  const Category({
+    required this.id,
+    required this.ownerId,
+    required this.title,
+    this.description,
+    required this.colorCode,
+    required this.iconCode,
+    this.sortOrder,
+    required this.createdAtMs,
+    this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['color_code'] = Variable<int>(colorCode);
+    map['icon_code'] = Variable<int>(iconCode);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      colorCode: Value(colorCode),
+      iconCode: Value(iconCode),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+    );
+  }
+
+  factory Category.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Category(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      colorCode: serializer.fromJson<int>(json['color_code']),
+      iconCode: serializer.fromJson<int>(json['icon_code']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+      updatedAtMs: serializer.fromJson<int?>(json['updated_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'color_code': serializer.toJson<int>(colorCode),
+      'icon_code': serializer.toJson<int>(iconCode),
+      'sort_order': serializer.toJson<int?>(sortOrder),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+      'updated_at_ms': serializer.toJson<int?>(updatedAtMs),
+    };
+  }
+
+  Category copyWith({
+    String? id,
+    String? ownerId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    int? colorCode,
+    int? iconCode,
+    Value<int?> sortOrder = const Value.absent(),
+    int? createdAtMs,
+    Value<int?> updatedAtMs = const Value.absent(),
+  }) => Category(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    colorCode: colorCode ?? this.colorCode,
+    iconCode: iconCode ?? this.iconCode,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+  );
+  Category copyWithCompanion(CategoriesCompanion data) {
+    return Category(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      colorCode: data.colorCode.present ? data.colorCode.value : this.colorCode,
+      iconCode: data.iconCode.present ? data.iconCode.value : this.iconCode,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Category(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Category &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.colorCode == this.colorCode &&
+          other.iconCode == this.iconCode &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class CategoriesCompanion extends UpdateCompanion<Category> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<int> colorCode;
+  final Value<int> iconCode;
+  final Value<int?> sortOrder;
+  final Value<int> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int> rowid;
+  const CategoriesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.colorCode = const Value.absent(),
+    this.iconCode = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String title,
+    this.description = const Value.absent(),
+    required int colorCode,
+    required int iconCode,
+    this.sortOrder = const Value.absent(),
+    required int createdAtMs,
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       title = Value(title),
+       colorCode = Value(colorCode),
+       iconCode = Value(iconCode),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<Category> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<int>? colorCode,
+    Expression<int>? iconCode,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (colorCode != null) 'color_code': colorCode,
+      if (iconCode != null) 'icon_code': iconCode,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<int>? colorCode,
+    Value<int>? iconCode,
+    Value<int?>? sortOrder,
+    Value<int>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return CategoriesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      colorCode: colorCode ?? this.colorCode,
+      iconCode: iconCode ?? this.iconCode,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (colorCode.present) {
+      map['color_code'] = Variable<int>(colorCode.value);
+    }
+    if (iconCode.present) {
+      map['icon_code'] = Variable<int>(iconCode.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Tags extends Table with TableInfo<Tags, Tag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Tags(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) > 0)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(title)) > 0)',
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _colorCodeMeta = const VerificationMeta(
+    'colorCode',
+  );
+  late final GeneratedColumn<int> colorCode = GeneratedColumn<int>(
+    'color_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _iconCodeMeta = const VerificationMeta(
+    'iconCode',
+  );
+  late final GeneratedColumn<int> iconCode = GeneratedColumn<int>(
+    'icon_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Tag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_code')) {
+      context.handle(
+        _colorCodeMeta,
+        colorCode.isAcceptableOrUnknown(data['color_code']!, _colorCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorCodeMeta);
+    }
+    if (data.containsKey('icon_code')) {
+      context.handle(
+        _iconCodeMeta,
+        iconCode.isAcceptableOrUnknown(data['icon_code']!, _iconCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconCodeMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  Tag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Tag(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      colorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color_code'],
+      )!,
+      iconCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}icon_code'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  Tags createAlias(String alias) {
+    return Tags(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['UNIQUE(id, owner_id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Tag extends DataClass implements Insertable<Tag> {
+  final String id;
+  final String ownerId;
+  final String title;
+  final String? description;
+  final int colorCode;
+  final int iconCode;
+  final int? sortOrder;
+  final int createdAtMs;
+  final int? updatedAtMs;
+  const Tag({
+    required this.id,
+    required this.ownerId,
+    required this.title,
+    this.description,
+    required this.colorCode,
+    required this.iconCode,
+    this.sortOrder,
+    required this.createdAtMs,
+    this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['color_code'] = Variable<int>(colorCode);
+    map['icon_code'] = Variable<int>(iconCode);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    return map;
+  }
+
+  TagsCompanion toCompanion(bool nullToAbsent) {
+    return TagsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      colorCode: Value(colorCode),
+      iconCode: Value(iconCode),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+    );
+  }
+
+  factory Tag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Tag(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      colorCode: serializer.fromJson<int>(json['color_code']),
+      iconCode: serializer.fromJson<int>(json['icon_code']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+      updatedAtMs: serializer.fromJson<int?>(json['updated_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'color_code': serializer.toJson<int>(colorCode),
+      'icon_code': serializer.toJson<int>(iconCode),
+      'sort_order': serializer.toJson<int?>(sortOrder),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+      'updated_at_ms': serializer.toJson<int?>(updatedAtMs),
+    };
+  }
+
+  Tag copyWith({
+    String? id,
+    String? ownerId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    int? colorCode,
+    int? iconCode,
+    Value<int?> sortOrder = const Value.absent(),
+    int? createdAtMs,
+    Value<int?> updatedAtMs = const Value.absent(),
+  }) => Tag(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    colorCode: colorCode ?? this.colorCode,
+    iconCode: iconCode ?? this.iconCode,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+  );
+  Tag copyWithCompanion(TagsCompanion data) {
+    return Tag(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      colorCode: data.colorCode.present ? data.colorCode.value : this.colorCode,
+      iconCode: data.iconCode.present ? data.iconCode.value : this.iconCode,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Tag(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Tag &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.colorCode == this.colorCode &&
+          other.iconCode == this.iconCode &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class TagsCompanion extends UpdateCompanion<Tag> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<int> colorCode;
+  final Value<int> iconCode;
+  final Value<int?> sortOrder;
+  final Value<int> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int> rowid;
+  const TagsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.colorCode = const Value.absent(),
+    this.iconCode = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TagsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String title,
+    this.description = const Value.absent(),
+    required int colorCode,
+    required int iconCode,
+    this.sortOrder = const Value.absent(),
+    required int createdAtMs,
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       title = Value(title),
+       colorCode = Value(colorCode),
+       iconCode = Value(iconCode),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<Tag> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<int>? colorCode,
+    Expression<int>? iconCode,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (colorCode != null) 'color_code': colorCode,
+      if (iconCode != null) 'icon_code': iconCode,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TagsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<int>? colorCode,
+    Value<int>? iconCode,
+    Value<int?>? sortOrder,
+    Value<int>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return TagsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      colorCode: colorCode ?? this.colorCode,
+      iconCode: iconCode ?? this.iconCode,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (colorCode.present) {
+      map['color_code'] = Variable<int>(colorCode.value);
+    }
+    if (iconCode.present) {
+      map['icon_code'] = Variable<int>(iconCode.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Tasks extends Table with TableInfo<Tasks, Task> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Tasks(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) > 0)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(title)) > 0)',
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _colorCodeMeta = const VerificationMeta(
+    'colorCode',
+  );
+  late final GeneratedColumn<int> colorCode = GeneratedColumn<int>(
+    'color_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _iconCodeMeta = const VerificationMeta(
+    'iconCode',
+  );
+  late final GeneratedColumn<int> iconCode = GeneratedColumn<int>(
+    'icon_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _priorityCodeMeta = const VerificationMeta(
+    'priorityCode',
+  );
+  late final GeneratedColumn<String> priorityCode = GeneratedColumn<String>(
+    'priority_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (priority_code IN (\'optional\', \'low\', \'medium\', \'high\', \'critical\'))',
+  );
+  static const VerificationMeta _statusCodeMeta = const VerificationMeta(
+    'statusCode',
+  );
+  late final GeneratedColumn<String> statusCode = GeneratedColumn<String>(
+    'status_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (status_code IN (\'in_progress\', \'paused\', \'done\', \'overdue\', \'done_late\', \'failed\', \'cancelled\', \'scheduled\', \'pending\'))',
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  late final GeneratedColumn<int> archived = GeneratedColumn<int>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    priorityCode,
+    statusCode,
+    projectId,
+    categoryId,
+    archived,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Task> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_code')) {
+      context.handle(
+        _colorCodeMeta,
+        colorCode.isAcceptableOrUnknown(data['color_code']!, _colorCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorCodeMeta);
+    }
+    if (data.containsKey('icon_code')) {
+      context.handle(
+        _iconCodeMeta,
+        iconCode.isAcceptableOrUnknown(data['icon_code']!, _iconCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconCodeMeta);
+    }
+    if (data.containsKey('priority_code')) {
+      context.handle(
+        _priorityCodeMeta,
+        priorityCode.isAcceptableOrUnknown(
+          data['priority_code']!,
+          _priorityCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_priorityCodeMeta);
+    }
+    if (data.containsKey('status_code')) {
+      context.handle(
+        _statusCodeMeta,
+        statusCode.isAcceptableOrUnknown(data['status_code']!, _statusCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusCodeMeta);
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  Task map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Task(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      colorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color_code'],
+      )!,
+      iconCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}icon_code'],
+      )!,
+      priorityCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}priority_code'],
+      )!,
+      statusCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_code'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}archived'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  Tasks createAlias(String alias) {
+    return Tasks(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(project_id, owner_id)REFERENCES projects(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(category_id, owner_id)REFERENCES categories(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Task extends DataClass implements Insertable<Task> {
+  final String id;
+  final String ownerId;
+  final String title;
+  final String? description;
+  final int colorCode;
+  final int iconCode;
+  final String priorityCode;
+  final String statusCode;
+  final String? projectId;
+  final String? categoryId;
+  final int archived;
+  final int? sortOrder;
+  final int createdAtMs;
+  final int? updatedAtMs;
+  const Task({
+    required this.id,
+    required this.ownerId,
+    required this.title,
+    this.description,
+    required this.colorCode,
+    required this.iconCode,
+    required this.priorityCode,
+    required this.statusCode,
+    this.projectId,
+    this.categoryId,
+    required this.archived,
+    this.sortOrder,
+    required this.createdAtMs,
+    this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['color_code'] = Variable<int>(colorCode);
+    map['icon_code'] = Variable<int>(iconCode);
+    map['priority_code'] = Variable<String>(priorityCode);
+    map['status_code'] = Variable<String>(statusCode);
+    if (!nullToAbsent || projectId != null) {
+      map['project_id'] = Variable<String>(projectId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['archived'] = Variable<int>(archived);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    return map;
+  }
+
+  TasksCompanion toCompanion(bool nullToAbsent) {
+    return TasksCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      colorCode: Value(colorCode),
+      iconCode: Value(iconCode),
+      priorityCode: Value(priorityCode),
+      statusCode: Value(statusCode),
+      projectId: projectId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projectId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      archived: Value(archived),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+    );
+  }
+
+  factory Task.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Task(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      colorCode: serializer.fromJson<int>(json['color_code']),
+      iconCode: serializer.fromJson<int>(json['icon_code']),
+      priorityCode: serializer.fromJson<String>(json['priority_code']),
+      statusCode: serializer.fromJson<String>(json['status_code']),
+      projectId: serializer.fromJson<String?>(json['project_id']),
+      categoryId: serializer.fromJson<String?>(json['category_id']),
+      archived: serializer.fromJson<int>(json['archived']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+      updatedAtMs: serializer.fromJson<int?>(json['updated_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'color_code': serializer.toJson<int>(colorCode),
+      'icon_code': serializer.toJson<int>(iconCode),
+      'priority_code': serializer.toJson<String>(priorityCode),
+      'status_code': serializer.toJson<String>(statusCode),
+      'project_id': serializer.toJson<String?>(projectId),
+      'category_id': serializer.toJson<String?>(categoryId),
+      'archived': serializer.toJson<int>(archived),
+      'sort_order': serializer.toJson<int?>(sortOrder),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+      'updated_at_ms': serializer.toJson<int?>(updatedAtMs),
+    };
+  }
+
+  Task copyWith({
+    String? id,
+    String? ownerId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    int? colorCode,
+    int? iconCode,
+    String? priorityCode,
+    String? statusCode,
+    Value<String?> projectId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    int? archived,
+    Value<int?> sortOrder = const Value.absent(),
+    int? createdAtMs,
+    Value<int?> updatedAtMs = const Value.absent(),
+  }) => Task(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    colorCode: colorCode ?? this.colorCode,
+    iconCode: iconCode ?? this.iconCode,
+    priorityCode: priorityCode ?? this.priorityCode,
+    statusCode: statusCode ?? this.statusCode,
+    projectId: projectId.present ? projectId.value : this.projectId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    archived: archived ?? this.archived,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+  );
+  Task copyWithCompanion(TasksCompanion data) {
+    return Task(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      colorCode: data.colorCode.present ? data.colorCode.value : this.colorCode,
+      iconCode: data.iconCode.present ? data.iconCode.value : this.iconCode,
+      priorityCode: data.priorityCode.present
+          ? data.priorityCode.value
+          : this.priorityCode,
+      statusCode: data.statusCode.present
+          ? data.statusCode.value
+          : this.statusCode,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Task(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('priorityCode: $priorityCode, ')
+          ..write('statusCode: $statusCode, ')
+          ..write('projectId: $projectId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('archived: $archived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    title,
+    description,
+    colorCode,
+    iconCode,
+    priorityCode,
+    statusCode,
+    projectId,
+    categoryId,
+    archived,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Task &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.colorCode == this.colorCode &&
+          other.iconCode == this.iconCode &&
+          other.priorityCode == this.priorityCode &&
+          other.statusCode == this.statusCode &&
+          other.projectId == this.projectId &&
+          other.categoryId == this.categoryId &&
+          other.archived == this.archived &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class TasksCompanion extends UpdateCompanion<Task> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<int> colorCode;
+  final Value<int> iconCode;
+  final Value<String> priorityCode;
+  final Value<String> statusCode;
+  final Value<String?> projectId;
+  final Value<String?> categoryId;
+  final Value<int> archived;
+  final Value<int?> sortOrder;
+  final Value<int> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int> rowid;
+  const TasksCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.colorCode = const Value.absent(),
+    this.iconCode = const Value.absent(),
+    this.priorityCode = const Value.absent(),
+    this.statusCode = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TasksCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String title,
+    this.description = const Value.absent(),
+    required int colorCode,
+    required int iconCode,
+    required String priorityCode,
+    required String statusCode,
+    this.projectId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required int createdAtMs,
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       title = Value(title),
+       colorCode = Value(colorCode),
+       iconCode = Value(iconCode),
+       priorityCode = Value(priorityCode),
+       statusCode = Value(statusCode),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<Task> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<int>? colorCode,
+    Expression<int>? iconCode,
+    Expression<String>? priorityCode,
+    Expression<String>? statusCode,
+    Expression<String>? projectId,
+    Expression<String>? categoryId,
+    Expression<int>? archived,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (colorCode != null) 'color_code': colorCode,
+      if (iconCode != null) 'icon_code': iconCode,
+      if (priorityCode != null) 'priority_code': priorityCode,
+      if (statusCode != null) 'status_code': statusCode,
+      if (projectId != null) 'project_id': projectId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (archived != null) 'archived': archived,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TasksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<int>? colorCode,
+    Value<int>? iconCode,
+    Value<String>? priorityCode,
+    Value<String>? statusCode,
+    Value<String?>? projectId,
+    Value<String?>? categoryId,
+    Value<int>? archived,
+    Value<int?>? sortOrder,
+    Value<int>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return TasksCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      colorCode: colorCode ?? this.colorCode,
+      iconCode: iconCode ?? this.iconCode,
+      priorityCode: priorityCode ?? this.priorityCode,
+      statusCode: statusCode ?? this.statusCode,
+      projectId: projectId ?? this.projectId,
+      categoryId: categoryId ?? this.categoryId,
+      archived: archived ?? this.archived,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (colorCode.present) {
+      map['color_code'] = Variable<int>(colorCode.value);
+    }
+    if (iconCode.present) {
+      map['icon_code'] = Variable<int>(iconCode.value);
+    }
+    if (priorityCode.present) {
+      map['priority_code'] = Variable<String>(priorityCode.value);
+    }
+    if (statusCode.present) {
+      map['status_code'] = Variable<String>(statusCode.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<int>(archived.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasksCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('colorCode: $colorCode, ')
+          ..write('iconCode: $iconCode, ')
+          ..write('priorityCode: $priorityCode, ')
+          ..write('statusCode: $statusCode, ')
+          ..write('projectId: $projectId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('archived: $archived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Subtasks extends Table with TableInfo<Subtasks, Subtask> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Subtasks(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) > 0)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(title)) > 0)',
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _priorityCodeMeta = const VerificationMeta(
+    'priorityCode',
+  );
+  late final GeneratedColumn<String> priorityCode = GeneratedColumn<String>(
+    'priority_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (priority_code IN (\'optional\', \'low\', \'medium\', \'high\', \'critical\'))',
+  );
+  static const VerificationMeta _statusCodeMeta = const VerificationMeta(
+    'statusCode',
+  );
+  late final GeneratedColumn<String> statusCode = GeneratedColumn<String>(
+    'status_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (status_code IN (\'in_progress\', \'paused\', \'done\', \'overdue\', \'done_late\', \'failed\', \'cancelled\', \'scheduled\', \'pending\'))',
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    taskId,
+    title,
+    description,
+    priorityCode,
+    statusCode,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'subtasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Subtask> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('priority_code')) {
+      context.handle(
+        _priorityCodeMeta,
+        priorityCode.isAcceptableOrUnknown(
+          data['priority_code']!,
+          _priorityCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_priorityCodeMeta);
+    }
+    if (data.containsKey('status_code')) {
+      context.handle(
+        _statusCodeMeta,
+        statusCode.isAcceptableOrUnknown(data['status_code']!, _statusCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusCodeMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  Subtask map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Subtask(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      priorityCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}priority_code'],
+      )!,
+      statusCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_code'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  Subtasks createAlias(String alias) {
+    return Subtasks(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Subtask extends DataClass implements Insertable<Subtask> {
+  final String id;
+  final String ownerId;
+  final String taskId;
+  final String title;
+  final String? description;
+  final String priorityCode;
+  final String statusCode;
+  final int? sortOrder;
+  final int createdAtMs;
+  final int? updatedAtMs;
+  const Subtask({
+    required this.id,
+    required this.ownerId,
+    required this.taskId,
+    required this.title,
+    this.description,
+    required this.priorityCode,
+    required this.statusCode,
+    this.sortOrder,
+    required this.createdAtMs,
+    this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['task_id'] = Variable<String>(taskId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['priority_code'] = Variable<String>(priorityCode);
+    map['status_code'] = Variable<String>(statusCode);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    return map;
+  }
+
+  SubtasksCompanion toCompanion(bool nullToAbsent) {
+    return SubtasksCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      taskId: Value(taskId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      priorityCode: Value(priorityCode),
+      statusCode: Value(statusCode),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+    );
+  }
+
+  factory Subtask.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Subtask(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      taskId: serializer.fromJson<String>(json['task_id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      priorityCode: serializer.fromJson<String>(json['priority_code']),
+      statusCode: serializer.fromJson<String>(json['status_code']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+      updatedAtMs: serializer.fromJson<int?>(json['updated_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'task_id': serializer.toJson<String>(taskId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'priority_code': serializer.toJson<String>(priorityCode),
+      'status_code': serializer.toJson<String>(statusCode),
+      'sort_order': serializer.toJson<int?>(sortOrder),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+      'updated_at_ms': serializer.toJson<int?>(updatedAtMs),
+    };
+  }
+
+  Subtask copyWith({
+    String? id,
+    String? ownerId,
+    String? taskId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    String? priorityCode,
+    String? statusCode,
+    Value<int?> sortOrder = const Value.absent(),
+    int? createdAtMs,
+    Value<int?> updatedAtMs = const Value.absent(),
+  }) => Subtask(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    taskId: taskId ?? this.taskId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    priorityCode: priorityCode ?? this.priorityCode,
+    statusCode: statusCode ?? this.statusCode,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+  );
+  Subtask copyWithCompanion(SubtasksCompanion data) {
+    return Subtask(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      priorityCode: data.priorityCode.present
+          ? data.priorityCode.value
+          : this.priorityCode,
+      statusCode: data.statusCode.present
+          ? data.statusCode.value
+          : this.statusCode,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Subtask(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('priorityCode: $priorityCode, ')
+          ..write('statusCode: $statusCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    taskId,
+    title,
+    description,
+    priorityCode,
+    statusCode,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Subtask &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.taskId == this.taskId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.priorityCode == this.priorityCode &&
+          other.statusCode == this.statusCode &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class SubtasksCompanion extends UpdateCompanion<Subtask> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> taskId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<String> priorityCode;
+  final Value<String> statusCode;
+  final Value<int?> sortOrder;
+  final Value<int> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int> rowid;
+  const SubtasksCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.priorityCode = const Value.absent(),
+    this.statusCode = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SubtasksCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String taskId,
+    required String title,
+    this.description = const Value.absent(),
+    required String priorityCode,
+    required String statusCode,
+    this.sortOrder = const Value.absent(),
+    required int createdAtMs,
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       taskId = Value(taskId),
+       title = Value(title),
+       priorityCode = Value(priorityCode),
+       statusCode = Value(statusCode),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<Subtask> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? taskId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? priorityCode,
+    Expression<String>? statusCode,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (taskId != null) 'task_id': taskId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (priorityCode != null) 'priority_code': priorityCode,
+      if (statusCode != null) 'status_code': statusCode,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SubtasksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? taskId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<String>? priorityCode,
+    Value<String>? statusCode,
+    Value<int?>? sortOrder,
+    Value<int>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return SubtasksCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      taskId: taskId ?? this.taskId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      priorityCode: priorityCode ?? this.priorityCode,
+      statusCode: statusCode ?? this.statusCode,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (priorityCode.present) {
+      map['priority_code'] = Variable<String>(priorityCode.value);
+    }
+    if (statusCode.present) {
+      map['status_code'] = Variable<String>(statusCode.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubtasksCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('priorityCode: $priorityCode, ')
+          ..write('statusCode: $statusCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TaskTags extends Table with TableInfo<TaskTags, TaskTag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TaskTags(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _tagIdMeta = const VerificationMeta('tagId');
+  late final GeneratedColumn<String> tagId = GeneratedColumn<String>(
+    'tag_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [taskId, tagId, ownerId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskTag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('tag_id')) {
+      context.handle(
+        _tagIdMeta,
+        tagId.isAcceptableOrUnknown(data['tag_id']!, _tagIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {taskId, tagId};
+  @override
+  TaskTag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskTag(
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+    );
+  }
+
+  @override
+  TaskTags createAlias(String alias) {
+    return TaskTags(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(task_id, tag_id)',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(tag_id, owner_id)REFERENCES tags(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TaskTag extends DataClass implements Insertable<TaskTag> {
+  final String taskId;
+  final String tagId;
+  final String ownerId;
+  const TaskTag({
+    required this.taskId,
+    required this.tagId,
+    required this.ownerId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['task_id'] = Variable<String>(taskId);
+    map['tag_id'] = Variable<String>(tagId);
+    map['owner_id'] = Variable<String>(ownerId);
+    return map;
+  }
+
+  TaskTagsCompanion toCompanion(bool nullToAbsent) {
+    return TaskTagsCompanion(
+      taskId: Value(taskId),
+      tagId: Value(tagId),
+      ownerId: Value(ownerId),
+    );
+  }
+
+  factory TaskTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskTag(
+      taskId: serializer.fromJson<String>(json['task_id']),
+      tagId: serializer.fromJson<String>(json['tag_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'task_id': serializer.toJson<String>(taskId),
+      'tag_id': serializer.toJson<String>(tagId),
+      'owner_id': serializer.toJson<String>(ownerId),
+    };
+  }
+
+  TaskTag copyWith({String? taskId, String? tagId, String? ownerId}) => TaskTag(
+    taskId: taskId ?? this.taskId,
+    tagId: tagId ?? this.tagId,
+    ownerId: ownerId ?? this.ownerId,
+  );
+  TaskTag copyWithCompanion(TaskTagsCompanion data) {
+    return TaskTag(
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTag(')
+          ..write('taskId: $taskId, ')
+          ..write('tagId: $tagId, ')
+          ..write('ownerId: $ownerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(taskId, tagId, ownerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskTag &&
+          other.taskId == this.taskId &&
+          other.tagId == this.tagId &&
+          other.ownerId == this.ownerId);
+}
+
+class TaskTagsCompanion extends UpdateCompanion<TaskTag> {
+  final Value<String> taskId;
+  final Value<String> tagId;
+  final Value<String> ownerId;
+  final Value<int> rowid;
+  const TaskTagsCompanion({
+    this.taskId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskTagsCompanion.insert({
+    required String taskId,
+    required String tagId,
+    required String ownerId,
+    this.rowid = const Value.absent(),
+  }) : taskId = Value(taskId),
+       tagId = Value(tagId),
+       ownerId = Value(ownerId);
+  static Insertable<TaskTag> custom({
+    Expression<String>? taskId,
+    Expression<String>? tagId,
+    Expression<String>? ownerId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (taskId != null) 'task_id': taskId,
+      if (tagId != null) 'tag_id': tagId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskTagsCompanion copyWith({
+    Value<String>? taskId,
+    Value<String>? tagId,
+    Value<String>? ownerId,
+    Value<int>? rowid,
+  }) {
+    return TaskTagsCompanion(
+      taskId: taskId ?? this.taskId,
+      tagId: tagId ?? this.tagId,
+      ownerId: ownerId ?? this.ownerId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTagsCompanion(')
+          ..write('taskId: $taskId, ')
+          ..write('tagId: $tagId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class QuantityUnits extends Table with TableInfo<QuantityUnits, QuantityUnit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  QuantityUnits(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(label)) > 0)',
+  );
+  static const VerificationMeta _decimalPlacesMeta = const VerificationMeta(
+    'decimalPlaces',
+  );
+  late final GeneratedColumn<int> decimalPlaces = GeneratedColumn<int>(
+    'decimal_places',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (decimal_places BETWEEN 0 AND 6)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, ownerId, label, decimalPlaces];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quantity_units';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuantityUnit> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('decimal_places')) {
+      context.handle(
+        _decimalPlacesMeta,
+        decimalPlaces.isAcceptableOrUnknown(
+          data['decimal_places']!,
+          _decimalPlacesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_decimalPlacesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  QuantityUnit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuantityUnit(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      decimalPlaces: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}decimal_places'],
+      )!,
+    );
+  }
+
+  @override
+  QuantityUnits createAlias(String alias) {
+    return QuantityUnits(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['UNIQUE(id, owner_id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class QuantityUnit extends DataClass implements Insertable<QuantityUnit> {
+  final String id;
+  final String ownerId;
+  final String label;
+  final int decimalPlaces;
+  const QuantityUnit({
+    required this.id,
+    required this.ownerId,
+    required this.label,
+    required this.decimalPlaces,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['label'] = Variable<String>(label);
+    map['decimal_places'] = Variable<int>(decimalPlaces);
+    return map;
+  }
+
+  QuantityUnitsCompanion toCompanion(bool nullToAbsent) {
+    return QuantityUnitsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      label: Value(label),
+      decimalPlaces: Value(decimalPlaces),
+    );
+  }
+
+  factory QuantityUnit.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuantityUnit(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      label: serializer.fromJson<String>(json['label']),
+      decimalPlaces: serializer.fromJson<int>(json['decimal_places']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'label': serializer.toJson<String>(label),
+      'decimal_places': serializer.toJson<int>(decimalPlaces),
+    };
+  }
+
+  QuantityUnit copyWith({
+    String? id,
+    String? ownerId,
+    String? label,
+    int? decimalPlaces,
+  }) => QuantityUnit(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    label: label ?? this.label,
+    decimalPlaces: decimalPlaces ?? this.decimalPlaces,
+  );
+  QuantityUnit copyWithCompanion(QuantityUnitsCompanion data) {
+    return QuantityUnit(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      label: data.label.present ? data.label.value : this.label,
+      decimalPlaces: data.decimalPlaces.present
+          ? data.decimalPlaces.value
+          : this.decimalPlaces,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuantityUnit(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('label: $label, ')
+          ..write('decimalPlaces: $decimalPlaces')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ownerId, label, decimalPlaces);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuantityUnit &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.label == this.label &&
+          other.decimalPlaces == this.decimalPlaces);
+}
+
+class QuantityUnitsCompanion extends UpdateCompanion<QuantityUnit> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> label;
+  final Value<int> decimalPlaces;
+  final Value<int> rowid;
+  const QuantityUnitsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.decimalPlaces = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuantityUnitsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String label,
+    required int decimalPlaces,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       label = Value(label),
+       decimalPlaces = Value(decimalPlaces);
+  static Insertable<QuantityUnit> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? label,
+    Expression<int>? decimalPlaces,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (label != null) 'label': label,
+      if (decimalPlaces != null) 'decimal_places': decimalPlaces,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuantityUnitsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? label,
+    Value<int>? decimalPlaces,
+    Value<int>? rowid,
+  }) {
+    return QuantityUnitsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      label: label ?? this.label,
+      decimalPlaces: decimalPlaces ?? this.decimalPlaces,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (decimalPlaces.present) {
+      map['decimal_places'] = Variable<int>(decimalPlaces.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuantityUnitsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('label: $label, ')
+          ..write('decimalPlaces: $decimalPlaces, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TaskGoals extends Table with TableInfo<TaskGoals, TaskGoal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TaskGoals(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (kind IN (\'duration\', \'quantity\'))',
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (scope IN (\'cumulative\', \'occurrence\'))',
+  );
+  static const VerificationMeta _currentRevisionMeta = const VerificationMeta(
+    'currentRevision',
+  );
+  late final GeneratedColumn<int> currentRevision = GeneratedColumn<int>(
+    'current_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (current_revision > 0)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    kind,
+    scope,
+    currentRevision,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_goals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskGoal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('current_revision')) {
+      context.handle(
+        _currentRevisionMeta,
+        currentRevision.isAcceptableOrUnknown(
+          data['current_revision']!,
+          _currentRevisionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currentRevisionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  TaskGoal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskGoal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      currentRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_revision'],
+      )!,
+    );
+  }
+
+  @override
+  TaskGoals createAlias(String alias) {
+    return TaskGoals(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((task_id IS NOT NULL AND subtask_id IS NULL)OR(task_id IS NULL AND subtask_id IS NOT NULL))',
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TaskGoal extends DataClass implements Insertable<TaskGoal> {
+  final String id;
+  final String ownerId;
+  final String? taskId;
+  final String? subtaskId;
+  final String kind;
+  final String scope;
+  final int currentRevision;
+  const TaskGoal({
+    required this.id,
+    required this.ownerId,
+    this.taskId,
+    this.subtaskId,
+    required this.kind,
+    required this.scope,
+    required this.currentRevision,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    if (!nullToAbsent || subtaskId != null) {
+      map['subtask_id'] = Variable<String>(subtaskId);
+    }
+    map['kind'] = Variable<String>(kind);
+    map['scope'] = Variable<String>(scope);
+    map['current_revision'] = Variable<int>(currentRevision);
+    return map;
+  }
+
+  TaskGoalsCompanion toCompanion(bool nullToAbsent) {
+    return TaskGoalsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      subtaskId: subtaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtaskId),
+      kind: Value(kind),
+      scope: Value(scope),
+      currentRevision: Value(currentRevision),
+    );
+  }
+
+  factory TaskGoal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskGoal(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      taskId: serializer.fromJson<String?>(json['task_id']),
+      subtaskId: serializer.fromJson<String?>(json['subtask_id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      scope: serializer.fromJson<String>(json['scope']),
+      currentRevision: serializer.fromJson<int>(json['current_revision']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'task_id': serializer.toJson<String?>(taskId),
+      'subtask_id': serializer.toJson<String?>(subtaskId),
+      'kind': serializer.toJson<String>(kind),
+      'scope': serializer.toJson<String>(scope),
+      'current_revision': serializer.toJson<int>(currentRevision),
+    };
+  }
+
+  TaskGoal copyWith({
+    String? id,
+    String? ownerId,
+    Value<String?> taskId = const Value.absent(),
+    Value<String?> subtaskId = const Value.absent(),
+    String? kind,
+    String? scope,
+    int? currentRevision,
+  }) => TaskGoal(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    subtaskId: subtaskId.present ? subtaskId.value : this.subtaskId,
+    kind: kind ?? this.kind,
+    scope: scope ?? this.scope,
+    currentRevision: currentRevision ?? this.currentRevision,
+  );
+  TaskGoal copyWithCompanion(TaskGoalsCompanion data) {
+    return TaskGoal(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      currentRevision: data.currentRevision.present
+          ? data.currentRevision.value
+          : this.currentRevision,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskGoal(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('kind: $kind, ')
+          ..write('scope: $scope, ')
+          ..write('currentRevision: $currentRevision')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, taskId, subtaskId, kind, scope, currentRevision);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskGoal &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.taskId == this.taskId &&
+          other.subtaskId == this.subtaskId &&
+          other.kind == this.kind &&
+          other.scope == this.scope &&
+          other.currentRevision == this.currentRevision);
+}
+
+class TaskGoalsCompanion extends UpdateCompanion<TaskGoal> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String?> taskId;
+  final Value<String?> subtaskId;
+  final Value<String> kind;
+  final Value<String> scope;
+  final Value<int> currentRevision;
+  final Value<int> rowid;
+  const TaskGoalsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.currentRevision = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskGoalsCompanion.insert({
+    required String id,
+    required String ownerId,
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    required String kind,
+    required String scope,
+    required int currentRevision,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       kind = Value(kind),
+       scope = Value(scope),
+       currentRevision = Value(currentRevision);
+  static Insertable<TaskGoal> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? taskId,
+    Expression<String>? subtaskId,
+    Expression<String>? kind,
+    Expression<String>? scope,
+    Expression<int>? currentRevision,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (taskId != null) 'task_id': taskId,
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (kind != null) 'kind': kind,
+      if (scope != null) 'scope': scope,
+      if (currentRevision != null) 'current_revision': currentRevision,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskGoalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String?>? taskId,
+    Value<String?>? subtaskId,
+    Value<String>? kind,
+    Value<String>? scope,
+    Value<int>? currentRevision,
+    Value<int>? rowid,
+  }) {
+    return TaskGoalsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      taskId: taskId ?? this.taskId,
+      subtaskId: subtaskId ?? this.subtaskId,
+      kind: kind ?? this.kind,
+      scope: scope ?? this.scope,
+      currentRevision: currentRevision ?? this.currentRevision,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (currentRevision.present) {
+      map['current_revision'] = Variable<int>(currentRevision.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskGoalsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('kind: $kind, ')
+          ..write('scope: $scope, ')
+          ..write('currentRevision: $currentRevision, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class GoalRevisions extends Table with TableInfo<GoalRevisions, GoalRevision> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  GoalRevisions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (revision > 0)',
+  );
+  static const VerificationMeta _targetValueMeta = const VerificationMeta(
+    'targetValue',
+  );
+  late final GeneratedColumn<int> targetValue = GeneratedColumn<int>(
+    'target_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (target_value > 0)',
+  );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+    'unit_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    goalId,
+    ownerId,
+    revision,
+    targetValue,
+    unitId,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_revisions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalRevision> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('target_value')) {
+      context.handle(
+        _targetValueMeta,
+        targetValue.isAcceptableOrUnknown(
+          data['target_value']!,
+          _targetValueMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetValueMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {goalId, revision};
+  @override
+  GoalRevision map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalRevision(
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      targetValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_value'],
+      )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  GoalRevisions createAlias(String alias) {
+    return GoalRevisions(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(goal_id, revision)',
+    'FOREIGN KEY(goal_id, owner_id)REFERENCES task_goals(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(unit_id, owner_id)REFERENCES quantity_units(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class GoalRevision extends DataClass implements Insertable<GoalRevision> {
+  final String goalId;
+  final String ownerId;
+  final int revision;
+  final int targetValue;
+  final String? unitId;
+  final int createdAtMs;
+  const GoalRevision({
+    required this.goalId,
+    required this.ownerId,
+    required this.revision,
+    required this.targetValue,
+    this.unitId,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['goal_id'] = Variable<String>(goalId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['revision'] = Variable<int>(revision);
+    map['target_value'] = Variable<int>(targetValue);
+    if (!nullToAbsent || unitId != null) {
+      map['unit_id'] = Variable<String>(unitId);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  GoalRevisionsCompanion toCompanion(bool nullToAbsent) {
+    return GoalRevisionsCompanion(
+      goalId: Value(goalId),
+      ownerId: Value(ownerId),
+      revision: Value(revision),
+      targetValue: Value(targetValue),
+      unitId: unitId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitId),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory GoalRevision.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalRevision(
+      goalId: serializer.fromJson<String>(json['goal_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      targetValue: serializer.fromJson<int>(json['target_value']),
+      unitId: serializer.fromJson<String?>(json['unit_id']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'goal_id': serializer.toJson<String>(goalId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'revision': serializer.toJson<int>(revision),
+      'target_value': serializer.toJson<int>(targetValue),
+      'unit_id': serializer.toJson<String?>(unitId),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  GoalRevision copyWith({
+    String? goalId,
+    String? ownerId,
+    int? revision,
+    int? targetValue,
+    Value<String?> unitId = const Value.absent(),
+    int? createdAtMs,
+  }) => GoalRevision(
+    goalId: goalId ?? this.goalId,
+    ownerId: ownerId ?? this.ownerId,
+    revision: revision ?? this.revision,
+    targetValue: targetValue ?? this.targetValue,
+    unitId: unitId.present ? unitId.value : this.unitId,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  GoalRevision copyWithCompanion(GoalRevisionsCompanion data) {
+    return GoalRevision(
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      targetValue: data.targetValue.present
+          ? data.targetValue.value
+          : this.targetValue,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalRevision(')
+          ..write('goalId: $goalId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('revision: $revision, ')
+          ..write('targetValue: $targetValue, ')
+          ..write('unitId: $unitId, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(goalId, ownerId, revision, targetValue, unitId, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalRevision &&
+          other.goalId == this.goalId &&
+          other.ownerId == this.ownerId &&
+          other.revision == this.revision &&
+          other.targetValue == this.targetValue &&
+          other.unitId == this.unitId &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class GoalRevisionsCompanion extends UpdateCompanion<GoalRevision> {
+  final Value<String> goalId;
+  final Value<String> ownerId;
+  final Value<int> revision;
+  final Value<int> targetValue;
+  final Value<String?> unitId;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const GoalRevisionsCompanion({
+    this.goalId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.targetValue = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalRevisionsCompanion.insert({
+    required String goalId,
+    required String ownerId,
+    required int revision,
+    required int targetValue,
+    this.unitId = const Value.absent(),
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : goalId = Value(goalId),
+       ownerId = Value(ownerId),
+       revision = Value(revision),
+       targetValue = Value(targetValue),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<GoalRevision> custom({
+    Expression<String>? goalId,
+    Expression<String>? ownerId,
+    Expression<int>? revision,
+    Expression<int>? targetValue,
+    Expression<String>? unitId,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (goalId != null) 'goal_id': goalId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (revision != null) 'revision': revision,
+      if (targetValue != null) 'target_value': targetValue,
+      if (unitId != null) 'unit_id': unitId,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalRevisionsCompanion copyWith({
+    Value<String>? goalId,
+    Value<String>? ownerId,
+    Value<int>? revision,
+    Value<int>? targetValue,
+    Value<String?>? unitId,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return GoalRevisionsCompanion(
+      goalId: goalId ?? this.goalId,
+      ownerId: ownerId ?? this.ownerId,
+      revision: revision ?? this.revision,
+      targetValue: targetValue ?? this.targetValue,
+      unitId: unitId ?? this.unitId,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (targetValue.present) {
+      map['target_value'] = Variable<int>(targetValue.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalRevisionsCompanion(')
+          ..write('goalId: $goalId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('revision: $revision, ')
+          ..write('targetValue: $targetValue, ')
+          ..write('unitId: $unitId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Schedules extends Table with TableInfo<Schedules, Schedule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Schedules(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _currentRevisionMeta = const VerificationMeta(
+    'currentRevision',
+  );
+  late final GeneratedColumn<int> currentRevision = GeneratedColumn<int>(
+    'current_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (current_revision > 0)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    currentRevision,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'schedules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Schedule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    }
+    if (data.containsKey('current_revision')) {
+      context.handle(
+        _currentRevisionMeta,
+        currentRevision.isAcceptableOrUnknown(
+          data['current_revision']!,
+          _currentRevisionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currentRevisionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  Schedule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Schedule(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      ),
+      currentRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_revision'],
+      )!,
+    );
+  }
+
+  @override
+  Schedules createAlias(String alias) {
+    return Schedules(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((task_id IS NOT NULL AND subtask_id IS NULL)OR(task_id IS NULL AND subtask_id IS NOT NULL))',
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Schedule extends DataClass implements Insertable<Schedule> {
+  final String id;
+  final String ownerId;
+  final String? taskId;
+  final String? subtaskId;
+  final int currentRevision;
+  const Schedule({
+    required this.id,
+    required this.ownerId,
+    this.taskId,
+    this.subtaskId,
+    required this.currentRevision,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    if (!nullToAbsent || subtaskId != null) {
+      map['subtask_id'] = Variable<String>(subtaskId);
+    }
+    map['current_revision'] = Variable<int>(currentRevision);
+    return map;
+  }
+
+  SchedulesCompanion toCompanion(bool nullToAbsent) {
+    return SchedulesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      subtaskId: subtaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtaskId),
+      currentRevision: Value(currentRevision),
+    );
+  }
+
+  factory Schedule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Schedule(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      taskId: serializer.fromJson<String?>(json['task_id']),
+      subtaskId: serializer.fromJson<String?>(json['subtask_id']),
+      currentRevision: serializer.fromJson<int>(json['current_revision']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'task_id': serializer.toJson<String?>(taskId),
+      'subtask_id': serializer.toJson<String?>(subtaskId),
+      'current_revision': serializer.toJson<int>(currentRevision),
+    };
+  }
+
+  Schedule copyWith({
+    String? id,
+    String? ownerId,
+    Value<String?> taskId = const Value.absent(),
+    Value<String?> subtaskId = const Value.absent(),
+    int? currentRevision,
+  }) => Schedule(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    subtaskId: subtaskId.present ? subtaskId.value : this.subtaskId,
+    currentRevision: currentRevision ?? this.currentRevision,
+  );
+  Schedule copyWithCompanion(SchedulesCompanion data) {
+    return Schedule(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      currentRevision: data.currentRevision.present
+          ? data.currentRevision.value
+          : this.currentRevision,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Schedule(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('currentRevision: $currentRevision')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, taskId, subtaskId, currentRevision);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Schedule &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.taskId == this.taskId &&
+          other.subtaskId == this.subtaskId &&
+          other.currentRevision == this.currentRevision);
+}
+
+class SchedulesCompanion extends UpdateCompanion<Schedule> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String?> taskId;
+  final Value<String?> subtaskId;
+  final Value<int> currentRevision;
+  final Value<int> rowid;
+  const SchedulesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.currentRevision = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SchedulesCompanion.insert({
+    required String id,
+    required String ownerId,
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    required int currentRevision,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       currentRevision = Value(currentRevision);
+  static Insertable<Schedule> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? taskId,
+    Expression<String>? subtaskId,
+    Expression<int>? currentRevision,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (taskId != null) 'task_id': taskId,
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (currentRevision != null) 'current_revision': currentRevision,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SchedulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String?>? taskId,
+    Value<String?>? subtaskId,
+    Value<int>? currentRevision,
+    Value<int>? rowid,
+  }) {
+    return SchedulesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      taskId: taskId ?? this.taskId,
+      subtaskId: subtaskId ?? this.subtaskId,
+      currentRevision: currentRevision ?? this.currentRevision,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (currentRevision.present) {
+      map['current_revision'] = Variable<int>(currentRevision.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SchedulesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('currentRevision: $currentRevision, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ScheduleRevisions extends Table
+    with TableInfo<ScheduleRevisions, ScheduleRevision> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ScheduleRevisions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  late final GeneratedColumn<String> scheduleId = GeneratedColumn<String>(
+    'schedule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (revision > 0)',
+  );
+  static const VerificationMeta _calendarCodeMeta = const VerificationMeta(
+    'calendarCode',
+  );
+  late final GeneratedColumn<String> calendarCode = GeneratedColumn<String>(
+    'calendar_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (calendar_code IN (\'gregorian\', \'jalali\'))',
+  );
+  static const VerificationMeta _frequencyCodeMeta = const VerificationMeta(
+    'frequencyCode',
+  );
+  late final GeneratedColumn<String> frequencyCode = GeneratedColumn<String>(
+    'frequency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (frequency_code IN (\'daily\', \'weekly\', \'monthly\', \'yearly\', \'interval\'))',
+  );
+  static const VerificationMeta _intervalCountMeta = const VerificationMeta(
+    'intervalCount',
+  );
+  late final GeneratedColumn<int> intervalCount = GeneratedColumn<int>(
+    'interval_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (interval_count > 0)',
+  );
+  static const VerificationMeta _intervalUnitMeta = const VerificationMeta(
+    'intervalUnit',
+  );
+  late final GeneratedColumn<String> intervalUnit = GeneratedColumn<String>(
+    'interval_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (interval_unit IN (\'minutes\', \'hours\', \'days\', \'weeks\', \'months\', \'years\'))',
+  );
+  static const VerificationMeta _anchorDateMeta = const VerificationMeta(
+    'anchorDate',
+  );
+  late final GeneratedColumn<String> anchorDate = GeneratedColumn<String>(
+    'anchor_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _minuteOfDayMeta = const VerificationMeta(
+    'minuteOfDay',
+  );
+  late final GeneratedColumn<int> minuteOfDay = GeneratedColumn<int>(
+    'minute_of_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (minute_of_day BETWEEN 0 AND 1439)',
+  );
+  static const VerificationMeta _weekdaysMaskMeta = const VerificationMeta(
+    'weekdaysMask',
+  );
+  late final GeneratedColumn<int> weekdaysMask = GeneratedColumn<int>(
+    'weekdays_mask',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (weekdays_mask BETWEEN 0 AND 127)',
+  );
+  static const VerificationMeta _timezoneModeMeta = const VerificationMeta(
+    'timezoneMode',
+  );
+  late final GeneratedColumn<String> timezoneMode = GeneratedColumn<String>(
+    'timezone_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (timezone_mode IN (\'fixed\', \'device\'))',
+  );
+  static const VerificationMeta _timezoneIdMeta = const VerificationMeta(
+    'timezoneId',
+  );
+  late final GeneratedColumn<String> timezoneId = GeneratedColumn<String>(
+    'timezone_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _invalidDatePolicyMeta = const VerificationMeta(
+    'invalidDatePolicy',
+  );
+  late final GeneratedColumn<String> invalidDatePolicy =
+      GeneratedColumn<String>(
+        'invalid_date_policy',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        $customConstraints:
+            'NOT NULL CHECK (invalid_date_policy IN (\'skip\', \'clamp\'))',
+      );
+  static const VerificationMeta _occurrenceLimitMeta = const VerificationMeta(
+    'occurrenceLimit',
+  );
+  late final GeneratedColumn<int> occurrenceLimit = GeneratedColumn<int>(
+    'occurrence_limit',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (occurrence_limit > 0)',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scheduleId,
+    ownerId,
+    revision,
+    calendarCode,
+    frequencyCode,
+    intervalCount,
+    intervalUnit,
+    anchorDate,
+    minuteOfDay,
+    weekdaysMask,
+    timezoneMode,
+    timezoneId,
+    invalidDatePolicy,
+    occurrenceLimit,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'schedule_revisions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduleRevision> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('calendar_code')) {
+      context.handle(
+        _calendarCodeMeta,
+        calendarCode.isAcceptableOrUnknown(
+          data['calendar_code']!,
+          _calendarCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_calendarCodeMeta);
+    }
+    if (data.containsKey('frequency_code')) {
+      context.handle(
+        _frequencyCodeMeta,
+        frequencyCode.isAcceptableOrUnknown(
+          data['frequency_code']!,
+          _frequencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_frequencyCodeMeta);
+    }
+    if (data.containsKey('interval_count')) {
+      context.handle(
+        _intervalCountMeta,
+        intervalCount.isAcceptableOrUnknown(
+          data['interval_count']!,
+          _intervalCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_intervalCountMeta);
+    }
+    if (data.containsKey('interval_unit')) {
+      context.handle(
+        _intervalUnitMeta,
+        intervalUnit.isAcceptableOrUnknown(
+          data['interval_unit']!,
+          _intervalUnitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('anchor_date')) {
+      context.handle(
+        _anchorDateMeta,
+        anchorDate.isAcceptableOrUnknown(data['anchor_date']!, _anchorDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_anchorDateMeta);
+    }
+    if (data.containsKey('minute_of_day')) {
+      context.handle(
+        _minuteOfDayMeta,
+        minuteOfDay.isAcceptableOrUnknown(
+          data['minute_of_day']!,
+          _minuteOfDayMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_minuteOfDayMeta);
+    }
+    if (data.containsKey('weekdays_mask')) {
+      context.handle(
+        _weekdaysMaskMeta,
+        weekdaysMask.isAcceptableOrUnknown(
+          data['weekdays_mask']!,
+          _weekdaysMaskMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_weekdaysMaskMeta);
+    }
+    if (data.containsKey('timezone_mode')) {
+      context.handle(
+        _timezoneModeMeta,
+        timezoneMode.isAcceptableOrUnknown(
+          data['timezone_mode']!,
+          _timezoneModeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_timezoneModeMeta);
+    }
+    if (data.containsKey('timezone_id')) {
+      context.handle(
+        _timezoneIdMeta,
+        timezoneId.isAcceptableOrUnknown(data['timezone_id']!, _timezoneIdMeta),
+      );
+    }
+    if (data.containsKey('invalid_date_policy')) {
+      context.handle(
+        _invalidDatePolicyMeta,
+        invalidDatePolicy.isAcceptableOrUnknown(
+          data['invalid_date_policy']!,
+          _invalidDatePolicyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_invalidDatePolicyMeta);
+    }
+    if (data.containsKey('occurrence_limit')) {
+      context.handle(
+        _occurrenceLimitMeta,
+        occurrenceLimit.isAcceptableOrUnknown(
+          data['occurrence_limit']!,
+          _occurrenceLimitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scheduleId, revision};
+  @override
+  ScheduleRevision map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduleRevision(
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      calendarCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}calendar_code'],
+      )!,
+      frequencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequency_code'],
+      )!,
+      intervalCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_count'],
+      )!,
+      intervalUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interval_unit'],
+      ),
+      anchorDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}anchor_date'],
+      )!,
+      minuteOfDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute_of_day'],
+      )!,
+      weekdaysMask: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekdays_mask'],
+      )!,
+      timezoneMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_mode'],
+      )!,
+      timezoneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_id'],
+      ),
+      invalidDatePolicy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invalid_date_policy'],
+      )!,
+      occurrenceLimit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurrence_limit'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  ScheduleRevisions createAlias(String alias) {
+    return ScheduleRevisions(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((timezone_mode = \'fixed\' AND timezone_id IS NOT NULL)OR(timezone_mode = \'device\' AND timezone_id IS NULL))',
+    'CHECK((frequency_code = \'interval\' AND interval_unit IS NOT NULL)OR(frequency_code != \'interval\' AND interval_unit IS NULL))',
+    'PRIMARY KEY(schedule_id, revision)',
+    'FOREIGN KEY(schedule_id, owner_id)REFERENCES schedules(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ScheduleRevision extends DataClass
+    implements Insertable<ScheduleRevision> {
+  final String scheduleId;
+  final String ownerId;
+  final int revision;
+  final String calendarCode;
+  final String frequencyCode;
+  final int intervalCount;
+  final String? intervalUnit;
+  final String anchorDate;
+  final int minuteOfDay;
+  final int weekdaysMask;
+  final String timezoneMode;
+  final String? timezoneId;
+  final String invalidDatePolicy;
+  final int? occurrenceLimit;
+  final int createdAtMs;
+  const ScheduleRevision({
+    required this.scheduleId,
+    required this.ownerId,
+    required this.revision,
+    required this.calendarCode,
+    required this.frequencyCode,
+    required this.intervalCount,
+    this.intervalUnit,
+    required this.anchorDate,
+    required this.minuteOfDay,
+    required this.weekdaysMask,
+    required this.timezoneMode,
+    this.timezoneId,
+    required this.invalidDatePolicy,
+    this.occurrenceLimit,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schedule_id'] = Variable<String>(scheduleId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['revision'] = Variable<int>(revision);
+    map['calendar_code'] = Variable<String>(calendarCode);
+    map['frequency_code'] = Variable<String>(frequencyCode);
+    map['interval_count'] = Variable<int>(intervalCount);
+    if (!nullToAbsent || intervalUnit != null) {
+      map['interval_unit'] = Variable<String>(intervalUnit);
+    }
+    map['anchor_date'] = Variable<String>(anchorDate);
+    map['minute_of_day'] = Variable<int>(minuteOfDay);
+    map['weekdays_mask'] = Variable<int>(weekdaysMask);
+    map['timezone_mode'] = Variable<String>(timezoneMode);
+    if (!nullToAbsent || timezoneId != null) {
+      map['timezone_id'] = Variable<String>(timezoneId);
+    }
+    map['invalid_date_policy'] = Variable<String>(invalidDatePolicy);
+    if (!nullToAbsent || occurrenceLimit != null) {
+      map['occurrence_limit'] = Variable<int>(occurrenceLimit);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  ScheduleRevisionsCompanion toCompanion(bool nullToAbsent) {
+    return ScheduleRevisionsCompanion(
+      scheduleId: Value(scheduleId),
+      ownerId: Value(ownerId),
+      revision: Value(revision),
+      calendarCode: Value(calendarCode),
+      frequencyCode: Value(frequencyCode),
+      intervalCount: Value(intervalCount),
+      intervalUnit: intervalUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intervalUnit),
+      anchorDate: Value(anchorDate),
+      minuteOfDay: Value(minuteOfDay),
+      weekdaysMask: Value(weekdaysMask),
+      timezoneMode: Value(timezoneMode),
+      timezoneId: timezoneId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timezoneId),
+      invalidDatePolicy: Value(invalidDatePolicy),
+      occurrenceLimit: occurrenceLimit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(occurrenceLimit),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory ScheduleRevision.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduleRevision(
+      scheduleId: serializer.fromJson<String>(json['schedule_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      calendarCode: serializer.fromJson<String>(json['calendar_code']),
+      frequencyCode: serializer.fromJson<String>(json['frequency_code']),
+      intervalCount: serializer.fromJson<int>(json['interval_count']),
+      intervalUnit: serializer.fromJson<String?>(json['interval_unit']),
+      anchorDate: serializer.fromJson<String>(json['anchor_date']),
+      minuteOfDay: serializer.fromJson<int>(json['minute_of_day']),
+      weekdaysMask: serializer.fromJson<int>(json['weekdays_mask']),
+      timezoneMode: serializer.fromJson<String>(json['timezone_mode']),
+      timezoneId: serializer.fromJson<String?>(json['timezone_id']),
+      invalidDatePolicy: serializer.fromJson<String>(
+        json['invalid_date_policy'],
+      ),
+      occurrenceLimit: serializer.fromJson<int?>(json['occurrence_limit']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'schedule_id': serializer.toJson<String>(scheduleId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'revision': serializer.toJson<int>(revision),
+      'calendar_code': serializer.toJson<String>(calendarCode),
+      'frequency_code': serializer.toJson<String>(frequencyCode),
+      'interval_count': serializer.toJson<int>(intervalCount),
+      'interval_unit': serializer.toJson<String?>(intervalUnit),
+      'anchor_date': serializer.toJson<String>(anchorDate),
+      'minute_of_day': serializer.toJson<int>(minuteOfDay),
+      'weekdays_mask': serializer.toJson<int>(weekdaysMask),
+      'timezone_mode': serializer.toJson<String>(timezoneMode),
+      'timezone_id': serializer.toJson<String?>(timezoneId),
+      'invalid_date_policy': serializer.toJson<String>(invalidDatePolicy),
+      'occurrence_limit': serializer.toJson<int?>(occurrenceLimit),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  ScheduleRevision copyWith({
+    String? scheduleId,
+    String? ownerId,
+    int? revision,
+    String? calendarCode,
+    String? frequencyCode,
+    int? intervalCount,
+    Value<String?> intervalUnit = const Value.absent(),
+    String? anchorDate,
+    int? minuteOfDay,
+    int? weekdaysMask,
+    String? timezoneMode,
+    Value<String?> timezoneId = const Value.absent(),
+    String? invalidDatePolicy,
+    Value<int?> occurrenceLimit = const Value.absent(),
+    int? createdAtMs,
+  }) => ScheduleRevision(
+    scheduleId: scheduleId ?? this.scheduleId,
+    ownerId: ownerId ?? this.ownerId,
+    revision: revision ?? this.revision,
+    calendarCode: calendarCode ?? this.calendarCode,
+    frequencyCode: frequencyCode ?? this.frequencyCode,
+    intervalCount: intervalCount ?? this.intervalCount,
+    intervalUnit: intervalUnit.present ? intervalUnit.value : this.intervalUnit,
+    anchorDate: anchorDate ?? this.anchorDate,
+    minuteOfDay: minuteOfDay ?? this.minuteOfDay,
+    weekdaysMask: weekdaysMask ?? this.weekdaysMask,
+    timezoneMode: timezoneMode ?? this.timezoneMode,
+    timezoneId: timezoneId.present ? timezoneId.value : this.timezoneId,
+    invalidDatePolicy: invalidDatePolicy ?? this.invalidDatePolicy,
+    occurrenceLimit: occurrenceLimit.present
+        ? occurrenceLimit.value
+        : this.occurrenceLimit,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  ScheduleRevision copyWithCompanion(ScheduleRevisionsCompanion data) {
+    return ScheduleRevision(
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      calendarCode: data.calendarCode.present
+          ? data.calendarCode.value
+          : this.calendarCode,
+      frequencyCode: data.frequencyCode.present
+          ? data.frequencyCode.value
+          : this.frequencyCode,
+      intervalCount: data.intervalCount.present
+          ? data.intervalCount.value
+          : this.intervalCount,
+      intervalUnit: data.intervalUnit.present
+          ? data.intervalUnit.value
+          : this.intervalUnit,
+      anchorDate: data.anchorDate.present
+          ? data.anchorDate.value
+          : this.anchorDate,
+      minuteOfDay: data.minuteOfDay.present
+          ? data.minuteOfDay.value
+          : this.minuteOfDay,
+      weekdaysMask: data.weekdaysMask.present
+          ? data.weekdaysMask.value
+          : this.weekdaysMask,
+      timezoneMode: data.timezoneMode.present
+          ? data.timezoneMode.value
+          : this.timezoneMode,
+      timezoneId: data.timezoneId.present
+          ? data.timezoneId.value
+          : this.timezoneId,
+      invalidDatePolicy: data.invalidDatePolicy.present
+          ? data.invalidDatePolicy.value
+          : this.invalidDatePolicy,
+      occurrenceLimit: data.occurrenceLimit.present
+          ? data.occurrenceLimit.value
+          : this.occurrenceLimit,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleRevision(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('revision: $revision, ')
+          ..write('calendarCode: $calendarCode, ')
+          ..write('frequencyCode: $frequencyCode, ')
+          ..write('intervalCount: $intervalCount, ')
+          ..write('intervalUnit: $intervalUnit, ')
+          ..write('anchorDate: $anchorDate, ')
+          ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('weekdaysMask: $weekdaysMask, ')
+          ..write('timezoneMode: $timezoneMode, ')
+          ..write('timezoneId: $timezoneId, ')
+          ..write('invalidDatePolicy: $invalidDatePolicy, ')
+          ..write('occurrenceLimit: $occurrenceLimit, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    scheduleId,
+    ownerId,
+    revision,
+    calendarCode,
+    frequencyCode,
+    intervalCount,
+    intervalUnit,
+    anchorDate,
+    minuteOfDay,
+    weekdaysMask,
+    timezoneMode,
+    timezoneId,
+    invalidDatePolicy,
+    occurrenceLimit,
+    createdAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduleRevision &&
+          other.scheduleId == this.scheduleId &&
+          other.ownerId == this.ownerId &&
+          other.revision == this.revision &&
+          other.calendarCode == this.calendarCode &&
+          other.frequencyCode == this.frequencyCode &&
+          other.intervalCount == this.intervalCount &&
+          other.intervalUnit == this.intervalUnit &&
+          other.anchorDate == this.anchorDate &&
+          other.minuteOfDay == this.minuteOfDay &&
+          other.weekdaysMask == this.weekdaysMask &&
+          other.timezoneMode == this.timezoneMode &&
+          other.timezoneId == this.timezoneId &&
+          other.invalidDatePolicy == this.invalidDatePolicy &&
+          other.occurrenceLimit == this.occurrenceLimit &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class ScheduleRevisionsCompanion extends UpdateCompanion<ScheduleRevision> {
+  final Value<String> scheduleId;
+  final Value<String> ownerId;
+  final Value<int> revision;
+  final Value<String> calendarCode;
+  final Value<String> frequencyCode;
+  final Value<int> intervalCount;
+  final Value<String?> intervalUnit;
+  final Value<String> anchorDate;
+  final Value<int> minuteOfDay;
+  final Value<int> weekdaysMask;
+  final Value<String> timezoneMode;
+  final Value<String?> timezoneId;
+  final Value<String> invalidDatePolicy;
+  final Value<int?> occurrenceLimit;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const ScheduleRevisionsCompanion({
+    this.scheduleId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.calendarCode = const Value.absent(),
+    this.frequencyCode = const Value.absent(),
+    this.intervalCount = const Value.absent(),
+    this.intervalUnit = const Value.absent(),
+    this.anchorDate = const Value.absent(),
+    this.minuteOfDay = const Value.absent(),
+    this.weekdaysMask = const Value.absent(),
+    this.timezoneMode = const Value.absent(),
+    this.timezoneId = const Value.absent(),
+    this.invalidDatePolicy = const Value.absent(),
+    this.occurrenceLimit = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduleRevisionsCompanion.insert({
+    required String scheduleId,
+    required String ownerId,
+    required int revision,
+    required String calendarCode,
+    required String frequencyCode,
+    required int intervalCount,
+    this.intervalUnit = const Value.absent(),
+    required String anchorDate,
+    required int minuteOfDay,
+    required int weekdaysMask,
+    required String timezoneMode,
+    this.timezoneId = const Value.absent(),
+    required String invalidDatePolicy,
+    this.occurrenceLimit = const Value.absent(),
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : scheduleId = Value(scheduleId),
+       ownerId = Value(ownerId),
+       revision = Value(revision),
+       calendarCode = Value(calendarCode),
+       frequencyCode = Value(frequencyCode),
+       intervalCount = Value(intervalCount),
+       anchorDate = Value(anchorDate),
+       minuteOfDay = Value(minuteOfDay),
+       weekdaysMask = Value(weekdaysMask),
+       timezoneMode = Value(timezoneMode),
+       invalidDatePolicy = Value(invalidDatePolicy),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<ScheduleRevision> custom({
+    Expression<String>? scheduleId,
+    Expression<String>? ownerId,
+    Expression<int>? revision,
+    Expression<String>? calendarCode,
+    Expression<String>? frequencyCode,
+    Expression<int>? intervalCount,
+    Expression<String>? intervalUnit,
+    Expression<String>? anchorDate,
+    Expression<int>? minuteOfDay,
+    Expression<int>? weekdaysMask,
+    Expression<String>? timezoneMode,
+    Expression<String>? timezoneId,
+    Expression<String>? invalidDatePolicy,
+    Expression<int>? occurrenceLimit,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (revision != null) 'revision': revision,
+      if (calendarCode != null) 'calendar_code': calendarCode,
+      if (frequencyCode != null) 'frequency_code': frequencyCode,
+      if (intervalCount != null) 'interval_count': intervalCount,
+      if (intervalUnit != null) 'interval_unit': intervalUnit,
+      if (anchorDate != null) 'anchor_date': anchorDate,
+      if (minuteOfDay != null) 'minute_of_day': minuteOfDay,
+      if (weekdaysMask != null) 'weekdays_mask': weekdaysMask,
+      if (timezoneMode != null) 'timezone_mode': timezoneMode,
+      if (timezoneId != null) 'timezone_id': timezoneId,
+      if (invalidDatePolicy != null) 'invalid_date_policy': invalidDatePolicy,
+      if (occurrenceLimit != null) 'occurrence_limit': occurrenceLimit,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduleRevisionsCompanion copyWith({
+    Value<String>? scheduleId,
+    Value<String>? ownerId,
+    Value<int>? revision,
+    Value<String>? calendarCode,
+    Value<String>? frequencyCode,
+    Value<int>? intervalCount,
+    Value<String?>? intervalUnit,
+    Value<String>? anchorDate,
+    Value<int>? minuteOfDay,
+    Value<int>? weekdaysMask,
+    Value<String>? timezoneMode,
+    Value<String?>? timezoneId,
+    Value<String>? invalidDatePolicy,
+    Value<int?>? occurrenceLimit,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return ScheduleRevisionsCompanion(
+      scheduleId: scheduleId ?? this.scheduleId,
+      ownerId: ownerId ?? this.ownerId,
+      revision: revision ?? this.revision,
+      calendarCode: calendarCode ?? this.calendarCode,
+      frequencyCode: frequencyCode ?? this.frequencyCode,
+      intervalCount: intervalCount ?? this.intervalCount,
+      intervalUnit: intervalUnit ?? this.intervalUnit,
+      anchorDate: anchorDate ?? this.anchorDate,
+      minuteOfDay: minuteOfDay ?? this.minuteOfDay,
+      weekdaysMask: weekdaysMask ?? this.weekdaysMask,
+      timezoneMode: timezoneMode ?? this.timezoneMode,
+      timezoneId: timezoneId ?? this.timezoneId,
+      invalidDatePolicy: invalidDatePolicy ?? this.invalidDatePolicy,
+      occurrenceLimit: occurrenceLimit ?? this.occurrenceLimit,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<String>(scheduleId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (calendarCode.present) {
+      map['calendar_code'] = Variable<String>(calendarCode.value);
+    }
+    if (frequencyCode.present) {
+      map['frequency_code'] = Variable<String>(frequencyCode.value);
+    }
+    if (intervalCount.present) {
+      map['interval_count'] = Variable<int>(intervalCount.value);
+    }
+    if (intervalUnit.present) {
+      map['interval_unit'] = Variable<String>(intervalUnit.value);
+    }
+    if (anchorDate.present) {
+      map['anchor_date'] = Variable<String>(anchorDate.value);
+    }
+    if (minuteOfDay.present) {
+      map['minute_of_day'] = Variable<int>(minuteOfDay.value);
+    }
+    if (weekdaysMask.present) {
+      map['weekdays_mask'] = Variable<int>(weekdaysMask.value);
+    }
+    if (timezoneMode.present) {
+      map['timezone_mode'] = Variable<String>(timezoneMode.value);
+    }
+    if (timezoneId.present) {
+      map['timezone_id'] = Variable<String>(timezoneId.value);
+    }
+    if (invalidDatePolicy.present) {
+      map['invalid_date_policy'] = Variable<String>(invalidDatePolicy.value);
+    }
+    if (occurrenceLimit.present) {
+      map['occurrence_limit'] = Variable<int>(occurrenceLimit.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleRevisionsCompanion(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('revision: $revision, ')
+          ..write('calendarCode: $calendarCode, ')
+          ..write('frequencyCode: $frequencyCode, ')
+          ..write('intervalCount: $intervalCount, ')
+          ..write('intervalUnit: $intervalUnit, ')
+          ..write('anchorDate: $anchorDate, ')
+          ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('weekdaysMask: $weekdaysMask, ')
+          ..write('timezoneMode: $timezoneMode, ')
+          ..write('timezoneId: $timezoneId, ')
+          ..write('invalidDatePolicy: $invalidDatePolicy, ')
+          ..write('occurrenceLimit: $occurrenceLimit, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ScheduledOccurrences extends Table
+    with TableInfo<ScheduledOccurrences, ScheduledOccurrence> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ScheduledOccurrences(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  late final GeneratedColumn<String> scheduleId = GeneratedColumn<String>(
+    'schedule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _scheduleRevisionMeta = const VerificationMeta(
+    'scheduleRevision',
+  );
+  late final GeneratedColumn<int> scheduleRevision = GeneratedColumn<int>(
+    'schedule_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _nominalKeyMeta = const VerificationMeta(
+    'nominalKey',
+  );
+  late final GeneratedColumn<String> nominalKey = GeneratedColumn<String>(
+    'nominal_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(nominal_key) > 0)',
+  );
+  static const VerificationMeta _startMsMeta = const VerificationMeta(
+    'startMs',
+  );
+  late final GeneratedColumn<int> startMs = GeneratedColumn<int>(
+    'start_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _endMsMeta = const VerificationMeta('endMs');
+  late final GeneratedColumn<int> endMs = GeneratedColumn<int>(
+    'end_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (end_ms IS NULL OR end_ms >= start_ms)',
+  );
+  static const VerificationMeta _resolvedTimezoneMeta = const VerificationMeta(
+    'resolvedTimezone',
+  );
+  late final GeneratedColumn<String> resolvedTimezone = GeneratedColumn<String>(
+    'resolved_timezone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (status IN (\'planned\', \'completed\', \'cancelled\'))',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    scheduleId,
+    scheduleRevision,
+    nominalKey,
+    startMs,
+    endMs,
+    resolvedTimezone,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scheduled_occurrences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduledOccurrence> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleIdMeta);
+    }
+    if (data.containsKey('schedule_revision')) {
+      context.handle(
+        _scheduleRevisionMeta,
+        scheduleRevision.isAcceptableOrUnknown(
+          data['schedule_revision']!,
+          _scheduleRevisionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleRevisionMeta);
+    }
+    if (data.containsKey('nominal_key')) {
+      context.handle(
+        _nominalKeyMeta,
+        nominalKey.isAcceptableOrUnknown(data['nominal_key']!, _nominalKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nominalKeyMeta);
+    }
+    if (data.containsKey('start_ms')) {
+      context.handle(
+        _startMsMeta,
+        startMs.isAcceptableOrUnknown(data['start_ms']!, _startMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startMsMeta);
+    }
+    if (data.containsKey('end_ms')) {
+      context.handle(
+        _endMsMeta,
+        endMs.isAcceptableOrUnknown(data['end_ms']!, _endMsMeta),
+      );
+    }
+    if (data.containsKey('resolved_timezone')) {
+      context.handle(
+        _resolvedTimezoneMeta,
+        resolvedTimezone.isAcceptableOrUnknown(
+          data['resolved_timezone']!,
+          _resolvedTimezoneMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_resolvedTimezoneMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {scheduleId, nominalKey},
+    {id, ownerId},
+  ];
+  @override
+  ScheduledOccurrence map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduledOccurrence(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      scheduleRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schedule_revision'],
+      )!,
+      nominalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nominal_key'],
+      )!,
+      startMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_ms'],
+      )!,
+      endMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_ms'],
+      ),
+      resolvedTimezone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolved_timezone'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  ScheduledOccurrences createAlias(String alias) {
+    return ScheduledOccurrences(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(schedule_id, nominal_key)',
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(schedule_id, owner_id)REFERENCES schedules(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(schedule_id, schedule_revision)REFERENCES schedule_revisions(schedule_id, revision)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ScheduledOccurrence extends DataClass
+    implements Insertable<ScheduledOccurrence> {
+  final String id;
+  final String ownerId;
+  final String scheduleId;
+  final int scheduleRevision;
+  final String nominalKey;
+  final int startMs;
+  final int? endMs;
+  final String resolvedTimezone;
+  final String status;
+  const ScheduledOccurrence({
+    required this.id,
+    required this.ownerId,
+    required this.scheduleId,
+    required this.scheduleRevision,
+    required this.nominalKey,
+    required this.startMs,
+    this.endMs,
+    required this.resolvedTimezone,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['schedule_id'] = Variable<String>(scheduleId);
+    map['schedule_revision'] = Variable<int>(scheduleRevision);
+    map['nominal_key'] = Variable<String>(nominalKey);
+    map['start_ms'] = Variable<int>(startMs);
+    if (!nullToAbsent || endMs != null) {
+      map['end_ms'] = Variable<int>(endMs);
+    }
+    map['resolved_timezone'] = Variable<String>(resolvedTimezone);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  ScheduledOccurrencesCompanion toCompanion(bool nullToAbsent) {
+    return ScheduledOccurrencesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      scheduleId: Value(scheduleId),
+      scheduleRevision: Value(scheduleRevision),
+      nominalKey: Value(nominalKey),
+      startMs: Value(startMs),
+      endMs: endMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endMs),
+      resolvedTimezone: Value(resolvedTimezone),
+      status: Value(status),
+    );
+  }
+
+  factory ScheduledOccurrence.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduledOccurrence(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      scheduleId: serializer.fromJson<String>(json['schedule_id']),
+      scheduleRevision: serializer.fromJson<int>(json['schedule_revision']),
+      nominalKey: serializer.fromJson<String>(json['nominal_key']),
+      startMs: serializer.fromJson<int>(json['start_ms']),
+      endMs: serializer.fromJson<int?>(json['end_ms']),
+      resolvedTimezone: serializer.fromJson<String>(json['resolved_timezone']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'schedule_id': serializer.toJson<String>(scheduleId),
+      'schedule_revision': serializer.toJson<int>(scheduleRevision),
+      'nominal_key': serializer.toJson<String>(nominalKey),
+      'start_ms': serializer.toJson<int>(startMs),
+      'end_ms': serializer.toJson<int?>(endMs),
+      'resolved_timezone': serializer.toJson<String>(resolvedTimezone),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  ScheduledOccurrence copyWith({
+    String? id,
+    String? ownerId,
+    String? scheduleId,
+    int? scheduleRevision,
+    String? nominalKey,
+    int? startMs,
+    Value<int?> endMs = const Value.absent(),
+    String? resolvedTimezone,
+    String? status,
+  }) => ScheduledOccurrence(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    scheduleId: scheduleId ?? this.scheduleId,
+    scheduleRevision: scheduleRevision ?? this.scheduleRevision,
+    nominalKey: nominalKey ?? this.nominalKey,
+    startMs: startMs ?? this.startMs,
+    endMs: endMs.present ? endMs.value : this.endMs,
+    resolvedTimezone: resolvedTimezone ?? this.resolvedTimezone,
+    status: status ?? this.status,
+  );
+  ScheduledOccurrence copyWithCompanion(ScheduledOccurrencesCompanion data) {
+    return ScheduledOccurrence(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      scheduleRevision: data.scheduleRevision.present
+          ? data.scheduleRevision.value
+          : this.scheduleRevision,
+      nominalKey: data.nominalKey.present
+          ? data.nominalKey.value
+          : this.nominalKey,
+      startMs: data.startMs.present ? data.startMs.value : this.startMs,
+      endMs: data.endMs.present ? data.endMs.value : this.endMs,
+      resolvedTimezone: data.resolvedTimezone.present
+          ? data.resolvedTimezone.value
+          : this.resolvedTimezone,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledOccurrence(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('scheduleRevision: $scheduleRevision, ')
+          ..write('nominalKey: $nominalKey, ')
+          ..write('startMs: $startMs, ')
+          ..write('endMs: $endMs, ')
+          ..write('resolvedTimezone: $resolvedTimezone, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    scheduleId,
+    scheduleRevision,
+    nominalKey,
+    startMs,
+    endMs,
+    resolvedTimezone,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduledOccurrence &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.scheduleId == this.scheduleId &&
+          other.scheduleRevision == this.scheduleRevision &&
+          other.nominalKey == this.nominalKey &&
+          other.startMs == this.startMs &&
+          other.endMs == this.endMs &&
+          other.resolvedTimezone == this.resolvedTimezone &&
+          other.status == this.status);
+}
+
+class ScheduledOccurrencesCompanion
+    extends UpdateCompanion<ScheduledOccurrence> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> scheduleId;
+  final Value<int> scheduleRevision;
+  final Value<String> nominalKey;
+  final Value<int> startMs;
+  final Value<int?> endMs;
+  final Value<String> resolvedTimezone;
+  final Value<String> status;
+  final Value<int> rowid;
+  const ScheduledOccurrencesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.scheduleId = const Value.absent(),
+    this.scheduleRevision = const Value.absent(),
+    this.nominalKey = const Value.absent(),
+    this.startMs = const Value.absent(),
+    this.endMs = const Value.absent(),
+    this.resolvedTimezone = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduledOccurrencesCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String scheduleId,
+    required int scheduleRevision,
+    required String nominalKey,
+    required int startMs,
+    this.endMs = const Value.absent(),
+    required String resolvedTimezone,
+    required String status,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       scheduleId = Value(scheduleId),
+       scheduleRevision = Value(scheduleRevision),
+       nominalKey = Value(nominalKey),
+       startMs = Value(startMs),
+       resolvedTimezone = Value(resolvedTimezone),
+       status = Value(status);
+  static Insertable<ScheduledOccurrence> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? scheduleId,
+    Expression<int>? scheduleRevision,
+    Expression<String>? nominalKey,
+    Expression<int>? startMs,
+    Expression<int>? endMs,
+    Expression<String>? resolvedTimezone,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (scheduleRevision != null) 'schedule_revision': scheduleRevision,
+      if (nominalKey != null) 'nominal_key': nominalKey,
+      if (startMs != null) 'start_ms': startMs,
+      if (endMs != null) 'end_ms': endMs,
+      if (resolvedTimezone != null) 'resolved_timezone': resolvedTimezone,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduledOccurrencesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? scheduleId,
+    Value<int>? scheduleRevision,
+    Value<String>? nominalKey,
+    Value<int>? startMs,
+    Value<int?>? endMs,
+    Value<String>? resolvedTimezone,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return ScheduledOccurrencesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      scheduleId: scheduleId ?? this.scheduleId,
+      scheduleRevision: scheduleRevision ?? this.scheduleRevision,
+      nominalKey: nominalKey ?? this.nominalKey,
+      startMs: startMs ?? this.startMs,
+      endMs: endMs ?? this.endMs,
+      resolvedTimezone: resolvedTimezone ?? this.resolvedTimezone,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<String>(scheduleId.value);
+    }
+    if (scheduleRevision.present) {
+      map['schedule_revision'] = Variable<int>(scheduleRevision.value);
+    }
+    if (nominalKey.present) {
+      map['nominal_key'] = Variable<String>(nominalKey.value);
+    }
+    if (startMs.present) {
+      map['start_ms'] = Variable<int>(startMs.value);
+    }
+    if (endMs.present) {
+      map['end_ms'] = Variable<int>(endMs.value);
+    }
+    if (resolvedTimezone.present) {
+      map['resolved_timezone'] = Variable<String>(resolvedTimezone.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledOccurrencesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('scheduleRevision: $scheduleRevision, ')
+          ..write('nominalKey: $nominalKey, ')
+          ..write('startMs: $startMs, ')
+          ..write('endMs: $endMs, ')
+          ..write('resolvedTimezone: $resolvedTimezone, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TimeSessions extends Table with TableInfo<TimeSessions, TimeSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TimeSessions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (state IN (\'running\', \'paused\', \'stopped\'))',
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (source IN (\'timer\', \'manual\'))',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    occurrenceId,
+    state,
+    source,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'time_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimeSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  TimeSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimeSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      ),
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      ),
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  TimeSessions createAlias(String alias) {
+    return TimeSessions(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((task_id IS NOT NULL AND subtask_id IS NULL)OR(task_id IS NULL AND subtask_id IS NOT NULL)OR(task_id IS NULL AND subtask_id IS NULL AND source = \'manual\' AND state = \'stopped\' AND occurrence_id IS NULL))',
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(occurrence_id, owner_id)REFERENCES scheduled_occurrences(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TimeSession extends DataClass implements Insertable<TimeSession> {
+  final String id;
+  final String ownerId;
+  final String? taskId;
+  final String? subtaskId;
+  final String? occurrenceId;
+  final String state;
+  final String source;
+  final int createdAtMs;
+  const TimeSession({
+    required this.id,
+    required this.ownerId,
+    this.taskId,
+    this.subtaskId,
+    this.occurrenceId,
+    required this.state,
+    required this.source,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    if (!nullToAbsent || subtaskId != null) {
+      map['subtask_id'] = Variable<String>(subtaskId);
+    }
+    if (!nullToAbsent || occurrenceId != null) {
+      map['occurrence_id'] = Variable<String>(occurrenceId);
+    }
+    map['state'] = Variable<String>(state);
+    map['source'] = Variable<String>(source);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  TimeSessionsCompanion toCompanion(bool nullToAbsent) {
+    return TimeSessionsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      subtaskId: subtaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtaskId),
+      occurrenceId: occurrenceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(occurrenceId),
+      state: Value(state),
+      source: Value(source),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory TimeSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimeSession(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      taskId: serializer.fromJson<String?>(json['task_id']),
+      subtaskId: serializer.fromJson<String?>(json['subtask_id']),
+      occurrenceId: serializer.fromJson<String?>(json['occurrence_id']),
+      state: serializer.fromJson<String>(json['state']),
+      source: serializer.fromJson<String>(json['source']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'task_id': serializer.toJson<String?>(taskId),
+      'subtask_id': serializer.toJson<String?>(subtaskId),
+      'occurrence_id': serializer.toJson<String?>(occurrenceId),
+      'state': serializer.toJson<String>(state),
+      'source': serializer.toJson<String>(source),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  TimeSession copyWith({
+    String? id,
+    String? ownerId,
+    Value<String?> taskId = const Value.absent(),
+    Value<String?> subtaskId = const Value.absent(),
+    Value<String?> occurrenceId = const Value.absent(),
+    String? state,
+    String? source,
+    int? createdAtMs,
+  }) => TimeSession(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    subtaskId: subtaskId.present ? subtaskId.value : this.subtaskId,
+    occurrenceId: occurrenceId.present ? occurrenceId.value : this.occurrenceId,
+    state: state ?? this.state,
+    source: source ?? this.source,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  TimeSession copyWithCompanion(TimeSessionsCompanion data) {
+    return TimeSession(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      state: data.state.present ? data.state.value : this.state,
+      source: data.source.present ? data.source.value : this.source,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeSession(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('state: $state, ')
+          ..write('source: $source, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    occurrenceId,
+    state,
+    source,
+    createdAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimeSession &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.taskId == this.taskId &&
+          other.subtaskId == this.subtaskId &&
+          other.occurrenceId == this.occurrenceId &&
+          other.state == this.state &&
+          other.source == this.source &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class TimeSessionsCompanion extends UpdateCompanion<TimeSession> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String?> taskId;
+  final Value<String?> subtaskId;
+  final Value<String?> occurrenceId;
+  final Value<String> state;
+  final Value<String> source;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const TimeSessionsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.state = const Value.absent(),
+    this.source = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimeSessionsCompanion.insert({
+    required String id,
+    required String ownerId,
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    required String state,
+    required String source,
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       state = Value(state),
+       source = Value(source),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<TimeSession> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? taskId,
+    Expression<String>? subtaskId,
+    Expression<String>? occurrenceId,
+    Expression<String>? state,
+    Expression<String>? source,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (taskId != null) 'task_id': taskId,
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (state != null) 'state': state,
+      if (source != null) 'source': source,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimeSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String?>? taskId,
+    Value<String?>? subtaskId,
+    Value<String?>? occurrenceId,
+    Value<String>? state,
+    Value<String>? source,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return TimeSessionsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      taskId: taskId ?? this.taskId,
+      subtaskId: subtaskId ?? this.subtaskId,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      state: state ?? this.state,
+      source: source ?? this.source,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('state: $state, ')
+          ..write('source: $source, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TimeSegments extends Table with TableInfo<TimeSegments, TimeSegment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TimeSegments(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _startedAtMsMeta = const VerificationMeta(
+    'startedAtMs',
+  );
+  late final GeneratedColumn<int> startedAtMs = GeneratedColumn<int>(
+    'started_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _endedAtMsMeta = const VerificationMeta(
+    'endedAtMs',
+  );
+  late final GeneratedColumn<int> endedAtMs = GeneratedColumn<int>(
+    'ended_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'CHECK (ended_at_ms IS NULL OR ended_at_ms >= started_at_ms)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    sessionId,
+    startedAtMs,
+    endedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'time_segments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimeSegment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('started_at_ms')) {
+      context.handle(
+        _startedAtMsMeta,
+        startedAtMs.isAcceptableOrUnknown(
+          data['started_at_ms']!,
+          _startedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMsMeta);
+    }
+    if (data.containsKey('ended_at_ms')) {
+      context.handle(
+        _endedAtMsMeta,
+        endedAtMs.isAcceptableOrUnknown(data['ended_at_ms']!, _endedAtMsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TimeSegment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimeSegment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      startedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at_ms'],
+      )!,
+      endedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  TimeSegments createAlias(String alias) {
+    return TimeSegments(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(session_id, owner_id)REFERENCES time_sessions(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TimeSegment extends DataClass implements Insertable<TimeSegment> {
+  final String id;
+  final String ownerId;
+  final String sessionId;
+  final int startedAtMs;
+  final int? endedAtMs;
+  const TimeSegment({
+    required this.id,
+    required this.ownerId,
+    required this.sessionId,
+    required this.startedAtMs,
+    this.endedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['session_id'] = Variable<String>(sessionId);
+    map['started_at_ms'] = Variable<int>(startedAtMs);
+    if (!nullToAbsent || endedAtMs != null) {
+      map['ended_at_ms'] = Variable<int>(endedAtMs);
+    }
+    return map;
+  }
+
+  TimeSegmentsCompanion toCompanion(bool nullToAbsent) {
+    return TimeSegmentsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      sessionId: Value(sessionId),
+      startedAtMs: Value(startedAtMs),
+      endedAtMs: endedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAtMs),
+    );
+  }
+
+  factory TimeSegment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimeSegment(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      sessionId: serializer.fromJson<String>(json['session_id']),
+      startedAtMs: serializer.fromJson<int>(json['started_at_ms']),
+      endedAtMs: serializer.fromJson<int?>(json['ended_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'session_id': serializer.toJson<String>(sessionId),
+      'started_at_ms': serializer.toJson<int>(startedAtMs),
+      'ended_at_ms': serializer.toJson<int?>(endedAtMs),
+    };
+  }
+
+  TimeSegment copyWith({
+    String? id,
+    String? ownerId,
+    String? sessionId,
+    int? startedAtMs,
+    Value<int?> endedAtMs = const Value.absent(),
+  }) => TimeSegment(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    sessionId: sessionId ?? this.sessionId,
+    startedAtMs: startedAtMs ?? this.startedAtMs,
+    endedAtMs: endedAtMs.present ? endedAtMs.value : this.endedAtMs,
+  );
+  TimeSegment copyWithCompanion(TimeSegmentsCompanion data) {
+    return TimeSegment(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      startedAtMs: data.startedAtMs.present
+          ? data.startedAtMs.value
+          : this.startedAtMs,
+      endedAtMs: data.endedAtMs.present ? data.endedAtMs.value : this.endedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeSegment(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('endedAtMs: $endedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, sessionId, startedAtMs, endedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimeSegment &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.sessionId == this.sessionId &&
+          other.startedAtMs == this.startedAtMs &&
+          other.endedAtMs == this.endedAtMs);
+}
+
+class TimeSegmentsCompanion extends UpdateCompanion<TimeSegment> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> sessionId;
+  final Value<int> startedAtMs;
+  final Value<int?> endedAtMs;
+  final Value<int> rowid;
+  const TimeSegmentsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.startedAtMs = const Value.absent(),
+    this.endedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimeSegmentsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String sessionId,
+    required int startedAtMs,
+    this.endedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       sessionId = Value(sessionId),
+       startedAtMs = Value(startedAtMs);
+  static Insertable<TimeSegment> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? sessionId,
+    Expression<int>? startedAtMs,
+    Expression<int>? endedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (startedAtMs != null) 'started_at_ms': startedAtMs,
+      if (endedAtMs != null) 'ended_at_ms': endedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimeSegmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? sessionId,
+    Value<int>? startedAtMs,
+    Value<int?>? endedAtMs,
+    Value<int>? rowid,
+  }) {
+    return TimeSegmentsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      sessionId: sessionId ?? this.sessionId,
+      startedAtMs: startedAtMs ?? this.startedAtMs,
+      endedAtMs: endedAtMs ?? this.endedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (startedAtMs.present) {
+      map['started_at_ms'] = Variable<int>(startedAtMs.value);
+    }
+    if (endedAtMs.present) {
+      map['ended_at_ms'] = Variable<int>(endedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeSegmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('endedAtMs: $endedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TimeCorrections extends Table
+    with TableInfo<TimeCorrections, TimeCorrection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TimeCorrections(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _segmentIdMeta = const VerificationMeta(
+    'segmentId',
+  );
+  late final GeneratedColumn<String> segmentId = GeneratedColumn<String>(
+    'segment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES time_segments(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (revision > 0)',
+  );
+  static const VerificationMeta _startedAtMsMeta = const VerificationMeta(
+    'startedAtMs',
+  );
+  late final GeneratedColumn<int> startedAtMs = GeneratedColumn<int>(
+    'started_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _endedAtMsMeta = const VerificationMeta(
+    'endedAtMs',
+  );
+  late final GeneratedColumn<int> endedAtMs = GeneratedColumn<int>(
+    'ended_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (ended_at_ms > started_at_ms)',
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(reason)) > 0)',
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    segmentId,
+    revision,
+    startedAtMs,
+    endedAtMs,
+    reason,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'time_corrections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimeCorrection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('segment_id')) {
+      context.handle(
+        _segmentIdMeta,
+        segmentId.isAcceptableOrUnknown(data['segment_id']!, _segmentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_segmentIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('started_at_ms')) {
+      context.handle(
+        _startedAtMsMeta,
+        startedAtMs.isAcceptableOrUnknown(
+          data['started_at_ms']!,
+          _startedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMsMeta);
+    }
+    if (data.containsKey('ended_at_ms')) {
+      context.handle(
+        _endedAtMsMeta,
+        endedAtMs.isAcceptableOrUnknown(data['ended_at_ms']!, _endedAtMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endedAtMsMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {segmentId, revision};
+  @override
+  TimeCorrection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimeCorrection(
+      segmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}segment_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      startedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at_ms'],
+      )!,
+      endedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at_ms'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  TimeCorrections createAlias(String alias) {
+    return TimeCorrections(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(segment_id, revision)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TimeCorrection extends DataClass implements Insertable<TimeCorrection> {
+  final String segmentId;
+  final int revision;
+  final int startedAtMs;
+  final int endedAtMs;
+  final String reason;
+  final int createdAtMs;
+  const TimeCorrection({
+    required this.segmentId,
+    required this.revision,
+    required this.startedAtMs,
+    required this.endedAtMs,
+    required this.reason,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['segment_id'] = Variable<String>(segmentId);
+    map['revision'] = Variable<int>(revision);
+    map['started_at_ms'] = Variable<int>(startedAtMs);
+    map['ended_at_ms'] = Variable<int>(endedAtMs);
+    map['reason'] = Variable<String>(reason);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  TimeCorrectionsCompanion toCompanion(bool nullToAbsent) {
+    return TimeCorrectionsCompanion(
+      segmentId: Value(segmentId),
+      revision: Value(revision),
+      startedAtMs: Value(startedAtMs),
+      endedAtMs: Value(endedAtMs),
+      reason: Value(reason),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory TimeCorrection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimeCorrection(
+      segmentId: serializer.fromJson<String>(json['segment_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      startedAtMs: serializer.fromJson<int>(json['started_at_ms']),
+      endedAtMs: serializer.fromJson<int>(json['ended_at_ms']),
+      reason: serializer.fromJson<String>(json['reason']),
+      createdAtMs: serializer.fromJson<int>(json['created_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'segment_id': serializer.toJson<String>(segmentId),
+      'revision': serializer.toJson<int>(revision),
+      'started_at_ms': serializer.toJson<int>(startedAtMs),
+      'ended_at_ms': serializer.toJson<int>(endedAtMs),
+      'reason': serializer.toJson<String>(reason),
+      'created_at_ms': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  TimeCorrection copyWith({
+    String? segmentId,
+    int? revision,
+    int? startedAtMs,
+    int? endedAtMs,
+    String? reason,
+    int? createdAtMs,
+  }) => TimeCorrection(
+    segmentId: segmentId ?? this.segmentId,
+    revision: revision ?? this.revision,
+    startedAtMs: startedAtMs ?? this.startedAtMs,
+    endedAtMs: endedAtMs ?? this.endedAtMs,
+    reason: reason ?? this.reason,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  TimeCorrection copyWithCompanion(TimeCorrectionsCompanion data) {
+    return TimeCorrection(
+      segmentId: data.segmentId.present ? data.segmentId.value : this.segmentId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      startedAtMs: data.startedAtMs.present
+          ? data.startedAtMs.value
+          : this.startedAtMs,
+      endedAtMs: data.endedAtMs.present ? data.endedAtMs.value : this.endedAtMs,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeCorrection(')
+          ..write('segmentId: $segmentId, ')
+          ..write('revision: $revision, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('endedAtMs: $endedAtMs, ')
+          ..write('reason: $reason, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    segmentId,
+    revision,
+    startedAtMs,
+    endedAtMs,
+    reason,
+    createdAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimeCorrection &&
+          other.segmentId == this.segmentId &&
+          other.revision == this.revision &&
+          other.startedAtMs == this.startedAtMs &&
+          other.endedAtMs == this.endedAtMs &&
+          other.reason == this.reason &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class TimeCorrectionsCompanion extends UpdateCompanion<TimeCorrection> {
+  final Value<String> segmentId;
+  final Value<int> revision;
+  final Value<int> startedAtMs;
+  final Value<int> endedAtMs;
+  final Value<String> reason;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const TimeCorrectionsCompanion({
+    this.segmentId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.startedAtMs = const Value.absent(),
+    this.endedAtMs = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimeCorrectionsCompanion.insert({
+    required String segmentId,
+    required int revision,
+    required int startedAtMs,
+    required int endedAtMs,
+    required String reason,
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : segmentId = Value(segmentId),
+       revision = Value(revision),
+       startedAtMs = Value(startedAtMs),
+       endedAtMs = Value(endedAtMs),
+       reason = Value(reason),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<TimeCorrection> custom({
+    Expression<String>? segmentId,
+    Expression<int>? revision,
+    Expression<int>? startedAtMs,
+    Expression<int>? endedAtMs,
+    Expression<String>? reason,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (segmentId != null) 'segment_id': segmentId,
+      if (revision != null) 'revision': revision,
+      if (startedAtMs != null) 'started_at_ms': startedAtMs,
+      if (endedAtMs != null) 'ended_at_ms': endedAtMs,
+      if (reason != null) 'reason': reason,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimeCorrectionsCompanion copyWith({
+    Value<String>? segmentId,
+    Value<int>? revision,
+    Value<int>? startedAtMs,
+    Value<int>? endedAtMs,
+    Value<String>? reason,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return TimeCorrectionsCompanion(
+      segmentId: segmentId ?? this.segmentId,
+      revision: revision ?? this.revision,
+      startedAtMs: startedAtMs ?? this.startedAtMs,
+      endedAtMs: endedAtMs ?? this.endedAtMs,
+      reason: reason ?? this.reason,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (segmentId.present) {
+      map['segment_id'] = Variable<String>(segmentId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (startedAtMs.present) {
+      map['started_at_ms'] = Variable<int>(startedAtMs.value);
+    }
+    if (endedAtMs.present) {
+      map['ended_at_ms'] = Variable<int>(endedAtMs.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeCorrectionsCompanion(')
+          ..write('segmentId: $segmentId, ')
+          ..write('revision: $revision, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('endedAtMs: $endedAtMs, ')
+          ..write('reason: $reason, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class EffectiveTimeSegment extends DataClass {
+  final String id;
+  final String ownerId;
+  final String sessionId;
+  final int startedAtMs;
+  final int? endedAtMs;
+  const EffectiveTimeSegment({
+    required this.id,
+    required this.ownerId,
+    required this.sessionId,
+    required this.startedAtMs,
+    this.endedAtMs,
+  });
+  factory EffectiveTimeSegment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EffectiveTimeSegment(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      sessionId: serializer.fromJson<String>(json['session_id']),
+      startedAtMs: serializer.fromJson<int>(json['started_at_ms']),
+      endedAtMs: serializer.fromJson<int?>(json['ended_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'session_id': serializer.toJson<String>(sessionId),
+      'started_at_ms': serializer.toJson<int>(startedAtMs),
+      'ended_at_ms': serializer.toJson<int?>(endedAtMs),
+    };
+  }
+
+  EffectiveTimeSegment copyWith({
+    String? id,
+    String? ownerId,
+    String? sessionId,
+    int? startedAtMs,
+    Value<int?> endedAtMs = const Value.absent(),
+  }) => EffectiveTimeSegment(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    sessionId: sessionId ?? this.sessionId,
+    startedAtMs: startedAtMs ?? this.startedAtMs,
+    endedAtMs: endedAtMs.present ? endedAtMs.value : this.endedAtMs,
+  );
+  @override
+  String toString() {
+    return (StringBuffer('EffectiveTimeSegment(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('endedAtMs: $endedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, sessionId, startedAtMs, endedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EffectiveTimeSegment &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.sessionId == this.sessionId &&
+          other.startedAtMs == this.startedAtMs &&
+          other.endedAtMs == this.endedAtMs);
+}
+
+class EffectiveTimeSegments
+    extends ViewInfo<EffectiveTimeSegments, EffectiveTimeSegment>
+    implements HasResultSet {
+  final String? _alias;
+  @override
+  final _$ZamaanDatabase attachedDatabase;
+  EffectiveTimeSegments(this.attachedDatabase, [this._alias]);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    sessionId,
+    startedAtMs,
+    endedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? entityName;
+  @override
+  String get entityName => 'effective_time_segments';
+  @override
+  Map<SqlDialect, String> get createViewStatements => {
+    SqlDialect.sqlite: 'CREATE VIEW effective_time_segments AS SELECT s.id, s.owner_id, s.session_id, coalesce(c.started_at_ms, s.started_at_ms) AS started_at_ms, coalesce(c.ended_at_ms, s.ended_at_ms) AS ended_at_ms FROM time_segments AS s LEFT JOIN time_corrections AS c ON c.segment_id = s.id AND c.revision = (SELECT max(prior.revision) FROM time_corrections AS prior WHERE prior.segment_id = s.id)',
+  };
+  @override
+  EffectiveTimeSegments get asDslTable => this;
+  @override
+  EffectiveTimeSegment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EffectiveTimeSegment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      startedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at_ms'],
+      )!,
+      endedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at_ms'],
+      ),
+    );
+  }
+
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+  );
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+  );
+  late final GeneratedColumn<int> startedAtMs = GeneratedColumn<int>(
+    'started_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+  );
+  late final GeneratedColumn<int> endedAtMs = GeneratedColumn<int>(
+    'ended_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+  );
+  @override
+  EffectiveTimeSegments createAlias(String alias) {
+    return EffectiveTimeSegments(attachedDatabase, alias);
+  }
+
+  @override
+  Query? get query => null;
+  @override
+  Set<String> get readTables => const {
+    'time_segments',
+    'time_corrections',
+    'time_sessions',
+    'local_profiles',
+    'tasks',
+    'subtasks',
+    'scheduled_occurrences',
+    'schedules',
+    'schedule_revisions',
+    'projects',
+    'categories',
+  };
+}
+
+class GoalProgress extends Table
+    with TableInfo<GoalProgress, GoalProgressData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  GoalProgress(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _goalRevisionMeta = const VerificationMeta(
+    'goalRevision',
+  );
+  late final GeneratedColumn<int> goalRevision = GeneratedColumn<int>(
+    'goal_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _deltaValueMeta = const VerificationMeta(
+    'deltaValue',
+  );
+  late final GeneratedColumn<int> deltaValue = GeneratedColumn<int>(
+    'delta_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (delta_value != 0)',
+  );
+  static const VerificationMeta _correctionOfMeta = const VerificationMeta(
+    'correctionOf',
+  );
+  late final GeneratedColumn<String> correctionOf = GeneratedColumn<String>(
+    'correction_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES goal_progress(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _recordedAtMsMeta = const VerificationMeta(
+    'recordedAtMs',
+  );
+  late final GeneratedColumn<int> recordedAtMs = GeneratedColumn<int>(
+    'recorded_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    goalId,
+    goalRevision,
+    occurrenceId,
+    deltaValue,
+    correctionOf,
+    recordedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_progress';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalProgressData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('goal_revision')) {
+      context.handle(
+        _goalRevisionMeta,
+        goalRevision.isAcceptableOrUnknown(
+          data['goal_revision']!,
+          _goalRevisionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_goalRevisionMeta);
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delta_value')) {
+      context.handle(
+        _deltaValueMeta,
+        deltaValue.isAcceptableOrUnknown(data['delta_value']!, _deltaValueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deltaValueMeta);
+    }
+    if (data.containsKey('correction_of')) {
+      context.handle(
+        _correctionOfMeta,
+        correctionOf.isAcceptableOrUnknown(
+          data['correction_of']!,
+          _correctionOfMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recorded_at_ms')) {
+      context.handle(
+        _recordedAtMsMeta,
+        recordedAtMs.isAcceptableOrUnknown(
+          data['recorded_at_ms']!,
+          _recordedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GoalProgressData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalProgressData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      goalRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goal_revision'],
+      )!,
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      ),
+      deltaValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}delta_value'],
+      )!,
+      correctionOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_of'],
+      ),
+      recordedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recorded_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  GoalProgress createAlias(String alias) {
+    return GoalProgress(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(goal_id, owner_id)REFERENCES task_goals(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(goal_id, goal_revision)REFERENCES goal_revisions(goal_id, revision)ON DELETE RESTRICT',
+    'FOREIGN KEY(occurrence_id, owner_id)REFERENCES scheduled_occurrences(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class GoalProgressData extends DataClass
+    implements Insertable<GoalProgressData> {
+  final String id;
+  final String ownerId;
+  final String goalId;
+  final int goalRevision;
+  final String? occurrenceId;
+  final int deltaValue;
+  final String? correctionOf;
+  final int recordedAtMs;
+  const GoalProgressData({
+    required this.id,
+    required this.ownerId,
+    required this.goalId,
+    required this.goalRevision,
+    this.occurrenceId,
+    required this.deltaValue,
+    this.correctionOf,
+    required this.recordedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['goal_id'] = Variable<String>(goalId);
+    map['goal_revision'] = Variable<int>(goalRevision);
+    if (!nullToAbsent || occurrenceId != null) {
+      map['occurrence_id'] = Variable<String>(occurrenceId);
+    }
+    map['delta_value'] = Variable<int>(deltaValue);
+    if (!nullToAbsent || correctionOf != null) {
+      map['correction_of'] = Variable<String>(correctionOf);
+    }
+    map['recorded_at_ms'] = Variable<int>(recordedAtMs);
+    return map;
+  }
+
+  GoalProgressCompanion toCompanion(bool nullToAbsent) {
+    return GoalProgressCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      goalId: Value(goalId),
+      goalRevision: Value(goalRevision),
+      occurrenceId: occurrenceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(occurrenceId),
+      deltaValue: Value(deltaValue),
+      correctionOf: correctionOf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionOf),
+      recordedAtMs: Value(recordedAtMs),
+    );
+  }
+
+  factory GoalProgressData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalProgressData(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      goalId: serializer.fromJson<String>(json['goal_id']),
+      goalRevision: serializer.fromJson<int>(json['goal_revision']),
+      occurrenceId: serializer.fromJson<String?>(json['occurrence_id']),
+      deltaValue: serializer.fromJson<int>(json['delta_value']),
+      correctionOf: serializer.fromJson<String?>(json['correction_of']),
+      recordedAtMs: serializer.fromJson<int>(json['recorded_at_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'goal_id': serializer.toJson<String>(goalId),
+      'goal_revision': serializer.toJson<int>(goalRevision),
+      'occurrence_id': serializer.toJson<String?>(occurrenceId),
+      'delta_value': serializer.toJson<int>(deltaValue),
+      'correction_of': serializer.toJson<String?>(correctionOf),
+      'recorded_at_ms': serializer.toJson<int>(recordedAtMs),
+    };
+  }
+
+  GoalProgressData copyWith({
+    String? id,
+    String? ownerId,
+    String? goalId,
+    int? goalRevision,
+    Value<String?> occurrenceId = const Value.absent(),
+    int? deltaValue,
+    Value<String?> correctionOf = const Value.absent(),
+    int? recordedAtMs,
+  }) => GoalProgressData(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    goalId: goalId ?? this.goalId,
+    goalRevision: goalRevision ?? this.goalRevision,
+    occurrenceId: occurrenceId.present ? occurrenceId.value : this.occurrenceId,
+    deltaValue: deltaValue ?? this.deltaValue,
+    correctionOf: correctionOf.present ? correctionOf.value : this.correctionOf,
+    recordedAtMs: recordedAtMs ?? this.recordedAtMs,
+  );
+  GoalProgressData copyWithCompanion(GoalProgressCompanion data) {
+    return GoalProgressData(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      goalRevision: data.goalRevision.present
+          ? data.goalRevision.value
+          : this.goalRevision,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      deltaValue: data.deltaValue.present
+          ? data.deltaValue.value
+          : this.deltaValue,
+      correctionOf: data.correctionOf.present
+          ? data.correctionOf.value
+          : this.correctionOf,
+      recordedAtMs: data.recordedAtMs.present
+          ? data.recordedAtMs.value
+          : this.recordedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalProgressData(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('goalId: $goalId, ')
+          ..write('goalRevision: $goalRevision, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('deltaValue: $deltaValue, ')
+          ..write('correctionOf: $correctionOf, ')
+          ..write('recordedAtMs: $recordedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    goalId,
+    goalRevision,
+    occurrenceId,
+    deltaValue,
+    correctionOf,
+    recordedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalProgressData &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.goalId == this.goalId &&
+          other.goalRevision == this.goalRevision &&
+          other.occurrenceId == this.occurrenceId &&
+          other.deltaValue == this.deltaValue &&
+          other.correctionOf == this.correctionOf &&
+          other.recordedAtMs == this.recordedAtMs);
+}
+
+class GoalProgressCompanion extends UpdateCompanion<GoalProgressData> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> goalId;
+  final Value<int> goalRevision;
+  final Value<String?> occurrenceId;
+  final Value<int> deltaValue;
+  final Value<String?> correctionOf;
+  final Value<int> recordedAtMs;
+  final Value<int> rowid;
+  const GoalProgressCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.goalRevision = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.deltaValue = const Value.absent(),
+    this.correctionOf = const Value.absent(),
+    this.recordedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalProgressCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String goalId,
+    required int goalRevision,
+    this.occurrenceId = const Value.absent(),
+    required int deltaValue,
+    this.correctionOf = const Value.absent(),
+    required int recordedAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       goalId = Value(goalId),
+       goalRevision = Value(goalRevision),
+       deltaValue = Value(deltaValue),
+       recordedAtMs = Value(recordedAtMs);
+  static Insertable<GoalProgressData> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? goalId,
+    Expression<int>? goalRevision,
+    Expression<String>? occurrenceId,
+    Expression<int>? deltaValue,
+    Expression<String>? correctionOf,
+    Expression<int>? recordedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (goalId != null) 'goal_id': goalId,
+      if (goalRevision != null) 'goal_revision': goalRevision,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (deltaValue != null) 'delta_value': deltaValue,
+      if (correctionOf != null) 'correction_of': correctionOf,
+      if (recordedAtMs != null) 'recorded_at_ms': recordedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalProgressCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? goalId,
+    Value<int>? goalRevision,
+    Value<String?>? occurrenceId,
+    Value<int>? deltaValue,
+    Value<String?>? correctionOf,
+    Value<int>? recordedAtMs,
+    Value<int>? rowid,
+  }) {
+    return GoalProgressCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      goalId: goalId ?? this.goalId,
+      goalRevision: goalRevision ?? this.goalRevision,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      deltaValue: deltaValue ?? this.deltaValue,
+      correctionOf: correctionOf ?? this.correctionOf,
+      recordedAtMs: recordedAtMs ?? this.recordedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (goalRevision.present) {
+      map['goal_revision'] = Variable<int>(goalRevision.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (deltaValue.present) {
+      map['delta_value'] = Variable<int>(deltaValue.value);
+    }
+    if (correctionOf.present) {
+      map['correction_of'] = Variable<String>(correctionOf.value);
+    }
+    if (recordedAtMs.present) {
+      map['recorded_at_ms'] = Variable<int>(recordedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalProgressCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('goalId: $goalId, ')
+          ..write('goalRevision: $goalRevision, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('deltaValue: $deltaValue, ')
+          ..write('correctionOf: $correctionOf, ')
+          ..write('recordedAtMs: $recordedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$ZamaanDatabase extends GeneratedDatabase {
+  _$ZamaanDatabase(QueryExecutor e) : super(e);
+  $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
+  late final LocalProfiles localProfiles = LocalProfiles(this);
+  late final LocalProfileSelection localProfileSelection =
+      LocalProfileSelection(this);
+  late final Projects projects = Projects(this);
+  late final Categories categories = Categories(this);
+  late final Tags tags = Tags(this);
+  late final Tasks tasks = Tasks(this);
+  late final Index tasksOwnerProject = Index(
+    'tasks_owner_project',
+    'CREATE INDEX tasks_owner_project ON tasks (owner_id, project_id)',
+  );
+  late final Index tasksOwnerCategory = Index(
+    'tasks_owner_category',
+    'CREATE INDEX tasks_owner_category ON tasks (owner_id, category_id)',
+  );
+  late final Index tasksOwnerStatus = Index(
+    'tasks_owner_status',
+    'CREATE INDEX tasks_owner_status ON tasks (owner_id, status_code)',
+  );
+  late final Subtasks subtasks = Subtasks(this);
+  late final Index subtasksOwnerParent = Index(
+    'subtasks_owner_parent',
+    'CREATE INDEX subtasks_owner_parent ON subtasks (owner_id, task_id)',
+  );
+  late final TaskTags taskTags = TaskTags(this);
+  late final Index taskTagsOwnerTag = Index(
+    'task_tags_owner_tag',
+    'CREATE INDEX task_tags_owner_tag ON task_tags (owner_id, tag_id)',
+  );
+  late final QuantityUnits quantityUnits = QuantityUnits(this);
+  late final TaskGoals taskGoals = TaskGoals(this);
+  late final Index taskGoalKind = Index(
+    'task_goal_kind',
+    'CREATE UNIQUE INDEX task_goal_kind ON task_goals (task_id, kind) WHERE task_id IS NOT NULL',
+  );
+  late final Index subtaskGoalKind = Index(
+    'subtask_goal_kind',
+    'CREATE UNIQUE INDEX subtask_goal_kind ON task_goals (subtask_id, kind) WHERE subtask_id IS NOT NULL',
+  );
+  late final GoalRevisions goalRevisions = GoalRevisions(this);
+  late final Schedules schedules = Schedules(this);
+  late final ScheduleRevisions scheduleRevisions = ScheduleRevisions(this);
+  late final ScheduledOccurrences scheduledOccurrences = ScheduledOccurrences(
+    this,
+  );
+  late final Index occurrencesOwnerWindow = Index(
+    'occurrences_owner_window',
+    'CREATE INDEX occurrences_owner_window ON scheduled_occurrences (owner_id, start_ms)',
+  );
+  late final TimeSessions timeSessions = TimeSessions(this);
+  late final Index oneActiveTimer = Index(
+    'one_active_timer',
+    'CREATE UNIQUE INDEX one_active_timer ON time_sessions (owner_id) WHERE state = \'running\'',
+  );
+  late final TimeSegments timeSegments = TimeSegments(this);
+  late final Index oneActiveSegment = Index(
+    'one_active_segment',
+    'CREATE UNIQUE INDEX one_active_segment ON time_segments (owner_id) WHERE ended_at_ms IS NULL',
+  );
+  late final Index timeHistoryWindow = Index(
+    'time_history_window',
+    'CREATE INDEX time_history_window ON time_segments (owner_id, started_at_ms, ended_at_ms)',
+  );
+  late final TimeCorrections timeCorrections = TimeCorrections(this);
+  late final EffectiveTimeSegments effectiveTimeSegments =
+      EffectiveTimeSegments(this);
+  late final GoalProgress goalProgress = GoalProgress(this);
+  late final Index progressOwnerScope = Index(
+    'progress_owner_scope',
+    'CREATE INDEX progress_owner_scope ON goal_progress (owner_id, goal_id, occurrence_id)',
+  );
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    localProfiles,
+    localProfileSelection,
+    projects,
+    categories,
+    tags,
+    tasks,
+    tasksOwnerProject,
+    tasksOwnerCategory,
+    tasksOwnerStatus,
+    subtasks,
+    subtasksOwnerParent,
+    taskTags,
+    taskTagsOwnerTag,
+    quantityUnits,
+    taskGoals,
+    taskGoalKind,
+    subtaskGoalKind,
+    goalRevisions,
+    schedules,
+    scheduleRevisions,
+    scheduledOccurrences,
+    occurrencesOwnerWindow,
+    timeSessions,
+    oneActiveTimer,
+    timeSegments,
+    oneActiveSegment,
+    timeHistoryWindow,
+    timeCorrections,
+    effectiveTimeSegments,
+    goalProgress,
+    progressOwnerScope,
+  ];
+}
+
+typedef $LocalProfilesCreateCompanionBuilder = LocalProfilesCompanion Function({
+  required String id,
+  required String displayName,
+  Value<String?> email,
+  Value<String?> avatarPath,
+  required int createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+typedef $LocalProfilesUpdateCompanionBuilder = LocalProfilesCompanion Function({
+  Value<String> id,
+  Value<String> displayName,
+  Value<String?> email,
+  Value<String?> avatarPath,
+  Value<int> createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+
+final class $LocalProfilesReferences
+    extends BaseReferences<_$ZamaanDatabase, LocalProfiles, LocalProfile> {
+  $LocalProfilesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<
+    LocalProfileSelection,
+    List<LocalProfileSelectionData>
+  >
+  _localProfileSelectionRefsTable(_$ZamaanDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.localProfileSelection,
+        aliasName: 'local_profiles__id__local_profile_selection__profile_id',
+      );
+
+  $LocalProfileSelectionProcessedTableManager get localProfileSelectionRefs {
+    final manager = $LocalProfileSelectionTableManager(
+      $_db,
+      $_db.localProfileSelection,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _localProfileSelectionRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Projects, List<Project>> _projectsRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.projects,
+    aliasName: 'local_profiles__id__projects__owner_id',
+  );
+
+  $ProjectsProcessedTableManager get projectsRefs {
+    final manager = $ProjectsTableManager(
+      $_db,
+      $_db.projects,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Categories, List<Category>> _categoriesRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.categories,
+    aliasName: 'local_profiles__id__categories__owner_id',
+  );
+
+  $CategoriesProcessedTableManager get categoriesRefs {
+    final manager = $CategoriesTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_categoriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Tags, List<Tag>> _tagsRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.tags,
+    aliasName: 'local_profiles__id__tags__owner_id',
+  );
+
+  $TagsProcessedTableManager get tagsRefs {
+    final manager = $TagsTableManager(
+      $_db,
+      $_db.tags,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tagsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Tasks, List<Task>> _tasksRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.tasks,
+    aliasName: 'local_profiles__id__tasks__owner_id',
+  );
+
+  $TasksProcessedTableManager get tasksRefs {
+    final manager = $TasksTableManager(
+      $_db,
+      $_db.tasks,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tasksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Subtasks, List<Subtask>> _subtasksRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.subtasks,
+    aliasName: 'local_profiles__id__subtasks__owner_id',
+  );
+
+  $SubtasksProcessedTableManager get subtasksRefs {
+    final manager = $SubtasksTableManager(
+      $_db,
+      $_db.subtasks,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_subtasksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<QuantityUnits, List<QuantityUnit>>
+  _quantityUnitsRefsTable(_$ZamaanDatabase db) => MultiTypedResultKey.fromTable(
+    db.quantityUnits,
+    aliasName: 'local_profiles__id__quantity_units__owner_id',
+  );
+
+  $QuantityUnitsProcessedTableManager get quantityUnitsRefs {
+    final manager = $QuantityUnitsTableManager(
+      $_db,
+      $_db.quantityUnits,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_quantityUnitsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<TaskGoals, List<TaskGoal>> _taskGoalsRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.taskGoals,
+    aliasName: 'local_profiles__id__task_goals__owner_id',
+  );
+
+  $TaskGoalsProcessedTableManager get taskGoalsRefs {
+    final manager = $TaskGoalsTableManager(
+      $_db,
+      $_db.taskGoals,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_taskGoalsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Schedules, List<Schedule>> _schedulesRefsTable(
+    _$ZamaanDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.schedules,
+    aliasName: 'local_profiles__id__schedules__owner_id',
+  );
+
+  $SchedulesProcessedTableManager get schedulesRefs {
+    final manager = $SchedulesTableManager(
+      $_db,
+      $_db.schedules,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_schedulesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<TimeSessions, List<TimeSession>>
+  _timeSessionsRefsTable(_$ZamaanDatabase db) => MultiTypedResultKey.fromTable(
+    db.timeSessions,
+    aliasName: 'local_profiles__id__time_sessions__owner_id',
+  );
+
+  $TimeSessionsProcessedTableManager get timeSessionsRefs {
+    final manager = $TimeSessionsTableManager(
+      $_db,
+      $_db.timeSessions,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_timeSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $LocalProfilesFilterComposer
+    extends Composer<_$ZamaanDatabase, LocalProfiles> {
+  $LocalProfilesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> localProfileSelectionRefs(
+    Expression<bool> Function($LocalProfileSelectionFilterComposer f) f,
+  ) {
+    final $LocalProfileSelectionFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.localProfileSelection,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfileSelectionFilterComposer(
+            $db: $db,
+            $table: $db.localProfileSelection,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> projectsRefs(
+    Expression<bool> Function($ProjectsFilterComposer f) f,
+  ) {
+    final $ProjectsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projects,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $ProjectsFilterComposer(
+            $db: $db,
+            $table: $db.projects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> categoriesRefs(
+    Expression<bool> Function($CategoriesFilterComposer f) f,
+  ) {
+    final $CategoriesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CategoriesFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tagsRefs(
+    Expression<bool> Function($TagsFilterComposer f) f,
+  ) {
+    final $TagsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TagsFilterComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tasksRefs(
+    Expression<bool> Function($TasksFilterComposer f) f,
+  ) {
+    final $TasksFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasks,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TasksFilterComposer(
+            $db: $db,
+            $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> subtasksRefs(
+    Expression<bool> Function($SubtasksFilterComposer f) f,
+  ) {
+    final $SubtasksFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.subtasks,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $SubtasksFilterComposer(
+            $db: $db,
+            $table: $db.subtasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> quantityUnitsRefs(
+    Expression<bool> Function($QuantityUnitsFilterComposer f) f,
+  ) {
+    final $QuantityUnitsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quantityUnits,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $QuantityUnitsFilterComposer(
+            $db: $db,
+            $table: $db.quantityUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> taskGoalsRefs(
+    Expression<bool> Function($TaskGoalsFilterComposer f) f,
+  ) {
+    final $TaskGoalsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.taskGoals,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TaskGoalsFilterComposer(
+            $db: $db,
+            $table: $db.taskGoals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> schedulesRefs(
+    Expression<bool> Function($SchedulesFilterComposer f) f,
+  ) {
+    final $SchedulesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.schedules,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $SchedulesFilterComposer(
+            $db: $db,
+            $table: $db.schedules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> timeSessionsRefs(
+    Expression<bool> Function($TimeSessionsFilterComposer f) f,
+  ) {
+    final $TimeSessionsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timeSessions,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSessionsFilterComposer(
+            $db: $db,
+            $table: $db.timeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $LocalProfilesOrderingComposer
+    extends Composer<_$ZamaanDatabase, LocalProfiles> {
+  $LocalProfilesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $LocalProfilesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, LocalProfiles> {
+  $LocalProfilesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  Expression<T> localProfileSelectionRefs<T extends Object>(
+    Expression<T> Function($LocalProfileSelectionAnnotationComposer a) f,
+  ) {
+    final $LocalProfileSelectionAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.localProfileSelection,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfileSelectionAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfileSelection,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> projectsRefs<T extends Object>(
+    Expression<T> Function($ProjectsAnnotationComposer a) f,
+  ) {
+    final $ProjectsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projects,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $ProjectsAnnotationComposer(
+            $db: $db,
+            $table: $db.projects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> categoriesRefs<T extends Object>(
+    Expression<T> Function($CategoriesAnnotationComposer a) f,
+  ) {
+    final $CategoriesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CategoriesAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> tagsRefs<T extends Object>(
+    Expression<T> Function($TagsAnnotationComposer a) f,
+  ) {
+    final $TagsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TagsAnnotationComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> tasksRefs<T extends Object>(
+    Expression<T> Function($TasksAnnotationComposer a) f,
+  ) {
+    final $TasksAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasks,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TasksAnnotationComposer(
+            $db: $db,
+            $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> subtasksRefs<T extends Object>(
+    Expression<T> Function($SubtasksAnnotationComposer a) f,
+  ) {
+    final $SubtasksAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.subtasks,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $SubtasksAnnotationComposer(
+            $db: $db,
+            $table: $db.subtasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> quantityUnitsRefs<T extends Object>(
+    Expression<T> Function($QuantityUnitsAnnotationComposer a) f,
+  ) {
+    final $QuantityUnitsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quantityUnits,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $QuantityUnitsAnnotationComposer(
+            $db: $db,
+            $table: $db.quantityUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> taskGoalsRefs<T extends Object>(
+    Expression<T> Function($TaskGoalsAnnotationComposer a) f,
+  ) {
+    final $TaskGoalsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.taskGoals,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TaskGoalsAnnotationComposer(
+            $db: $db,
+            $table: $db.taskGoals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> schedulesRefs<T extends Object>(
+    Expression<T> Function($SchedulesAnnotationComposer a) f,
+  ) {
+    final $SchedulesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.schedules,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $SchedulesAnnotationComposer(
+            $db: $db,
+            $table: $db.schedules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> timeSessionsRefs<T extends Object>(
+    Expression<T> Function($TimeSessionsAnnotationComposer a) f,
+  ) {
+    final $TimeSessionsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timeSessions,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSessionsAnnotationComposer(
+            $db: $db,
+            $table: $db.timeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $LocalProfilesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          LocalProfiles,
+          LocalProfile,
+          $LocalProfilesFilterComposer,
+          $LocalProfilesOrderingComposer,
+          $LocalProfilesAnnotationComposer,
+          $LocalProfilesCreateCompanionBuilder,
+          $LocalProfilesUpdateCompanionBuilder,
+          (LocalProfile, $LocalProfilesReferences),
+          LocalProfile,
+          PrefetchHooks Function({
+            bool localProfileSelectionRefs,
+            bool projectsRefs,
+            bool categoriesRefs,
+            bool tagsRefs,
+            bool tasksRefs,
+            bool subtasksRefs,
+            bool quantityUnitsRefs,
+            bool taskGoalsRefs,
+            bool schedulesRefs,
+            bool timeSessionsRefs,
+          })
+        > {
+  $LocalProfilesTableManager(_$ZamaanDatabase db, LocalProfiles table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $LocalProfilesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $LocalProfilesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $LocalProfilesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> avatarPath = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalProfilesCompanion(
+                id: id,
+                displayName: displayName,
+                email: email,
+                avatarPath: avatarPath,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String displayName,
+                Value<String?> email = const Value.absent(),
+                Value<String?> avatarPath = const Value.absent(),
+                required int createdAtMs,
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalProfilesCompanion.insert(
+                id: id,
+                displayName: displayName,
+                email: email,
+                avatarPath: avatarPath,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<LocalProfiles, LocalProfile>(table),
+                  $LocalProfilesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                localProfileSelectionRefs = false,
+                projectsRefs = false,
+                categoriesRefs = false,
+                tagsRefs = false,
+                tasksRefs = false,
+                subtasksRefs = false,
+                quantityUnitsRefs = false,
+                taskGoalsRefs = false,
+                schedulesRefs = false,
+                timeSessionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (localProfileSelectionRefs) db.localProfileSelection,
+                    if (projectsRefs) db.projects,
+                    if (categoriesRefs) db.categories,
+                    if (tagsRefs) db.tags,
+                    if (tasksRefs) db.tasks,
+                    if (subtasksRefs) db.subtasks,
+                    if (quantityUnitsRefs) db.quantityUnits,
+                    if (taskGoalsRefs) db.taskGoals,
+                    if (schedulesRefs) db.schedules,
+                    if (timeSessionsRefs) db.timeSessions,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (localProfileSelectionRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          LocalProfileSelectionData,
+                          LocalProfileSelection
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._localProfileSelectionRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).localProfileSelectionRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
+                          typedResults: items,
+                        ),
+                      if (projectsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          Project,
+                          Projects
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._projectsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).projectsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (categoriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          Category,
+                          Categories
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._categoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).categoriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (tagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          Tag,
+                          Tags
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._tagsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(db, table, p0).tagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (tasksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          Task,
+                          Tasks
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._tasksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(db, table, p0).tasksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (subtasksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          Subtask,
+                          Subtasks
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._subtasksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).subtasksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (quantityUnitsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          QuantityUnit,
+                          QuantityUnits
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._quantityUnitsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quantityUnitsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (taskGoalsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          TaskGoal,
+                          TaskGoals
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._taskGoalsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).taskGoalsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (schedulesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          Schedule,
+                          Schedules
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._schedulesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).schedulesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (timeSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          TimeSession,
+                          TimeSessions
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._timeSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timeSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $LocalProfilesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      LocalProfiles,
+      LocalProfile,
+      $LocalProfilesFilterComposer,
+      $LocalProfilesOrderingComposer,
+      $LocalProfilesAnnotationComposer,
+      $LocalProfilesCreateCompanionBuilder,
+      $LocalProfilesUpdateCompanionBuilder,
+      (LocalProfile, $LocalProfilesReferences),
+      LocalProfile,
+      PrefetchHooks Function({
+        bool localProfileSelectionRefs,
+        bool projectsRefs,
+        bool categoriesRefs,
+        bool tagsRefs,
+        bool tasksRefs,
+        bool subtasksRefs,
+        bool quantityUnitsRefs,
+        bool taskGoalsRefs,
+        bool schedulesRefs,
+        bool timeSessionsRefs,
+      })
+    >;
+typedef $LocalProfileSelectionCreateCompanionBuilder =
+    LocalProfileSelectionCompanion Function({
+      Value<int> singletonId,
+      required String profileId,
+    });
+typedef $LocalProfileSelectionUpdateCompanionBuilder =
+    LocalProfileSelectionCompanion Function({
+      Value<int> singletonId,
+      Value<String> profileId,
+    });
+
+final class $LocalProfileSelectionReferences
+    extends
+        BaseReferences<
+          _$ZamaanDatabase,
+          LocalProfileSelection,
+          LocalProfileSelectionData
+        > {
+  $LocalProfileSelectionReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static LocalProfiles _profileIdTable(_$ZamaanDatabase db) => db.localProfiles
+      .createAlias('local_profile_selection__profile_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $LocalProfileSelectionFilterComposer
+    extends Composer<_$ZamaanDatabase, LocalProfileSelection> {
+  $LocalProfileSelectionFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get singletonId => $composableBuilder(
+    column: $table.singletonId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get profileId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $LocalProfileSelectionOrderingComposer
+    extends Composer<_$ZamaanDatabase, LocalProfileSelection> {
+  $LocalProfileSelectionOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get singletonId => $composableBuilder(
+    column: $table.singletonId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get profileId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $LocalProfileSelectionAnnotationComposer
+    extends Composer<_$ZamaanDatabase, LocalProfileSelection> {
+  $LocalProfileSelectionAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get singletonId => $composableBuilder(
+    column: $table.singletonId,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get profileId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $LocalProfileSelectionTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          LocalProfileSelection,
+          LocalProfileSelectionData,
+          $LocalProfileSelectionFilterComposer,
+          $LocalProfileSelectionOrderingComposer,
+          $LocalProfileSelectionAnnotationComposer,
+          $LocalProfileSelectionCreateCompanionBuilder,
+          $LocalProfileSelectionUpdateCompanionBuilder,
+          (LocalProfileSelectionData, $LocalProfileSelectionReferences),
+          LocalProfileSelectionData,
+          PrefetchHooks Function({bool profileId})
+        > {
+  $LocalProfileSelectionTableManager(
+    _$ZamaanDatabase db,
+    LocalProfileSelection table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $LocalProfileSelectionFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $LocalProfileSelectionOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $LocalProfileSelectionAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> singletonId = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
+              }) => LocalProfileSelectionCompanion(
+                singletonId: singletonId,
+                profileId: profileId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> singletonId = const Value.absent(),
+                required String profileId,
+              }) => LocalProfileSelectionCompanion.insert(
+                singletonId: singletonId,
+                profileId: profileId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<LocalProfileSelection, LocalProfileSelectionData>(
+                    table,
+                  ),
+                  $LocalProfileSelectionReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (profileId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.profileId,
+                        referencedTable: $LocalProfileSelectionReferences
+                            ._profileIdTable(db),
+                        referencedColumn: $LocalProfileSelectionReferences
+                            ._profileIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $LocalProfileSelectionProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      LocalProfileSelection,
+      LocalProfileSelectionData,
+      $LocalProfileSelectionFilterComposer,
+      $LocalProfileSelectionOrderingComposer,
+      $LocalProfileSelectionAnnotationComposer,
+      $LocalProfileSelectionCreateCompanionBuilder,
+      $LocalProfileSelectionUpdateCompanionBuilder,
+      (LocalProfileSelectionData, $LocalProfileSelectionReferences),
+      LocalProfileSelectionData,
+      PrefetchHooks Function({bool profileId})
+    >;
+typedef $ProjectsCreateCompanionBuilder = ProjectsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String title,
+  Value<String?> description,
+  required int colorCode,
+  required int iconCode,
+  Value<int> archived,
+  Value<int?> sortOrder,
+  required int createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+typedef $ProjectsUpdateCompanionBuilder = ProjectsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> title,
+  Value<String?> description,
+  Value<int> colorCode,
+  Value<int> iconCode,
+  Value<int> archived,
+  Value<int?> sortOrder,
+  Value<int> createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+
+final class $ProjectsReferences
+    extends BaseReferences<_$ZamaanDatabase, Projects, Project> {
+  $ProjectsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('projects__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $ProjectsFilterComposer extends Composer<_$ZamaanDatabase, Projects> {
+  $ProjectsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $ProjectsOrderingComposer extends Composer<_$ZamaanDatabase, Projects> {
+  $ProjectsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $ProjectsAnnotationComposer extends Composer<_$ZamaanDatabase, Projects> {
+  $ProjectsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get colorCode =>
+      $composableBuilder(column: $table.colorCode, builder: (column) => column);
+
+  GeneratedColumn<int> get iconCode =>
+      $composableBuilder(column: $table.iconCode, builder: (column) => column);
+
+  GeneratedColumn<int> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $ProjectsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          Projects,
+          Project,
+          $ProjectsFilterComposer,
+          $ProjectsOrderingComposer,
+          $ProjectsAnnotationComposer,
+          $ProjectsCreateCompanionBuilder,
+          $ProjectsUpdateCompanionBuilder,
+          (Project, $ProjectsReferences),
+          Project,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $ProjectsTableManager(_$ZamaanDatabase db, Projects table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ProjectsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ProjectsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ProjectsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> colorCode = const Value.absent(),
+                Value<int> iconCode = const Value.absent(),
+                Value<int> archived = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectsCompanion(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                archived: archived,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required int colorCode,
+                required int iconCode,
+                Value<int> archived = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                required int createdAtMs,
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                archived: archived,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Projects, Project>(table),
+                  $ProjectsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $ProjectsReferences._ownerIdTable(db),
+                        referencedColumn: $ProjectsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $ProjectsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      Projects,
+      Project,
+      $ProjectsFilterComposer,
+      $ProjectsOrderingComposer,
+      $ProjectsAnnotationComposer,
+      $ProjectsCreateCompanionBuilder,
+      $ProjectsUpdateCompanionBuilder,
+      (Project, $ProjectsReferences),
+      Project,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $CategoriesCreateCompanionBuilder = CategoriesCompanion Function({
+  required String id,
+  required String ownerId,
+  required String title,
+  Value<String?> description,
+  required int colorCode,
+  required int iconCode,
+  Value<int?> sortOrder,
+  required int createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+typedef $CategoriesUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> title,
+  Value<String?> description,
+  Value<int> colorCode,
+  Value<int> iconCode,
+  Value<int?> sortOrder,
+  Value<int> createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+
+final class $CategoriesReferences
+    extends BaseReferences<_$ZamaanDatabase, Categories, Category> {
+  $CategoriesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('categories__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $CategoriesFilterComposer extends Composer<_$ZamaanDatabase, Categories> {
+  $CategoriesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CategoriesOrderingComposer
+    extends Composer<_$ZamaanDatabase, Categories> {
+  $CategoriesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CategoriesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, Categories> {
+  $CategoriesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get colorCode =>
+      $composableBuilder(column: $table.colorCode, builder: (column) => column);
+
+  GeneratedColumn<int> get iconCode =>
+      $composableBuilder(column: $table.iconCode, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CategoriesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          Categories,
+          Category,
+          $CategoriesFilterComposer,
+          $CategoriesOrderingComposer,
+          $CategoriesAnnotationComposer,
+          $CategoriesCreateCompanionBuilder,
+          $CategoriesUpdateCompanionBuilder,
+          (Category, $CategoriesReferences),
+          Category,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $CategoriesTableManager(_$ZamaanDatabase db, Categories table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CategoriesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CategoriesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CategoriesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> colorCode = const Value.absent(),
+                Value<int> iconCode = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required int colorCode,
+                required int iconCode,
+                Value<int?> sortOrder = const Value.absent(),
+                required int createdAtMs,
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Categories, Category>(table),
+                  $CategoriesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $CategoriesReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $CategoriesReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $CategoriesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      Categories,
+      Category,
+      $CategoriesFilterComposer,
+      $CategoriesOrderingComposer,
+      $CategoriesAnnotationComposer,
+      $CategoriesCreateCompanionBuilder,
+      $CategoriesUpdateCompanionBuilder,
+      (Category, $CategoriesReferences),
+      Category,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $TagsCreateCompanionBuilder = TagsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String title,
+  Value<String?> description,
+  required int colorCode,
+  required int iconCode,
+  Value<int?> sortOrder,
+  required int createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+typedef $TagsUpdateCompanionBuilder = TagsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> title,
+  Value<String?> description,
+  Value<int> colorCode,
+  Value<int> iconCode,
+  Value<int?> sortOrder,
+  Value<int> createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+
+final class $TagsReferences
+    extends BaseReferences<_$ZamaanDatabase, Tags, Tag> {
+  $TagsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('tags__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TagsFilterComposer extends Composer<_$ZamaanDatabase, Tags> {
+  $TagsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TagsOrderingComposer extends Composer<_$ZamaanDatabase, Tags> {
+  $TagsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TagsAnnotationComposer extends Composer<_$ZamaanDatabase, Tags> {
+  $TagsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get colorCode =>
+      $composableBuilder(column: $table.colorCode, builder: (column) => column);
+
+  GeneratedColumn<int> get iconCode =>
+      $composableBuilder(column: $table.iconCode, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TagsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          Tags,
+          Tag,
+          $TagsFilterComposer,
+          $TagsOrderingComposer,
+          $TagsAnnotationComposer,
+          $TagsCreateCompanionBuilder,
+          $TagsUpdateCompanionBuilder,
+          (Tag, $TagsReferences),
+          Tag,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $TagsTableManager(_$ZamaanDatabase db, Tags table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TagsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TagsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TagsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> colorCode = const Value.absent(),
+                Value<int> iconCode = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TagsCompanion(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required int colorCode,
+                required int iconCode,
+                Value<int?> sortOrder = const Value.absent(),
+                required int createdAtMs,
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TagsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Tags, Tag>(table),
+                  $TagsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $TagsReferences._ownerIdTable(db),
+                        referencedColumn: $TagsReferences._ownerIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TagsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      Tags,
+      Tag,
+      $TagsFilterComposer,
+      $TagsOrderingComposer,
+      $TagsAnnotationComposer,
+      $TagsCreateCompanionBuilder,
+      $TagsUpdateCompanionBuilder,
+      (Tag, $TagsReferences),
+      Tag,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $TasksCreateCompanionBuilder = TasksCompanion Function({
+  required String id,
+  required String ownerId,
+  required String title,
+  Value<String?> description,
+  required int colorCode,
+  required int iconCode,
+  required String priorityCode,
+  required String statusCode,
+  Value<String?> projectId,
+  Value<String?> categoryId,
+  Value<int> archived,
+  Value<int?> sortOrder,
+  required int createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+typedef $TasksUpdateCompanionBuilder = TasksCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> title,
+  Value<String?> description,
+  Value<int> colorCode,
+  Value<int> iconCode,
+  Value<String> priorityCode,
+  Value<String> statusCode,
+  Value<String?> projectId,
+  Value<String?> categoryId,
+  Value<int> archived,
+  Value<int?> sortOrder,
+  Value<int> createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+
+final class $TasksReferences
+    extends BaseReferences<_$ZamaanDatabase, Tasks, Task> {
+  $TasksReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('tasks__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TasksFilterComposer extends Composer<_$ZamaanDatabase, Tasks> {
+  $TasksFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priorityCode => $composableBuilder(
+    column: $table.priorityCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TasksOrderingComposer extends Composer<_$ZamaanDatabase, Tasks> {
+  $TasksOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colorCode => $composableBuilder(
+    column: $table.colorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get iconCode => $composableBuilder(
+    column: $table.iconCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priorityCode => $composableBuilder(
+    column: $table.priorityCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TasksAnnotationComposer extends Composer<_$ZamaanDatabase, Tasks> {
+  $TasksAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get colorCode =>
+      $composableBuilder(column: $table.colorCode, builder: (column) => column);
+
+  GeneratedColumn<int> get iconCode =>
+      $composableBuilder(column: $table.iconCode, builder: (column) => column);
+
+  GeneratedColumn<String> get priorityCode => $composableBuilder(
+    column: $table.priorityCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TasksTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          Tasks,
+          Task,
+          $TasksFilterComposer,
+          $TasksOrderingComposer,
+          $TasksAnnotationComposer,
+          $TasksCreateCompanionBuilder,
+          $TasksUpdateCompanionBuilder,
+          (Task, $TasksReferences),
+          Task,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $TasksTableManager(_$ZamaanDatabase db, Tasks table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TasksFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TasksOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TasksAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> colorCode = const Value.absent(),
+                Value<int> iconCode = const Value.absent(),
+                Value<String> priorityCode = const Value.absent(),
+                Value<String> statusCode = const Value.absent(),
+                Value<String?> projectId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<int> archived = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                priorityCode: priorityCode,
+                statusCode: statusCode,
+                projectId: projectId,
+                categoryId: categoryId,
+                archived: archived,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required int colorCode,
+                required int iconCode,
+                required String priorityCode,
+                required String statusCode,
+                Value<String?> projectId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<int> archived = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                required int createdAtMs,
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                title: title,
+                description: description,
+                colorCode: colorCode,
+                iconCode: iconCode,
+                priorityCode: priorityCode,
+                statusCode: statusCode,
+                projectId: projectId,
+                categoryId: categoryId,
+                archived: archived,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Tasks, Task>(table),
+                  $TasksReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $TasksReferences._ownerIdTable(db),
+                        referencedColumn: $TasksReferences._ownerIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TasksProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      Tasks,
+      Task,
+      $TasksFilterComposer,
+      $TasksOrderingComposer,
+      $TasksAnnotationComposer,
+      $TasksCreateCompanionBuilder,
+      $TasksUpdateCompanionBuilder,
+      (Task, $TasksReferences),
+      Task,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $SubtasksCreateCompanionBuilder = SubtasksCompanion Function({
+  required String id,
+  required String ownerId,
+  required String taskId,
+  required String title,
+  Value<String?> description,
+  required String priorityCode,
+  required String statusCode,
+  Value<int?> sortOrder,
+  required int createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+typedef $SubtasksUpdateCompanionBuilder = SubtasksCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> taskId,
+  Value<String> title,
+  Value<String?> description,
+  Value<String> priorityCode,
+  Value<String> statusCode,
+  Value<int?> sortOrder,
+  Value<int> createdAtMs,
+  Value<int?> updatedAtMs,
+  Value<int> rowid,
+});
+
+final class $SubtasksReferences
+    extends BaseReferences<_$ZamaanDatabase, Subtasks, Subtask> {
+  $SubtasksReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('subtasks__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $SubtasksFilterComposer extends Composer<_$ZamaanDatabase, Subtasks> {
+  $SubtasksFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priorityCode => $composableBuilder(
+    column: $table.priorityCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $SubtasksOrderingComposer extends Composer<_$ZamaanDatabase, Subtasks> {
+  $SubtasksOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priorityCode => $composableBuilder(
+    column: $table.priorityCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $SubtasksAnnotationComposer extends Composer<_$ZamaanDatabase, Subtasks> {
+  $SubtasksAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get priorityCode => $composableBuilder(
+    column: $table.priorityCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $SubtasksTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          Subtasks,
+          Subtask,
+          $SubtasksFilterComposer,
+          $SubtasksOrderingComposer,
+          $SubtasksAnnotationComposer,
+          $SubtasksCreateCompanionBuilder,
+          $SubtasksUpdateCompanionBuilder,
+          (Subtask, $SubtasksReferences),
+          Subtask,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $SubtasksTableManager(_$ZamaanDatabase db, Subtasks table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $SubtasksFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $SubtasksOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $SubtasksAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> taskId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> priorityCode = const Value.absent(),
+                Value<String> statusCode = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubtasksCompanion(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                title: title,
+                description: description,
+                priorityCode: priorityCode,
+                statusCode: statusCode,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String taskId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required String priorityCode,
+                required String statusCode,
+                Value<int?> sortOrder = const Value.absent(),
+                required int createdAtMs,
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubtasksCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                title: title,
+                description: description,
+                priorityCode: priorityCode,
+                statusCode: statusCode,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Subtasks, Subtask>(table),
+                  $SubtasksReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $SubtasksReferences._ownerIdTable(db),
+                        referencedColumn: $SubtasksReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $SubtasksProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      Subtasks,
+      Subtask,
+      $SubtasksFilterComposer,
+      $SubtasksOrderingComposer,
+      $SubtasksAnnotationComposer,
+      $SubtasksCreateCompanionBuilder,
+      $SubtasksUpdateCompanionBuilder,
+      (Subtask, $SubtasksReferences),
+      Subtask,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $TaskTagsCreateCompanionBuilder = TaskTagsCompanion Function({
+  required String taskId,
+  required String tagId,
+  required String ownerId,
+  Value<int> rowid,
+});
+typedef $TaskTagsUpdateCompanionBuilder = TaskTagsCompanion Function({
+  Value<String> taskId,
+  Value<String> tagId,
+  Value<String> ownerId,
+  Value<int> rowid,
+});
+
+class $TaskTagsFilterComposer extends Composer<_$ZamaanDatabase, TaskTags> {
+  $TaskTagsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagId => $composableBuilder(
+    column: $table.tagId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $TaskTagsOrderingComposer extends Composer<_$ZamaanDatabase, TaskTags> {
+  $TaskTagsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tagId => $composableBuilder(
+    column: $table.tagId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $TaskTagsAnnotationComposer extends Composer<_$ZamaanDatabase, TaskTags> {
+  $TaskTagsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get tagId =>
+      $composableBuilder(column: $table.tagId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+}
+
+class $TaskTagsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TaskTags,
+          TaskTag,
+          $TaskTagsFilterComposer,
+          $TaskTagsOrderingComposer,
+          $TaskTagsAnnotationComposer,
+          $TaskTagsCreateCompanionBuilder,
+          $TaskTagsUpdateCompanionBuilder,
+          (TaskTag, BaseReferences<_$ZamaanDatabase, TaskTags, TaskTag>),
+          TaskTag,
+          PrefetchHooks Function()
+        > {
+  $TaskTagsTableManager(_$ZamaanDatabase db, TaskTags table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TaskTagsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TaskTagsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TaskTagsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> taskId = const Value.absent(),
+                Value<String> tagId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TaskTagsCompanion(
+                taskId: taskId,
+                tagId: tagId,
+                ownerId: ownerId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String taskId,
+                required String tagId,
+                required String ownerId,
+                Value<int> rowid = const Value.absent(),
+              }) => TaskTagsCompanion.insert(
+                taskId: taskId,
+                tagId: tagId,
+                ownerId: ownerId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<TaskTags, TaskTag>(table),
+                  BaseReferences<_$ZamaanDatabase, TaskTags, TaskTag>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $TaskTagsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TaskTags,
+      TaskTag,
+      $TaskTagsFilterComposer,
+      $TaskTagsOrderingComposer,
+      $TaskTagsAnnotationComposer,
+      $TaskTagsCreateCompanionBuilder,
+      $TaskTagsUpdateCompanionBuilder,
+      (TaskTag, BaseReferences<_$ZamaanDatabase, TaskTags, TaskTag>),
+      TaskTag,
+      PrefetchHooks Function()
+    >;
+typedef $QuantityUnitsCreateCompanionBuilder = QuantityUnitsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String label,
+  required int decimalPlaces,
+  Value<int> rowid,
+});
+typedef $QuantityUnitsUpdateCompanionBuilder = QuantityUnitsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> label,
+  Value<int> decimalPlaces,
+  Value<int> rowid,
+});
+
+final class $QuantityUnitsReferences
+    extends BaseReferences<_$ZamaanDatabase, QuantityUnits, QuantityUnit> {
+  $QuantityUnitsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) => db.localProfiles
+      .createAlias('quantity_units__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $QuantityUnitsFilterComposer
+    extends Composer<_$ZamaanDatabase, QuantityUnits> {
+  $QuantityUnitsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get decimalPlaces => $composableBuilder(
+    column: $table.decimalPlaces,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $QuantityUnitsOrderingComposer
+    extends Composer<_$ZamaanDatabase, QuantityUnits> {
+  $QuantityUnitsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get decimalPlaces => $composableBuilder(
+    column: $table.decimalPlaces,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $QuantityUnitsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, QuantityUnits> {
+  $QuantityUnitsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<int> get decimalPlaces => $composableBuilder(
+    column: $table.decimalPlaces,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $QuantityUnitsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          QuantityUnits,
+          QuantityUnit,
+          $QuantityUnitsFilterComposer,
+          $QuantityUnitsOrderingComposer,
+          $QuantityUnitsAnnotationComposer,
+          $QuantityUnitsCreateCompanionBuilder,
+          $QuantityUnitsUpdateCompanionBuilder,
+          (QuantityUnit, $QuantityUnitsReferences),
+          QuantityUnit,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $QuantityUnitsTableManager(_$ZamaanDatabase db, QuantityUnits table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $QuantityUnitsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $QuantityUnitsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $QuantityUnitsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> decimalPlaces = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuantityUnitsCompanion(
+                id: id,
+                ownerId: ownerId,
+                label: label,
+                decimalPlaces: decimalPlaces,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String label,
+                required int decimalPlaces,
+                Value<int> rowid = const Value.absent(),
+              }) => QuantityUnitsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                label: label,
+                decimalPlaces: decimalPlaces,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<QuantityUnits, QuantityUnit>(table),
+                  $QuantityUnitsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $QuantityUnitsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $QuantityUnitsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $QuantityUnitsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      QuantityUnits,
+      QuantityUnit,
+      $QuantityUnitsFilterComposer,
+      $QuantityUnitsOrderingComposer,
+      $QuantityUnitsAnnotationComposer,
+      $QuantityUnitsCreateCompanionBuilder,
+      $QuantityUnitsUpdateCompanionBuilder,
+      (QuantityUnit, $QuantityUnitsReferences),
+      QuantityUnit,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $TaskGoalsCreateCompanionBuilder = TaskGoalsCompanion Function({
+  required String id,
+  required String ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  required String kind,
+  required String scope,
+  required int currentRevision,
+  Value<int> rowid,
+});
+typedef $TaskGoalsUpdateCompanionBuilder = TaskGoalsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  Value<String> kind,
+  Value<String> scope,
+  Value<int> currentRevision,
+  Value<int> rowid,
+});
+
+final class $TaskGoalsReferences
+    extends BaseReferences<_$ZamaanDatabase, TaskGoals, TaskGoal> {
+  $TaskGoalsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('task_goals__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TaskGoalsFilterComposer extends Composer<_$ZamaanDatabase, TaskGoals> {
+  $TaskGoalsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentRevision => $composableBuilder(
+    column: $table.currentRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TaskGoalsOrderingComposer extends Composer<_$ZamaanDatabase, TaskGoals> {
+  $TaskGoalsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentRevision => $composableBuilder(
+    column: $table.currentRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TaskGoalsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, TaskGoals> {
+  $TaskGoalsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<int> get currentRevision => $composableBuilder(
+    column: $table.currentRevision,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TaskGoalsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TaskGoals,
+          TaskGoal,
+          $TaskGoalsFilterComposer,
+          $TaskGoalsOrderingComposer,
+          $TaskGoalsAnnotationComposer,
+          $TaskGoalsCreateCompanionBuilder,
+          $TaskGoalsUpdateCompanionBuilder,
+          (TaskGoal, $TaskGoalsReferences),
+          TaskGoal,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $TaskGoalsTableManager(_$ZamaanDatabase db, TaskGoals table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TaskGoalsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TaskGoalsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TaskGoalsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<int> currentRevision = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TaskGoalsCompanion(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                kind: kind,
+                scope: scope,
+                currentRevision: currentRevision,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                required String kind,
+                required String scope,
+                required int currentRevision,
+                Value<int> rowid = const Value.absent(),
+              }) => TaskGoalsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                kind: kind,
+                scope: scope,
+                currentRevision: currentRevision,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<TaskGoals, TaskGoal>(table),
+                  $TaskGoalsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $TaskGoalsReferences._ownerIdTable(db),
+                        referencedColumn: $TaskGoalsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TaskGoalsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TaskGoals,
+      TaskGoal,
+      $TaskGoalsFilterComposer,
+      $TaskGoalsOrderingComposer,
+      $TaskGoalsAnnotationComposer,
+      $TaskGoalsCreateCompanionBuilder,
+      $TaskGoalsUpdateCompanionBuilder,
+      (TaskGoal, $TaskGoalsReferences),
+      TaskGoal,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $GoalRevisionsCreateCompanionBuilder = GoalRevisionsCompanion Function({
+  required String goalId,
+  required String ownerId,
+  required int revision,
+  required int targetValue,
+  Value<String?> unitId,
+  required int createdAtMs,
+  Value<int> rowid,
+});
+typedef $GoalRevisionsUpdateCompanionBuilder = GoalRevisionsCompanion Function({
+  Value<String> goalId,
+  Value<String> ownerId,
+  Value<int> revision,
+  Value<int> targetValue,
+  Value<String?> unitId,
+  Value<int> createdAtMs,
+  Value<int> rowid,
+});
+
+class $GoalRevisionsFilterComposer
+    extends Composer<_$ZamaanDatabase, GoalRevisions> {
+  $GoalRevisionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $GoalRevisionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, GoalRevisions> {
+  $GoalRevisionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $GoalRevisionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, GoalRevisions> {
+  $GoalRevisionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $GoalRevisionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          GoalRevisions,
+          GoalRevision,
+          $GoalRevisionsFilterComposer,
+          $GoalRevisionsOrderingComposer,
+          $GoalRevisionsAnnotationComposer,
+          $GoalRevisionsCreateCompanionBuilder,
+          $GoalRevisionsUpdateCompanionBuilder,
+          (
+            GoalRevision,
+            BaseReferences<_$ZamaanDatabase, GoalRevisions, GoalRevision>,
+          ),
+          GoalRevision,
+          PrefetchHooks Function()
+        > {
+  $GoalRevisionsTableManager(_$ZamaanDatabase db, GoalRevisions table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $GoalRevisionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $GoalRevisionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $GoalRevisionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> goalId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int> targetValue = const Value.absent(),
+                Value<String?> unitId = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalRevisionsCompanion(
+                goalId: goalId,
+                ownerId: ownerId,
+                revision: revision,
+                targetValue: targetValue,
+                unitId: unitId,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String goalId,
+                required String ownerId,
+                required int revision,
+                required int targetValue,
+                Value<String?> unitId = const Value.absent(),
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => GoalRevisionsCompanion.insert(
+                goalId: goalId,
+                ownerId: ownerId,
+                revision: revision,
+                targetValue: targetValue,
+                unitId: unitId,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<GoalRevisions, GoalRevision>(table),
+                  BaseReferences<_$ZamaanDatabase, GoalRevisions, GoalRevision>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $GoalRevisionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      GoalRevisions,
+      GoalRevision,
+      $GoalRevisionsFilterComposer,
+      $GoalRevisionsOrderingComposer,
+      $GoalRevisionsAnnotationComposer,
+      $GoalRevisionsCreateCompanionBuilder,
+      $GoalRevisionsUpdateCompanionBuilder,
+      (
+        GoalRevision,
+        BaseReferences<_$ZamaanDatabase, GoalRevisions, GoalRevision>,
+      ),
+      GoalRevision,
+      PrefetchHooks Function()
+    >;
+typedef $SchedulesCreateCompanionBuilder = SchedulesCompanion Function({
+  required String id,
+  required String ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  required int currentRevision,
+  Value<int> rowid,
+});
+typedef $SchedulesUpdateCompanionBuilder = SchedulesCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  Value<int> currentRevision,
+  Value<int> rowid,
+});
+
+final class $SchedulesReferences
+    extends BaseReferences<_$ZamaanDatabase, Schedules, Schedule> {
+  $SchedulesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) =>
+      db.localProfiles.createAlias('schedules__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $SchedulesFilterComposer extends Composer<_$ZamaanDatabase, Schedules> {
+  $SchedulesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentRevision => $composableBuilder(
+    column: $table.currentRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $SchedulesOrderingComposer extends Composer<_$ZamaanDatabase, Schedules> {
+  $SchedulesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentRevision => $composableBuilder(
+    column: $table.currentRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $SchedulesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, Schedules> {
+  $SchedulesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<int> get currentRevision => $composableBuilder(
+    column: $table.currentRevision,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $SchedulesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          Schedules,
+          Schedule,
+          $SchedulesFilterComposer,
+          $SchedulesOrderingComposer,
+          $SchedulesAnnotationComposer,
+          $SchedulesCreateCompanionBuilder,
+          $SchedulesUpdateCompanionBuilder,
+          (Schedule, $SchedulesReferences),
+          Schedule,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $SchedulesTableManager(_$ZamaanDatabase db, Schedules table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $SchedulesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $SchedulesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $SchedulesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<int> currentRevision = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SchedulesCompanion(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                currentRevision: currentRevision,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                required int currentRevision,
+                Value<int> rowid = const Value.absent(),
+              }) => SchedulesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                currentRevision: currentRevision,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Schedules, Schedule>(table),
+                  $SchedulesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $SchedulesReferences._ownerIdTable(db),
+                        referencedColumn: $SchedulesReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $SchedulesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      Schedules,
+      Schedule,
+      $SchedulesFilterComposer,
+      $SchedulesOrderingComposer,
+      $SchedulesAnnotationComposer,
+      $SchedulesCreateCompanionBuilder,
+      $SchedulesUpdateCompanionBuilder,
+      (Schedule, $SchedulesReferences),
+      Schedule,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $ScheduleRevisionsCreateCompanionBuilder =
+    ScheduleRevisionsCompanion Function({
+      required String scheduleId,
+      required String ownerId,
+      required int revision,
+      required String calendarCode,
+      required String frequencyCode,
+      required int intervalCount,
+      Value<String?> intervalUnit,
+      required String anchorDate,
+      required int minuteOfDay,
+      required int weekdaysMask,
+      required String timezoneMode,
+      Value<String?> timezoneId,
+      required String invalidDatePolicy,
+      Value<int?> occurrenceLimit,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $ScheduleRevisionsUpdateCompanionBuilder =
+    ScheduleRevisionsCompanion Function({
+      Value<String> scheduleId,
+      Value<String> ownerId,
+      Value<int> revision,
+      Value<String> calendarCode,
+      Value<String> frequencyCode,
+      Value<int> intervalCount,
+      Value<String?> intervalUnit,
+      Value<String> anchorDate,
+      Value<int> minuteOfDay,
+      Value<int> weekdaysMask,
+      Value<String> timezoneMode,
+      Value<String?> timezoneId,
+      Value<String> invalidDatePolicy,
+      Value<int?> occurrenceLimit,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $ScheduleRevisionsFilterComposer
+    extends Composer<_$ZamaanDatabase, ScheduleRevisions> {
+  $ScheduleRevisionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get calendarCode => $composableBuilder(
+    column: $table.calendarCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequencyCode => $composableBuilder(
+    column: $table.frequencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalCount => $composableBuilder(
+    column: $table.intervalCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get anchorDate => $composableBuilder(
+    column: $table.anchorDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weekdaysMask => $composableBuilder(
+    column: $table.weekdaysMask,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneMode => $composableBuilder(
+    column: $table.timezoneMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get invalidDatePolicy => $composableBuilder(
+    column: $table.invalidDatePolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurrenceLimit => $composableBuilder(
+    column: $table.occurrenceLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ScheduleRevisionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, ScheduleRevisions> {
+  $ScheduleRevisionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get calendarCode => $composableBuilder(
+    column: $table.calendarCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequencyCode => $composableBuilder(
+    column: $table.frequencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalCount => $composableBuilder(
+    column: $table.intervalCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get anchorDate => $composableBuilder(
+    column: $table.anchorDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get weekdaysMask => $composableBuilder(
+    column: $table.weekdaysMask,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneMode => $composableBuilder(
+    column: $table.timezoneMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get invalidDatePolicy => $composableBuilder(
+    column: $table.invalidDatePolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurrenceLimit => $composableBuilder(
+    column: $table.occurrenceLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ScheduleRevisionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ScheduleRevisions> {
+  $ScheduleRevisionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get calendarCode => $composableBuilder(
+    column: $table.calendarCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get frequencyCode => $composableBuilder(
+    column: $table.frequencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intervalCount => $composableBuilder(
+    column: $table.intervalCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get anchorDate => $composableBuilder(
+    column: $table.anchorDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get weekdaysMask => $composableBuilder(
+    column: $table.weekdaysMask,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezoneMode => $composableBuilder(
+    column: $table.timezoneMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get invalidDatePolicy => $composableBuilder(
+    column: $table.invalidDatePolicy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get occurrenceLimit => $composableBuilder(
+    column: $table.occurrenceLimit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $ScheduleRevisionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ScheduleRevisions,
+          ScheduleRevision,
+          $ScheduleRevisionsFilterComposer,
+          $ScheduleRevisionsOrderingComposer,
+          $ScheduleRevisionsAnnotationComposer,
+          $ScheduleRevisionsCreateCompanionBuilder,
+          $ScheduleRevisionsUpdateCompanionBuilder,
+          (
+            ScheduleRevision,
+            BaseReferences<
+              _$ZamaanDatabase,
+              ScheduleRevisions,
+              ScheduleRevision
+            >,
+          ),
+          ScheduleRevision,
+          PrefetchHooks Function()
+        > {
+  $ScheduleRevisionsTableManager(_$ZamaanDatabase db, ScheduleRevisions table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ScheduleRevisionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ScheduleRevisionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ScheduleRevisionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> scheduleId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String> calendarCode = const Value.absent(),
+                Value<String> frequencyCode = const Value.absent(),
+                Value<int> intervalCount = const Value.absent(),
+                Value<String?> intervalUnit = const Value.absent(),
+                Value<String> anchorDate = const Value.absent(),
+                Value<int> minuteOfDay = const Value.absent(),
+                Value<int> weekdaysMask = const Value.absent(),
+                Value<String> timezoneMode = const Value.absent(),
+                Value<String?> timezoneId = const Value.absent(),
+                Value<String> invalidDatePolicy = const Value.absent(),
+                Value<int?> occurrenceLimit = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleRevisionsCompanion(
+                scheduleId: scheduleId,
+                ownerId: ownerId,
+                revision: revision,
+                calendarCode: calendarCode,
+                frequencyCode: frequencyCode,
+                intervalCount: intervalCount,
+                intervalUnit: intervalUnit,
+                anchorDate: anchorDate,
+                minuteOfDay: minuteOfDay,
+                weekdaysMask: weekdaysMask,
+                timezoneMode: timezoneMode,
+                timezoneId: timezoneId,
+                invalidDatePolicy: invalidDatePolicy,
+                occurrenceLimit: occurrenceLimit,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scheduleId,
+                required String ownerId,
+                required int revision,
+                required String calendarCode,
+                required String frequencyCode,
+                required int intervalCount,
+                Value<String?> intervalUnit = const Value.absent(),
+                required String anchorDate,
+                required int minuteOfDay,
+                required int weekdaysMask,
+                required String timezoneMode,
+                Value<String?> timezoneId = const Value.absent(),
+                required String invalidDatePolicy,
+                Value<int?> occurrenceLimit = const Value.absent(),
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleRevisionsCompanion.insert(
+                scheduleId: scheduleId,
+                ownerId: ownerId,
+                revision: revision,
+                calendarCode: calendarCode,
+                frequencyCode: frequencyCode,
+                intervalCount: intervalCount,
+                intervalUnit: intervalUnit,
+                anchorDate: anchorDate,
+                minuteOfDay: minuteOfDay,
+                weekdaysMask: weekdaysMask,
+                timezoneMode: timezoneMode,
+                timezoneId: timezoneId,
+                invalidDatePolicy: invalidDatePolicy,
+                occurrenceLimit: occurrenceLimit,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ScheduleRevisions, ScheduleRevision>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ScheduleRevisions,
+                    ScheduleRevision
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ScheduleRevisionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ScheduleRevisions,
+      ScheduleRevision,
+      $ScheduleRevisionsFilterComposer,
+      $ScheduleRevisionsOrderingComposer,
+      $ScheduleRevisionsAnnotationComposer,
+      $ScheduleRevisionsCreateCompanionBuilder,
+      $ScheduleRevisionsUpdateCompanionBuilder,
+      (
+        ScheduleRevision,
+        BaseReferences<_$ZamaanDatabase, ScheduleRevisions, ScheduleRevision>,
+      ),
+      ScheduleRevision,
+      PrefetchHooks Function()
+    >;
+typedef $ScheduledOccurrencesCreateCompanionBuilder =
+    ScheduledOccurrencesCompanion Function({
+      required String id,
+      required String ownerId,
+      required String scheduleId,
+      required int scheduleRevision,
+      required String nominalKey,
+      required int startMs,
+      Value<int?> endMs,
+      required String resolvedTimezone,
+      required String status,
+      Value<int> rowid,
+    });
+typedef $ScheduledOccurrencesUpdateCompanionBuilder =
+    ScheduledOccurrencesCompanion Function({
+      Value<String> id,
+      Value<String> ownerId,
+      Value<String> scheduleId,
+      Value<int> scheduleRevision,
+      Value<String> nominalKey,
+      Value<int> startMs,
+      Value<int?> endMs,
+      Value<String> resolvedTimezone,
+      Value<String> status,
+      Value<int> rowid,
+    });
+
+class $ScheduledOccurrencesFilterComposer
+    extends Composer<_$ZamaanDatabase, ScheduledOccurrences> {
+  $ScheduledOccurrencesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scheduleRevision => $composableBuilder(
+    column: $table.scheduleRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nominalKey => $composableBuilder(
+    column: $table.nominalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMs => $composableBuilder(
+    column: $table.startMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMs => $composableBuilder(
+    column: $table.endMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolvedTimezone => $composableBuilder(
+    column: $table.resolvedTimezone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ScheduledOccurrencesOrderingComposer
+    extends Composer<_$ZamaanDatabase, ScheduledOccurrences> {
+  $ScheduledOccurrencesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scheduleRevision => $composableBuilder(
+    column: $table.scheduleRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nominalKey => $composableBuilder(
+    column: $table.nominalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMs => $composableBuilder(
+    column: $table.startMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMs => $composableBuilder(
+    column: $table.endMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolvedTimezone => $composableBuilder(
+    column: $table.resolvedTimezone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ScheduledOccurrencesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ScheduledOccurrences> {
+  $ScheduledOccurrencesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scheduleRevision => $composableBuilder(
+    column: $table.scheduleRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nominalKey => $composableBuilder(
+    column: $table.nominalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startMs =>
+      $composableBuilder(column: $table.startMs, builder: (column) => column);
+
+  GeneratedColumn<int> get endMs =>
+      $composableBuilder(column: $table.endMs, builder: (column) => column);
+
+  GeneratedColumn<String> get resolvedTimezone => $composableBuilder(
+    column: $table.resolvedTimezone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $ScheduledOccurrencesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ScheduledOccurrences,
+          ScheduledOccurrence,
+          $ScheduledOccurrencesFilterComposer,
+          $ScheduledOccurrencesOrderingComposer,
+          $ScheduledOccurrencesAnnotationComposer,
+          $ScheduledOccurrencesCreateCompanionBuilder,
+          $ScheduledOccurrencesUpdateCompanionBuilder,
+          (
+            ScheduledOccurrence,
+            BaseReferences<
+              _$ZamaanDatabase,
+              ScheduledOccurrences,
+              ScheduledOccurrence
+            >,
+          ),
+          ScheduledOccurrence,
+          PrefetchHooks Function()
+        > {
+  $ScheduledOccurrencesTableManager(
+    _$ZamaanDatabase db,
+    ScheduledOccurrences table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ScheduledOccurrencesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ScheduledOccurrencesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ScheduledOccurrencesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> scheduleId = const Value.absent(),
+                Value<int> scheduleRevision = const Value.absent(),
+                Value<String> nominalKey = const Value.absent(),
+                Value<int> startMs = const Value.absent(),
+                Value<int?> endMs = const Value.absent(),
+                Value<String> resolvedTimezone = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduledOccurrencesCompanion(
+                id: id,
+                ownerId: ownerId,
+                scheduleId: scheduleId,
+                scheduleRevision: scheduleRevision,
+                nominalKey: nominalKey,
+                startMs: startMs,
+                endMs: endMs,
+                resolvedTimezone: resolvedTimezone,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String scheduleId,
+                required int scheduleRevision,
+                required String nominalKey,
+                required int startMs,
+                Value<int?> endMs = const Value.absent(),
+                required String resolvedTimezone,
+                required String status,
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduledOccurrencesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                scheduleId: scheduleId,
+                scheduleRevision: scheduleRevision,
+                nominalKey: nominalKey,
+                startMs: startMs,
+                endMs: endMs,
+                resolvedTimezone: resolvedTimezone,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ScheduledOccurrences, ScheduledOccurrence>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ScheduledOccurrences,
+                    ScheduledOccurrence
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ScheduledOccurrencesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ScheduledOccurrences,
+      ScheduledOccurrence,
+      $ScheduledOccurrencesFilterComposer,
+      $ScheduledOccurrencesOrderingComposer,
+      $ScheduledOccurrencesAnnotationComposer,
+      $ScheduledOccurrencesCreateCompanionBuilder,
+      $ScheduledOccurrencesUpdateCompanionBuilder,
+      (
+        ScheduledOccurrence,
+        BaseReferences<
+          _$ZamaanDatabase,
+          ScheduledOccurrences,
+          ScheduledOccurrence
+        >,
+      ),
+      ScheduledOccurrence,
+      PrefetchHooks Function()
+    >;
+typedef $TimeSessionsCreateCompanionBuilder = TimeSessionsCompanion Function({
+  required String id,
+  required String ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  Value<String?> occurrenceId,
+  required String state,
+  required String source,
+  required int createdAtMs,
+  Value<int> rowid,
+});
+typedef $TimeSessionsUpdateCompanionBuilder = TimeSessionsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  Value<String?> occurrenceId,
+  Value<String> state,
+  Value<String> source,
+  Value<int> createdAtMs,
+  Value<int> rowid,
+});
+
+final class $TimeSessionsReferences
+    extends BaseReferences<_$ZamaanDatabase, TimeSessions, TimeSession> {
+  $TimeSessionsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) => db.localProfiles
+      .createAlias('time_sessions__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TimeSessionsFilterComposer
+    extends Composer<_$ZamaanDatabase, TimeSessions> {
+  $TimeSessionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeSessionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, TimeSessions> {
+  $TimeSessionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeSessionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, TimeSessions> {
+  $TimeSessionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeSessionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TimeSessions,
+          TimeSession,
+          $TimeSessionsFilterComposer,
+          $TimeSessionsOrderingComposer,
+          $TimeSessionsAnnotationComposer,
+          $TimeSessionsCreateCompanionBuilder,
+          $TimeSessionsUpdateCompanionBuilder,
+          (TimeSession, $TimeSessionsReferences),
+          TimeSession,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $TimeSessionsTableManager(_$ZamaanDatabase db, TimeSessions table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TimeSessionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TimeSessionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TimeSessionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<String?> occurrenceId = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimeSessionsCompanion(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                occurrenceId: occurrenceId,
+                state: state,
+                source: source,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<String?> occurrenceId = const Value.absent(),
+                required String state,
+                required String source,
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => TimeSessionsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                occurrenceId: occurrenceId,
+                state: state,
+                source: source,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<TimeSessions, TimeSession>(table),
+                  $TimeSessionsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $TimeSessionsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $TimeSessionsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TimeSessionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TimeSessions,
+      TimeSession,
+      $TimeSessionsFilterComposer,
+      $TimeSessionsOrderingComposer,
+      $TimeSessionsAnnotationComposer,
+      $TimeSessionsCreateCompanionBuilder,
+      $TimeSessionsUpdateCompanionBuilder,
+      (TimeSession, $TimeSessionsReferences),
+      TimeSession,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $TimeSegmentsCreateCompanionBuilder = TimeSegmentsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String sessionId,
+  required int startedAtMs,
+  Value<int?> endedAtMs,
+  Value<int> rowid,
+});
+typedef $TimeSegmentsUpdateCompanionBuilder = TimeSegmentsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> sessionId,
+  Value<int> startedAtMs,
+  Value<int?> endedAtMs,
+  Value<int> rowid,
+});
+
+final class $TimeSegmentsReferences
+    extends BaseReferences<_$ZamaanDatabase, TimeSegments, TimeSegment> {
+  $TimeSegmentsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<TimeCorrections, List<TimeCorrection>>
+  _timeCorrectionsRefsTable(_$ZamaanDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.timeCorrections,
+        aliasName: 'time_segments__id__time_corrections__segment_id',
+      );
+
+  $TimeCorrectionsProcessedTableManager get timeCorrectionsRefs {
+    final manager = $TimeCorrectionsTableManager(
+      $_db,
+      $_db.timeCorrections,
+    ).filter((f) => f.segmentId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _timeCorrectionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $TimeSegmentsFilterComposer
+    extends Composer<_$ZamaanDatabase, TimeSegments> {
+  $TimeSegmentsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endedAtMs => $composableBuilder(
+    column: $table.endedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> timeCorrectionsRefs(
+    Expression<bool> Function($TimeCorrectionsFilterComposer f) f,
+  ) {
+    final $TimeCorrectionsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timeCorrections,
+      getReferencedColumn: (t) => t.segmentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeCorrectionsFilterComposer(
+            $db: $db,
+            $table: $db.timeCorrections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $TimeSegmentsOrderingComposer
+    extends Composer<_$ZamaanDatabase, TimeSegments> {
+  $TimeSegmentsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endedAtMs => $composableBuilder(
+    column: $table.endedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $TimeSegmentsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, TimeSegments> {
+  $TimeSegmentsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endedAtMs =>
+      $composableBuilder(column: $table.endedAtMs, builder: (column) => column);
+
+  Expression<T> timeCorrectionsRefs<T extends Object>(
+    Expression<T> Function($TimeCorrectionsAnnotationComposer a) f,
+  ) {
+    final $TimeCorrectionsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timeCorrections,
+      getReferencedColumn: (t) => t.segmentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeCorrectionsAnnotationComposer(
+            $db: $db,
+            $table: $db.timeCorrections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $TimeSegmentsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TimeSegments,
+          TimeSegment,
+          $TimeSegmentsFilterComposer,
+          $TimeSegmentsOrderingComposer,
+          $TimeSegmentsAnnotationComposer,
+          $TimeSegmentsCreateCompanionBuilder,
+          $TimeSegmentsUpdateCompanionBuilder,
+          (TimeSegment, $TimeSegmentsReferences),
+          TimeSegment,
+          PrefetchHooks Function({bool timeCorrectionsRefs})
+        > {
+  $TimeSegmentsTableManager(_$ZamaanDatabase db, TimeSegments table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TimeSegmentsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TimeSegmentsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TimeSegmentsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<int> startedAtMs = const Value.absent(),
+                Value<int?> endedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimeSegmentsCompanion(
+                id: id,
+                ownerId: ownerId,
+                sessionId: sessionId,
+                startedAtMs: startedAtMs,
+                endedAtMs: endedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String sessionId,
+                required int startedAtMs,
+                Value<int?> endedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimeSegmentsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                sessionId: sessionId,
+                startedAtMs: startedAtMs,
+                endedAtMs: endedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<TimeSegments, TimeSegment>(table),
+                  $TimeSegmentsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({timeCorrectionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (timeCorrectionsRefs) db.timeCorrections,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (timeCorrectionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      TimeSegment,
+                      TimeSegments,
+                      TimeCorrection,
+                      TimeCorrections
+                    >(
+                      currentTable: table,
+                      referencedTable: $TimeSegmentsReferences
+                          ._timeCorrectionsRefsTable(db),
+                      managerFromTypedResult: (p0) => $TimeSegmentsReferences(
+                        db,
+                        table,
+                        p0,
+                      ).timeCorrectionsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'segment_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TimeSegmentsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TimeSegments,
+      TimeSegment,
+      $TimeSegmentsFilterComposer,
+      $TimeSegmentsOrderingComposer,
+      $TimeSegmentsAnnotationComposer,
+      $TimeSegmentsCreateCompanionBuilder,
+      $TimeSegmentsUpdateCompanionBuilder,
+      (TimeSegment, $TimeSegmentsReferences),
+      TimeSegment,
+      PrefetchHooks Function({bool timeCorrectionsRefs})
+    >;
+typedef $TimeCorrectionsCreateCompanionBuilder =
+    TimeCorrectionsCompanion Function({
+      required String segmentId,
+      required int revision,
+      required int startedAtMs,
+      required int endedAtMs,
+      required String reason,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $TimeCorrectionsUpdateCompanionBuilder =
+    TimeCorrectionsCompanion Function({
+      Value<String> segmentId,
+      Value<int> revision,
+      Value<int> startedAtMs,
+      Value<int> endedAtMs,
+      Value<String> reason,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+final class $TimeCorrectionsReferences
+    extends BaseReferences<_$ZamaanDatabase, TimeCorrections, TimeCorrection> {
+  $TimeCorrectionsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static TimeSegments _segmentIdTable(_$ZamaanDatabase db) => db.timeSegments
+      .createAlias('time_corrections__segment_id__time_segments__id');
+
+  $TimeSegmentsProcessedTableManager get segmentId {
+    final $_column = $_itemColumn<String>('segment_id')!;
+
+    final manager = $TimeSegmentsTableManager(
+      $_db,
+      $_db.timeSegments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_segmentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TimeCorrectionsFilterComposer
+    extends Composer<_$ZamaanDatabase, TimeCorrections> {
+  $TimeCorrectionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endedAtMs => $composableBuilder(
+    column: $table.endedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $TimeSegmentsFilterComposer get segmentId {
+    final $TimeSegmentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsFilterComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeCorrectionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, TimeCorrections> {
+  $TimeCorrectionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endedAtMs => $composableBuilder(
+    column: $table.endedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $TimeSegmentsOrderingComposer get segmentId {
+    final $TimeSegmentsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsOrderingComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeCorrectionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, TimeCorrections> {
+  $TimeCorrectionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endedAtMs =>
+      $composableBuilder(column: $table.endedAtMs, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  $TimeSegmentsAnnotationComposer get segmentId {
+    final $TimeSegmentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsAnnotationComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeCorrectionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TimeCorrections,
+          TimeCorrection,
+          $TimeCorrectionsFilterComposer,
+          $TimeCorrectionsOrderingComposer,
+          $TimeCorrectionsAnnotationComposer,
+          $TimeCorrectionsCreateCompanionBuilder,
+          $TimeCorrectionsUpdateCompanionBuilder,
+          (TimeCorrection, $TimeCorrectionsReferences),
+          TimeCorrection,
+          PrefetchHooks Function({bool segmentId})
+        > {
+  $TimeCorrectionsTableManager(_$ZamaanDatabase db, TimeCorrections table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TimeCorrectionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TimeCorrectionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TimeCorrectionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> segmentId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int> startedAtMs = const Value.absent(),
+                Value<int> endedAtMs = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimeCorrectionsCompanion(
+                segmentId: segmentId,
+                revision: revision,
+                startedAtMs: startedAtMs,
+                endedAtMs: endedAtMs,
+                reason: reason,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String segmentId,
+                required int revision,
+                required int startedAtMs,
+                required int endedAtMs,
+                required String reason,
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => TimeCorrectionsCompanion.insert(
+                segmentId: segmentId,
+                revision: revision,
+                startedAtMs: startedAtMs,
+                endedAtMs: endedAtMs,
+                reason: reason,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<TimeCorrections, TimeCorrection>(table),
+                  $TimeCorrectionsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({segmentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (segmentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.segmentId,
+                        referencedTable: $TimeCorrectionsReferences
+                            ._segmentIdTable(db),
+                        referencedColumn: $TimeCorrectionsReferences
+                            ._segmentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TimeCorrectionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TimeCorrections,
+      TimeCorrection,
+      $TimeCorrectionsFilterComposer,
+      $TimeCorrectionsOrderingComposer,
+      $TimeCorrectionsAnnotationComposer,
+      $TimeCorrectionsCreateCompanionBuilder,
+      $TimeCorrectionsUpdateCompanionBuilder,
+      (TimeCorrection, $TimeCorrectionsReferences),
+      TimeCorrection,
+      PrefetchHooks Function({bool segmentId})
+    >;
+typedef $GoalProgressCreateCompanionBuilder = GoalProgressCompanion Function({
+  required String id,
+  required String ownerId,
+  required String goalId,
+  required int goalRevision,
+  Value<String?> occurrenceId,
+  required int deltaValue,
+  Value<String?> correctionOf,
+  required int recordedAtMs,
+  Value<int> rowid,
+});
+typedef $GoalProgressUpdateCompanionBuilder = GoalProgressCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> goalId,
+  Value<int> goalRevision,
+  Value<String?> occurrenceId,
+  Value<int> deltaValue,
+  Value<String?> correctionOf,
+  Value<int> recordedAtMs,
+  Value<int> rowid,
+});
+
+final class $GoalProgressReferences
+    extends BaseReferences<_$ZamaanDatabase, GoalProgress, GoalProgressData> {
+  $GoalProgressReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static GoalProgress _correctionOfTable(_$ZamaanDatabase db) => db.goalProgress
+      .createAlias('goal_progress__correction_of__goal_progress__id');
+
+  $GoalProgressProcessedTableManager? get correctionOf {
+    final $_column = $_itemColumn<String>('correction_of');
+    if ($_column == null) return null;
+    final manager = $GoalProgressTableManager(
+      $_db,
+      $_db.goalProgress,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_correctionOfTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $GoalProgressFilterComposer
+    extends Composer<_$ZamaanDatabase, GoalProgress> {
+  $GoalProgressFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goalRevision => $composableBuilder(
+    column: $table.goalRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deltaValue => $composableBuilder(
+    column: $table.deltaValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recordedAtMs => $composableBuilder(
+    column: $table.recordedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $GoalProgressFilterComposer get correctionOf {
+    final $GoalProgressFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.correctionOf,
+      referencedTable: $db.goalProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $GoalProgressFilterComposer(
+            $db: $db,
+            $table: $db.goalProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $GoalProgressOrderingComposer
+    extends Composer<_$ZamaanDatabase, GoalProgress> {
+  $GoalProgressOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goalRevision => $composableBuilder(
+    column: $table.goalRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deltaValue => $composableBuilder(
+    column: $table.deltaValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordedAtMs => $composableBuilder(
+    column: $table.recordedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $GoalProgressOrderingComposer get correctionOf {
+    final $GoalProgressOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.correctionOf,
+      referencedTable: $db.goalProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $GoalProgressOrderingComposer(
+            $db: $db,
+            $table: $db.goalProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $GoalProgressAnnotationComposer
+    extends Composer<_$ZamaanDatabase, GoalProgress> {
+  $GoalProgressAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<int> get goalRevision => $composableBuilder(
+    column: $table.goalRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deltaValue => $composableBuilder(
+    column: $table.deltaValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get recordedAtMs => $composableBuilder(
+    column: $table.recordedAtMs,
+    builder: (column) => column,
+  );
+
+  $GoalProgressAnnotationComposer get correctionOf {
+    final $GoalProgressAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.correctionOf,
+      referencedTable: $db.goalProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $GoalProgressAnnotationComposer(
+            $db: $db,
+            $table: $db.goalProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $GoalProgressTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          GoalProgress,
+          GoalProgressData,
+          $GoalProgressFilterComposer,
+          $GoalProgressOrderingComposer,
+          $GoalProgressAnnotationComposer,
+          $GoalProgressCreateCompanionBuilder,
+          $GoalProgressUpdateCompanionBuilder,
+          (GoalProgressData, $GoalProgressReferences),
+          GoalProgressData,
+          PrefetchHooks Function({bool correctionOf})
+        > {
+  $GoalProgressTableManager(_$ZamaanDatabase db, GoalProgress table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $GoalProgressFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $GoalProgressOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $GoalProgressAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<int> goalRevision = const Value.absent(),
+                Value<String?> occurrenceId = const Value.absent(),
+                Value<int> deltaValue = const Value.absent(),
+                Value<String?> correctionOf = const Value.absent(),
+                Value<int> recordedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalProgressCompanion(
+                id: id,
+                ownerId: ownerId,
+                goalId: goalId,
+                goalRevision: goalRevision,
+                occurrenceId: occurrenceId,
+                deltaValue: deltaValue,
+                correctionOf: correctionOf,
+                recordedAtMs: recordedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String goalId,
+                required int goalRevision,
+                Value<String?> occurrenceId = const Value.absent(),
+                required int deltaValue,
+                Value<String?> correctionOf = const Value.absent(),
+                required int recordedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => GoalProgressCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                goalId: goalId,
+                goalRevision: goalRevision,
+                occurrenceId: occurrenceId,
+                deltaValue: deltaValue,
+                correctionOf: correctionOf,
+                recordedAtMs: recordedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<GoalProgress, GoalProgressData>(table),
+                  $GoalProgressReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({correctionOf = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (correctionOf) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.correctionOf,
+                        referencedTable: $GoalProgressReferences
+                            ._correctionOfTable(db),
+                        referencedColumn: $GoalProgressReferences
+                            ._correctionOfTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $GoalProgressProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      GoalProgress,
+      GoalProgressData,
+      $GoalProgressFilterComposer,
+      $GoalProgressOrderingComposer,
+      $GoalProgressAnnotationComposer,
+      $GoalProgressCreateCompanionBuilder,
+      $GoalProgressUpdateCompanionBuilder,
+      (GoalProgressData, $GoalProgressReferences),
+      GoalProgressData,
+      PrefetchHooks Function({bool correctionOf})
+    >;
+
+class $ZamaanDatabaseManager {
+  final _$ZamaanDatabase _db;
+  $ZamaanDatabaseManager(this._db);
+  $LocalProfilesTableManager get localProfiles =>
+      $LocalProfilesTableManager(_db, _db.localProfiles);
+  $LocalProfileSelectionTableManager get localProfileSelection =>
+      $LocalProfileSelectionTableManager(_db, _db.localProfileSelection);
+  $ProjectsTableManager get projects =>
+      $ProjectsTableManager(_db, _db.projects);
+  $CategoriesTableManager get categories =>
+      $CategoriesTableManager(_db, _db.categories);
+  $TagsTableManager get tags => $TagsTableManager(_db, _db.tags);
+  $TasksTableManager get tasks => $TasksTableManager(_db, _db.tasks);
+  $SubtasksTableManager get subtasks =>
+      $SubtasksTableManager(_db, _db.subtasks);
+  $TaskTagsTableManager get taskTags =>
+      $TaskTagsTableManager(_db, _db.taskTags);
+  $QuantityUnitsTableManager get quantityUnits =>
+      $QuantityUnitsTableManager(_db, _db.quantityUnits);
+  $TaskGoalsTableManager get taskGoals =>
+      $TaskGoalsTableManager(_db, _db.taskGoals);
+  $GoalRevisionsTableManager get goalRevisions =>
+      $GoalRevisionsTableManager(_db, _db.goalRevisions);
+  $SchedulesTableManager get schedules =>
+      $SchedulesTableManager(_db, _db.schedules);
+  $ScheduleRevisionsTableManager get scheduleRevisions =>
+      $ScheduleRevisionsTableManager(_db, _db.scheduleRevisions);
+  $ScheduledOccurrencesTableManager get scheduledOccurrences =>
+      $ScheduledOccurrencesTableManager(_db, _db.scheduledOccurrences);
+  $TimeSessionsTableManager get timeSessions =>
+      $TimeSessionsTableManager(_db, _db.timeSessions);
+  $TimeSegmentsTableManager get timeSegments =>
+      $TimeSegmentsTableManager(_db, _db.timeSegments);
+  $TimeCorrectionsTableManager get timeCorrections =>
+      $TimeCorrectionsTableManager(_db, _db.timeCorrections);
+  $GoalProgressTableManager get goalProgress =>
+      $GoalProgressTableManager(_db, _db.goalProgress);
+}

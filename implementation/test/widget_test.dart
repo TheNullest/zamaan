@@ -1,30 +1,104 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:drift/native.dart';
+import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:zamaan/core/di/init_dependencies.imports.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/task_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/main.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('storage startup failure is visible without resetting data', (
+    tester,
+  ) async {
+    var attempts = 0;
+    await tester.pumpWidget(
+      ZamaanStartup(
+        initialize: () async {
+          attempts++;
+          throw StateError('unavailable');
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Unable to open local storage. Your data has not been reset.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(attempts, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  testWidgets('local onboarding and task editing persist through Drift', (
+    tester,
+  ) async {
+    await init(database: ZamaanDatabase(NativeDatabase.memory()));
+    addTearDown(() => sl.reset());
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Local profile');
+    await tester.tap(find.text('Continue locally'));
+    await tester.pumpAndSettle();
+    expect(find.text('No tasks yet. Add your first task.'), findsOneWidget);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('task-title')),
+      'Read 30 pages',
+    );
+    await tester.ensureVisible(find.text('Save task'));
+    await tester.tap(find.text('Save task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Read 30 pages'), findsOneWidget);
+    final tasks = (await sl<TaskRepository>().get()).getOrElse(() => []);
+    expect(tasks.single.title, 'Read 30 pages');
+    expect(tasks.single.isNew, false);
+    await tester.tap(find.text('Read 30 pages'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('task-title')),
+      'Read 40 pages',
+    );
+    await tester.ensureVisible(find.text('Save task'));
+    await tester.tap(find.text('Save task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Read 40 pages'), findsOneWidget);
+    expect((await sl<TaskRepository>().get()).getOrElse(() => []).length, 1);
+    await tester.tap(find.text('Read 40 pages'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Task goals'));
+    await tester.tap(find.text('Task goals'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cumulative goals'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Start timer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Timer running'), findsOneWidget);
+    expect(
+      (await sl<TimeTrackingRepository>().watchActive().first)!.target.id,
+      tasks.single.id,
+    );
+    await tester.tap(find.byTooltip('Stop timer'));
+    await tester.pumpAndSettle();
+    expect(await sl<TimeTrackingRepository>().watchActive().first, isNull);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('profile-name')),
+      'Renamed locally',
+    );
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    expect(
+      sl<CurrentUserProvider>().currentUser!.displayName,
+      'Renamed locally',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 }
