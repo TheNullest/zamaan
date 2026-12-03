@@ -51,8 +51,11 @@ Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
 
 - [x] Phase 7.4-A: baseline v3 fit, temporal design, decision register and
   execution gates documented; no scheduling behavior or migration shipped.
-- [x] Phase 7.4-B: scheduling domain and v4 persistence validated. Scheduling
-  screens, recurrence expansion and zone resolution are not started.
+- [x] Phase 7.4-B: scheduling domain and v4 persistence validated.
+- [x] Phase 7.4-C: saved-target definition editors and Simple/Advanced presentation
+  validated with 90 unit/widget tests, native Windows preference reopening
+  and real mobile/desktop editor captures. Recurrence expansion and zone
+  resolution are not started.
 
 ## Scheduling implementation order
 
@@ -62,7 +65,7 @@ Use [AD-24](adr/024-scheduling-temporal-model.md) and the numbered
 | Phase / prerequisite | Bounded deliverable | Acceptance evidence before advancing |
 |---|---|---|
 | **7.4-B — domain and persistence**. S1–S3 and S6 approved. | Implemented typed once/recurring shapes, termination, effective segments, durable overrides, protected projections, target-scoped streams and atomic scoped edits. Drift v4 upgrades v1–v3; the v3 schema is frozen as a fixture. Commands operate on known slots only. | See [handoff](HANDOFF.md) for executed validation, legacy limitations and the approved Git checkpoint. |
-| **7.4-C — creation/editing**. B contracts; S4 UI default, S5 action semantics, S7 child rules decided. | Cubit/forms on saved task/subtask, calendar/zone/shape/termination inputs, explicit skip/move/completion and edit scope. Use existing materialized slots for selection; no second recurrence algorithm in UI. Preview exact scope/conflicts; defer expansion-dependent previews to 7.5. | Widget tests create/reopen once and recurring drafts, range/zone/selector errors, child independence, all three edit scopes and failed/stale save preserving draft. Verify atomic suffix split, no task/timer transitions and only committed agenda changes. |
+| **7.4-C — definition editor and adaptive presentation**. Complete and validated. | Create/view/revise definitions for saved tasks and subtasks. Share one validated draft across Simple and Advanced, with dark tokens and responsive controls. No occurrence actions, series splits or expansion-dependent previews. | See [handoff](HANDOFF.md) for the regression evidence, Windows platform storage verification and screenshot paths. |
 | **7.5 — expansion**. B persistence, C workflows, S1–S7 applicable semantics settled. | Implement calendar arithmetic and offline zone resolver, then bounded pure enumeration, projection, exception application and idempotent materialization. Connect C previews and window requests to this engine. Device-zone lookup failure is recoverable; no OS reminders. | Golden vectors: Gregorian Jan 31 and leap day, Jalali Esfand 29/30 and Nowruz, multi-week anchor/weekday masks, minute interval across midnight, count/end/exception interactions; compare whole vs concatenated pages. Test non-hour DST gap, earlier overlap, timezone travel, overnight intersection, range collapse, moved-in/out and split at a skipped slot. Race refresh/edit/completion, restart and retry across overlapping horizons without duplicate IDs or reprojected history. |
 | **7.6 — occurrence goals**. Stable 7.5 IDs/agenda, S8 decided. | Select an explicit matching slot in goal, timer and manual-entry workflows; extend the existing goal/time repositories and Cubits. Attribute historical targets per S8 (add a minimal binding only if needed). Reuse exact minor-unit input and effective segments; no second total or completion coupling. | Two slots and two targets: isolated quantities, idempotent entry/correction, pause/reopen/stop and corrected durations update just the linked bucket; historical target survives revision/edit/restart. Reject wrong owner/target, preserve unlinked cumulative and standalone history. Attainment leaves occurrence, task and subtask states unchanged. |
 

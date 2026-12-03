@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/schedule_draft.dart';
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/core/data/database/open_database_native.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
@@ -29,6 +32,29 @@ import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart'
     show TimerSessionState;
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
+
+/// Pumps the preference read or write through its native completion, then
+/// checks the committed mode and any storage error. Menu selection can defer
+/// the start of the write until the next frame.
+Future<void> _expectDisplayMode(WidgetTester tester, DisplayMode mode) async {
+  final preferences = sl<DisplayPreferences>();
+  for (
+    var attempt = 0;
+    attempt < 100 &&
+        (preferences.busy ||
+            (preferences.mode != mode && preferences.error == null));
+    attempt++
+  ) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(
+    preferences.busy,
+    isFalse,
+    reason: 'The platform request did not settle.',
+  );
+  expect(preferences.error, isNull);
+  expect(preferences.mode, mode);
+}
 
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
@@ -422,6 +448,103 @@ void main() {
           isEmpty,
         );
       } finally {
+        await sl.reset();
+        await directory.delete(recursive: true);
+      }
+    },
+  );
+  testWidgets(
+    'native schedule editor saves an independent subtask rule and reopens its display mode',
+    (tester) async {
+      // This test uses the default production graph and real Windows plugin.
+      // Keep SQLite temporary and limit platform storage to one new profile key.
+      final directory = await Directory.systemTemp.createTemp(
+        'zamaan-native-schedule-editor-',
+      );
+      final sqlite = File('${directory.path}/editor.sqlite');
+      final profile = UserEntity.createLocal(
+        displayName: 'Schedule editor validation',
+      );
+      const storage = FlutterSecureStorage();
+      final preferenceKey = 'display-mode.v1.${profile.id}';
+      try {
+        // Register cleanup only after verifying the key didn't exist so the
+        // test cannot delete another profile's existing preference.
+        expect(await storage.read(key: preferenceKey), isNull);
+        addTearDown(() async {
+          await storage.delete(key: preferenceKey);
+          expect(await storage.read(key: preferenceKey), isNull);
+        });
+        await init(database: ZamaanDatabase(openNativeDatabase(sqlite)));
+        await sl<CurrentUserProvider>().setCurrentUser(profile);
+        await _expectDisplayMode(tester, DisplayMode.simple);
+        final db = sl<ZamaanDatabase>();
+        final owner = sl<CurrentUserProvider>().userId;
+        await db.customStatement(
+          "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
+          [owner],
+        );
+        await db.customStatement(
+          "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) VALUES ('child',?,'task','Chapter','medium','pending',0)",
+          [owner],
+        );
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        sl<GoRouter>().push('${RoutePaths.taskForm}?id=task');
+        await tester.pumpAndSettle();
+        final childSection = find.byKey(
+          const ValueKey('schedule-subtask-child'),
+        );
+        await tester.scrollUntilVisible(
+          childSection,
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
+        final add = find.descendant(
+          of: childSection,
+          matching: find.text('Add schedule'),
+        );
+        await tester.ensureVisible(add);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        expect(find.text('Subtask schedule'), findsOneWidget);
+        await tester.tap(find.text('Simple Mode'));
+        await tester.pumpAndSettle();
+        final advanced = find.text('Advanced Mode').hitTestable();
+        expect(advanced, findsOneWidget);
+        await tester.tap(advanced);
+        await _expectDisplayMode(tester, DisplayMode.advanced);
+        expect(
+          await storage.read(key: preferenceKey),
+          DisplayMode.advanced.name,
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey(ScheduleField.date)),
+          '2030-04-04',
+        );
+        await tester.tap(find.text('Save schedule'));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit task'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await sl.reset();
+
+        // Recreate the graph, forcing a fresh native read rather than checking
+        // the ChangeNotifier instance that wrote the preference.
+        await init(database: ZamaanDatabase(openNativeDatabase(sqlite)));
+        final repository = sl<ScheduleRepository>();
+        final task = await repository.forTarget(WorkTarget.task('task'));
+        final child = await repository.forTarget(WorkTarget.subtask('child'));
+        expect(task.getOrElse(() => []), isEmpty);
+        expect(
+          child.getOrElse(() => []).single.rule.anchor,
+          CivilDate(2030, 4, 4),
+        );
+        await _expectDisplayMode(tester, DisplayMode.advanced);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
         await sl.reset();
         await directory.delete(recursive: true);
       }

@@ -152,3 +152,17 @@ issues commands and observes owner/target queries; form/provider state owns only
 drafts or display preferences. No network, remote IDs, outbox, background service
 or notification dependency is needed. Stable IDs and immutable source revisions
 remain suitable for future export without specifying synchronization semantics.
+
+## Phase 7.4-C editor boundary
+
+The schedule definition editor is available for saved tasks and subtasks. It
+commits creates and whole-definition revisions using the existing scoped
+repository and the revision observed when the user opened the editor. It
+preserves hidden configuration and unapplied text across disclosure changes;
+[AD-25](025-adaptive-presentation.md) defines those presentation guarantees.
+Gregorian and Jalali anchors are entered as civil dates. Fixed zone names are
+stored as intent only, with no lookup or DST preview. If a selected grammar can
+produce an invalid date, the editor asks for an explicit policy rather than
+choosing a default for that behavior. The editor does not expose occurrence
+commands, series splitting or projection previews: their UI needs real slots
+and the applicable unresolved policies.

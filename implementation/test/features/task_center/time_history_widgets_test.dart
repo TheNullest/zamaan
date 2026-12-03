@@ -224,8 +224,17 @@ void main() {
       await save(tester);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('Subtask time history'));
-      await tester.tap(find.byTooltip('Subtask time history'));
+      final subtaskHistory = find.byTooltip('Subtask time history');
+      // The title row may already be laid out just below the scroll viewport.
+      // Center it in the body and settle the frame after returning from the
+      // previous route; a laid-out finder alone can hit the fixed Save bar.
+      await Scrollable.ensureVisible(
+        tester.element(subtaskHistory),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
+      expect(subtaskHistory.hitTestable(), findsOneWidget);
+      await tester.tap(subtaskHistory);
       await tester.pumpAndSettle();
       expect(find.text('No time records yet.'), findsOneWidget);
       await tester.tap(find.text('Add manual entry'));

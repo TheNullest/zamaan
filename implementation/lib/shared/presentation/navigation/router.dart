@@ -2,7 +2,6 @@
 // lookup is confined to this composition boundary.
 //
 import 'package:go_router/go_router.dart';
-// lightweight router - no widget imports needed here
 import 'package:zamaan/core/di/init_dependencies.imports.dart' show sl;
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/views/task_form_view.dart';
@@ -16,6 +15,7 @@ import 'package:zamaan/features/auth/presentation/viewmodels/auth_bootstrap_view
 import 'package:zamaan/features/auth/presentation/screens/local_profile_screen.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/presentation/goals/task_goals_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/goals/task_goals_view.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
@@ -96,7 +96,7 @@ GoRouter createAppRouter(
         identity: provider,
       ),
     ),
-    // Sketch — merge into your router.dart manually
+    // Indexed branches retain tab state during task navigation.
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           HomeScreen(navigationShell: navigationShell),
@@ -118,6 +118,7 @@ GoRouter createAppRouter(
         return TaskFormView(
           timer: sl<TimerCubit>(),
           taskId: taskId,
+          schedules: sl<ScheduleRepository>(),
           createCubit: (id) => sl<TaskFormCubit>(param1: id),
           createOrganizationCubit: () => sl<OrganizationCubit>(),
           openGoals: (target) =>

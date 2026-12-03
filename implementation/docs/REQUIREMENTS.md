@@ -1,7 +1,7 @@
 # Approved requirements
 
-Authority: user approvals through Phase 7.4-B (S1–S3 and S6). Product approval does not prescribe a
-particular class/table layout. Historical material is retained in
+Authority: user approvals through Phase 7.4-C. Product approval does not
+prescribe a particular class/table layout. Historical material is retained in
 [Documentation](../../Documentation).
 
 | ID | Approved behavior | Delivery / source |
@@ -10,6 +10,7 @@ particular class/table layout. Historical material is retained in
 | FR-ORG-01 | Projects, categories and tags have distinct roles. A task has zero/one project, zero/one category, and multiple tags. Relationships have one authoritative representation. | First release; PD-02/04, Phase 4 |
 | FR-SUB-01 | One subtask level; independent scheduling and time tracking. Subtasks inherit project/category context through their parent. No nested subtasks or multiple-project membership. | First release; PD-03/04, Phase 4 |
 | FR-SCH-01 | Schedule tasks and subtasks; distinguish schedule definitions, occurrences, deadlines, exceptions and execution history. | First release; PD-03/05 |
+| FR-DISPLAY-01 | Select Simple (default for new profiles) or Advanced mode locally. Mode changes affect presentation, density, navigation and disclosure only; they preserve unsaved input, hidden configuration and all persisted business records. Mode is independent of theme, locale, calendar and viewport. | Approved and implemented in Phase 7.4-C; [AD-25](adr/025-adaptive-presentation.md) |
 | FR-REC-01 | Daily, weekly, monthly, yearly and interval recurrence in Gregorian and Jalali calendars. Calendar arithmetic is domain behavior. | First release; PD-05 |
 | FR-REC-02 | Per-rule SKIP or CLAMP invalid-date policy; shift DST gaps forward, select the earlier overlap instant, and never duplicate solely for DST. | First release; PD-08/09 |
 | FR-REC-03 | Edit this occurrence, this-and-future, or entire series while preserving completed occurrences and associated activity history. | First release; PD-10 |
@@ -33,8 +34,11 @@ particular class/table layout. Historical material is retained in
 ## Scheduling decision register
 
 The FR rows above remain authoritative. **S1, S2, S3 and S6 were approved for
-Phase 7.4-B.** S4, S5, S7 and S8 remain proposed except where their entries
-restate existing approvals. B/C/5/6 denote phases 7.4-B, 7.4-C, 7.5 and 7.6.
+Phase 7.4-B.** Phase 7.4-C approves the same independent schedule definition
+capability for saved subtasks as for tasks (S7); no inheritance is introduced.
+The affected S4 zone-resolution, S5 occurrence-action and S8 goal policies
+remain proposed except where they restate existing approvals. B/C/5/6 denote
+phases 7.4-B, 7.4-C, 7.5 and 7.6.
 Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-temporal-model.md).
 
 | ID / first dependent work | Approved policy or proposed default | Alternative and consequence |
@@ -45,7 +49,7 @@ Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-t
 | S4 Calendar/zone edges / C,5 | Offer SKIP initially, always persist the explicit per-rule choice; CLAMP means last valid day of that month. Shift by the actual gap length (02:30 → 03:30 for a one-hour gap), not a hard-coded hour. Distinct nominal slots that project together stay distinct; a fall overlap never creates an extra slot. | Default CLAMP yields a slot in short months; first-valid-minute gap handling bunches events at the transition. Earlier overlap instant and forward direction are already approved. |
 | S5 Lateness / C,5 | Derive missed for still-planned slots after point start, range end, or end of civil day in the effective zone for a date-only slot. Allow late completion or explicit skip. Never auto-complete, auto-skip or manufacture time. Freeze elapsed placements when reevaluating follow-device rules; only future unprotected placements move. | Persist automatic missed transitions or rebase past unattended slots: results depend on wake/travel history and require recovery rules. For reminders later, default no retroactive delivery; catch-up would need age/dedup limits. |
 | S6 Bulk edits / B,C | Keep completed/activity-linked slots and explicit exceptions. Match unchanged original slots only; when a change removes an overridden slot or correspondence with retained history is ambiguous, block the edit and identify conflicts; allow choosing a later split. No silent discard. For whole-series edits preserve elapsed slots, change current/future editable slots only. | Let users explicitly reconcile each conflict, or rewrite unattended past slots: more UI or a different historical agenda. |
-| S7 Subtasks / C | Allow a child its own full recurrence rule. No inheritance of parent rules, exceptions, completion or reminders; so a parent edit never reschedules its child. | Restrict children to once-only, or introduce explicit inherited defaults; these limit independent plans or require precedence rules. |
+| S7 Subtasks / C | A saved child can have its own full schedule rules, independently of its parent. A parent edit does not reschedule the child. No inheritance is introduced in 7.4-C. | Restrict children to once-only, or introduce explicit inherited defaults; neither was selected. |
 | S8 Goal target attribution / 6 | Bind an occurrence-scoped goal revision on first associated activity for that goal/slot; until then show the current target as a preview. Persist the binding atomically with first quantity/time activity, not just at UI read. Retain the binding through corrections. For a goal added after activity, require explicit selection of historical target before reporting historical attainment. | Bind at occurrence creation (prefetch timing may affect targets) or by effective civil date (needs revision validity intervals). All options retain actual progress and never imply completion. |
 
 ## Other unresolved policies

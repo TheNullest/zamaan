@@ -290,8 +290,9 @@ class DriftScheduleRepository implements ScheduleRepository {
     return _sql.transaction(() async {
       final current = await _checked(owner, schedule, current: true);
       final segments = await _segments(owner, current.id);
-      if (segments.isEmpty)
+      if (segments.isEmpty) {
         throw StateError('Legacy schedule requires reconciliation.');
+      }
       final cutRow = occurrenceId == null
           ? null
           : await _loadOccurrence(owner, occurrenceId);
@@ -308,8 +309,9 @@ class DriftScheduleRepository implements ScheduleRepository {
       final pivotIndex = original == null
           ? 0
           : segments.indexWhere((segment) => segment.contains(original));
-      if (pivotIndex < 0)
+      if (pivotIndex < 0) {
         throw StateError('Split occurrence is no longer effective.');
+      }
       final pivot = segments[pivotIndex];
       final sameSequence = pivot.definition.rule.hasSameSequence(rule);
       if (!sameSequence && original != null) {
@@ -336,11 +338,13 @@ class DriftScheduleRepository implements ScheduleRepository {
       for (final row in rows) {
         final item = _occurrence(row);
         final slot = item.original;
-        if (slot == null)
+        if (slot == null) {
           throw StateError('Unknown original slot: ${item.id}.');
+        }
         final index = segments.indexWhere((segment) => segment.contains(slot));
-        if (index < 0)
+        if (index < 0) {
           throw StateError('Cannot locate original occurrence ${item.id}.');
+        }
         if (index < pivotIndex ||
             (index == pivotIndex &&
                 original != null &&
@@ -384,8 +388,9 @@ class DriftScheduleRepository implements ScheduleRepository {
         [next.revision, current.id, owner, current.revision],
         {'schedules'},
       );
-      if (updated != 1)
+      if (updated != 1) {
         throw StateError('Schedule changed. Reload before editing.');
+      }
       await _insertRevision(next);
       for (final segment in segments.skip(pivotIndex)) {
         final revision = segment.definition.revision;
@@ -683,8 +688,9 @@ class DriftScheduleRepository implements ScheduleRepository {
       }
 
       final existing = _occurrence(row);
-      if (existing.original != original)
+      if (existing.original != original) {
         throw StateError('Conflicting original slot.');
+      }
       // Retry IDs are provisional. A durable exception always wins over a
       // replay of the unmodified slot; it never creates a second identity.
       if (row.readNullable<String>('exception_kind') != null) return existing;

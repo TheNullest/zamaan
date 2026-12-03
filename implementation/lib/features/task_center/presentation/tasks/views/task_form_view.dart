@@ -1,5 +1,5 @@
-// Binds task drafts to their Cubit and separate reactive organization choices. Goals/history
-// require saved record identities.
+// Binds task drafts to their Cubit and separate reactive organization choices.
+// Goals, history and schedules require saved record identities.
 //
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_state.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/schedule_section.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/organization/task_assignments.dart';
 
@@ -14,7 +16,7 @@ import '../bloc/timer_cubit.dart';
 import 'timer_controls.dart';
 
 /// Binds task drafts to their Cubit and separate reactive organization choices.
-/// Goals/history require saved record identities.
+/// Goals, history and schedules require saved record identities.
 class TaskFormView extends StatelessWidget {
   /// Creates TaskFormView from its explicit dependencies and values.
   ///
@@ -24,6 +26,7 @@ class TaskFormView extends StatelessWidget {
   /// [createOrganizationCubit]: Factory for observed choices separate from the task draft.
   /// [openGoals]: Optional navigation callback for saved target goals.
   /// [openHistory]: Optional navigation callback for saved target history.
+  /// [schedules]: Schedule contract for separately persisted saved targets.
   const TaskFormView({
     super.key,
     this.taskId,
@@ -31,6 +34,7 @@ class TaskFormView extends StatelessWidget {
     required this.createOrganizationCubit,
     this.openGoals,
     this.openHistory,
+    this.schedules,
     this.timer,
   });
 
@@ -48,6 +52,9 @@ class TaskFormView extends StatelessWidget {
 
   /// Optional navigation callback for saved target history.
   final void Function(WorkTarget)? openHistory;
+
+  /// Optional schedule contract; new/unsaved targets do not expose its actions.
+  final ScheduleRepository? schedules;
 
   /// Composition-owned timer shared with list/history views; null for hosts
   /// that do not render timer controls. This form must not close it.
@@ -125,7 +132,16 @@ class TaskFormView extends StatelessWidget {
                   icon: const Icon(Icons.flag_outlined),
                   label: const Text('Task goals'),
                 ),
-              for (var i = 0; i < s.subtasks.length; i++)
+              if (!s.task.isNew && schedules != null) ...[
+                const SizedBox(height: 12),
+                ScheduleSection(
+                  key: ValueKey('schedule-task-${s.task.id}'),
+                  target: WorkTarget.task(s.task.id),
+                  repository: schedules!,
+                  enabled: !s.isSaving,
+                ),
+              ],
+              for (var i = 0; i < s.subtasks.length; i++) ...[
                 Row(
                   key: ValueKey(s.subtasks[i].id),
                   children: [
@@ -195,6 +211,20 @@ class TaskFormView extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (!s.subtasks[i].isNew && schedules != null)
+                  Padding(
+                    key: ValueKey('schedule-subtask-${s.subtasks[i].id}'),
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 12,
+                      bottom: 8,
+                    ),
+                    child: ScheduleSection(
+                      target: WorkTarget.subtask(s.subtasks[i].id),
+                      repository: schedules!,
+                      enabled: !s.isSaving,
+                    ),
+                  ),
+              ],
               TextButton(
                 onPressed: s.isSaving
                     ? null

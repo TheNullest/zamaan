@@ -35,12 +35,20 @@ atomic task editor. Renamed options retain their IDs; missing unsaved selections
 remain visible until explicitly cleared. Deletion requires confirmation and is
 rejected while assigned, with foreign keys as the final consistency guard.
 
+The composition-owned display preference notifier uses the existing local
+platform string store, with a key per profile. Its inherited scope provides
+Simple/Advanced presentation disclosure without changing navigation state,
+repositories, rules or drafts. Layout responds independently to width and text
+scale; theme responds independently to system brightness. See
+[AD-25](adr/025-adaptive-presentation.md) for shared dark tokens, light theme
+compatibility and adaptive component conventions.
+
 ## Goals, schedules and time
 
 For scheduling decisions, original-slot identity, revision cuts and migration
 compatibility see [AD-24](adr/024-scheduling-temporal-model.md). Phase 7.4-B
-implements the domain and SQLite foundation, not scheduling screens, background
-expansion or named-zone/DST resolution.
+provides the domain and SQLite foundation; 7.4-C adds definition editors.
+Neither phase expands recurrence or resolves named zones/DST.
 
 - TaskGoal uses typed duration/quantity targets, explicit cumulative/occurrence
   scope, one goal per kind/target, quantity-unit identities and immutable revisions.
@@ -65,6 +73,10 @@ expansion or named-zone/DST resolution.
 - SQLite v4 copies v2/v3 keys, UTC values and links unchanged and does not
   construct inferred legacy segments. Such series remain readable but blocked
   for expansion and schedule edits until explicitly reconciled.
+- Saved task and subtask forms observe exact-target schedule streams. One
+  schedule editor owns raw text/selection drafts across disclosure changes;
+  its route-owned Cubit commits validated definition commands with the observed
+  revision and surfaces rejections without clearing input or projecting occurrences.
 - Timer transitions and explicit switching are transactional. One running session
   and one open segment per profile are database-enforced. Switching explicitly
   pauses the previous session. Restart recovery reads persisted state.

@@ -2,7 +2,9 @@
 // workaround.
 //
 import 'package:material_ui/material_ui.dart';
-import 'package:zamaan/core/di/init_dependencies.imports.dart' show init;
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+import 'package:zamaan/core/di/init_dependencies.imports.dart' show init, sl;
 import 'package:zamaan/shared/presentation/navigation/router.dart'
     show appRouter;
 
@@ -85,8 +87,8 @@ class _ZamaanStartupState extends State<ZamaanStartup> {
   );
 }
 
-/// Flutter entry/startup loading and retry UI. Unreadable storage is never reset as an
-/// error workaround.
+/// Exposes the profile presentation preference above all routed views. Theme
+/// follows platform brightness independently of the selected display mode.
 class MyApp extends StatelessWidget {
   /// Creates MyApp from its explicit dependencies and values.
   ///
@@ -101,8 +103,11 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Zamaan',
       routerConfig: appRouter,
-      theme: ThemeData.from(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      theme: ZamaanDesign.light,
+      darkTheme: ZamaanDesign.dark,
+      builder: (context, child) => DisplayModeScope(
+        preferences: sl<DisplayPreferences>(),
+        child: child!,
       ),
     );
   }

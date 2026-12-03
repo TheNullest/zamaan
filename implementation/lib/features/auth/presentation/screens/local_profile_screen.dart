@@ -2,6 +2,7 @@
 // authentication.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
@@ -124,6 +125,10 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
           onPressed: _saving ? null : _save,
           child: Text(_saving ? 'Saving…' : 'Save profile'),
         ),
+        const SizedBox(height: 24),
+        Text('Display mode', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        const DisplayModePicker(),
       ],
     ),
   );

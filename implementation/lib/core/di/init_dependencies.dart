@@ -3,6 +3,8 @@
 //
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zamaan/core/services/flutter/secure_storage.dart';
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/core/data/database/open_database.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
@@ -46,10 +48,13 @@ final sl = GetIt.instance;
 /// Owns the supplied database too; tests dispose the complete graph with sl.reset().
 /// Optional [clock]/[monotonicClock] keep timer persistence and display on the
 /// same deterministic sources in tests; normal startup uses platform clocks.
+/// [preferenceStorage] optionally substitutes the existing platform string
+/// store for isolated presentation tests; it does not replace SQLite.
 Future<void> init({
   ZamaanDatabase? database,
   DateTime Function()? clock,
   Duration Function()? monotonicClock,
+  FlutterSecureStorageWrapper? preferenceStorage,
 }) async {
   if (sl.isRegistered<ZamaanDatabase>()) {
     throw StateError('Application already initialized.');
@@ -73,6 +78,13 @@ Future<void> init({
   );
   sl.registerSingleton<CurrentUserProvider>(identity);
   sl.registerSingleton<UserRepository>(identity);
+  sl.registerSingleton<DisplayPreferences>(
+    DisplayPreferences(
+      preferenceStorage ?? FlutterSecureStorageWrapperImpl(),
+      identity,
+    ),
+    dispose: (preferences) => preferences.dispose(),
+  );
   final records = DriftTaskRecords(store, identity);
   final tasks = DriftTaskRepository(records);
   final subtasks = DriftSubtaskRepository(records);

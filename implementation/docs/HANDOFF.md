@@ -101,10 +101,48 @@ Deferred findings from Phase 7.2-D, outside the timer workflow scope:
   on `origin/feature/presentation-layer`. Scope includes the generated Drift
   source and frozen fixture and excludes pre-existing unrelated changes.
 
-## Remaining work / next step
+## Phase 7.4-C — implemented and validated
+
+Base: published `c0bc636` on `feature/presentation-layer`. Phase 7.4-C was
+accepted for publication on the same branch. No migration or dependency change.
+
+- **Implemented:** saved tasks and subtasks have independent reactive schedule
+  lists and a shared create/edit form. It handles Gregorian and Jalali civil
+  inputs, date-only/point/range timing, overnight ranges, recurrence and
+  termination, and fixed/follow-device zone intent. The Cubit saves through
+  the existing repository, retaining failed drafts and rejecting duplicate
+  submissions. No schema migration was introduced.
+- **Implemented:** Simple is the default profile preference; Advanced
+  discloses more controls without changing drafts or business records.
+  The mode selector is available in settings and the editor. The shared
+  dark tokens, light theme and adaptive layout are documented in
+  [AD-25](adr/025-adaptive-presentation.md).
+- **History regression:** the test tapped a laid-out child below the viewport,
+  where the fixed Save bar intercepted the tap. Centering the action in the
+  scrolling body, settling the frame, and asserting hit-testability confirms
+  that it is reachable. No production layout or navigation change was required;
+  the test retains its task/subtask record isolation assertions.
+- **Validation:** 15 changed Dart files passed formatting; static analysis
+  reported no issues after brace-only lint fixes. All **90 unit/widget tests**
+  passed. The three existing Windows scenarios and the affected schedule editor
+  scenario passed (the latter on a focused rerun after waiting for the menu
+  callback). The editor scenario used the real Windows secure-storage adapter:
+  a fresh profile started in Simple, the Advanced selection was read back from
+  the native store, and a recreated DI graph restored it. The test removed and
+  verified deletion of only its disposable profile key. Android/web runtime
+  persistence was not verified here.
+- **Actual Flutter captures:** `mobile-simple.png`, `mobile-advanced.png`,
+  `desktop-simple.png`, and `desktop-advanced.png` are in
+  `E:/Flutter.Dart/Zamaan-validation/phase74c-final-screenshots`.
+  The dark editor was captured at 390 × 844 and 1440 × 1060 logical pixels
+  with app icons and without the debug banner. These are rendered UI, not mockups.
+- **Approved checkpoint:** `feat(scheduling): add adaptive schedule editors`.
+  Phase 7.5 was not started.
+
+## Remaining work after Phase 7.4-C
 
 Follow the [phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
-7.4-C is not started. The recurrence/zone engine is deferred to 7.5; slot
+The recurrence/zone engine is deferred to 7.5; slot
 enumeration, remaining-count previews and DST resolution are not performed by
 the repository. The per-occurrence goal query can compute a bucket but does not
 choose the historical target revision for the caller (S8).
