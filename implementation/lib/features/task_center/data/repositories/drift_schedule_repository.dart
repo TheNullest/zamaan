@@ -1,21 +1,41 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 
 import '../../domain/entities/work_target.dart';
+import '../../domain/entities/schedule/materialization_window.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/schedule/schedule_definition.dart';
 import '../../domain/repositories/schedule_repository.dart';
+import '../../domain/services/recurrence_engine.dart';
+import '../../domain/services/schedule_temporal_resolver.dart';
+import '../../domain/services/schedule_timezone.dart';
+import '../timezone/iana_schedule_timezones.dart';
 import 'work_record_access.dart';
+
+part 'drift_occurrence_materialization.dart';
 
 /// Drift adapter for owned schedule commands and committed queries. Recurrence
 /// expansion and zone resolution do not run inside its transactions.
 class DriftScheduleRepository implements ScheduleRepository {
-  /// Injects [access] for SQLite, local ownership and the edit clock.
-  DriftScheduleRepository(this.access);
+  /// Injects [access] for SQLite, ownership and the clock. [timezones] defaults
+  /// to bundled offline rules. Without `deviceZone`, fixed/floating requests
+  /// still work, but any required device capture fails explicitly.
+  DriftScheduleRepository(
+    this.access, {
+    ScheduleTimezoneDatabase? timezones,
+    this._deviceZone,
+  }) : _timezones = timezones ?? const IanaScheduleTimezones();
 
   /// Shared data access, profile selection and clock.
   final WorkRecordAccess access;
+
+  /// Offset data for pre-transaction projection.
+  final ScheduleTimezoneDatabase _timezones;
+
+  /// Device-zone discovery, called only when an editable candidate requires it.
+  final DeviceScheduleZoneProvider? _deviceZone;
 
   /// SQL connection owned by the composition root.
   SqlStore get _sql => access.sql;
@@ -198,18 +218,23 @@ class DriftScheduleRepository implements ScheduleRepository {
     );
   }
 
-  /// Reads current effective segments in cut order; inactive lineage is retained.
+  /// Reads current effective segments in cut order for [scheduleId] and
+  /// [owner]. Materialization passes a [limit] including its overflow sentinel;
+  /// other callers can read the entire active timeline. Inactive lineage stays
+  /// persisted but is not returned.
   Future<List<ScheduleSegment>> _segments(
     String owner,
-    String scheduleId,
-  ) async =>
+    String scheduleId, {
+    int? limit,
+  }) async =>
       (await _sql
               .select(
                 '''SELECT d.*,g.origin_revision,g.replaces_revision,g.lower_slot,g.upper_slot
           FROM ($_definitions) d JOIN schedule_segments g
           ON g.schedule_id=d.id AND g.revision=d.revision AND g.owner_id=d.owner_id
-          WHERE d.id=? AND d.owner_id=? AND g.active=1 ORDER BY g.revision''',
-                [scheduleId, owner],
+          WHERE d.id=? AND d.owner_id=? AND g.active=1 ORDER BY g.revision
+          ${limit == null ? '' : 'LIMIT ?'}''',
+                [scheduleId, owner, ?limit],
               )
               .get())
           .map(
@@ -508,10 +533,29 @@ class DriftScheduleRepository implements ScheduleRepository {
     return _segments(owner, schedule.id);
   });
 
-  /// Shared projection read with exception kind and historical protection flags.
-  /// A correction is covered by its owning time session.
+  /// Expands [schedule] outside SQLite and publishes one atomic [window].
+  /// Returns only committed membership or an explicit local failure.
+  @override
+  EResultFuture<List<ScheduleOccurrence>> materialize(
+    ScheduleDefinition schedule,
+    MaterializationWindow window,
+  ) => _sql.attempt(() async {
+    try {
+      return await _OccurrenceMaterialization(this, schedule, window).run();
+    } on ScheduleTimezoneException catch (error) {
+      // Keep actionable zone/coverage failures through the shared SQL adapter.
+      throw StateError(error.toString());
+    }
+  });
+
+  /// Shared projection read with exception intent and historical protection.
+  /// The optimistic recheck uses the exception version and owner-scoped link
+  /// existence, not net progress or elapsed duration. A correction is covered
+  /// by its owning time session.
   static const _occurrences = '''
-    SELECT o.*,r.calendar_code,e.kind AS exception_kind,
+    SELECT o.*,r.calendar_code,e.kind AS exception_kind,e.version AS exception_version,
+      e.replacement_date,e.replacement_calendar,e.minute_of_day,e.end_minute,
+      e.end_day_offset,e.timezone_mode,e.timezone_id,
       (EXISTS(SELECT 1 FROM time_sessions ts WHERE ts.occurrence_id=o.id AND ts.owner_id=o.owner_id)
       OR EXISTS(SELECT 1 FROM goal_progress gp WHERE gp.occurrence_id=o.id AND gp.owner_id=o.owner_id)) AS activity
     FROM scheduled_occurrences o JOIN schedule_revisions r
@@ -908,9 +952,7 @@ class DriftScheduleRepository implements ScheduleRepository {
     final end = until.millisecondsSinceEpoch;
     final window = civilFrom == null
         ? 'o.start_ms>=? AND o.start_ms<?'
-        : '''(o.shape='date' AND o.civil_day>=? AND o.civil_day<?)
-          OR (o.shape!='date' AND o.start_ms<? AND
-            (((o.end_ms IS NULL OR o.end_ms=o.start_ms) AND o.start_ms>=?) OR o.end_ms>?))''';
+        : _effectiveWindow;
     return _sql
         .select(
           '''$_occurrences JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id
@@ -955,4 +997,11 @@ class DriftScheduleRepository implements ScheduleRepository {
         .watch()
         .map((rows) => rows.map(_occurrence).toList());
   }
+
+  /// Shared effective membership predicate. Bind civil start/end, instant end,
+  /// then instant start twice. The equality case preserves legacy points.
+  static const _effectiveWindow =
+      '''(o.shape='date' AND o.civil_day>=? AND o.civil_day<?)
+    OR (o.shape!='date' AND o.start_ms<? AND
+      (((o.end_ms IS NULL OR o.end_ms=o.start_ms) AND o.start_ms>=?) OR o.end_ms>?))''';
 }

@@ -5,8 +5,8 @@ S4 finalized in Phase 7.5-B.
 [Requirements](../REQUIREMENTS.md) own product policy and pending choices;
 [roadmap](../ROADMAP.md) owns delivery status. AD-08, AD-10 and AD-23 remain
 in force. Phase 7.5-A implements nominal calculation; Phase 7.5-B implements
-temporal resolution. Revision/exception orchestration and materialization
-below remain implementation contracts.
+temporal resolution. Phase 7.5-C implements revision/exception orchestration
+and bounded materialization; future UI and background integrations remain separate.
 
 ## What persists, and who may change it
 
@@ -62,7 +62,7 @@ activity. No completion propagation or archival policy is implied.
    agenda selection accepting civil **and** instant bounds for these semantics.
 5. Generate on demand for the visible window, optionally prefetching adjacent
    windows. The horizon limits **work**, never eligibility or count. Page dense
-   minute rules in bounded batches (initial ceiling 512 candidates/transaction);
+   minute rules in bounded calculation pages (512 examined candidates per page);
    seek/count from the actual anchor, continuing via the last examined candidate
    even when all were suppressed. No infinite upfront expansion, permanent
    cutoff or deletion of history on cache eviction. Handle zone changes on
@@ -135,10 +135,45 @@ scheduling limit. Until Phase 7.5-G, a pinned package update must be accompanied
 by its lockfile update and a review of the cutoff against transition vectors;
 previously persisted occurrences are not changed by this service.
 
-This phase tests offline data lookup and projection in the Flutter test runner,
-not native or browser discovery of the current device zone. Platform-to-IANA
-mapping and snapshot refresh on travel/resume belong to the 7.5-C composition
-boundary. The editor still stores intent only.
+Phase 7.5-B tested offline data and projection, not platform discovery.
+The editor still stores intent only.
+
+### Phase 7.5-C occurrence materialization
+
+The [schedule repository](../../lib/features/task_center/domain/repositories/schedule_repository.dart)
+accepts one owned observed schedule and independent half-open instant/civil
+bounds. It seeks each active original sequence, intersects its unmodified
+coordinates with the segment cuts, and uses the phase 7.5-B resolver on eligible
+slots only. A conservative offset/overnight envelope looks behind and ahead for
+timed candidates; final membership uses actual effective placement. Skip rows
+stay suppressed. Existing fixed moves keep their stored placement; device-mode
+moves consult destination intent even when the original slot and the old
+placement both fall outside the requested window.
+
+An engine page examines at most 512 candidates, including empty prefix pages
+needed for counted SKIP. A request examines at most 8,192 candidates across
+64 active segments, and caps effective/move query rows, mutations and results
+at 4,096 each. The materializer computes all pages first and sends one bounded
+Drift batch, rather than committing a partial prefix. Over-budget requests
+fail explicitly; smaller windows help with dense requests, but do not remove a
+counted prefix or segment limit. No persisted cursor, migration or schema
+change is needed. The v4 unique constraints remain the final duplicate guard.
+Matching replay makes no writes; a competing change to rows, activity or
+exceptions causes bounded replanning. Stale schedules and opaque legacy slots
+fail instead of re-keying, and transaction failures roll back every page.
+
+When device projection is needed, capture the OS identity and resample before
+publication. On a changed name discard the plan and retry. A subsequent window
+request is also the explicit refresh entry point; no UI or background observer
+calls it yet. The OS and SQLite do not provide a shared atomic snapshot, so a
+change after resampling will be picked up by the next request. Only future,
+unprotected stored placements can rebase, and never into the past. Skips,
+completion, time sessions, goal records and retained placements are unchanged.
+Windows maps the active key using system ICU's CLDR territory-001 representative
+(not an inferred offset or regional identity); unmapped/custom settings fail.
+Android reports the platform zone ID. Web, iOS, macOS and Linux explicitly lack
+discovery in this increment. The offline provider still enforces the 2038
+variable-offset cutoff; discovery is not extended projection coverage.
 
 ### Phase 7.5-G extended timezone coverage (planned)
 

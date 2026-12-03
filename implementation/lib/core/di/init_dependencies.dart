@@ -31,9 +31,11 @@ import 'package:zamaan/shared/presentation/navigation/router_refresh_notifier.da
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
+import 'package:zamaan/features/task_center/data/timezone/platform_device_schedule_zone.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/domain/services/schedule_timezone.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/presentation/goals/task_goals_cubit.dart';
@@ -50,11 +52,14 @@ final sl = GetIt.instance;
 /// same deterministic sources in tests; normal startup uses platform clocks.
 /// [preferenceStorage] optionally substitutes the existing platform string
 /// store for isolated presentation tests; it does not replace SQLite.
+/// [deviceZone] injects a named-zone source for materialization; normal startup
+/// uses platform discovery only when a follow-device request needs it.
 Future<void> init({
   ZamaanDatabase? database,
   DateTime Function()? clock,
   Duration Function()? monotonicClock,
   FlutterSecureStorageWrapper? preferenceStorage,
+  DeviceScheduleZoneProvider? deviceZone,
 }) async {
   if (sl.isRegistered<ZamaanDatabase>()) {
     throw StateError('Application already initialized.');
@@ -112,7 +117,12 @@ Future<void> init({
     (target, _) =>
         TaskGoalsCubit(repository: sl<TaskGoalRepository>(), target: target),
   );
-  sl.registerSingleton<ScheduleRepository>(DriftScheduleRepository(access));
+  sl.registerSingleton<ScheduleRepository>(
+    DriftScheduleRepository(
+      access,
+      deviceZone: deviceZone ?? const PlatformDeviceScheduleZone(),
+    ),
+  );
   sl.registerSingleton<TimeTrackingRepository>(
     DriftTimeTrackingRepository(access),
   );

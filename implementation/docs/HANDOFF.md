@@ -174,8 +174,8 @@ Phase 7.4-C was accepted and published at `4cc240b` on
   data can be incomplete, especially before 1970. Variable-offset zones reject
   UTC instants from 2038 onward; constant-offset names are not subject to that
   cutoff. This coverage limit blocks production release; 7.5-G must address it
-  before the 7.5-F audit. Native/browser zone discovery and travel refresh
-  remain deferred to 7.5-C.
+  before the 7.5-F audit. Phase 7.5-B did not capture platform zones or
+  refresh persisted placements.
 - Verified formatting, clean static analysis, **17 focused temporal tests**,
   **35 targeted tests** including recurrence and domain isolation, and
   **124 unit/widget regression tests**. The VS Code run also passed four
@@ -183,15 +183,53 @@ Phase 7.4-C was accepted and published at `4cc240b` on
   separate result, not a test. Vectors include New York, Lord Howe, Kathmandu,
   historical Paris and Apia's skipped day. No schema, generated source, Hive,
   backup or configured mirror changes.
-- Authorized checkpoint on `origin/feature/presentation-layer`:
+- Published checkpoint `bccad374d93eb469622514ccfc797725eb23023e` on
+  `origin/feature/presentation-layer`:
   `feat(scheduling): resolve nominal slots with offline timezone rules`.
 
-## Remaining work after Phase 7.5-B
+## Phase 7.5-C — occurrence materialization (accepted)
 
-Follow the [phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
-Next: Phase 7.5-C platform device-zone discovery and snapshot refresh.
-Effective revision selection, exception application and idempotent
-materialization remain separate from this checkpoint.
+- The [repository command](../lib/features/task_center/domain/repositories/schedule_repository.dart)
+  projects an explicitly bounded effective window for one observed, owned
+  task/subtask schedule. It selects active revision segments, walks bounded
+  Gregorian/Jalali recurrence pages and retains original keys and opaque IDs.
+  It applies durable skips and finds moved-in/out placements even when nominal
+  coordinates are outside the requested window.
+- Planning and platform calls run outside SQLite. All successful pages publish
+  atomically after optimistic rechecks of the owner, revision, exceptions and
+  activity. Replays are no-ops; conflicts replan within a fixed budget. Derived
+  placements never rewrite completed, linked, retained or started records.
+  Ambiguous legacy identities, oversized requests and unsupported projections
+  fail explicitly without partial success. No schema, generated source or
+  dependency change was needed.
+- Re-requesting the same window resamples the named device zone for pending
+  follow-device slots and destinations. Fixed and floating rules need no device
+  lookup. Windows uses system ICU/CLDR mapping; the Android host exposes the OS
+  ID but runtime remains unverified. Web, iOS, macOS and Linux explicitly
+  report unsupported discovery when needed. There is no background refresh.
+- **Verified:** formatting for ten touched Dart files, clean static analysis,
+  **49 targeted tests** (14 new materialization regressions) and **138 total
+  unit/widget tests**. The late-page failure test injects a SQLite error after
+  inserts from an earlier page, verifies zero rows, and observes only the full
+  committed result on retry. Travel, completion races and the 2038 rollback
+  use injected zone snapshots.
+- **Five Windows integration scenarios passed** (excluding `tearDownAll`).
+  The new production-channel test read `Asia/Tehran` from the host's
+  `Iran Standard Time` key, materialized a follow-device slot and checked its
+  identity, placement and zone after closing and reopening disposable native
+  SQLite. No OS timezone setting was changed. Android SDK 36 and an attached
+  Android device were absent; Android build/runtime discovery was not verified.
+- Authorized checkpoint on `origin/feature/presentation-layer`:
+  `feat(scheduling): materialize bounded occurrence windows`. Final review
+  confirmed the existing uniqueness and activity guards and clarified the
+  source comments without changing executable code or rerunning the accepted
+  validation baseline. The checkpoint uses the lowercase `implementation/`
+  index paths.
+
+## Continuation after Phase 7.5-C
+
+Stop at the accepted checkpoint; 7.5-D is not part of this change. Follow the
+[phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
 
 Phase 7.5-G must deliver offline, versioned IANA data, TZif POSIX footer
 interpretation or an equivalent reliable solution, and a documented update

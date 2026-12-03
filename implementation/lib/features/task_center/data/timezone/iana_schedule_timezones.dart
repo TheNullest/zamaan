@@ -6,16 +6,17 @@ import '../../domain/services/schedule_timezone.dart';
 /// Offline IANA adapter for the package's full bundled variant, including
 /// linked names. The domain owns transition policy and never imports this package.
 final class IanaScheduleTimezones implements ScheduleTimezoneDatabase {
-  /// Lazily loads the bundled database once per isolate. This uses the embedded
-  /// Dart data on both native and web, with no files, network or OS lookup.
-  IanaScheduleTimezones() : _locations = _bundledLocations;
+  /// Uses the embedded bundle on first lookup, not at application startup.
+  /// The adapter never requires files, network access or OS zone lookup.
+  const IanaScheduleTimezones();
 
   /// Takes a private name snapshot so later changes to package globals cannot
   /// alter which named rules this adapter uses.
   static final Map<String, tz.Location> _bundledLocations = _load();
 
-  /// Exact names and aliases available in the bundled snapshot.
-  final Map<String, tz.Location> _locations;
+  /// Reuses immutable offset bounds across candidate filtering and resolution.
+  /// Keys are restricted to exact names from the bundle.
+  static final _rules = <String, _IanaScheduleRules>{};
 
   /// Initializes the package only from the pinned offline data, then captures
   /// its named locations. Initialization errors propagate rather than falling
@@ -28,8 +29,10 @@ final class IanaScheduleTimezones implements ScheduleTimezoneDatabase {
   /// Returns rules for [id] only if exactly present in the packaged database.
   @override
   ScheduleTimezoneRules? lookup(String id) {
-    final location = _locations[id];
-    return location == null ? null : _IanaScheduleRules(location);
+    final location = _bundledLocations[id];
+    return location == null
+        ? null
+        : _rules.putIfAbsent(id, () => _IanaScheduleRules(location));
   }
 }
 
@@ -48,7 +51,8 @@ final class _IanaScheduleRules implements ScheduleTimezoneRules {
   /// First UTC instant outside the bundled complete year horizon for variable
   /// offsets. The library stores transitions but does not expand POSIX tails;
   /// do not accept its silent final-offset extrapolation beyond 2037.
-  static final int _variableOffsetEnd = DateTime.utc(2038).millisecondsSinceEpoch;
+  static final int _variableOffsetEnd = DateTime.utc(2038)
+      .millisecondsSinceEpoch;
 
   /// Minimum historical offset for this location in milliseconds.
   @override
@@ -63,7 +67,9 @@ final class _IanaScheduleRules implements ScheduleTimezoneRules {
   /// future window even if its most recent offset has not changed in years.
   @override
   ({int offsetMillis, int? untilMillis}) periodAt(int utcMillis) {
-    final limit = minOffsetMillis == maxOffsetMillis ? tz.maxTime : _variableOffsetEnd;
+    final limit = minOffsetMillis == maxOffsetMillis
+        ? tz.maxTime
+        : _variableOffsetEnd;
     if (utcMillis >= limit) {
       throw ScheduleTimezoneException(
         _location.name,

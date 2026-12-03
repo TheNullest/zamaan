@@ -16,6 +16,8 @@ import 'package:zamaan/core/di/init_dependencies.imports.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/data/timezone/platform_device_schedule_zone.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/materialization_window.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
@@ -62,6 +64,85 @@ void main() {
   // Arrange only synthetic records/connections. Assertions below exercise the
   // named success/failure scenarios; teardown must never remove live user data.
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('native device timezone materialization survives SQLite reopen', (
+    tester,
+  ) async {
+    // Sample the real Windows channel; do not install a test handler or
+    // change the host's timezone. Only a disposable database is reopened.
+    final name = await const PlatformDeviceScheduleZone().capture();
+    debugPrint('Native device timezone snapshot: $name');
+    final directory = await Directory.systemTemp.createTemp('zamaan-zone-');
+    final file = File('${directory.path}/materialization.sqlite');
+    final target = WorkTarget.task('task');
+    const calendar = ScheduleCalendar.gregorian;
+    final anchor = CivilDate(2031, 1, 2);
+    final ordinal = anchor.dayNumber(calendar);
+    final window = MaterializationWindow(
+      from: DateTime.utc(2031, 1, 1),
+      until: DateTime.utc(2031, 1, 4),
+      civilFrom: ordinal,
+      civilUntil: ordinal + 1,
+    );
+    try {
+      await init(
+        database: ZamaanDatabase(openNativeDatabase(file)),
+        clock: () => DateTime.utc(2030),
+      );
+      final identity = sl<CurrentUserProvider>();
+      await identity.setCurrentUser(
+        UserEntity.createLocal(displayName: 'Zone test'),
+      );
+      await sl<ZamaanDatabase>().customStatement(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
+        [identity.userId],
+      );
+      final schedules = sl<ScheduleRepository>();
+      final definition = (await schedules.create(
+        id: 'travel',
+        target: target,
+        rule: RecurrenceRule.once(
+          calendar: calendar,
+          anchor: anchor,
+          time: ScheduleTime.point(540, ScheduleZoneMode.device),
+        ),
+      )).fold((failure) => throw failure, (value) => value);
+      final saved = (await schedules.materialize(
+        definition,
+        window,
+      )).fold((failure) => throw failure, (value) => value.single);
+      expect(saved.placement.resolvedTimezone, name);
+      expect(saved.original!.date, anchor);
+      expect(saved.original!.minuteOfDay, 540);
+
+      await sl.reset();
+      await init(
+        database: ZamaanDatabase(openNativeDatabase(file)),
+        clock: () => DateTime.utc(2030),
+      );
+      final reopened = sl<ScheduleRepository>();
+      final rows = await reopened
+          .watchPlacements(
+            window.from,
+            window.until,
+            civilFrom: window.civilFrom,
+            civilUntil: window.civilUntil,
+            target: target,
+          )
+          .first;
+      expect(rows, [saved]);
+      expect(
+        (await reopened.materialize(
+          definition,
+          window,
+        )).fold((failure) => throw failure, (value) => value),
+        [saved],
+      );
+    } finally {
+      await sl.reset();
+      await directory.delete(recursive: true);
+    }
+  });
+
   testWidgets('native local onboarding, save and database recovery', (
     tester,
   ) async {

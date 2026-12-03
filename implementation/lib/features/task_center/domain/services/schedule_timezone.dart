@@ -1,3 +1,10 @@
+/// Captures the current named device zone without exposing platform APIs.
+abstract interface class DeviceScheduleZoneProvider {
+  /// Reads a fresh IANA identity. Throws [ScheduleTimezoneException] when the
+  /// platform or identity is unsupported. An offset alone is never sufficient.
+  Future<String> capture();
+}
+
 /// Supplies immutable offline offset rules for exact named timezone identities.
 /// Implementations must not substitute UTC, a device zone or a numeric offset.
 abstract interface class ScheduleTimezoneDatabase {

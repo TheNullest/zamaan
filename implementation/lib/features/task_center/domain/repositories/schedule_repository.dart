@@ -1,11 +1,12 @@
 import 'package:zamaan/core/utils/typedef.dart';
 
 import '../entities/work_target.dart';
+import '../entities/schedule/materialization_window.dart';
 import '../entities/schedule/recurrence_rule.dart';
 import '../entities/schedule/schedule_definition.dart';
 
-/// Owner-scoped schedule intent, projections and edit commands. Does not
-/// expand recurrence, resolve DST, or change task, timer or goal state.
+/// Owner-scoped schedule intent, projections and edit commands. Orchestrates
+/// bounded materialization without changing task, timer or goal state.
 abstract interface class ScheduleRepository {
   /// Stores a new [rule] with stable [id] for the saved [target].
   EResultFuture<ScheduleDefinition> create({
@@ -50,6 +51,20 @@ abstract interface class ScheduleRepository {
   /// Reads the effective segments for [schedule], in timeline order. Legacy
   /// schedules return no segments until separately reconciled.
   EResultFuture<List<ScheduleSegment>> segmentsFor(ScheduleDefinition schedule);
+
+  /// Materializes one observed [schedule] into [window], returning visible
+  /// committed occurrences for that series, including stored moves and history.
+  ///
+  /// Repeating the request refreshes eligible device-zone placements using a
+  /// fresh named snapshot. All recurrence pages commit together, or none do.
+  /// Stale revisions, ambiguous legacy data, unsupported temporal projections
+  /// and work beyond the request budget are explicit failures, not partial
+  /// results. A smaller window can reduce dense-window work, but not a counted
+  /// recurrence prefix or the number of active segments.
+  EResultFuture<List<ScheduleOccurrence>> materialize(
+    ScheduleDefinition schedule,
+    MaterializationWindow window,
+  );
 
   /// Saves an already calculated slot for its effective revision, returning
   /// the canonical persisted identity on a matching replay. Rejects stale or

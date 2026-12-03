@@ -49,8 +49,8 @@ For scheduling decisions, original-slot identity, revision cuts and migration
 compatibility see [AD-24](adr/024-scheduling-temporal-model.md). Phase 7.4-B
 provides the domain and SQLite foundation; 7.4-C adds definition editors.
 Phase 7.5-A adds nominal recurrence calculation. Phase 7.5-B separately
-resolves those slots into temporal placements; neither service materializes
-occurrences.
+resolves those slots into temporal placements. Phase 7.5-C composes both
+services in an explicit repository materialization command.
 
 - TaskGoal uses typed duration/quantity targets, explicit cumulative/occurrence
   scope, one goal per kind/target, quantity-unit identities and immutable revisions.
@@ -89,8 +89,17 @@ occurrences.
   device-zone name. Only the data adapter imports the IANA database package;
   the pure domain owns gap/overlap policy and range ordering. The resolver
   returns a placement, never a new nominal key or persisted occurrence ID.
-  Later orchestration owns device-zone capture, effective revision selection,
-  exception application and materialization.
+  The Drift materializer selects effective segments, applies durable overrides,
+  and plans outside SQLite. It rechecks owner, observed revision, exceptions and
+  protected rows before publishing all bounded pages in one transaction. The
+  existing unique original-slot and nominal-key constraints protect stable IDs.
+- Follow-device materialization snapshots the OS's named zone through an
+  injected adapter. Re-requesting a window checks the name again and refreshes
+  eligible future placements, including moved destinations, without modifying
+  protected or started occurrences. There is no background refresh or agenda UI
+  in this increment. Android supplies its OS name; Windows maps its active key
+  with system ICU/CLDR. Unsupported platforms and unknown names fail explicitly
+  when discovery is needed, without affecting fixed or floating schedules.
 - Timer transitions and explicit switching are transactional. One running session
   and one open segment per profile are database-enforced. Switching explicitly
   pauses the previous session. Restart recovery reads persisted state.
@@ -151,7 +160,7 @@ must not rewrite historical occurrence identities or placements. Complete this
 work before the 7.5-F final temporal correctness audit; see
 [AD-24](adr/024-scheduling-temporal-model.md) for the architecture contract.
 
-Full recurrence expansion, reminders, localization UI, portable production restore,
+Agenda integration, reminders, localization UI, portable production restore,
 encryption and advanced clock recovery require their own increments and the
 remaining product policies. Android SDK 36 is missing on this machine. Production
 storage code compiles for web, but browser durability/multi-tab behavior is not
