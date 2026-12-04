@@ -1,6 +1,8 @@
 // Composition root for storage, local identity, repositories, workflow factories and
 // navigation. Owns disposal and exposes services only after storage initialization.
 //
+import 'package:zamaan/features/task_center/presentation/calendar/calendar_navigation.dart';
+import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/core/services/flutter/secure_storage.dart';
@@ -84,11 +86,9 @@ Future<void> init({
   );
   sl.registerSingleton<CurrentUserProvider>(identity);
   sl.registerSingleton<UserRepository>(identity);
+  final preferences = preferenceStorage ?? FlutterSecureStorageWrapperImpl();
   sl.registerSingleton<DisplayPreferences>(
-    DisplayPreferences(
-      preferenceStorage ?? FlutterSecureStorageWrapperImpl(),
-      identity,
-    ),
+    DisplayPreferences(preferences, identity),
     dispose: (preferences) => preferences.dispose(),
   );
   final records = DriftTaskRecords(store, identity);
@@ -122,6 +122,13 @@ Future<void> init({
     DriftScheduleRepository(
       access,
       deviceZone: deviceZone ?? const PlatformDeviceScheduleZone(),
+    ),
+  );
+  // Each calendar route owns one navigation model and one cancellable worker.
+  sl.registerFactory(
+    () => CalendarCubit(
+      sl<ScheduleRepository>(),
+      CalendarNavigation(preferences, identity, clock ?? DateTime.now),
     ),
   );
   // Expose the confirmed edit workflow without registering a second state owner.

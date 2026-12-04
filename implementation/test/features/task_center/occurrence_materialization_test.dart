@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:zamaan/core/services/flutter/secure_storage.dart';
+import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/calendar/calendar_navigation.dart';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +24,22 @@ import 'package:zamaan/features/task_center/domain/services/schedule_timezone.da
 import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
+
+/// Isolated platform preference substitute; never touches workstation settings.
+final class _CalendarStorage implements FlutterSecureStorageWrapper {
+  /// Namespaced values survive remounts within one scenario only.
+  final values = <String, String>{};
+
+  /// Returns the active owner's previously committed display choice.
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  /// Records a profile-local preference without changing scheduling data.
+  @override
+  Future<void> write({required String key, required String value}) async {
+    values[key] = value;
+  }
+}
 
 /// Mutable source models travel and a change during the bracketed zone reads.
 final class _DeviceZone implements DeviceScheduleZoneProvider {
@@ -188,6 +208,309 @@ void main() {
       deviceZone: device,
     ),
   );
+
+  group('E1 calendar', () {
+    late CalendarCubit calendar;
+    late _CalendarStorage preferences;
+    late CalendarNavigation nav;
+
+    /// Start a real route workflow at an explicit local civil day. The test
+    /// disposes it before the outer fixture closes SQLite or identity.
+    void open({int year = 2030}) {
+      preferences = _CalendarStorage();
+      nav = CalendarNavigation(preferences, identity, () => DateTime(year, 1, 2));
+      calendar = CalendarCubit(schedules, nav);
+      expect(calendar.state, isA<CalendarLoading>());
+    }
+
+    /// Wait for a matching committed snapshot; surface query failures directly
+    /// rather than letting an unexpected error look like a slow empty result.
+    Future<List<ScheduleOccurrence>> next(bool Function(List<ScheduleOccurrence>) matches) async {
+      final result = await calendar.stream.firstWhere(
+        (s) => s is CalendarFailure || (s is CalendarRows && matches(s.rows)),
+      );
+      if (result is CalendarFailure) throw StateError(result.message);
+      return (result as CalendarRows).rows;
+    }
+
+    test('loads owned shapes; organization changes invalidate inherited membership', () async {
+      await create('day', _daily(const ScheduleTime.date()));
+      await create('child-point', _daily(_point(600)), child);
+      await create(
+        'overnight',
+        _daily(
+          ScheduleTime.range(
+            minuteOfDay: 1320,
+            endMinute: 360,
+            endsNextDay: true,
+            zoneMode: ScheduleZoneMode.fixed,
+            timezoneId: 'Etc/UTC',
+          ),
+        ),
+      );
+      open();
+      try {
+        // Use the device-local civil day containing the range start. Its end
+        // is on the next UTC day, even when both instants share a display date.
+        final instant = DateTime.utc(2030, 1, 2, 22).toLocal();
+        nav.select(CivilDate(instant.year, instant.month, instant.day));
+        final rows = await next((r) => r.any((o) => o.scheduleId == 'overnight'));
+        expect(rows.firstWhere((o) => o.scheduleId == 'day').startsAt, isNull);
+        final overnight = rows.firstWhere((o) => o.scheduleId == 'overnight');
+        expect(
+          overnight.placement.endsAt!.difference(overnight.startsAt!),
+          const Duration(hours: 8),
+        );
+        expect(rows.map((o) => o.id).toSet().length, rows.length);
+        nav.filter((project: null, category: null, tag: 'new-tag'));
+        await next((r) => r.isEmpty);
+        final added = next((r) => r.any((o) => o.scheduleId == 'day'));
+        await sql.write(
+          "INSERT INTO tags(id,owner_id,title,color_code,icon_code,created_at_ms) VALUES(?,?,?,0,1,0)",
+          ['new-tag', identity.userId, 'New'],
+          {'tags'},
+        );
+        await sql.write(
+          "INSERT INTO task_tags(task_id,tag_id,owner_id) VALUES(?,?,?)",
+          ['task', 'new-tag', identity.userId],
+          {'task_tags'},
+        );
+        final filtered = await added;
+        expect(filtered.any((o) => o.id == overnight.id), isTrue);
+        expect(filtered.any((o) => o.scheduleId == 'child-point'), isTrue);
+        // Task metadata is reactive even when placement membership is unchanged.
+        final renamed = calendar.stream.firstWhere(
+          (s) => s is CalendarRows && s.sources['child-point']?.title == 'Next chapter',
+        );
+        await sql.write(
+          "UPDATE subtasks SET title=? WHERE owner_id=? AND id=?",
+          ['Next chapter', identity.userId, 'child'],
+          {'subtasks'},
+        );
+        expect(((await renamed) as CalendarRows).sources['child-point']!.target, child);
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('revision, move, skip and restoration update committed membership', () async {
+      final series = await create('changes', _daily(_point(540)));
+      open();
+      try {
+        final first = (await next((r) => r.isNotEmpty)).single;
+        final revised = next((r) => r.any((o) => o.scheduleRevision == 2));
+        final current = _right(await edits.applyAll(series, _daily(_point(600))));
+        final item = (await revised).single;
+        final observed = _right(await edits.observe(current, item.id));
+        final removed = next((r) => r.isEmpty);
+        final moved = _right(
+          await edits.move(
+            observed,
+            ScheduleDestination(
+              calendar: _calendar,
+              date: CivilDate(2030, 2, 1),
+              time: _point(600),
+            ),
+          ),
+        );
+        await removed;
+        nav.select(CivilDate(2030, 2, 1));
+        expect((await next((r) => r.isNotEmpty)).single.original, item.original);
+        final skippedRows = next((r) => r.isEmpty);
+        final skipped = _right(await edits.skip(moved));
+        await skippedRows;
+        nav.today();
+        await next((r) => r.isEmpty);
+        final restored = next((r) => r.isNotEmpty);
+        _right(await edits.restore(skipped));
+        expect((await restored).single.id, item.id);
+        expect(first.scheduleId, item.scheduleId);
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('dense paging, replay and representation changes preserve persisted identity', () async {
+      // Floating identity remains independent of either display calendar; a
+      // dense timed series additionally forces the existing engine to paginate.
+      await create('dense-page', _dense());
+      open();
+      try {
+        final rows = await next((r) => r.length > 256);
+        final ids = rows.map((o) => o.id).toList();
+        expect(ids.toSet().length, ids.length);
+        nav.sortDescending(true);
+        expect((calendar.state as CalendarRows).ordered(nav).first.id, ids.last);
+        final ordinal = nav.day;
+        await nav.display(ScheduleCalendar.jalali, CalendarPage.agenda);
+        expect(nav.selected.dayNumber(ScheduleCalendar.jalali), ordinal);
+        expect(nav.page, CalendarPage.agenda);
+        nav.navigate(1);
+        expect(nav.day, ordinal + 1);
+        nav.today();
+        calendar.refresh();
+        expect((await next((r) => r.isNotEmpty)).map((o) => o.id), ids);
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('overlapping pages preserve shared ids and reject a late successful window', () async {
+      await create('floating-pages', _daily(const ScheduleTime.date()));
+      final series = await create('gate', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      open();
+      try {
+        nav.showDays(3);
+        final initial = await next(
+          (r) => r.where((o) => o.scheduleId == 'floating-pages').length == 3,
+        );
+        final known = {
+          for (final o in initial.where((o) => o.scheduleId == 'floating-pages'))
+            o.nominalKey: o.id,
+        };
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        device.holdNext = () async {
+          entered.complete();
+          await release.future;
+        };
+        calendar.refresh();
+        await entered.future;
+        nav.navigate(1);
+        nav.navigate(1);
+        final visible = next((r) => true);
+        release.complete();
+        final rows = await visible;
+        expect(rows.every((o) => nav.window.includes(o.placement)), isTrue);
+        final dates = rows.where((o) => o.scheduleId == 'floating-pages').toList();
+        expect(dates.map((o) => o.placement.civilDay), [nav.day, nav.day + 1]);
+        expect(dates.first.id, known[dates.first.nominalKey]);
+        expect(rows.any((o) => o.scheduleId == series.id), isTrue);
+        expect(rows.map((o) => o.id).toSet().length, rows.length);
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('pre-v4 authoritative placements remain readable without inventing a timeline', () async {
+      // Model v3 storage after the additive migration: a stable key but no
+      // structured original coordinates, segment history or reliable range rule.
+      final owner = identity.userId;
+      await database.customStatement("INSERT INTO schedules VALUES('old',?,'task',NULL,1)", [
+        owner,
+      ]);
+      await database.customStatement(
+        """INSERT INTO schedule_revisions
+        (schedule_id,owner_id,revision,calendar_code,frequency_code,interval_count,anchor_date,
+         minute_of_day,weekdays_mask,timezone_mode,timezone_id,invalid_date_policy,created_at_ms)
+        VALUES ('old',?,1,'gregorian','daily',1,'2030-01-02',540,0,'fixed','Etc/UTC','skip',0)""",
+        [owner],
+      );
+      await database.customStatement(
+        """INSERT INTO scheduled_occurrences
+        (id,owner_id,schedule_id,schedule_revision,nominal_key,start_ms,resolved_timezone,status)
+        VALUES ('opaque',?,'old',1,'unparsed',?,'Etc/UTC','completed')""",
+        [owner, DateTime(2030, 1, 2, 12).millisecondsSinceEpoch],
+      );
+      open();
+      try {
+        final row = (await next((r) => true)).single;
+        expect(row.id, 'opaque');
+        expect(row.original, isNull);
+        expect(row.state, ScheduledOccurrenceState.completed);
+        expect(await stored(), 1);
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('blocked projection cannot publish after navigation or profile switch', () async {
+      await create('device', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      device.holdNext = () async {
+        entered.complete();
+        await release.future;
+      };
+      open();
+      final published = <CalendarResult>[];
+      final listener = calendar.stream.listen(published.add);
+      try {
+        await entered.future;
+        nav.navigate(1);
+        nav.navigate(1);
+        expect(calendar.state, isA<CalendarLoading>());
+        await identity.setCurrentUser(null);
+        await identity.setCurrentUser(UserEntity.createLocal(displayName: 'Second'));
+        final empty = next((r) => r.isEmpty);
+        release.complete();
+        await empty;
+        expect(published.whereType<CalendarRows>().expand((s) => s.rows), isEmpty);
+      } finally {
+        if (!release.isCompleted) release.complete();
+        await listener.cancel();
+        await calendar.close();
+      }
+    });
+
+    test('device refresh is explicit and cache output never schedules another pass', () async {
+      await create('travel', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      open();
+      try {
+        final before = (await next((r) => r.isNotEmpty)).single;
+        device.name = 'Asia/Tehran';
+        calendar.refresh();
+        final after = (await next((r) => r.isNotEmpty)).single;
+        expect(after.id, before.id);
+        expect(after.startsAt, isNot(before.startsAt));
+        final reads = device.reads;
+        final completed = next((r) => r.any((o) => o.state == ScheduledOccurrenceState.completed));
+        _right(await schedules.completeOccurrence(after.id));
+        await completed;
+        expect(device.reads, reads);
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('unsupported coverage is a failure, never an empty agenda', () async {
+      device.name = 'America/New_York';
+      await create(
+        'unsupported',
+        RecurrenceRule.once(
+          calendar: _calendar,
+          anchor: CivilDate(2038, 1, 2),
+          time: ScheduleTime.point(540, ScheduleZoneMode.device),
+        ),
+      );
+      open(year: 2038);
+      try {
+        final result = await calendar.stream.firstWhere((s) => s is! CalendarLoading);
+        expect((result as CalendarFailure).message, contains('coverage'));
+      } finally {
+        await calendar.close();
+      }
+    });
+
+    test('close detaches inputs and suppresses a late projection', () async {
+      await create('closing', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      device.holdNext = () async {
+        entered.complete();
+        await release.future;
+      };
+      open();
+      await entered.future;
+      final closing = calendar.close();
+      // A late platform resume callback during drain must not resubscribe.
+      calendar.refresh();
+      release.complete();
+      await closing;
+      expect(calendar.state, isA<CalendarLoading>());
+      expect(calendar.isClosed, isTrue);
+    });
+  });
 
   test('elapsed nominal slots invalidate whole edits in cold, partial and warm caches', () async {
     final past = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5));

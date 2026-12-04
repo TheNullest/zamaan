@@ -2,6 +2,11 @@
 // and lifecycle assertions from production data.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
+import 'package:zamaan/shared/domain/entities/user_entity.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
@@ -38,6 +43,42 @@ void main() {
     expect(attempts, 2);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+  testWidgets(
+    'E1 calendar route opens the committed empty day and navigates to Today',
+    (tester) async {
+      // Bootstrap the production router against a fresh database and local clock.
+      await init(
+        database: ZamaanDatabase(NativeDatabase.memory()),
+        clock: () => DateTime(2030, 1, 2),
+      );
+
+      await sl<UserRepository>().createLocalUser(
+        UserEntity.createLocal(displayName: 'Calendar user'),
+      );
+      try {
+        sl<GoRouter>().go(RoutePaths.calendar);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        expect(find.text('No occurrences'), findsOneWidget);
+        expect(find.text('2030-01-02'), findsOneWidget);
+        await tester.tap(find.byTooltip('Next day'));
+        await tester.pumpAndSettle();
+        expect(find.text('2030-01-03'), findsOneWidget);
+        await tester.tap(find.widgetWithText(TextButton, 'Today'));
+        await tester.pumpAndSettle();
+        expect(find.text('2030-01-02'), findsOneWidget);
+      } finally {
+        // Drain Drift's deferred query-cache removal in the same fake clock
+        // that registered it, before the fixture leaves the widget test zone.
+        await tester.pumpWidget(const SizedBox.shrink());
+        final disposal = sl.reset();
+        await tester.pumpAndSettle();
+        await tester.pump(Duration.zero);
+        await disposal;
+      }
+    },
+  );
+
   testWidgets('local onboarding and task editing persist through Drift', (
     tester,
   ) async {

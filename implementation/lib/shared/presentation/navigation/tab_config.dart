@@ -1,6 +1,7 @@
 // Persistent destinations and presentation factories resolved at the composition boundary.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/views/calendar_view.dart';
 import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
@@ -58,7 +59,7 @@ class TabConfig {
         icon: Icons.calendar_today_outlined,
         label: 'Calendar',
       ),
-      viewBuilder: _builder(CalendarView.new),
+      viewBuilder: (_) => CalendarView(createCubit: () => sl<CalendarCubit>()),
     ),
     TabConfig(
       path: RoutePaths.history,

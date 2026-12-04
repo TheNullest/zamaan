@@ -6,6 +6,16 @@ import '../entities/schedule/recurrence_rule.dart';
 import '../entities/schedule/schedule_definition.dart';
 import '../entities/schedule/schedule_edit.dart';
 
+/// One owned calendar source: [WorkTarget] and display title identify the task
+/// or subtask. The stable schedule id also covers historical placements whose
+/// current legacy intent has no safe expandable definition.
+typedef CalendarSource = ({
+  String scheduleId,
+  WorkTarget target,
+  String title,
+  ScheduleDefinition? definition,
+});
+
 /// Owner-scoped schedule intent, projections and edit commands. Orchestrates
 /// bounded materialization without changing task, timer or goal state.
 abstract interface class ScheduleRepository {
@@ -89,6 +99,15 @@ abstract interface class ScheduleRepository {
     RecurrenceRule rule, {
     int? civilToday,
     String? historicalDeviceZone,
+  });
+
+  /// Observes owned current definitions matching optional task organization.
+  /// Subtasks inherit their parent context. Emits on committed input changes,
+  /// including exception restoration, but not materialization cache writes.
+  Stream<List<CalendarSource>> watchCalendarInputs({
+    String? projectId,
+    String? categoryId,
+    String? tagId,
   });
 
   /// Reads current definitions for exactly one owned [target].

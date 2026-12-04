@@ -382,6 +382,48 @@ class DriftScheduleRepository implements ScheduleRepository {
     {'schedules', 'schedule_revisions'},
   );
 
+  /// Watches materialization inputs, never the projection table it writes.
+  /// EXISTS avoids multiplying schedule identities through tag membership.
+  /// Opaque pre-v4 intent is not expandable; its actual stored rows remain
+  /// readable via [watchPlacements], never inferred from old selectors.
+  @override
+  Stream<List<CalendarSource>> watchCalendarInputs({
+    String? projectId,
+    String? categoryId,
+    String? tagId,
+  }) => _sql
+      .select(
+        '''SELECT d.*,coalesce(sub.title,t.title) AS target_title FROM ($_definitions) d
+       LEFT JOIN subtasks sub ON sub.id=d.subtask_id AND sub.owner_id=d.owner_id
+       JOIN tasks t ON t.id=coalesce(d.task_id,sub.task_id) AND t.owner_id=d.owner_id
+       WHERE d.owner_id=? AND d.revision=d.current_revision
+       AND (? IS NULL OR t.project_id=?) AND (? IS NULL OR t.category_id=?)
+       AND (? IS NULL OR EXISTS(SELECT 1 FROM task_tags tt
+         WHERE tt.task_id=t.id AND tt.owner_id=t.owner_id AND tt.tag_id=?))
+       ORDER BY d.id''',
+        [access.owner, projectId, projectId, categoryId, categoryId, tagId, tagId],
+        {
+          'schedules',
+          'schedule_revisions',
+          'schedule_exceptions',
+          'tasks',
+          'subtasks',
+          'task_tags',
+        },
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final row in rows)
+            (
+              scheduleId: row.read<String>('id'),
+              target: access.target(row),
+              title: row.read<String>('target_title'),
+              definition: row.read<String>('shape') == 'legacy' ? null : _definition(row),
+            ),
+        ],
+      );
+
   /// Reads exactly one target's owned current definitions.
   @override
   EResultFuture<List<ScheduleDefinition>> forTarget(WorkTarget target) =>

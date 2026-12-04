@@ -7,6 +7,41 @@ Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
 
+## Phase 7.5-E1 — reactive calendar foundation (accepted)
+
+Built on published D-R3 checkpoint `c215f68e834a08bb977b1b6dfc304d554f3c5a53`.
+The calendar branch now navigates bounded civil windows and shows their committed
+count, empty state or failure. Both display modes use one query workflow.
+GetIt supplies the route-owned Cubit and navigation notifier; existing SQLite v6
+and scheduling services remain authoritative. See [architecture](ARCHITECTURE.md)
+for query triggers, legacy read semantics, profile preferences and disposal.
+
+**Review and verification:** generation checks isolate late success and failure;
+projection writes cannot invalidate the materialization input stream. Protected
+placements and durable exceptions are handled by the existing materializer.
+In-flight work drains on close, and even a late resume cannot restart it.
+Nine SQLite/workflow regressions and one routed widget regression passed
+(**10 focused**, included in **185 full unit/widget**). **Five Windows integration
+scenarios** passed separately, including native zone discovery and reopen.
+Formatting and static analysis passed. No manual visual or Android validation.
+
+Acceptance review confirmed owner-scoped membership and metadata, civil and timed
+window semantics, explicit failures, historical protections and route lifecycle.
+Existing regression assertions were preserved. No executable changes were required;
+the final E1 validation above applies without rerunning the suites. The checkpoint
+is identified by its feature-branch commit immediately following D-R3.
+
+**Evidence limits:** work is bounded per series; total refresh cost scales with
+matching series and committed window membership. A test-fixture investigation
+also reproduced a registry teardown stall after mounting the Tasks branch, even
+without visiting Calendar: fake-clock cleanup waited on TimerCubit unregistration.
+No production timer defect was established or timer behavior changed. The calendar
+route test isolates its own branch and drains Drift cleanup within the widget clock.
+
+E2 layouts and E3 editing/confirmation remain pending. Android SDK 36/device
+validation remains unavailable; 7.5-G is still a production release blocker
+before 7.5-F. No schema, dependency or generated-file changes.
+
 ## Completed work and publication
 - Phases 6-7.2 remain intact: Drift schema v3, local identity/startup/DI,
   transactional task/organization/goal/timer/history workflows and tested migrations.
@@ -431,7 +466,8 @@ this checkpoint without repeating the passing suites.
 Milestone publication: `feat(scheduling): add revision-aware schedule edits`
 on `origin/feature/presentation-layer`. The branch commit identifies the
 checkpoint. Unrelated working-tree changes are outside the commit.
-Phase 7.5-E has not started; broader temporal investigation remains in 7.5-F.
+At the published D checkpoint, Phase 7.5-E had not started; see the E1 update above.
+Broader temporal investigation remains in 7.5-F.
 Automatic live-device substitution for uncached historical context is not
 implemented; the workflow requires a caller-supplied named zone in that case.
 Follow the [phase gates](ROADMAP.md) and
