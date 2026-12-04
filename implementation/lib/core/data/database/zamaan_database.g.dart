@@ -7063,6 +7063,30 @@ class ScheduleSegments extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (active IN (0, 1))',
   );
+  static const VerificationMeta _historicalMeta = const VerificationMeta(
+    'historical',
+  );
+  late final GeneratedColumn<int> historical = GeneratedColumn<int>(
+    'historical',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (historical IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _historicalDeviceZoneMeta =
+      const VerificationMeta('historicalDeviceZone');
+  late final GeneratedColumn<String> historicalDeviceZone =
+      GeneratedColumn<String>(
+        'historical_device_zone',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints:
+            'CHECK (historical_device_zone IS NULL OR historical = 1)',
+      );
   @override
   List<GeneratedColumn> get $columns => [
     scheduleId,
@@ -7073,6 +7097,8 @@ class ScheduleSegments extends Table
     lowerSlot,
     upperSlot,
     active,
+    historical,
+    historicalDeviceZone,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7150,6 +7176,21 @@ class ScheduleSegments extends Table
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
+    if (data.containsKey('historical')) {
+      context.handle(
+        _historicalMeta,
+        historical.isAcceptableOrUnknown(data['historical']!, _historicalMeta),
+      );
+    }
+    if (data.containsKey('historical_device_zone')) {
+      context.handle(
+        _historicalDeviceZoneMeta,
+        historicalDeviceZone.isAcceptableOrUnknown(
+          data['historical_device_zone']!,
+          _historicalDeviceZoneMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7191,6 +7232,14 @@ class ScheduleSegments extends Table
         DriftSqlType.int,
         data['${effectivePrefix}active'],
       )!,
+      historical: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}historical'],
+      )!,
+      historicalDeviceZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}historical_device_zone'],
+      ),
     );
   }
 
@@ -7220,6 +7269,10 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
   final String? lowerSlot;
   final String? upperSlot;
   final int active;
+
+  /// Whole-series edits freeze old nominal prefixes without creating rows.
+  final int historical;
+  final String? historicalDeviceZone;
   const ScheduleSegment({
     required this.scheduleId,
     required this.revision,
@@ -7229,6 +7282,8 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
     this.lowerSlot,
     this.upperSlot,
     required this.active,
+    required this.historical,
+    this.historicalDeviceZone,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7247,6 +7302,10 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
       map['upper_slot'] = Variable<String>(upperSlot);
     }
     map['active'] = Variable<int>(active);
+    map['historical'] = Variable<int>(historical);
+    if (!nullToAbsent || historicalDeviceZone != null) {
+      map['historical_device_zone'] = Variable<String>(historicalDeviceZone);
+    }
     return map;
   }
 
@@ -7266,6 +7325,10 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
           ? const Value.absent()
           : Value(upperSlot),
       active: Value(active),
+      historical: Value(historical),
+      historicalDeviceZone: historicalDeviceZone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(historicalDeviceZone),
     );
   }
 
@@ -7283,6 +7346,10 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
       lowerSlot: serializer.fromJson<String?>(json['lower_slot']),
       upperSlot: serializer.fromJson<String?>(json['upper_slot']),
       active: serializer.fromJson<int>(json['active']),
+      historical: serializer.fromJson<int>(json['historical']),
+      historicalDeviceZone: serializer.fromJson<String?>(
+        json['historical_device_zone'],
+      ),
     );
   }
   @override
@@ -7297,6 +7364,10 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
       'lower_slot': serializer.toJson<String?>(lowerSlot),
       'upper_slot': serializer.toJson<String?>(upperSlot),
       'active': serializer.toJson<int>(active),
+      'historical': serializer.toJson<int>(historical),
+      'historical_device_zone': serializer.toJson<String?>(
+        historicalDeviceZone,
+      ),
     };
   }
 
@@ -7309,6 +7380,8 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
     Value<String?> lowerSlot = const Value.absent(),
     Value<String?> upperSlot = const Value.absent(),
     int? active,
+    int? historical,
+    Value<String?> historicalDeviceZone = const Value.absent(),
   }) => ScheduleSegment(
     scheduleId: scheduleId ?? this.scheduleId,
     revision: revision ?? this.revision,
@@ -7320,6 +7393,10 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
     lowerSlot: lowerSlot.present ? lowerSlot.value : this.lowerSlot,
     upperSlot: upperSlot.present ? upperSlot.value : this.upperSlot,
     active: active ?? this.active,
+    historical: historical ?? this.historical,
+    historicalDeviceZone: historicalDeviceZone.present
+        ? historicalDeviceZone.value
+        : this.historicalDeviceZone,
   );
   ScheduleSegment copyWithCompanion(ScheduleSegmentsCompanion data) {
     return ScheduleSegment(
@@ -7337,6 +7414,12 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
       lowerSlot: data.lowerSlot.present ? data.lowerSlot.value : this.lowerSlot,
       upperSlot: data.upperSlot.present ? data.upperSlot.value : this.upperSlot,
       active: data.active.present ? data.active.value : this.active,
+      historical: data.historical.present
+          ? data.historical.value
+          : this.historical,
+      historicalDeviceZone: data.historicalDeviceZone.present
+          ? data.historicalDeviceZone.value
+          : this.historicalDeviceZone,
     );
   }
 
@@ -7350,7 +7433,9 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
           ..write('replacesRevision: $replacesRevision, ')
           ..write('lowerSlot: $lowerSlot, ')
           ..write('upperSlot: $upperSlot, ')
-          ..write('active: $active')
+          ..write('active: $active, ')
+          ..write('historical: $historical, ')
+          ..write('historicalDeviceZone: $historicalDeviceZone')
           ..write(')'))
         .toString();
   }
@@ -7365,6 +7450,8 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
     lowerSlot,
     upperSlot,
     active,
+    historical,
+    historicalDeviceZone,
   );
   @override
   bool operator ==(Object other) =>
@@ -7377,7 +7464,9 @@ class ScheduleSegment extends DataClass implements Insertable<ScheduleSegment> {
           other.replacesRevision == this.replacesRevision &&
           other.lowerSlot == this.lowerSlot &&
           other.upperSlot == this.upperSlot &&
-          other.active == this.active);
+          other.active == this.active &&
+          other.historical == this.historical &&
+          other.historicalDeviceZone == this.historicalDeviceZone);
 }
 
 class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
@@ -7389,6 +7478,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
   final Value<String?> lowerSlot;
   final Value<String?> upperSlot;
   final Value<int> active;
+  final Value<int> historical;
+  final Value<String?> historicalDeviceZone;
   final Value<int> rowid;
   const ScheduleSegmentsCompanion({
     this.scheduleId = const Value.absent(),
@@ -7399,6 +7490,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
     this.lowerSlot = const Value.absent(),
     this.upperSlot = const Value.absent(),
     this.active = const Value.absent(),
+    this.historical = const Value.absent(),
+    this.historicalDeviceZone = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ScheduleSegmentsCompanion.insert({
@@ -7410,6 +7503,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
     this.lowerSlot = const Value.absent(),
     this.upperSlot = const Value.absent(),
     required int active,
+    this.historical = const Value.absent(),
+    this.historicalDeviceZone = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : scheduleId = Value(scheduleId),
        revision = Value(revision),
@@ -7425,6 +7520,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
     Expression<String>? lowerSlot,
     Expression<String>? upperSlot,
     Expression<int>? active,
+    Expression<int>? historical,
+    Expression<String>? historicalDeviceZone,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7436,6 +7533,9 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
       if (lowerSlot != null) 'lower_slot': lowerSlot,
       if (upperSlot != null) 'upper_slot': upperSlot,
       if (active != null) 'active': active,
+      if (historical != null) 'historical': historical,
+      if (historicalDeviceZone != null)
+        'historical_device_zone': historicalDeviceZone,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7449,6 +7549,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
     Value<String?>? lowerSlot,
     Value<String?>? upperSlot,
     Value<int>? active,
+    Value<int>? historical,
+    Value<String?>? historicalDeviceZone,
     Value<int>? rowid,
   }) {
     return ScheduleSegmentsCompanion(
@@ -7460,6 +7562,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
       lowerSlot: lowerSlot ?? this.lowerSlot,
       upperSlot: upperSlot ?? this.upperSlot,
       active: active ?? this.active,
+      historical: historical ?? this.historical,
+      historicalDeviceZone: historicalDeviceZone ?? this.historicalDeviceZone,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7491,6 +7595,14 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
     if (active.present) {
       map['active'] = Variable<int>(active.value);
     }
+    if (historical.present) {
+      map['historical'] = Variable<int>(historical.value);
+    }
+    if (historicalDeviceZone.present) {
+      map['historical_device_zone'] = Variable<String>(
+        historicalDeviceZone.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7508,6 +7620,8 @@ class ScheduleSegmentsCompanion extends UpdateCompanion<ScheduleSegment> {
           ..write('lowerSlot: $lowerSlot, ')
           ..write('upperSlot: $upperSlot, ')
           ..write('active: $active, ')
+          ..write('historical: $historical, ')
+          ..write('historicalDeviceZone: $historicalDeviceZone, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7680,6 +7794,19 @@ class ScheduledOccurrences extends Table
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (retained IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
+  static const VerificationMeta _restoredExceptionVersionMeta =
+      const VerificationMeta('restoredExceptionVersion');
+  late final GeneratedColumn<int> restoredExceptionVersion =
+      GeneratedColumn<int>(
+        'restored_exception_version',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        $customConstraints:
+            'NOT NULL DEFAULT 0 CHECK (restored_exception_version >= 0)',
+        defaultValue: const CustomExpression('0'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7697,6 +7824,7 @@ class ScheduledOccurrences extends Table
     status,
     retired,
     retained,
+    restoredExceptionVersion,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7821,6 +7949,15 @@ class ScheduledOccurrences extends Table
         retained.isAcceptableOrUnknown(data['retained']!, _retainedMeta),
       );
     }
+    if (data.containsKey('restored_exception_version')) {
+      context.handle(
+        _restoredExceptionVersionMeta,
+        restoredExceptionVersion.isAcceptableOrUnknown(
+          data['restored_exception_version']!,
+          _restoredExceptionVersionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7897,6 +8034,10 @@ class ScheduledOccurrences extends Table
         DriftSqlType.int,
         data['${effectivePrefix}retained'],
       )!,
+      restoredExceptionVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}restored_exception_version'],
+      )!,
     );
   }
 
@@ -7938,6 +8079,9 @@ class ScheduledOccurrence extends DataClass
   final String status;
   final int retired;
   final int retained;
+
+  /// The last restore advances the exception token even with no active row.
+  final int restoredExceptionVersion;
   const ScheduledOccurrence({
     required this.id,
     required this.ownerId,
@@ -7954,6 +8098,7 @@ class ScheduledOccurrence extends DataClass
     required this.status,
     required this.retired,
     required this.retained,
+    required this.restoredExceptionVersion,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7985,6 +8130,7 @@ class ScheduledOccurrence extends DataClass
     map['status'] = Variable<String>(status);
     map['retired'] = Variable<int>(retired);
     map['retained'] = Variable<int>(retained);
+    map['restored_exception_version'] = Variable<int>(restoredExceptionVersion);
     return map;
   }
 
@@ -8017,6 +8163,7 @@ class ScheduledOccurrence extends DataClass
       status: Value(status),
       retired: Value(retired),
       retained: Value(retained),
+      restoredExceptionVersion: Value(restoredExceptionVersion),
     );
   }
 
@@ -8041,6 +8188,9 @@ class ScheduledOccurrence extends DataClass
       status: serializer.fromJson<String>(json['status']),
       retired: serializer.fromJson<int>(json['retired']),
       retained: serializer.fromJson<int>(json['retained']),
+      restoredExceptionVersion: serializer.fromJson<int>(
+        json['restored_exception_version'],
+      ),
     );
   }
   @override
@@ -8062,6 +8212,9 @@ class ScheduledOccurrence extends DataClass
       'status': serializer.toJson<String>(status),
       'retired': serializer.toJson<int>(retired),
       'retained': serializer.toJson<int>(retained),
+      'restored_exception_version': serializer.toJson<int>(
+        restoredExceptionVersion,
+      ),
     };
   }
 
@@ -8081,6 +8234,7 @@ class ScheduledOccurrence extends DataClass
     String? status,
     int? retired,
     int? retained,
+    int? restoredExceptionVersion,
   }) => ScheduledOccurrence(
     id: id ?? this.id,
     ownerId: ownerId ?? this.ownerId,
@@ -8101,6 +8255,8 @@ class ScheduledOccurrence extends DataClass
     status: status ?? this.status,
     retired: retired ?? this.retired,
     retained: retained ?? this.retained,
+    restoredExceptionVersion:
+        restoredExceptionVersion ?? this.restoredExceptionVersion,
   );
   ScheduledOccurrence copyWithCompanion(ScheduledOccurrencesCompanion data) {
     return ScheduledOccurrence(
@@ -8131,6 +8287,9 @@ class ScheduledOccurrence extends DataClass
       status: data.status.present ? data.status.value : this.status,
       retired: data.retired.present ? data.retired.value : this.retired,
       retained: data.retained.present ? data.retained.value : this.retained,
+      restoredExceptionVersion: data.restoredExceptionVersion.present
+          ? data.restoredExceptionVersion.value
+          : this.restoredExceptionVersion,
     );
   }
 
@@ -8151,7 +8310,8 @@ class ScheduledOccurrence extends DataClass
           ..write('resolvedTimezone: $resolvedTimezone, ')
           ..write('status: $status, ')
           ..write('retired: $retired, ')
-          ..write('retained: $retained')
+          ..write('retained: $retained, ')
+          ..write('restoredExceptionVersion: $restoredExceptionVersion')
           ..write(')'))
         .toString();
   }
@@ -8173,6 +8333,7 @@ class ScheduledOccurrence extends DataClass
     status,
     retired,
     retained,
+    restoredExceptionVersion,
   );
   @override
   bool operator ==(Object other) =>
@@ -8192,7 +8353,8 @@ class ScheduledOccurrence extends DataClass
           other.resolvedTimezone == this.resolvedTimezone &&
           other.status == this.status &&
           other.retired == this.retired &&
-          other.retained == this.retained);
+          other.retained == this.retained &&
+          other.restoredExceptionVersion == this.restoredExceptionVersion);
 }
 
 class ScheduledOccurrencesCompanion
@@ -8212,6 +8374,7 @@ class ScheduledOccurrencesCompanion
   final Value<String> status;
   final Value<int> retired;
   final Value<int> retained;
+  final Value<int> restoredExceptionVersion;
   final Value<int> rowid;
   const ScheduledOccurrencesCompanion({
     this.id = const Value.absent(),
@@ -8229,6 +8392,7 @@ class ScheduledOccurrencesCompanion
     this.status = const Value.absent(),
     this.retired = const Value.absent(),
     this.retained = const Value.absent(),
+    this.restoredExceptionVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ScheduledOccurrencesCompanion.insert({
@@ -8247,6 +8411,7 @@ class ScheduledOccurrencesCompanion
     required String status,
     this.retired = const Value.absent(),
     this.retained = const Value.absent(),
+    this.restoredExceptionVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        ownerId = Value(ownerId),
@@ -8270,6 +8435,7 @@ class ScheduledOccurrencesCompanion
     Expression<String>? status,
     Expression<int>? retired,
     Expression<int>? retained,
+    Expression<int>? restoredExceptionVersion,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8288,6 +8454,8 @@ class ScheduledOccurrencesCompanion
       if (status != null) 'status': status,
       if (retired != null) 'retired': retired,
       if (retained != null) 'retained': retained,
+      if (restoredExceptionVersion != null)
+        'restored_exception_version': restoredExceptionVersion,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8308,6 +8476,7 @@ class ScheduledOccurrencesCompanion
     Value<String>? status,
     Value<int>? retired,
     Value<int>? retained,
+    Value<int>? restoredExceptionVersion,
     Value<int>? rowid,
   }) {
     return ScheduledOccurrencesCompanion(
@@ -8326,6 +8495,8 @@ class ScheduledOccurrencesCompanion
       status: status ?? this.status,
       retired: retired ?? this.retired,
       retained: retained ?? this.retained,
+      restoredExceptionVersion:
+          restoredExceptionVersion ?? this.restoredExceptionVersion,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8378,6 +8549,11 @@ class ScheduledOccurrencesCompanion
     if (retained.present) {
       map['retained'] = Variable<int>(retained.value);
     }
+    if (restoredExceptionVersion.present) {
+      map['restored_exception_version'] = Variable<int>(
+        restoredExceptionVersion.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8402,6 +8578,7 @@ class ScheduledOccurrencesCompanion
           ..write('status: $status, ')
           ..write('retired: $retired, ')
           ..write('retained: $retained, ')
+          ..write('restoredExceptionVersion: $restoredExceptionVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16784,6 +16961,8 @@ typedef $ScheduleSegmentsCreateCompanionBuilder =
       Value<String?> lowerSlot,
       Value<String?> upperSlot,
       required int active,
+      Value<int> historical,
+      Value<String?> historicalDeviceZone,
       Value<int> rowid,
     });
 typedef $ScheduleSegmentsUpdateCompanionBuilder =
@@ -16796,6 +16975,8 @@ typedef $ScheduleSegmentsUpdateCompanionBuilder =
       Value<String?> lowerSlot,
       Value<String?> upperSlot,
       Value<int> active,
+      Value<int> historical,
+      Value<String?> historicalDeviceZone,
       Value<int> rowid,
     });
 
@@ -16845,6 +17026,16 @@ class $ScheduleSegmentsFilterComposer
 
   ColumnFilters<int> get active => $composableBuilder(
     column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get historical => $composableBuilder(
+    column: $table.historical,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get historicalDeviceZone => $composableBuilder(
+    column: $table.historicalDeviceZone,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16897,6 +17088,16 @@ class $ScheduleSegmentsOrderingComposer
     column: $table.active,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get historical => $composableBuilder(
+    column: $table.historical,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get historicalDeviceZone => $composableBuilder(
+    column: $table.historicalDeviceZone,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $ScheduleSegmentsAnnotationComposer
@@ -16937,6 +17138,16 @@ class $ScheduleSegmentsAnnotationComposer
 
   GeneratedColumn<int> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get historical => $composableBuilder(
+    column: $table.historical,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get historicalDeviceZone => $composableBuilder(
+    column: $table.historicalDeviceZone,
+    builder: (column) => column,
+  );
 }
 
 class $ScheduleSegmentsTableManager
@@ -16978,6 +17189,8 @@ class $ScheduleSegmentsTableManager
                 Value<String?> lowerSlot = const Value.absent(),
                 Value<String?> upperSlot = const Value.absent(),
                 Value<int> active = const Value.absent(),
+                Value<int> historical = const Value.absent(),
+                Value<String?> historicalDeviceZone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduleSegmentsCompanion(
                 scheduleId: scheduleId,
@@ -16988,6 +17201,8 @@ class $ScheduleSegmentsTableManager
                 lowerSlot: lowerSlot,
                 upperSlot: upperSlot,
                 active: active,
+                historical: historical,
+                historicalDeviceZone: historicalDeviceZone,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -17000,6 +17215,8 @@ class $ScheduleSegmentsTableManager
                 Value<String?> lowerSlot = const Value.absent(),
                 Value<String?> upperSlot = const Value.absent(),
                 required int active,
+                Value<int> historical = const Value.absent(),
+                Value<String?> historicalDeviceZone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduleSegmentsCompanion.insert(
                 scheduleId: scheduleId,
@@ -17010,6 +17227,8 @@ class $ScheduleSegmentsTableManager
                 lowerSlot: lowerSlot,
                 upperSlot: upperSlot,
                 active: active,
+                historical: historical,
+                historicalDeviceZone: historicalDeviceZone,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -17063,6 +17282,7 @@ typedef $ScheduledOccurrencesCreateCompanionBuilder =
       required String status,
       Value<int> retired,
       Value<int> retained,
+      Value<int> restoredExceptionVersion,
       Value<int> rowid,
     });
 typedef $ScheduledOccurrencesUpdateCompanionBuilder =
@@ -17082,6 +17302,7 @@ typedef $ScheduledOccurrencesUpdateCompanionBuilder =
       Value<String> status,
       Value<int> retired,
       Value<int> retained,
+      Value<int> restoredExceptionVersion,
       Value<int> rowid,
     });
 
@@ -17166,6 +17387,11 @@ class $ScheduledOccurrencesFilterComposer
 
   ColumnFilters<int> get retained => $composableBuilder(
     column: $table.retained,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get restoredExceptionVersion => $composableBuilder(
+    column: $table.restoredExceptionVersion,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -17253,6 +17479,11 @@ class $ScheduledOccurrencesOrderingComposer
     column: $table.retained,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get restoredExceptionVersion => $composableBuilder(
+    column: $table.restoredExceptionVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $ScheduledOccurrencesAnnotationComposer
@@ -17320,6 +17551,11 @@ class $ScheduledOccurrencesAnnotationComposer
 
   GeneratedColumn<int> get retained =>
       $composableBuilder(column: $table.retained, builder: (column) => column);
+
+  GeneratedColumn<int> get restoredExceptionVersion => $composableBuilder(
+    column: $table.restoredExceptionVersion,
+    builder: (column) => column,
+  );
 }
 
 class $ScheduledOccurrencesTableManager
@@ -17374,6 +17610,7 @@ class $ScheduledOccurrencesTableManager
                 Value<String> status = const Value.absent(),
                 Value<int> retired = const Value.absent(),
                 Value<int> retained = const Value.absent(),
+                Value<int> restoredExceptionVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduledOccurrencesCompanion(
                 id: id,
@@ -17391,6 +17628,7 @@ class $ScheduledOccurrencesTableManager
                 status: status,
                 retired: retired,
                 retained: retained,
+                restoredExceptionVersion: restoredExceptionVersion,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -17410,6 +17648,7 @@ class $ScheduledOccurrencesTableManager
                 required String status,
                 Value<int> retired = const Value.absent(),
                 Value<int> retained = const Value.absent(),
+                Value<int> restoredExceptionVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduledOccurrencesCompanion.insert(
                 id: id,
@@ -17427,6 +17666,7 @@ class $ScheduledOccurrencesTableManager
                 status: status,
                 retired: retired,
                 retained: retained,
+                restoredExceptionVersion: restoredExceptionVersion,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

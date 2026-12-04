@@ -35,6 +35,7 @@ import 'package:zamaan/features/task_center/data/timezone/platform_device_schedu
 import 'package:zamaan/features/task_center/data/repositories/drift_time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 import 'package:zamaan/features/task_center/domain/services/schedule_timezone.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
@@ -123,6 +124,8 @@ Future<void> init({
       deviceZone: deviceZone ?? const PlatformDeviceScheduleZone(),
     ),
   );
+  // Expose the confirmed edit workflow without registering a second state owner.
+  sl.registerLazySingleton(() => ScheduleEdits(sl<ScheduleRepository>()));
   sl.registerSingleton<TimeTrackingRepository>(
     DriftTimeTrackingRepository(access),
   );

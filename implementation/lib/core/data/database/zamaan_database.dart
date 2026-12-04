@@ -1,4 +1,4 @@
-// Owns schema v4 and startup-only transactional migration from frozen v1/v2/v3 layouts. Unknown
+// Owns schema v6 and startup-only transactional migration from frozen v1-v5 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 3 || to != 4) {
+      if (from < 1 || from > 5 || to != 6) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -57,11 +57,30 @@ class ZamaanDatabase extends _$ZamaanDatabase {
                 await migrator.create(entity);
               }
             }
-          } else {
+          } else if (from < 4) {
             if (from == 2) {
               await migrator.alterTable(TableMigration(timeSessions));
             }
             await _upgradeSchedules(migrator);
+          } else {
+            if (from == 4) {
+              // Preserve the reviewed v5 restore-token migration unchanged.
+              await migrator.addColumn(
+                scheduledOccurrences,
+                scheduledOccurrences.restoredExceptionVersion,
+              );
+            }
+            // Uncommitted v5 builds may already have local SQLite data. A
+            // versioned additive upgrade avoids changing their schema in place
+            // without a migration. Do not infer prior historical boundaries.
+            await migrator.addColumn(
+              scheduleSegments,
+              scheduleSegments.historical,
+            );
+            await migrator.addColumn(
+              scheduleSegments,
+              scheduleSegments.historicalDeviceZone,
+            );
           }
           if ((await customSelect(
             'PRAGMA foreign_key_check',
@@ -84,7 +103,8 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     },
   );
 
-  /// Copies every v2/v3 revision and occurrence into the constrained v4 tables.
+  /// Copies every v2/v3 revision and occurrence into the current constrained
+  /// tables via the v4 scheduling conversion.
   /// Runs inside the startup transaction with foreign keys disabled; the caller
   /// validates them before commit. No original slot or segment is fabricated.
   Future<void> _upgradeSchedules(Migrator migrator) async {
@@ -115,6 +135,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
           scheduledOccurrences.civilDay,
           scheduledOccurrences.retired,
           scheduledOccurrences.retained,
+          scheduledOccurrences.restoredExceptionVersion,
         ],
       ),
     );

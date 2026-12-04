@@ -4,6 +4,7 @@ import '../entities/work_target.dart';
 import '../entities/schedule/materialization_window.dart';
 import '../entities/schedule/recurrence_rule.dart';
 import '../entities/schedule/schedule_definition.dart';
+import '../entities/schedule/schedule_edit.dart';
 
 /// Owner-scoped schedule intent, projections and edit commands. Orchestrates
 /// bounded materialization without changing task, timer or goal state.
@@ -17,12 +18,17 @@ abstract interface class ScheduleRepository {
 
   /// Replaces editable segments, preserving elapsed and protected records.
   /// [schedule] carries the observed current revision. [civilToday] is the
-  /// current civil-day ordinal for floating slots, required if any are affected;
-  /// there is no zone from which to infer it. Ambiguous changes fail atomically.
+  /// explicit current civil-day ordinal for floating slots, checked against
+  /// the injected editing clock. A changed day invalidates the plan rather
+  /// than advancing the caller's context. Ambiguous changes fail atomically.
+  /// [historicalDeviceZone] is required if uncached follow-device history
+  /// needs a zone and none was recorded. Never use the current device zone
+  /// to fill that gap or change a stored historical placement.
   EResultFuture<ScheduleDefinition> revise(
     ScheduleDefinition schedule,
     RecurrenceRule rule, {
     int? civilToday,
+    String? historicalDeviceZone,
   });
 
   /// Replaces the suffix at [occurrenceId]'s ORIGINAL position, using the
@@ -34,6 +40,55 @@ abstract interface class ScheduleRepository {
     String occurrenceId,
     RecurrenceRule rule, {
     int? civilToday,
+  });
+
+  /// Loads an owned [occurrenceId] with its active exception and durable edit
+  /// token against the observed current [schedule] revision.
+  EResultFuture<OccurrenceEditState> occurrenceForEdit(
+    ScheduleDefinition schedule,
+    String occurrenceId,
+  );
+
+  /// Applies one [action] with the [observed] revision and token. Only a
+  /// move accepts a [destination]. [civilToday] supplies the floating-day
+  /// boundary when needed. Protected/stale rows and invalid projections fail.
+  EResultFuture<OccurrenceEditState> editOccurrence(
+    OccurrenceEditState observed,
+    OccurrenceEditAction action, {
+    ScheduleDestination? destination,
+    int? civilToday,
+  });
+
+  /// Previews editing from [occurrenceId]'s original slot, not its move.
+  /// [replacement] supplies new intent. With [inheritTermination], preserve
+  /// the remaining valid count or absolute inclusive end. Otherwise an
+  /// explicit count describes the new suffix, not the consumed prefix.
+  /// [civilToday] supplies the same floating-date boundary as confirmation.
+  EResultFuture<ScheduleSplitPreview> previewSplit(
+    ScheduleDefinition schedule,
+    String occurrenceId,
+    RecurrenceRule replacement, {
+    bool inheritTermination = true,
+    int? civilToday,
+  });
+
+  /// Confirms [preview] atomically if its schedule and occurrence token remain
+  /// current. [civilToday] supplies the explicit floating-day boundary.
+  EResultFuture<ScheduleDefinition> editFuture(
+    ScheduleSplitPreview preview, {
+    int? civilToday,
+  });
+
+  /// Replaces editable intent across [schedule] with [rule], reconciling known
+  /// unprotected projections atomically. [civilToday] is required for affected
+  /// floating placements. Ambiguous history and exceptions reject the edit.
+  /// [historicalDeviceZone] explicitly supplies the named projection context
+  /// for old follow-device slots; it never replaces stored placements.
+  EResultFuture<ScheduleDefinition> editAll(
+    ScheduleDefinition schedule,
+    RecurrenceRule rule, {
+    int? civilToday,
+    String? historicalDeviceZone,
   });
 
   /// Reads current definitions for exactly one owned [target].
@@ -77,14 +132,18 @@ abstract interface class ScheduleRepository {
   EResultFuture<ScheduleException?> exceptionFor(String occurrenceId);
 
   /// Skips or moves an existing slot in [schedule] atomically. [expectedVersion]
-  /// is null for no prior override. [destination] and its resolved [placement]
+  /// is null only before any override; after restoration use the token from
+  /// [occurrenceForEdit]. [destination] and its resolved [placement]
   /// must both be provided for a move, or both omitted for a skip.
+  /// [civilToday] is required if either placement is floating and is checked
+  /// against the fresh editing clock inside the transaction.
   EResultFuture<ScheduleException> overrideOccurrence(
     ScheduleDefinition schedule,
     String occurrenceId, {
     required int? expectedVersion,
     ScheduleDestination? destination,
     SchedulePlacement? placement,
+    int? civilToday,
   });
 
   /// Explicitly completes an owned planned [occurrenceId], without performing

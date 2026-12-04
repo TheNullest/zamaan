@@ -20,6 +20,8 @@ import 'package:zamaan/features/task_center/data/timezone/platform_device_schedu
 import 'package:zamaan/features/task_center/domain/entities/schedule/materialization_window.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_edit.dart';
+import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart'
     show DurationGoalTarget, DurationProgress;
@@ -42,18 +44,12 @@ Future<void> _expectDisplayMode(WidgetTester tester, DisplayMode mode) async {
   final preferences = sl<DisplayPreferences>();
   for (
     var attempt = 0;
-    attempt < 100 &&
-        (preferences.busy ||
-            (preferences.mode != mode && preferences.error == null));
+    attempt < 100 && (preferences.busy || (preferences.mode != mode && preferences.error == null));
     attempt++
   ) {
     await tester.pump(const Duration(milliseconds: 16));
   }
-  expect(
-    preferences.busy,
-    isFalse,
-    reason: 'The platform request did not settle.',
-  );
+  expect(preferences.busy, isFalse, reason: 'The platform request did not settle.');
   expect(preferences.error, isNull);
   expect(preferences.mode, mode);
 }
@@ -64,7 +60,7 @@ void main() {
   // Arrange only synthetic records/connections. Assertions below exercise the
   // named success/failure scenarios; teardown must never remove live user data.
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('native device timezone materialization survives SQLite reopen', (
+  testWidgets('native device timezone and occurrence edit token survive SQLite reopen', (
     tester,
   ) async {
     // Sample the real Windows channel; do not install a test handler or
@@ -77,6 +73,7 @@ void main() {
     const calendar = ScheduleCalendar.gregorian;
     final anchor = CivilDate(2031, 1, 2);
     final ordinal = anchor.dayNumber(calendar);
+    var now = DateTime.utc(2030);
     final window = MaterializationWindow(
       from: DateTime.utc(2031, 1, 1),
       until: DateTime.utc(2031, 1, 4),
@@ -84,14 +81,9 @@ void main() {
       civilUntil: ordinal + 1,
     );
     try {
-      await init(
-        database: ZamaanDatabase(openNativeDatabase(file)),
-        clock: () => DateTime.utc(2030),
-      );
+      await init(database: ZamaanDatabase(openNativeDatabase(file)), clock: () => now);
       final identity = sl<CurrentUserProvider>();
-      await identity.setCurrentUser(
-        UserEntity.createLocal(displayName: 'Zone test'),
-      );
+      await identity.setCurrentUser(UserEntity.createLocal(displayName: 'Zone test'));
       await sl<ZamaanDatabase>().customStatement(
         "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
         [identity.userId],
@@ -114,12 +106,122 @@ void main() {
       expect(saved.original!.date, anchor);
       expect(saved.original!.minuteOfDay, 540);
 
+      // Exercise the DI application use case before restarting. The active
+      // exception is removed, but the optimistic token must survive on disk.
+      final edits = sl<ScheduleEdits>();
+      final observed = (await edits.observe(
+        definition,
+        saved.id,
+      )).fold((failure) => throw failure, (value) => value);
+      final skipped = (await edits.skip(observed))
+          .fold((failure) => throw failure, (value) => value);
+      final restored = (await edits.restore(skipped))
+          .fold((failure) => throw failure, (value) => value);
+      expect(restored.version, 2);
+      expect(restored.occurrence, saved);
+
+      // Freeze an uncached prefix on disk. A native reopen must still
+      // materialize it with its old nominal rule and recorded context.
+      final historical = (await schedules.create(
+        id: 'native-frozen-prefix',
+        target: target,
+        rule: RecurrenceRule(
+          calendar: calendar,
+          anchor: CivilDate(2030, 1, 1),
+          time: ScheduleTime.point(540, ScheduleZoneMode.device),
+          frequency: RecurrenceFrequency.daily,
+          interval: 1,
+          invalidDatePolicy: InvalidDatePolicy.skip,
+          occurrenceLimit: 4,
+        ),
+      )).fold((failure) => throw failure, (value) => value);
+      now = DateTime.utc(2030, 1, 3);
+      final edited = (await edits.applyAll(
+        historical,
+        RecurrenceRule(
+          calendar: calendar,
+          anchor: CivilDate(2030, 1, 1),
+          time: ScheduleTime.point(600, ScheduleZoneMode.fixed, timezoneId: 'Etc/UTC'),
+          frequency: RecurrenceFrequency.daily,
+          interval: 1,
+          invalidDatePolicy: InvalidDatePolicy.skip,
+          occurrenceLimit: 4,
+        ),
+        historicalDeviceZone: 'Etc/UTC',
+      )).fold((failure) => throw failure, (value) => value);
+
+      // A separate series keeps the cold-prefix assertions below independent
+      // of this durable exception. The second version also rules out proving
+      // history from a first-move token or a guessed exception timestamp.
+      now = DateTime.utc(2029);
+      final moveSeries = (await schedules.create(
+        id: 'native-frozen-move',
+        target: target,
+        rule: historical.rule,
+      )).fold((failure) => throw failure, (value) => value);
+      final toMove = (await schedules.materialize(
+        moveSeries,
+        MaterializationWindow(
+          from: DateTime.utc(2030, 1, 2),
+          until: DateTime.utc(2030, 1, 3),
+          civilFrom: ordinal,
+          civilUntil: ordinal + 1,
+        ),
+      )).fold((failure) => throw failure, (value) => value.single);
+      final beforeMove = (await edits.observe(
+        moveSeries,
+        toMove.id,
+      )).fold((failure) => throw failure, (value) => value);
+      final suppressed = (await edits.skip(beforeMove))
+          .fold((failure) => throw failure, (value) => value);
+      final moved = (await edits.move(
+        suppressed,
+        ScheduleDestination(
+          calendar: calendar,
+          date: CivilDate(2030, 1, 3),
+          time: ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'Etc/UTC'),
+        ),
+      )).fold((failure) => throw failure, (value) => value);
+      now = DateTime.utc(2030, 1, 4);
+      final frozenMove = (await edits.applyAll(
+        moveSeries,
+        edited.rule,
+        historicalDeviceZone: 'Etc/UTC',
+      )).fold((failure) => throw failure, (value) => value);
+
       await sl.reset();
-      await init(
-        database: ZamaanDatabase(openNativeDatabase(file)),
-        clock: () => DateTime.utc(2030),
-      );
+      await init(database: ZamaanDatabase(openNativeDatabase(file)), clock: () => now);
       final reopened = sl<ScheduleRepository>();
+      final resumed = sl<ScheduleEdits>();
+      // Reopening under a rewound clock cannot undo retention, even when
+      // the exception version is greater than one. The failure writes nothing.
+      now = DateTime.utc(2030, 1, 3, 8, 59);
+      final onDisk = (await resumed.observe(
+        frozenMove,
+        toMove.id,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(onDisk.occurrence, moved.occurrence);
+      expect(onDisk.version, moved.version);
+      expect(
+        (await resumed.skip(onDisk)).fold(
+          (failure) => (failure as ScheduleEditFailure).reason,
+          (_) => throw StateError('The reopened move must remain historical.'),
+        ),
+        ScheduleEditError.protected,
+      );
+      final state = (await resumed.observe(
+        definition,
+        saved.id,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(state.version, restored.version);
+      expect(state.exception, isNull);
+      expect(
+        (await resumed.skip(observed)).fold(
+          (failure) => (failure as ScheduleEditFailure).reason,
+          (_) => throw StateError('The pre-restore token should be stale.'),
+        ),
+        ScheduleEditError.stale,
+      );
       final rows = await reopened
           .watchPlacements(
             window.from,
@@ -137,18 +239,28 @@ void main() {
         )).fold((failure) => throw failure, (value) => value),
         [saved],
       );
+      final uncached = (await reopened.materialize(
+        edited,
+        MaterializationWindow(
+          from: DateTime.utc(2030, 1, 1),
+          until: DateTime.utc(2030, 1, 3),
+          civilFrom: CivilDate(2030, 1, 1).dayNumber(calendar),
+          civilUntil: CivilDate(2030, 1, 3).dayNumber(calendar),
+        ),
+      )).fold((failure) => throw failure, (value) => value);
+      expect(uncached.map((item) => item.scheduleRevision), [1, 1]);
+      expect(uncached.map((item) => item.startsAt), [
+        DateTime.utc(2030, 1, 1, 9),
+        DateTime.utc(2030, 1, 2, 9),
+      ]);
     } finally {
       await sl.reset();
       await directory.delete(recursive: true);
     }
   });
 
-  testWidgets('native local onboarding, save and database recovery', (
-    tester,
-  ) async {
-    final temporary = await Directory.systemTemp.createTemp(
-      'zamaan-native-smoke-',
-    );
+  testWidgets('native local onboarding, save and database recovery', (tester) async {
+    final temporary = await Directory.systemTemp.createTemp('zamaan-native-smoke-');
     final file = File('${temporary.path}/test.sqlite');
     try {
       await init(database: ZamaanDatabase(openNativeDatabase(file)));
@@ -159,10 +271,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('task-title')),
-        'Persist on Windows',
-      );
+      await tester.enterText(find.byKey(const ValueKey('task-title')), 'Persist on Windows');
       await tester.tap(find.text('Manage'));
       await tester.pumpAndSettle();
       for (final (kind, label) in [
@@ -174,10 +283,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(ValueKey('create-$kind')));
         await tester.pumpAndSettle();
-        await tester.enterText(
-          find.byKey(const ValueKey('organization-title')),
-          'Native $kind',
-        );
+        await tester.enterText(find.byKey(const ValueKey('organization-title')), 'Native $kind');
         await tester.tap(find.text('Save'));
         await tester.pumpAndSettle();
       }
@@ -201,10 +307,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Task goals'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('duration-target')),
-        '45',
-      );
+      await tester.enterText(find.byKey(const ValueKey('duration-target')), '45');
       await tester.tap(find.text('Add duration goal'));
       await tester.pumpAndSettle();
       expect(find.text('Duration target: 45m 0s'), findsOneWidget);
@@ -223,9 +326,7 @@ void main() {
       await tester.pumpAndSettle();
       final timeRepository = sl<TimeTrackingRepository>();
       final recorded = (await timeRepository.watchHistory().first).single;
-      await tester.tap(
-        find.byKey(ValueKey('time-record-${recorded.original.id}')),
-      );
+      await tester.tap(find.byKey(ValueKey('time-record-${recorded.original.id}')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Correct record'));
       await tester.tap(find.text('Correct record'));
@@ -234,13 +335,8 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('time-duration')), '15');
       await tester.tap(find.text('Apply duration'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('correction-reason')),
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('correction-reason')),
-        'Native review',
-      );
+      await tester.ensureVisible(find.byKey(const ValueKey('correction-reason')));
+      await tester.enterText(find.byKey(const ValueKey('correction-reason')), 'Native review');
       await tester.tap(find.text('Save time'));
       await tester.pumpAndSettle();
       sl<GoRouter>().go(RoutePaths.history);
@@ -260,26 +356,17 @@ void main() {
         (await sl<TaskRepository>().get()).getOrElse(() => []).single.title,
         'Persist on Windows',
       );
-      final task = (await sl<TaskRepository>().get())
-          .getOrElse(() => [])
-          .single;
-      final project = (await sl<ProjectRepository>().get())
-          .getOrElse(() => [])
-          .single;
-      final category = (await sl<CategoryRepository>().get())
-          .getOrElse(() => [])
-          .single;
+      final task = (await sl<TaskRepository>().get()).getOrElse(() => []).single;
+      final project = (await sl<ProjectRepository>().get()).getOrElse(() => []).single;
+      final category = (await sl<CategoryRepository>().get()).getOrElse(() => []).single;
       final tag = (await sl<TagRepository>().get()).getOrElse(() => []).single;
       expect(task.projectId, project.id);
       expect(task.categoryId, category.id);
       expect(task.fixedTagIds, [tag.id]);
-      final goal = (await sl<TaskGoalRepository>().forTarget(
-        WorkTarget.task(task.id),
-      )).getOrElse(() => []).single;
-      expect(
-        (goal.value as DurationGoalTarget).duration,
-        const Duration(minutes: 45),
-      );
+      final goal = (await sl<TaskGoalRepository>().forTarget(WorkTarget.task(task.id)))
+          .getOrElse(() => [])
+          .single;
+      expect((goal.value as DurationGoalTarget).duration, const Duration(minutes: 45));
       final recovered = await sl<TimeTrackingRepository>().watchHistory().first;
       expect(recovered.length, 2);
       expect(recovered.where((e) => e.target == null).length, 1);
@@ -299,14 +386,10 @@ void main() {
       await temporary.delete(recursive: true);
     }
   });
-  testWidgets('native timer transitions and retained session recovery', (
-    tester,
-  ) async {
+  testWidgets('native timer transitions and retained session recovery', (tester) async {
     // Every graph uses this test's explicit temporary file, never the live
     // support database or preserved Hive development databases.
-    final directory = await Directory.systemTemp.createTemp(
-      'zamaan-native-timers-',
-    );
+    final directory = await Directory.systemTemp.createTemp('zamaan-native-timers-');
     final file = File('${directory.path}/timers.sqlite');
     try {
       await init(database: ZamaanDatabase(openNativeDatabase(file)));
@@ -355,9 +438,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sl<TimerCubit>().state.active!.id, childId);
       expect(
-        sl<TimerCubit>().state.timers
-            .singleWhere((t) => t.session.id == parentId)
-            .recorded,
+        sl<TimerCubit>().state.timers.singleWhere((t) => t.session.id == parentId).recorded,
         saved,
       );
       expect(sl<TimerCubit>().state.elapsed.isNegative, isFalse);
@@ -372,10 +453,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sl<TimerCubit>().state.active!.id, parentId);
       expect(
-        sl<TimerCubit>().state.timers
-            .singleWhere((t) => t.session.id == childId)
-            .session
-            .state,
+        sl<TimerCubit>().state.timers.singleWhere((t) => t.session.id == childId).session.state,
         TimerSessionState.paused,
       );
       await tester.tap(find.byTooltip('Stop timer'));
@@ -393,9 +471,9 @@ void main() {
         2,
       );
       expect(
-        (await sl<TimeTrackingRepository>().history(
-          WorkTarget.subtask('child'),
-        )).getOrElse(() => []).length,
+        (await sl<TimeTrackingRepository>().history(WorkTarget.subtask('child')))
+            .getOrElse(() => [])
+            .length,
         2,
       );
     } finally {
@@ -405,147 +483,129 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
-  testWidgets(
-    'native schedule revisions, moves, skips and identities survive reopen',
-    (tester) async {
-      // Bootstrap the production DI graph twice against the same temporary
-      // file. The SQLite background isolate must release it at each reset.
-      final directory = await Directory.systemTemp.createTemp(
-        'zamaan-native-schedules-',
+  testWidgets('native schedule revisions, moves, skips and identities survive reopen', (
+    tester,
+  ) async {
+    // Bootstrap the production DI graph twice against the same temporary
+    // file. The SQLite background isolate must release it at each reset.
+    final directory = await Directory.systemTemp.createTemp('zamaan-native-schedules-');
+    final file = File('${directory.path}/schedules.sqlite');
+    const calendar = ScheduleCalendar.gregorian;
+    final target = WorkTarget.task('task');
+    final first = CivilDate(2032, 1, 2);
+    final second = CivilDate(2032, 1, 3);
+    final destination = CivilDate(2032, 1, 4);
+    final ordinal = first.dayNumber(calendar);
+    try {
+      // The editing clock must agree with the explicit floating context.
+      await init(
+        database: ZamaanDatabase(openNativeDatabase(file)),
+        clock: () => DateTime.utc(2032, 1, 2),
       );
-      final file = File('${directory.path}/schedules.sqlite');
-      const calendar = ScheduleCalendar.gregorian;
-      final target = WorkTarget.task('task');
-      final first = CivilDate(2032, 1, 2);
-      final second = CivilDate(2032, 1, 3);
-      final destination = CivilDate(2032, 1, 4);
-      final ordinal = first.dayNumber(calendar);
-      try {
-        await init(database: ZamaanDatabase(openNativeDatabase(file)));
-        await sl<CurrentUserProvider>().setCurrentUser(
-          UserEntity.createLocal(displayName: 'Schedule validation'),
-        );
-        final owner = sl<CurrentUserProvider>().userId;
-        await sl<ZamaanDatabase>().customStatement(
-          "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
-          [owner],
-        );
-        final repository = sl<ScheduleRepository>();
+      await sl<CurrentUserProvider>().setCurrentUser(
+        UserEntity.createLocal(displayName: 'Schedule validation'),
+      );
+      final owner = sl<CurrentUserProvider>().userId;
+      await sl<ZamaanDatabase>().customStatement(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
+        [owner],
+      );
+      final repository = sl<ScheduleRepository>();
 
-        /// Supplies known daily floating placements; no agenda expansion runs.
-        RecurrenceRule rule(int count) => RecurrenceRule(
-          calendar: calendar,
-          anchor: first,
-          time: const ScheduleTime.date(),
-          frequency: RecurrenceFrequency.daily,
-          interval: 1,
-          invalidDatePolicy: InvalidDatePolicy.skip,
-          occurrenceLimit: count,
-        );
+      /// Supplies known daily floating placements; no agenda expansion runs.
+      RecurrenceRule rule(int count) => RecurrenceRule(
+        calendar: calendar,
+        anchor: first,
+        time: const ScheduleTime.date(),
+        frequency: RecurrenceFrequency.daily,
+        interval: 1,
+        invalidDatePolicy: InvalidDatePolicy.skip,
+        occurrenceLimit: count,
+      );
 
-        final schedule = (await repository.create(
-          id: 'series',
-          target: target,
-          rule: rule(3),
-        )).fold((failure) => throw failure, (value) => value);
+      final schedule = (await repository.create(
+        id: 'series',
+        target: target,
+        rule: rule(3),
+      )).fold((failure) => throw failure, (value) => value);
 
-        /// Supplies a materialized original [date] with a provisional [id].
-        ScheduleOccurrence slot(CivilDate date, String id) =>
-            ScheduleOccurrence(
-              id: id,
-              scheduleId: schedule.id,
-              scheduleRevision: 1,
-              original: OriginalScheduleSlot(
-                originRevision: 1,
-                calendar: calendar,
-                date: date,
-              ),
-              placement: SchedulePlacement.date(date.dayNumber(calendar)),
-            );
+      /// Supplies a materialized original [date] with a provisional [id].
+      ScheduleOccurrence slot(CivilDate date, String id) => ScheduleOccurrence(
+        id: id,
+        scheduleId: schedule.id,
+        scheduleRevision: 1,
+        original: OriginalScheduleSlot(originRevision: 1, calendar: calendar, date: date),
+        placement: SchedulePlacement.date(date.dayNumber(calendar)),
+      );
 
-        for (final (date, id) in [(first, 'moved'), (second, 'skipped')]) {
-          final saved = (await repository.saveOccurrence(slot(date, id)))
-              .fold((failure) => throw failure, (value) => value);
-          expect(saved.id, id);
-        }
-        final moved = (await repository.overrideOccurrence(
-          schedule,
-          'moved',
-          expectedVersion: null,
-          destination: ScheduleDestination(
-            date: destination,
-            calendar: calendar,
-            time: const ScheduleTime.date(),
-          ),
-          placement: SchedulePlacement.date(destination.dayNumber(calendar)),
-        )).fold((failure) => throw failure, (value) => value);
-        expect(moved.version, 1);
-        expect(
-          (await repository.overrideOccurrence(
-            schedule,
-            'skipped',
-            expectedVersion: null,
-          )).isRight(),
-          isTrue,
-        );
-        expect(
-          (await repository.revise(
-            schedule,
-            rule(5),
-            civilToday: ordinal,
-          )).isRight(),
-          isTrue,
-        );
-
-        await sl.reset();
-        await init(database: ZamaanDatabase(openNativeDatabase(file)));
-        expect(sl<CurrentUserProvider>().userId, owner);
-        final reopened = sl<ScheduleRepository>();
-        final current = (await reopened.forTarget(target))
-            .fold((failure) => throw failure, (value) => value.single);
-        expect(current.revision, 2);
-        expect(current.rule, rule(5));
-        final agenda = await reopened
-            .watchPlacements(
-              DateTime.utc(2032, 1, 2),
-              DateTime.utc(2032, 1, 5),
-              civilFrom: ordinal,
-              civilUntil: ordinal + 3,
-              target: target,
-            )
-            .first;
-        expect(agenda.single.id, 'moved');
-        expect(agenda.single.nominalKey, moved.nominalKey);
-        expect(agenda.single.placement.civilDay, ordinal + 2);
-        expect(agenda.single.startsAt, isNull);
-        final skip = (await reopened.exceptionFor('skipped'))
+      for (final (date, id) in [(first, 'moved'), (second, 'skipped')]) {
+        final saved = (await repository.saveOccurrence(slot(date, id)))
             .fold((failure) => throw failure, (value) => value);
-        expect(skip?.version, 1);
-        expect(skip?.destination, isNull);
-        expect(
-          await sl<ZamaanDatabase>()
-              .customSelect('PRAGMA foreign_key_check')
-              .get(),
-          isEmpty,
-        );
-      } finally {
-        await sl.reset();
-        await directory.delete(recursive: true);
+        expect(saved.id, id);
       }
-    },
-  );
+      final moved = (await repository.overrideOccurrence(
+        schedule,
+        'moved',
+        expectedVersion: null,
+        destination: ScheduleDestination(
+          date: destination,
+          calendar: calendar,
+          time: const ScheduleTime.date(),
+        ),
+        placement: SchedulePlacement.date(destination.dayNumber(calendar)),
+        civilToday: ordinal,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(moved.version, 1);
+      expect(
+        (await repository.overrideOccurrence(
+          schedule,
+          'skipped',
+          expectedVersion: null,
+          civilToday: ordinal,
+        )).isRight(),
+        isTrue,
+      );
+      expect((await repository.revise(schedule, rule(5), civilToday: ordinal)).isRight(), isTrue);
+
+      await sl.reset();
+      await init(database: ZamaanDatabase(openNativeDatabase(file)));
+      expect(sl<CurrentUserProvider>().userId, owner);
+      final reopened = sl<ScheduleRepository>();
+      final current = (await reopened.forTarget(target))
+          .fold((failure) => throw failure, (value) => value.single);
+      expect(current.revision, 2);
+      expect(current.rule, rule(5));
+      final agenda = await reopened
+          .watchPlacements(
+            DateTime.utc(2032, 1, 2),
+            DateTime.utc(2032, 1, 5),
+            civilFrom: ordinal,
+            civilUntil: ordinal + 3,
+            target: target,
+          )
+          .first;
+      expect(agenda.single.id, 'moved');
+      expect(agenda.single.nominalKey, moved.nominalKey);
+      expect(agenda.single.placement.civilDay, ordinal + 2);
+      expect(agenda.single.startsAt, isNull);
+      final skip = (await reopened.exceptionFor('skipped'))
+          .fold((failure) => throw failure, (value) => value);
+      expect(skip?.version, 1);
+      expect(skip?.destination, isNull);
+      expect(await sl<ZamaanDatabase>().customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    } finally {
+      await sl.reset();
+      await directory.delete(recursive: true);
+    }
+  });
   testWidgets(
     'native schedule editor saves an independent subtask rule and reopens its display mode',
     (tester) async {
       // This test uses the default production graph and real Windows plugin.
       // Keep SQLite temporary and limit platform storage to one new profile key.
-      final directory = await Directory.systemTemp.createTemp(
-        'zamaan-native-schedule-editor-',
-      );
+      final directory = await Directory.systemTemp.createTemp('zamaan-native-schedule-editor-');
       final sqlite = File('${directory.path}/editor.sqlite');
-      final profile = UserEntity.createLocal(
-        displayName: 'Schedule editor validation',
-      );
+      final profile = UserEntity.createLocal(displayName: 'Schedule editor validation');
       const storage = FlutterSecureStorage();
       final preferenceKey = 'display-mode.v1.${profile.id}';
       try {
@@ -573,18 +633,13 @@ void main() {
         await tester.pumpAndSettle();
         sl<GoRouter>().push('${RoutePaths.taskForm}?id=task');
         await tester.pumpAndSettle();
-        final childSection = find.byKey(
-          const ValueKey('schedule-subtask-child'),
-        );
+        final childSection = find.byKey(const ValueKey('schedule-subtask-child'));
         await tester.scrollUntilVisible(
           childSection,
           180,
           scrollable: find.byType(Scrollable).first,
         );
-        final add = find.descendant(
-          of: childSection,
-          matching: find.text('Add schedule'),
-        );
+        final add = find.descendant(of: childSection, matching: find.text('Add schedule'));
         await tester.ensureVisible(add);
         await tester.tap(add);
         await tester.pumpAndSettle();
@@ -595,15 +650,9 @@ void main() {
         expect(advanced, findsOneWidget);
         await tester.tap(advanced);
         await _expectDisplayMode(tester, DisplayMode.advanced);
-        expect(
-          await storage.read(key: preferenceKey),
-          DisplayMode.advanced.name,
-        );
+        expect(await storage.read(key: preferenceKey), DisplayMode.advanced.name);
         await tester.pumpAndSettle();
-        await tester.enterText(
-          find.byKey(const ValueKey(ScheduleField.date)),
-          '2030-04-04',
-        );
+        await tester.enterText(find.byKey(const ValueKey(ScheduleField.date)), '2030-04-04');
         await tester.tap(find.text('Save schedule'));
         await tester.pumpAndSettle();
         expect(find.text('Edit task'), findsOneWidget);
@@ -618,10 +667,7 @@ void main() {
         final task = await repository.forTarget(WorkTarget.task('task'));
         final child = await repository.forTarget(WorkTarget.subtask('child'));
         expect(task.getOrElse(() => []), isEmpty);
-        expect(
-          child.getOrElse(() => []).single.rule.anchor,
-          CivilDate(2030, 4, 4),
-        );
+        expect(child.getOrElse(() => []).single.rule.anchor, CivilDate(2030, 4, 4));
         await _expectDisplayMode(tester, DisplayMode.advanced);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

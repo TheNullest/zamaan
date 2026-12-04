@@ -13,7 +13,8 @@ class WorkRecordAccess {
   ///
   /// [sql]: Injected SQL/transaction mechanics; business policy remains here.
   /// [identity]: Injected local-profile owner/selection, not remote authentication.
-  /// [clock]: Injected wall clock; tests replace it with deterministic instants.
+  /// [clock]: Wall-clock sample with civil components in the editing context.
+  /// Production uses a local sample; tests may inject deterministic UTC.
   WorkRecordAccess(this.sql, this.identity, {DateTime Function()? clock})
     : clock = clock ?? DateTime.now;
 
@@ -23,7 +24,7 @@ class WorkRecordAccess {
   /// Injected local-profile owner/selection, not remote authentication.
   final CurrentUserProvider identity;
 
-  /// Injected wall clock; tests replace it with deterministic instants.
+  /// Same source for UTC instant comparisons and the editing civil date.
   final DateTime Function() clock;
 
   /// Selected local-profile identity; throws StateError if none is available.

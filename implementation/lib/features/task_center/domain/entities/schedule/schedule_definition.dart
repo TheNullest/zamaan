@@ -41,12 +41,16 @@ final class ScheduleSegment {
   /// Describes [definition] at [originRevision], with inclusive [lowerSlot]
   /// and exclusive [upperSlot] coordinates. Null boundaries are unbounded.
   /// [replacesRevision] records the previous effective segment at the cut.
+  /// [historical] freezes this prefix; [historicalDeviceZone] records the
+  /// explicit IANA projection context if it follows the device.
   const ScheduleSegment({
     required this.definition,
     required this.originRevision,
     this.lowerSlot,
     this.upperSlot,
     this.replacesRevision,
+    this.historical = false,
+    this.historicalDeviceZone,
   });
 
   /// Immutable rule and owner/target.
@@ -63,6 +67,14 @@ final class ScheduleSegment {
 
   /// Replaced segment at the cut, if any.
   final int? replacesRevision;
+
+  /// Whether this nominal prefix is no longer editable by a series command.
+  final bool historical;
+
+  /// Named device projection context for uncached slots in a frozen prefix.
+  /// An explicitly supplied context is not a record of the device's past
+  /// setting. Stored placements retain their own authoritative resolved zone.
+  final String? historicalDeviceZone;
 
   /// Tests original-sequence membership, not effective placement.
   bool contains(OriginalScheduleSlot slot) =>

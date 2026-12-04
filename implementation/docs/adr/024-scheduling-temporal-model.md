@@ -200,13 +200,18 @@ well, so two single-slot edits cannot overwrite one another silently.
 
 - **This occurrence:** upsert the exception and corresponding projection
   atomically. Do not fork the rule. A skipped slot remains suppressed on replay.
+  Restoration removes the active exception and reprojects that same original
+  slot using its current effective segment, not the revision or zone stored
+  by the previous move. It cannot change a started or otherwise protected slot.
 - **This and future:** split the effective revision timeline at the selected
   **original** slot, not its moved start. Retain the old half-open prefix;
   append a revision/segment with a new anchor and close the superseded suffix.
   Prefix selectors/counts are unaffected. Distinguish the split boundary
-  (old sequence) from the new segment's first civil placement. Phase 7.4-B
-  stores the specified replacement limit; later preview/expansion computes
-  the remaining valid-slot count from the original sequence.
+  (old sequence) from the new segment's first civil placement. Phase 7.5-D
+  previews the remaining valid count (including manual skips and moves) or
+  inherits the inclusive end as an absolute civil day. An explicit new
+  count applies to the suffix. If the sequence keeps its original anchor, the
+  stored count includes the already consumed prefix.
 - **Entire series:** replace the effective rule for editable slots, retaining
   previous revisions, protected occurrences and associations. For either bulk
   edit preserve IDs for unambiguously matched original slots; suppress obsolete
@@ -215,7 +220,8 @@ well, so two single-slot edits cannot overwrite one another silently.
   transaction; never match by projected UTC or guess across changed calendars.
   S6 is approved: reject ambiguous or destructive correspondence, identify
   the affected slot, and allow choosing a later split. Whole-series edits
-  retain elapsed materialized placements, not just completed ones.
+  retain elapsed nominal slots under their previous revision, including slots
+  for which no occurrence row has been materialized.
 - Explicit completion transitions a planned occurrence only. Do not complete
   the task, consume a goal, start/stop a timer or update siblings. A missed
   display indicator is not an implicit skip command.
@@ -252,16 +258,190 @@ parity and foreign_key_check before commit; abort atomically on invalid input.
 The v4 adapter stores effective segments with stable origin revisions,
 half-open original-coordinate bounds and replacement lineage. A changed
 sequence starts a new origin; the cut remains in the previous sequence.
-Without enumeration, the adapter proves retained membership only for an
-unchanged sequence and a termination that still admits the slot. A smaller
-or newly added count cannot prove membership without slot rank. Protected
+The Phase 7.5-D adapter proves retained membership by exact valid-slot ranks
+in the unchanged origin, including when a count is reduced or introduced.
+Ranks seek directly for fixed/CLAMP rules; invalid-date SKIP month sequences
+share one ordered scan of the supported month axis per rank query. Protected
 and elapsed matches remain anchored to their old source revisions; exceptions
-take precedence over base reprojection. Editable matches with unchanged
-timing advance in place. Obsolete projections are suppressed, not deleted;
-reprojection of the same original key reuses its persisted ID. Bulk edits
+take precedence over base reprojection. Confirmed edits resolve and update
+eligible matching projections in place. Obsolete projections are retired, not
+deleted; a new sequence is materialized by subsequent explicit window calls.
+Reprojection of the same original key reuses its persisted ID. Bulk edits
 over affected floating slots take an explicit civil “today” ordinal instead of
 guessing a timezone. The timed start-window query remains available alongside
 the new instant-intersection/civil-window query.
+
+### Phase 7.5-D edit transaction and v5 delta
+
+The [application workflow](../../lib/features/task_center/domain/usecases/schedule/schedule_edits.dart)
+exposes observation, move/skip/restore, suffix preview/confirmation and
+whole-series edits without new presentation state. Structured failures
+distinguish stale revision/token, protection, ambiguous identity, invalid
+input, unsupported timezone data, and exceeded work budgets. Late-occurrence
+actions and missed-state policy (S5) are not introduced here.
+
+Preflight reads the owned current revision, active segment(s), exception
+token and affected projections; temporal resolution and named device-zone
+sampling occur outside the write transaction. Confirmed edit publication
+rechecks owner, revision, row state and associations and rechecks the timing
+boundary. The revision pointer, segment changes, and all projection updates
+commit together. Concurrent materialization or conflicting edits cannot
+publish stale results; callers reload on conflict. Bulk reads are bounded
+to 64 active segments and 4,096 live projections (including hidden skips);
+oversized commands fail before truncating or writing. The definition editor
+still uses the existing intent-save path and defers projection to materialization.
+
+SQLite v5 adds a single default-zero restoration token to the occurrence.
+Deleting an active override must not reset its optimistic version: otherwise
+an old “no exception” or version-one command might become valid again after
+restore. An active exception keeps its version in the existing exception row;
+restoration advances the token on the occurrence and deletes the exception
+in the same transaction. The additive v4 upgrade preserves active override
+versions and all original keys, revisions and activity links. No third-party
+dependency or timezone coverage expansion is required.
+
+### Phase 7.5-D-R1 historical cutover and preview
+
+A whole-series command captures one injected edit instant for timed slots
+and uses the caller's explicit civil day for floating slots. Existing
+started-range protection applies. It calculates an exclusive historical
+fence for every editable segment and an inclusive future fence for the
+replacement. The unchanged historical rule, origin, calendar and anchored
+termination still generate the prefix on demand. No occurrence rows are
+created just to establish that boundary. Previously frozen segments remain
+unchanged through later edits, and stored placements, exceptions and
+activity links retain their identities. New IDs are derived from the scoped
+original key; pre-existing IDs are never changed.
+
+Only the bounded wall-minute band in which supported offsets can cross the
+edit instant requires resolution. When a DST transition interleaves started
+and future nominal coordinates, a single ordered fence cannot represent the
+cut faithfully; reject and allow an explicit later split. A same-origin
+edit cannot replace an elapsed key with a future placement or move an
+admitted, still-eligible key into the past. Calendar conversion and CLAMP
+are used for chronology, never to rewrite original keys or rank.
+
+The approved 7.5-D-R1 policy requires an explicitly supplied named IANA
+timezone when an edit must resolve previously unmaterialized follow-device
+history for which no historical context was recorded. Do not infer this
+timezone from the current device setting or a bare offset. A stored
+occurrence's placed instants and resolved zone are recorded historical
+information and remain authoritative and unchanged. A supplied timezone
+instead provides projection context for uncached slots; persisting it in
+the frozen segment makes later reads repeatable, not evidence of which zone
+the device used at the time. SQLite v6 adds a frozen-prefix marker and the
+optional context to the existing segment; v5 restoration tokens and v4
+migration behavior are retained. The upgrade defaults old segments to
+unfrozen and cannot infer missing history.
+
+Suffix preview uses the same deterministic plan as confirmation, including
+anchor, termination, applicable temporal bounds and protected rows. A
+confirmation token binds the affected projections and decisions, not just
+the selected occurrence. Confirmation replans and checks that token and the
+current schedule and exception versions; the SQLite transaction separately
+revalidates its observed rows before publishing any change.
+
+### Phase 7.5-D-R2 temporal validation boundary
+
+The edit clock returns one wall-time sample: its epoch milliseconds govern
+timed starts, and its civil components verify the caller's explicit day
+when the edit involves floating dates. Production supplies local civil
+components; fixtures inject a deterministic context. This is not a source
+of historical device-zone information. A timed slot is started at its exact
+resolved start, including for overnight ranges. A floating day is past only
+when it precedes the verified civil day.
+
+Preflight obtains the planned time before asynchronous timezone discovery,
+resolves placements against named snapshots, and retains the exact original
+and replacement scopes the edit would change. Split previews and confirmation
+use the same planner, including checking that neither suffix contains an
+already-started slot. Preview tokens bind the affected rows and actions,
+the relevant civil day, and any live named zone in the plan. Confirmation
+must agree with the preview; it cannot silently select a different plan.
+
+The Phase 7.5-D-R2 acceptance review approved this logical timing model.
+**Temporal linearization** is the fresh clock sample inside the SQLite
+transaction, after the awaited owner, revision, exception and row checks
+and before the first write. The remaining eligibility checks are
+synchronous. Series commands look for nominal starts in the half-open
+change interval `(planned, decision]` in both the old editable scopes and
+the replacement. The recurrence iterator seeks within the offset envelope;
+the temporal resolver checks actual starts, including DST-adjusted ones.
+At most 8,192 recurrence candidates are examined per validation pass.
+Protection does not depend on cached rows; cached placements are checked
+separately because they may carry a move or a different recorded zone.
+Individual moves, skips and restores recheck their stored and proposed
+placements at the same decision point. The direct override API with a
+pre-resolved placement uses the transaction decision without zone discovery.
+
+A relevant new start, a reversed observed clock, an expired civil date,
+or an unprovable boundary rejects the edit with a structured failure.
+Elapsed nominal history is never backfilled as a side effect. A clock
+advance that crosses no relevant timed start does not invalidate a plan.
+Decisions validate the original plan; updates remain atomic and a failed
+write rolls back the complete transaction. Schema v6 is unchanged.
+
+The sample is a temporal decision, not a guarantee about the clock at
+physical SQLite commit. A slot may start after the decision while writes
+finish; the edit is already ordered before it. The OS timezone recheck
+occurs before opening the transaction. SQLite cannot lock the OS clock or
+timezone, and samples do not reveal changes that occurred and reversed
+between reads. These limits do not authorize any historical timezone guess.
+
+### Phase 7.5-D-R3: what survives a clock reversal
+
+Accepted at the Phase 7.5-D publication review, including the evidence limits below.
+
+A revision cut answers **which rule owns this original key**, not **when
+this override takes effect**. On January 4 a January 2 slot moved to January 3
+at 09:00 has already started; a January 3 slot moved to January 7 has
+not. Freezing both original keys does not make both destinations historical.
+
+| Recorded fact | Effect on a later command |
+|---|---|
+| Frozen half-open nominal segment, origin, rule and any required historical zone | Protect the base, including uncached slots, suppressed slots and restored bases. Restoration cannot write back into the prefix. A new origin cannot use a rewind to regenerate an overlapping historical interval. |
+| Effective placement (including a move's stored day or UTC start) and its existing SQLite `retained` bit | Within a successful series decision, retain an already-started effective exception **even if its nominal key stays in an old prefix**. Later decisions never clear retention. A future move can still move or be skipped; a later whole edit can retain it once it has started. |
+| Completion, other non-planned state, owner-scoped time sessions or goal activity | Preserve the occurrence and associations independently of both clocks and cache population. Do not equate zero net quantity or a paused timer with no activity. |
+| Exception or restore version | Bind edits to the observed intent and prevent replay after restoration. A version is not a date or a history of placements. Skipping keeps the row; restoring advances the token and deletes active intent atomically. |
+
+The planner resolves cut membership by original coordinates, then classifies
+effective placements separately. A suffix considers its selected nominal scope;
+a whole edit includes moves in both newly and previously frozen prefixes.
+An affected floating move needs a verified civil day even if its base is timed.
+At preview and at the transaction decision, check the same nominal starts,
+effective starts and proposed placements. If a move starts during confirmation,
+reject rather than adding an unapproved retention decision. Write retention,
+the revision, the segment changes and any eligible projection updates together.
+A failed transaction establishes **none** of those facts. The row, segment
+and recurrence budgets still apply; freezing never requires eager backfill.
+
+Same-origin replacement fences preserve original keys. For a different origin
+a lexical bound cannot be copied across calendars or zones. Check the proposed
+admissions against a receded historical interval in bounded pages; a possible
+overlap with no safe correspondence fails rather than silently reanchoring.
+Timed checks use the frozen rule's named context; floating checks compare
+civil days rather than assigning midnight UTC.
+
+**Evidence limits.** The v6 revision timestamp is a sample for that revision,
+not the time the current exception version was installed. For a valid R2
+timeline there is a narrow positive proof without a retained bit: if the
+immediately preceding segment is frozen, the current revision froze it. A
+first-version fixed move on that prefix had to exist beforehand (R2 forbids
+a first move on a frozen base) and cannot have rebased. Its recorded UTC
+start can be compared with that decision; the next revision carries positive
+evidence into retention even if editing a different suffix. Do not generalize
+this inference to changed versions, changing device projections, floating
+days or an unknown freeze revision. In particular v6 has no complete
+exception audit trail for retrospective repair of development databases.
+
+A read, a rejected edit, or an unobserved passage of time is not a successful
+revision decision. A future-at-cut move can later become temporarily ineligible
+without gaining a durable witness. Do not invent one after a clock correction.
+A global or per-schedule maximum timestamp would incorrectly apply a bad clock
+to other slots, newly created exception versions or unrelated profiles; a UTC
+maximum also cannot establish a past local date after travel. The existing
+retention bit records the decision on the affected identity, without a new
+column, schema migration, timezone guess or change to the commit boundary.
 
 Keep the active task_center schedule contracts; do not register legacy CRUD or
 make the calendar view a second store. Pure Dart calculates candidates with

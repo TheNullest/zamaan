@@ -42,6 +42,12 @@ except where they restate existing approvals. B/C/5/6 denote
 phases 7.4-B, 7.4-C, 7.5 and 7.6.
 Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-temporal-model.md).
 
+Phase 7.5-D-R1 approves requiring an explicit named historical timezone
+when an edit must resolve previously unmaterialized follow-device history
+without a recorded zone. Do not infer that zone from the current device.
+Preserve stored historical placements and distinguish recorded placement
+information from explicitly supplied projection context.
+
 | ID / first dependent work | Approved policy or proposed default | Alternative and consequence |
 |---|---|---|
 | S1 Shape / B | Once or repeating; date-only is a floating civil day, point is a local minute, range has explicit local end on same or following day, strictly positive after resolution. Disallow sub-day steps for date-only. Show a projection error if a DST adjustment collapses/reverses a range. | Elapsed-duration ranges preserve minutes across DST but move the displayed end; arbitrary multi-day ranges need a wider editing/query contract. |

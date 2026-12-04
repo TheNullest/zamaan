@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
@@ -7,6 +9,7 @@ import '../../domain/entities/work_target.dart';
 import '../../domain/entities/schedule/materialization_window.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/schedule/schedule_definition.dart';
+import '../../domain/entities/schedule/schedule_edit.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import '../../domain/services/recurrence_engine.dart';
 import '../../domain/services/schedule_temporal_resolver.dart';
@@ -15,18 +18,18 @@ import '../timezone/iana_schedule_timezones.dart';
 import 'work_record_access.dart';
 
 part 'drift_occurrence_materialization.dart';
+part 'drift_schedule_editing.dart';
 
-/// Drift adapter for owned schedule commands and committed queries. Recurrence
-/// expansion and zone resolution do not run inside its transactions.
+/// Drift adapter for owned schedule commands and committed queries. General
+/// expansion and platform lookups stay outside write transactions; a bounded
+/// synchronous check with offline rules validates nominal starts at decision.
 class DriftScheduleRepository implements ScheduleRepository {
-  /// Injects [access] for SQLite, ownership and the clock. [timezones] defaults
-  /// to bundled offline rules. Without `deviceZone`, fixed/floating requests
+  /// Injects [access] for SQLite, ownership and the clock. Its civil components
+  /// verify the caller's floating-date context. [timezones] defaults to bundled
+  /// offline rules. Without `deviceZone`, fixed/floating requests
   /// still work, but any required device capture fails explicitly.
-  DriftScheduleRepository(
-    this.access, {
-    ScheduleTimezoneDatabase? timezones,
-    this._deviceZone,
-  }) : _timezones = timezones ?? const IanaScheduleTimezones();
+  DriftScheduleRepository(this.access, {ScheduleTimezoneDatabase? timezones, this._deviceZone})
+    : _timezones = timezones ?? const IanaScheduleTimezones();
 
   /// Shared data access, profile selection and clock.
   final WorkRecordAccess access;
@@ -50,9 +53,7 @@ class DriftScheduleRepository implements ScheduleRepository {
   ScheduleTime _time(QueryRow row, {bool legacy = false}) {
     final minute = row.readNullable<int>('minute_of_day');
     if (minute == null) return const ScheduleTime.date();
-    final mode = ScheduleZoneMode.values.byName(
-      row.read<String>('timezone_mode'),
-    );
+    final mode = ScheduleZoneMode.values.byName(row.read<String>('timezone_mode'));
     final zone = row.readNullable<String>('timezone_id');
     if (legacy) return ScheduleTime.fromLegacy(minute, mode, zone);
     final end = row.readNullable<int>('end_minute');
@@ -78,18 +79,14 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   /// Rehydrates legacy rows without imposing v4 validation on stored selectors.
   ScheduleDefinition _definition(QueryRow row) {
-    final calendar = ScheduleCalendar.values.byName(
-      row.read<String>('calendar_code'),
-    );
+    final calendar = ScheduleCalendar.values.byName(row.read<String>('calendar_code'));
     final anchor = _date(row.read<String>('anchor_date'));
     final frequency = row.readNullable<String>('frequency_code');
     final legacy = row.read<String>('shape') == ScheduleShape.legacy.name;
     final time = _time(row, legacy: legacy);
     final end = row.readNullable<String>('inclusive_end_date');
     final unit = row.readNullable<String>('interval_unit');
-    final intervalUnit = unit == null
-        ? null
-        : RecurrenceStepUnit.values.byName(unit);
+    final intervalUnit = unit == null ? null : RecurrenceStepUnit.values.byName(unit);
     final mask = row.read<int>('weekdays_mask');
     final weekdays = {
       for (var day = 1; day <= 7; day++)
@@ -103,9 +100,7 @@ class DriftScheduleRepository implements ScheduleRepository {
         time: time,
         frequency: RecurrenceFrequency.values.byName(family),
         interval: row.read<int>('interval_count'),
-        invalidDatePolicy: InvalidDatePolicy.values.byName(
-          row.read<String>('invalid_date_policy'),
-        ),
+        invalidDatePolicy: InvalidDatePolicy.values.byName(row.read<String>('invalid_date_policy')),
         weekdays: weekdays,
         occurrenceLimit: count,
         intervalUnit: intervalUnit,
@@ -116,19 +111,13 @@ class DriftScheduleRepository implements ScheduleRepository {
         time: time,
         frequency: RecurrenceFrequency.values.byName(family),
         interval: row.read<int>('interval_count'),
-        invalidDatePolicy: InvalidDatePolicy.values.byName(
-          row.read<String>('invalid_date_policy'),
-        ),
+        invalidDatePolicy: InvalidDatePolicy.values.byName(row.read<String>('invalid_date_policy')),
         weekdays: weekdays,
         occurrenceLimit: count,
         inclusiveEndDate: end == null ? null : _date(end),
         intervalUnit: intervalUnit,
       ),
-      (_, null) => RecurrenceRule.once(
-        calendar: calendar,
-        anchor: anchor,
-        time: time,
-      ),
+      (_, null) => RecurrenceRule.once(calendar: calendar, anchor: anchor, time: time),
     };
     return ScheduleDefinition(
       id: row.read<String>('id'),
@@ -151,23 +140,30 @@ class DriftScheduleRepository implements ScheduleRepository {
     ScheduleDefinition observed, {
     bool current = false,
   }) async {
-    final row = await _sql.select(
-      '$_definitions WHERE s.id=? AND s.owner_id=? AND r.revision=?',
-      [observed.id, owner, observed.revision],
-    ).getSingleOrNull();
-    if (row == null ||
-        observed.ownerId != owner ||
-        access.target(row) != observed.target) {
-      throw StateError('Schedule not found for this profile and target.');
+    final row = await _sql.select('$_definitions WHERE s.id=? AND s.owner_id=? AND r.revision=?', [
+      observed.id,
+      owner,
+      observed.revision,
+    ]).getSingleOrNull();
+    if (row == null || observed.ownerId != owner || access.target(row) != observed.target) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.notFound,
+        'Schedule not found for this profile and target.',
+      );
     }
     if (current && row.read<int>('current_revision') != observed.revision) {
-      throw StateError('Schedule changed. Reload before editing.');
+      throw ScheduleEditFailure(
+        ScheduleEditError.stale,
+        'Schedule changed. Reload before editing.',
+      );
     }
     return _definition(row);
   }
 
   /// Inserts an immutable revision; callers own the schedule edit transaction.
-  Future<void> _insertRevision(ScheduleDefinition definition) async {
+  /// Writes [definition] with the edit's temporal decision stamp [decidedAt].
+  /// New schedules without preflight use the creation clock.
+  Future<void> _insertRevision(ScheduleDefinition definition, {int? decidedAt}) async {
     final rule = definition.rule;
     if (rule.time.shape == ScheduleShape.legacy) {
       throw ArgumentError('Legacy schedules require reconciliation.');
@@ -193,7 +189,7 @@ class DriftScheduleRepository implements ScheduleRepository {
         rule.invalidDatePolicy?.name,
         rule.occurrenceLimit,
         rule.inclusiveEndDate?.coordinate,
-        access.now,
+        decidedAt ?? access.now,
       ],
       {'schedule_revisions'},
     );
@@ -222,14 +218,11 @@ class DriftScheduleRepository implements ScheduleRepository {
   /// [owner]. Materialization passes a [limit] including its overflow sentinel;
   /// other callers can read the entire active timeline. Inactive lineage stays
   /// persisted but is not returned.
-  Future<List<ScheduleSegment>> _segments(
-    String owner,
-    String scheduleId, {
-    int? limit,
-  }) async =>
+  Future<List<ScheduleSegment>> _segments(String owner, String scheduleId, {int? limit}) async =>
       (await _sql
               .select(
-                '''SELECT d.*,g.origin_revision,g.replaces_revision,g.lower_slot,g.upper_slot
+                '''SELECT d.*,g.origin_revision,g.replaces_revision,g.lower_slot,g.upper_slot,
+          g.historical,g.historical_device_zone
           FROM ($_definitions) d JOIN schedule_segments g
           ON g.schedule_id=d.id AND g.revision=d.revision AND g.owner_id=d.owner_id
           WHERE d.id=? AND d.owner_id=? AND g.active=1 ORDER BY g.revision
@@ -244,6 +237,8 @@ class DriftScheduleRepository implements ScheduleRepository {
               replacesRevision: row.readNullable<int>('replaces_revision'),
               lowerSlot: row.readNullable<String>('lower_slot'),
               upperSlot: row.readNullable<String>('upper_slot'),
+              historical: row.read<int>('historical') == 1,
+              historicalDeviceZone: row.readNullable<String>('historical_device_zone'),
             ),
           )
           .toList();
@@ -273,9 +268,7 @@ class DriftScheduleRepository implements ScheduleRepository {
         revision: 1,
       );
       await _insertRevision(definition);
-      await _insertSegment(
-        ScheduleSegment(definition: definition, originRevision: 1),
-      );
+      await _insertSegment(ScheduleSegment(definition: definition, originRevision: 1));
       return definition;
     });
   });
@@ -286,7 +279,8 @@ class DriftScheduleRepository implements ScheduleRepository {
     ScheduleDefinition schedule,
     RecurrenceRule rule, {
     int? civilToday,
-  }) => _revise(schedule, rule, civilToday: civilToday);
+    String? historicalDeviceZone,
+  }) => _revise(schedule, rule, civilToday: civilToday, historicalDeviceZone: historicalDeviceZone);
 
   /// Cuts at the original slot, even if an exception moved its placement.
   @override
@@ -295,197 +289,90 @@ class DriftScheduleRepository implements ScheduleRepository {
     String occurrenceId,
     RecurrenceRule rule, {
     int? civilToday,
+  }) => _revise(schedule, rule, occurrenceId: occurrenceId, civilToday: civilToday);
+
+  /// Reads the owned slot and its active exception/tombstone version together.
+  @override
+  EResultFuture<OccurrenceEditState> occurrenceForEdit(
+    ScheduleDefinition schedule,
+    String occurrenceId,
+  ) => _editAttempt(() async {
+    final owner = access.owner;
+    final current = await _checked(owner, schedule, current: true);
+    final state = _editState(current, await _loadOccurrence(owner, occurrenceId));
+    _expectEditOwner(owner);
+    return state;
+  });
+
+  /// Resolves and commits one [action] with the [observed] comparison tokens.
+  @override
+  EResultFuture<OccurrenceEditState> editOccurrence(
+    OccurrenceEditState observed,
+    OccurrenceEditAction action, {
+    ScheduleDestination? destination,
+    int? civilToday,
+  }) => _applyOccurrenceEdit(observed, action, destination, civilToday);
+
+  /// Computes the suffix termination before the edit is confirmed.
+  @override
+  EResultFuture<ScheduleSplitPreview> previewSplit(
+    ScheduleDefinition schedule,
+    String occurrenceId,
+    RecurrenceRule replacement, {
+    bool inheritTermination = true,
+    int? civilToday,
+  }) => _previewFuture(schedule, occurrenceId, replacement, inheritTermination, civilToday);
+
+  /// Rechecks the confirmed [preview] and commits its new effective suffix.
+  @override
+  EResultFuture<ScheduleDefinition> editFuture(ScheduleSplitPreview preview, {int? civilToday}) =>
+      _revise(
+        preview.cut.schedule,
+        preview.rule,
+        occurrenceId: preview.cut.occurrence.id,
+        observedCut: preview.cut,
+        confirmationToken: preview.confirmationToken,
+        civilToday: civilToday,
+        reconcile: true,
+      );
+
+  /// Validates [rule] and reconciles equivalent editable rows at publication.
+  @override
+  EResultFuture<ScheduleDefinition> editAll(
+    ScheduleDefinition schedule,
+    RecurrenceRule rule, {
+    int? civilToday,
+    String? historicalDeviceZone,
   }) => _revise(
     schedule,
     rule,
-    occurrenceId: occurrenceId,
     civilToday: civilToday,
+    reconcile: true,
+    historicalDeviceZone: historicalDeviceZone,
   );
 
-  /// Revises effective segments and retires only editable projections. A new
-  /// grammar can replace a suffix only if none of its retained identities would
-  /// need unproved mapping. Matched historical rows keep their source revision.
+  /// Routes the definition commands and confirmed edit workflow through the
+  /// same revision, segment and identity transaction. Only the confirmed
+  /// workflow requests immediate resolution of matching pending projections.
   EResultFuture<ScheduleDefinition> _revise(
     ScheduleDefinition schedule,
     RecurrenceRule rule, {
     String? occurrenceId,
+    OccurrenceEditState? observedCut,
+    String? confirmationToken,
     int? civilToday,
-  }) => _sql.attempt(() async {
-    final owner = access.owner;
-    return _sql.transaction(() async {
-      final current = await _checked(owner, schedule, current: true);
-      final segments = await _segments(owner, current.id);
-      if (segments.isEmpty) {
-        throw StateError('Legacy schedule requires reconciliation.');
-      }
-      final cutRow = occurrenceId == null
-          ? null
-          : await _loadOccurrence(owner, occurrenceId);
-      final cut = cutRow == null ? null : _occurrence(cutRow);
-      if (cut != null &&
-          (cut.scheduleId != current.id ||
-              cut.original == null ||
-              cutRow!.read<int>('retired') != 0)) {
-        throw StateError(
-          'Split occurrence is not an effective slot of this schedule.',
-        );
-      }
-      final original = cut?.original;
-      final pivotIndex = original == null
-          ? 0
-          : segments.indexWhere((segment) => segment.contains(original));
-      if (pivotIndex < 0) {
-        throw StateError('Split occurrence is no longer effective.');
-      }
-      final pivot = segments[pivotIndex];
-      final sameSequence = pivot.definition.rule.hasSameSequence(rule);
-      if (!sameSequence && original != null) {
-        final cutDay = original.date.dayNumber(original.calendar, clamp: true);
-        final newDay = rule.anchor.dayNumber(rule.calendar);
-        if (newDay < cutDay ||
-            (newDay == cutDay &&
-                (rule.time.minuteOfDay ?? -1) < (original.minuteOfDay ?? -1))) {
-          throw StateError(
-            'The replacement anchor precedes the original split slot.',
-          );
-        }
-      }
-
-      // Includes hidden skips; never rematch by UTC or moved destination.
-      final rows = await _sql.select(
-        '$_occurrences WHERE o.owner_id=? AND o.schedule_id=? AND o.retired=0',
-        [owner, current.id],
-      ).get();
-      final now = access.now;
-      final editable = <String>[];
-      final retained = <String>[];
-      final unchanged = <String>[];
-      for (final row in rows) {
-        final item = _occurrence(row);
-        final slot = item.original;
-        if (slot == null) {
-          throw StateError('Unknown original slot: ${item.id}.');
-        }
-        final index = segments.indexWhere((segment) => segment.contains(slot));
-        if (index < 0) {
-          throw StateError('Cannot locate original occurrence ${item.id}.');
-        }
-        if (index < pivotIndex ||
-            (index == pivotIndex &&
-                original != null &&
-                slot.coordinate.compareTo(original.coordinate) < 0)) {
-          continue;
-        }
-        final matched =
-            sameSequence &&
-            slot.originRevision == pivot.originRevision &&
-            rule.admitsKnownSlot(slot.date, segments[index].definition.rule);
-        final exception = row.readNullable<String>('exception_kind') != null;
-        final history =
-            _isProtected(row) ||
-            (!exception && _elapsed(item, now, civilToday));
-        if (history || exception) {
-          if (!matched) {
-            throw StateError(
-              'Cannot preserve occurrence ${item.id} across this edit. Choose a later split.',
-            );
-          }
-          if (history) retained.add(item.id);
-        } else if (matched &&
-            segments[index].definition.rule.time == rule.time) {
-          unchanged.add(item.id);
-        } else {
-          editable.add(item.id);
-        }
-      }
-
-      final next = ScheduleDefinition(
-        id: current.id,
-        ownerId: owner,
-        target: current.target,
-        revision: current.revision + 1,
-        rule: rule,
-      );
-      // Pointer CAS, revision, effective intervals and projection visibility
-      // share a single transaction. Earlier prefixes and inactive lineage stay.
-      final updated = await _sql.write(
-        'UPDATE schedules SET current_revision=? WHERE id=? AND owner_id=? AND current_revision=?',
-        [next.revision, current.id, owner, current.revision],
-        {'schedules'},
-      );
-      if (updated != 1) {
-        throw StateError('Schedule changed. Reload before editing.');
-      }
-      await _insertRevision(next);
-      for (final segment in segments.skip(pivotIndex)) {
-        final revision = segment.definition.revision;
-        if (revision == pivot.definition.revision &&
-            original != null &&
-            original.coordinate != pivot.lowerSlot) {
-          await _sql.write(
-            'UPDATE schedule_segments SET upper_slot=? WHERE schedule_id=? AND revision=? AND owner_id=?',
-            [original.coordinate, current.id, revision, owner],
-            {'schedule_segments'},
-          );
-        } else {
-          await _sql.write(
-            'UPDATE schedule_segments SET active=0 WHERE schedule_id=? AND revision=? AND owner_id=?',
-            [current.id, revision, owner],
-            {'schedule_segments'},
-          );
-        }
-      }
-      await _insertSegment(
-        ScheduleSegment(
-          definition: next,
-          originRevision: sameSequence ? pivot.originRevision : next.revision,
-          replacesRevision: pivot.definition.revision,
-          lowerSlot: sameSequence
-              ? (original?.coordinate ?? pivot.lowerSlot)
-              : null,
-        ),
-      );
-      // Retained exclusions are explicit even for elapsed slots that don't
-      // have a time/goal link. Later projector retries cannot rewrite them.
-      for (final id in retained) {
-        await _sql.write(
-          'UPDATE scheduled_occurrences SET retained=1 WHERE id=? AND owner_id=?',
-          [id, owner],
-          {'scheduled_occurrences'},
-        );
-      }
-      for (final id in unchanged) {
-        await _sql.write(
-          'UPDATE scheduled_occurrences SET schedule_revision=? WHERE id=? AND owner_id=?',
-          [next.revision, id, owner],
-          {'scheduled_occurrences'},
-        );
-      }
-      for (final id in editable) {
-        await _sql.write(
-          'UPDATE scheduled_occurrences SET retired=1 WHERE id=? AND owner_id=?',
-          [id, owner],
-          {'scheduled_occurrences'},
-        );
-      }
-      return next;
-    });
-  });
-
-  /// Determines elapsed placement without converting a floating day to midnight.
-  bool _elapsed(ScheduleOccurrence occurrence, int now, int? civilToday) {
-    final placement = occurrence.placement;
-    if (placement.shape == ScheduleShape.date) {
-      if (civilToday == null) {
-        throw ArgumentError(
-          'A civil edit date is required for floating occurrences.',
-        );
-      }
-      return placement.civilDay! < civilToday;
-    }
-    return (placement.endsAt ?? placement.startsAt!).millisecondsSinceEpoch <
-        now;
-  }
+    bool reconcile = false,
+    String? historicalDeviceZone,
+  }) => _applySeriesEdit(
+    schedule,
+    rule,
+    occurrenceId,
+    observedCut,
+    confirmationToken,
+    civilToday,
+    reconcile,
+    historicalDeviceZone,
+  );
 
   /// Current revision query. The UI replaces subscriptions on profile change.
   Selectable<QueryRow> _targetDefinitions(WorkTarget target) => _sql.select(
@@ -498,40 +385,33 @@ class DriftScheduleRepository implements ScheduleRepository {
   /// Reads exactly one target's owned current definitions.
   @override
   EResultFuture<List<ScheduleDefinition>> forTarget(WorkTarget target) =>
-      _sql.attempt(
-        () async =>
-            (await _targetDefinitions(target).get()).map(_definition).toList(),
-      );
+      _sql.attempt(() async => (await _targetDefinitions(target).get()).map(_definition).toList());
 
   /// Emits current definitions after committed writes.
   @override
   Stream<List<ScheduleDefinition>> watchForTarget(WorkTarget target) =>
-      _targetDefinitions(target)
-          .watch()
-          .map((rows) => rows.map(_definition).toList());
+      _targetDefinitions(target).watch().map((rows) => rows.map(_definition).toList());
 
   /// Reads historical rule snapshots without treating them as effective.
   @override
-  EResultFuture<List<ScheduleDefinition>> revisionsFor(
-    ScheduleDefinition schedule,
-  ) => _sql.attempt(() async {
-    final owner = access.owner;
-    await _checked(owner, schedule);
-    return (await _sql.select(
-      '$_definitions WHERE s.id=? AND s.owner_id=? ORDER BY r.revision',
-      [schedule.id, owner],
-    ).get()).map(_definition).toList();
-  });
+  EResultFuture<List<ScheduleDefinition>> revisionsFor(ScheduleDefinition schedule) =>
+      _sql.attempt(() async {
+        final owner = access.owner;
+        await _checked(owner, schedule);
+        return (await _sql.select(
+          '$_definitions WHERE s.id=? AND s.owner_id=? ORDER BY r.revision',
+          [schedule.id, owner],
+        ).get()).map(_definition).toList();
+      });
 
   /// Reads effective segments for the verified schedule target.
   @override
-  EResultFuture<List<ScheduleSegment>> segmentsFor(
-    ScheduleDefinition schedule,
-  ) => _sql.attempt(() async {
-    final owner = access.owner;
-    await _checked(owner, schedule);
-    return _segments(owner, schedule.id);
-  });
+  EResultFuture<List<ScheduleSegment>> segmentsFor(ScheduleDefinition schedule) =>
+      _sql.attempt(() async {
+        final owner = access.owner;
+        await _checked(owner, schedule);
+        return _segments(owner, schedule.id);
+      });
 
   /// Expands [schedule] outside SQLite and publishes one atomic [window].
   /// Returns only committed membership or an explicit local failure.
@@ -562,13 +442,41 @@ class DriftScheduleRepository implements ScheduleRepository {
       ON r.schedule_id=o.schedule_id AND r.revision=o.schedule_revision AND r.owner_id=o.owner_id
     LEFT JOIN schedule_exceptions e ON e.schedule_id=o.schedule_id AND e.nominal_key=o.nominal_key AND e.owner_id=o.owner_id''';
 
+  /// Adds a positive witness for pre-R3 v6 stores, which did not retain
+  /// elapsed exceptions. If the immediately preceding segment is historical,
+  /// only the current revision could have frozen it. A version-one fixed
+  /// move on that prefix necessarily existed before the freeze (a first
+  /// move cannot be created on a frozen base), and cannot have rebased.
+  /// Compare its stored UTC start with that exact revision decision. Later
+  /// versions, device projections and floating dates have no such proof.
+  /// All three joins use schedule/revision keys, not a scan of old edits.
+  static const _editOccurrences =
+      """
+    SELECT x.*, (x.exception_kind='move' AND x.exception_version=1
+      AND x.timezone_mode='fixed' AND f.historical=1 AND f.active=1
+      AND x.origin_revision=f.origin_revision
+      AND (f.lower_slot IS NULL OR x.original_slot>=f.lower_slot)
+      AND x.original_slot<f.upper_slot AND x.start_ms<=d.created_at_ms)
+      IS TRUE AS witnessed_move
+    FROM ($_occurrences) x JOIN schedules s
+      ON s.id=x.schedule_id AND s.owner_id=x.owner_id
+    JOIN schedule_revisions d ON d.schedule_id=s.id AND d.owner_id=s.owner_id
+      AND d.revision=s.current_revision
+    LEFT JOIN schedule_segments f ON f.schedule_id=s.id AND f.owner_id=s.owner_id
+      AND f.revision=s.current_revision-1""";
+
   /// Loads a scoped occurrence, including hidden or retained identities.
   Future<QueryRow> _loadOccurrence(String owner, String id) async {
-    final row = await _sql.select(
-      '$_occurrences WHERE o.owner_id=? AND o.id=?',
-      [owner, id],
-    ).getSingleOrNull();
-    if (row == null) throw StateError('Occurrence not found for this profile.');
+    final row = await _sql.select('$_editOccurrences WHERE x.owner_id=? AND x.id=?', [
+      owner,
+      id,
+    ]).getSingleOrNull();
+    if (row == null) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.notFound,
+        'Occurrence not found for this profile.',
+      );
+    }
     return row;
   }
 
@@ -584,9 +492,7 @@ class DriftScheduleRepository implements ScheduleRepository {
     final id = row.read<String>('id');
     final scheduleId = row.read<String>('schedule_id');
     final revision = row.read<int>('schedule_revision');
-    final state = ScheduledOccurrenceState.values.byName(
-      row.read<String>('status'),
-    );
+    final state = ScheduledOccurrenceState.values.byName(row.read<String>('status'));
     final start = row.readNullable<int>('start_ms');
     final end = row.readNullable<int>('end_ms');
     final zone = row.readNullable<String>('resolved_timezone');
@@ -613,9 +519,7 @@ class DriftScheduleRepository implements ScheduleRepository {
       state: state,
       original: OriginalScheduleSlot(
         originRevision: row.read<int>('origin_revision'),
-        calendar: ScheduleCalendar.values.byName(
-          row.read<String>('calendar_code'),
-        ),
+        calendar: ScheduleCalendar.values.byName(row.read<String>('calendar_code')),
         date: _date(coordinate[0]),
         minuteOfDay: int.tryParse(coordinate[1]),
       ),
@@ -641,11 +545,7 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   /// Verifies supplied shape and fixed zone without resolving DST in storage.
   /// A timed gap adjustment can move the effective civil day.
-  void _validatePlacement(
-    ScheduleTime time,
-    SchedulePlacement placement,
-    int day,
-  ) {
+  void _validatePlacement(ScheduleTime time, SchedulePlacement placement, int day) {
     if (time.shape != placement.shape ||
         (time.shape == ScheduleShape.date && day != placement.civilDay) ||
         (time.zoneMode == ScheduleZoneMode.fixed &&
@@ -655,152 +555,176 @@ class DriftScheduleRepository implements ScheduleRepository {
   }
 
   /// Persists an effective known slot or returns the canonical identity on replay.
+  /// Frozen history is projected by [materialize] from its retained context;
+  /// a supplied projection cannot create or change a frozen placement.
   @override
-  EResultFuture<ScheduleOccurrence> saveOccurrence(
-    ScheduleOccurrence occurrence,
-  ) => _sql.attempt(() async {
-    final owner = access.owner;
-    return _sql.transaction(() async {
-      final original = occurrence.original;
-      if (original == null ||
-          occurrence.state != ScheduledOccurrenceState.planned) {
-        throw StateError('Only structured, planned slots may be projected.');
-      }
-      final segments = await _segments(owner, occurrence.scheduleId);
-      final index = segments.indexWhere(
-        (segment) => segment.contains(original),
-      );
-      if (index < 0 ||
-          segments[index].definition.revision != occurrence.scheduleRevision) {
-        throw StateError('The occurrence revision is no longer effective.');
-      }
-      final rule = segments[index].definition.rule;
-      final candidate = original.date;
-      final floating = rule.time.shape == ScheduleShape.date;
-      final subDay =
-          rule.intervalUnit == RecurrenceStepUnit.minutes ||
-          rule.intervalUnit == RecurrenceStepUnit.hours;
-      // A clamped placement must not be supplied as the original day.
-      // Validate the retained month/year components without enumerating slots.
-      final yearStep =
-          rule.frequency == RecurrenceFrequency.yearly ||
-          rule.intervalUnit == RecurrenceStepUnit.years;
-      final monthStep =
-          yearStep ||
-          rule.frequency == RecurrenceFrequency.monthly ||
-          rule.intervalUnit == RecurrenceStepUnit.months;
-      final nominalDay = candidate.dayNumber(
-        rule.calendar,
-        clamp: rule.invalidDatePolicy == InvalidDatePolicy.clamp,
-      );
-      if (candidate.compareTo(rule.anchor) < 0 ||
-          (rule.frequency == null && candidate != rule.anchor) ||
-          (monthStep && candidate.day != rule.anchor.day) ||
-          (yearStep && candidate.month != rule.anchor.month) ||
-          (rule.inclusiveEndDate != null &&
-              nominalDay > rule.inclusiveEndDate!.dayNumber(rule.calendar)) ||
-          floating != (original.minuteOfDay == null) ||
-          (!subDay && original.minuteOfDay != rule.time.minuteOfDay) ||
-          (candidate == rule.anchor &&
-              !floating &&
-              original.minuteOfDay! < rule.time.minuteOfDay!)) {
-        throw ArgumentError('Original slot does not match its rule.');
-      }
-      _validatePlacement(rule.time, occurrence.placement, nominalDay);
-      final row = await _sql.select(
-        '$_occurrences WHERE o.owner_id=? AND o.schedule_id=? AND o.nominal_key=?',
-        [owner, occurrence.scheduleId, occurrence.nominalKey],
-      ).getSingleOrNull();
-      if (row == null) {
-        await _sql.write(
-          '''INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,
+  EResultFuture<ScheduleOccurrence> saveOccurrence(ScheduleOccurrence occurrence) =>
+      _sql.attempt(() async {
+        final owner = access.owner;
+        return _sql.transaction(() async {
+          final original = occurrence.original;
+          if (original == null || occurrence.state != ScheduledOccurrenceState.planned) {
+            throw StateError('Only structured, planned slots may be projected.');
+          }
+          final segments = await _editSegments(owner, occurrence.scheduleId);
+          final index = segments.indexWhere((segment) => segment.contains(original));
+          if (index < 0 || segments[index].definition.revision != occurrence.scheduleRevision) {
+            throw ScheduleEditFailure(
+              ScheduleEditError.stale,
+              'The occurrence revision is no longer effective.',
+              occurrenceId: occurrence.id,
+            );
+          }
+          final segment = segments[index];
+          final rule = segment.definition.rule;
+          final candidate = original.date;
+          final floating = rule.time.shape == ScheduleShape.date;
+          final subDay =
+              rule.intervalUnit == RecurrenceStepUnit.minutes ||
+              rule.intervalUnit == RecurrenceStepUnit.hours;
+          // A clamped placement must not be supplied as the original day.
+          // Validate the retained month/year components without enumerating slots.
+          final yearStep =
+              rule.frequency == RecurrenceFrequency.yearly ||
+              rule.intervalUnit == RecurrenceStepUnit.years;
+          final monthStep =
+              yearStep ||
+              rule.frequency == RecurrenceFrequency.monthly ||
+              rule.intervalUnit == RecurrenceStepUnit.months;
+          final nominalDay = candidate.dayNumber(
+            rule.calendar,
+            clamp: rule.invalidDatePolicy == InvalidDatePolicy.clamp,
+          );
+          if (candidate.compareTo(rule.anchor) < 0 ||
+              (rule.frequency == null && candidate != rule.anchor) ||
+              (monthStep && candidate.day != rule.anchor.day) ||
+              (yearStep && candidate.month != rule.anchor.month) ||
+              (rule.inclusiveEndDate != null &&
+                  nominalDay > rule.inclusiveEndDate!.dayNumber(rule.calendar)) ||
+              floating != (original.minuteOfDay == null) ||
+              (!subDay && original.minuteOfDay != rule.time.minuteOfDay) ||
+              (candidate == rule.anchor &&
+                  !floating &&
+                  original.minuteOfDay! < rule.time.minuteOfDay!)) {
+            throw ArgumentError('Original slot does not match its rule.');
+          }
+          _validatePlacement(rule.time, occurrence.placement, nominalDay);
+          final row = await _sql.select(
+            '$_occurrences WHERE o.owner_id=? AND o.schedule_id=? AND o.nominal_key=?',
+            [owner, occurrence.scheduleId, occurrence.nominalKey],
+          ).getSingleOrNull();
+          if (segment.historical && (row == null || row.read<int>('retired') != 0)) {
+            throw ScheduleEditFailure(
+              ScheduleEditError.protected,
+              'Use historical materialization for frozen slots.',
+              occurrenceId: occurrence.id,
+            );
+          }
+          if (row == null) {
+            await _sql.write(
+              '''INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,
                 origin_revision,original_slot,shape,civil_day,start_ms,end_ms,resolved_timezone,status)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'planned')''',
-          [
-            occurrence.id,
-            owner,
-            occurrence.scheduleId,
-            occurrence.scheduleRevision,
-            occurrence.nominalKey,
-            original.originRevision,
-            original.coordinate,
-            ..._placement(occurrence.placement),
-          ],
-          {'scheduled_occurrences'},
-        );
-        return _occurrence(await _loadOccurrence(owner, occurrence.id));
-      }
+              [
+                occurrence.id,
+                owner,
+                occurrence.scheduleId,
+                occurrence.scheduleRevision,
+                occurrence.nominalKey,
+                original.originRevision,
+                original.coordinate,
+                ..._placement(occurrence.placement),
+              ],
+              {'scheduled_occurrences'},
+            );
+            return _occurrence(await _loadOccurrence(owner, occurrence.id));
+          }
 
-      final existing = _occurrence(row);
-      if (existing.original != original) {
-        throw StateError('Conflicting original slot.');
-      }
-      // Retry IDs are provisional. A durable exception always wins over a
-      // replay of the unmodified slot; it never creates a second identity.
-      if (row.readNullable<String>('exception_kind') != null) return existing;
-      final retired = row.read<int>('retired') != 0;
-      if (!retired &&
-          existing.placement == occurrence.placement &&
-          (existing.scheduleRevision == occurrence.scheduleRevision ||
-              _isProtected(row))) {
-        return existing;
-      }
-      if (_isProtected(row) || (!retired && existing.id != occurrence.id)) {
-        throw StateError('Occurrence history or identity cannot be rewritten.');
-      }
-      await _sql.write(
-        '''UPDATE scheduled_occurrences SET schedule_revision=?,shape=?,civil_day=?,
+          final existing = _occurrence(row);
+          if (existing.original != original) {
+            throw StateError('Conflicting original slot.');
+          }
+          // Retry IDs are provisional. A durable exception always wins over a
+          // replay of the unmodified slot; it never creates a second identity.
+          if (row.readNullable<String>('exception_kind') != null) return existing;
+          if (segment.historical) {
+            if (existing.placement != occurrence.placement) {
+              throw ScheduleEditFailure(
+                ScheduleEditError.protected,
+                'A frozen historical placement cannot be changed.',
+                occurrenceId: existing.id,
+              );
+            }
+            return existing;
+          }
+          final retired = row.read<int>('retired') != 0;
+          if (!retired &&
+              existing.placement == occurrence.placement &&
+              (existing.scheduleRevision == occurrence.scheduleRevision || _isProtected(row))) {
+            return existing;
+          }
+          if (_isProtected(row)) {
+            throw ScheduleEditFailure(
+              ScheduleEditError.protected,
+              'Occurrence history cannot be rewritten.',
+              occurrenceId: existing.id,
+            );
+          }
+          if (!retired) {
+            // A replay above is harmless. An actual replacement must preserve
+            // both ends of the temporal decision even on this direct-write API.
+            // Date-only base projections already match their original civil day.
+            final decision = access.now;
+            if (_timedStartReached(existing.placement, decision) ||
+                _timedStartReached(occurrence.placement, decision)) {
+              throw ScheduleEditFailure(
+                ScheduleEditError.protected,
+                'Occurrence history cannot be rewritten.',
+                occurrenceId: existing.id,
+              );
+            }
+            if (existing.id != occurrence.id) {
+              throw StateError('Occurrence identity cannot be rewritten.');
+            }
+          }
+          await _sql.write(
+            '''UPDATE scheduled_occurrences SET schedule_revision=?,shape=?,civil_day=?,
               start_ms=?,end_ms=?,resolved_timezone=?,retired=0 WHERE id=? AND owner_id=?''',
-        [
-          occurrence.scheduleRevision,
-          ..._placement(occurrence.placement),
-          existing.id,
-          owner,
-        ],
-        {'scheduled_occurrences'},
-      );
-      return _occurrence(await _loadOccurrence(owner, existing.id));
-    });
-  });
+            [occurrence.scheduleRevision, ..._placement(occurrence.placement), existing.id, owner],
+            {'scheduled_occurrences'},
+          );
+          return _occurrence(await _loadOccurrence(owner, existing.id));
+        });
+      });
 
-  /// Reads one override by original key, if stored.
-  Future<ScheduleException?> _exception(
-    String owner,
-    ScheduleOccurrence item,
-  ) async {
-    final row = await _sql.select(
-      'SELECT * FROM schedule_exceptions WHERE owner_id=? AND schedule_id=? AND nominal_key=?',
-      [owner, item.scheduleId, item.nominalKey],
-    ).getSingleOrNull();
-    if (row == null) return null;
+  /// Maps the active override joined to [item]; a restoration tombstone
+  /// advances the edit token but never appears as an active exception.
+  ScheduleException? _overrideFromRow(QueryRow row, ScheduleOccurrence item) {
+    final version = row.readNullable<int>('exception_version');
+    if (version == null) return null;
     final date = row.readNullable<String>('replacement_date');
     return ScheduleException(
       nominalKey: item.nominalKey,
-      version: row.read<int>('version'),
+      version: version,
       destination: date == null
           ? null
           : ScheduleDestination(
               date: _date(date),
               time: _time(row),
-              calendar: ScheduleCalendar.values.byName(
-                row.read<String>('replacement_calendar'),
-              ),
+              calendar: ScheduleCalendar.values.byName(row.read<String>('replacement_calendar')),
             ),
     );
   }
 
   /// Exposes saved skip/move intent and its optimistic version.
   @override
-  EResultFuture<ScheduleException?> exceptionFor(String occurrenceId) =>
-      _sql.attempt(() async {
-        final owner = access.owner;
-        return _exception(
-          owner,
-          _occurrence(await _loadOccurrence(owner, occurrenceId)),
-        );
-      });
+  EResultFuture<ScheduleException?> exceptionFor(String occurrenceId) => _sql.attempt(() async {
+    final row = await _loadOccurrence(access.owner, occurrenceId);
+    return _overrideFromRow(row, _occurrence(row));
+  });
 
-  /// Updates one override and the observable placement in the same transaction.
+  /// Updates one override and its already-resolved placement in one
+  /// transaction. [civilToday] supplies explicit context for date-only edits.
   @override
   EResultFuture<ScheduleException> overrideOccurrence(
     ScheduleDefinition schedule,
@@ -808,22 +732,23 @@ class DriftScheduleRepository implements ScheduleRepository {
     required int? expectedVersion,
     ScheduleDestination? destination,
     SchedulePlacement? placement,
-  }) => _sql.attempt(() async {
+    int? civilToday,
+  }) => _editAttempt(() async {
+    _validateEditDay(civilToday);
     final owner = access.owner;
     return _sql.transaction(() async {
       final current = await _checked(owner, schedule, current: true);
       final row = await _loadOccurrence(owner, occurrenceId);
       final item = _occurrence(row);
-      if (item.scheduleId != current.id ||
-          item.original == null ||
-          row.read<int>('retired') != 0 ||
-          _isProtected(row)) {
-        throw StateError('This occurrence cannot be moved or skipped.');
+      if (item.scheduleId != current.id || item.original == null || row.read<int>('retired') != 0) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.notFound,
+          'This occurrence cannot be moved or skipped.',
+          occurrenceId: occurrenceId,
+        );
       }
       if ((destination == null) != (placement == null)) {
-        throw ArgumentError(
-          'A move requires destination intent and its projection.',
-        );
+        throw ArgumentError('A move requires destination intent and its projection.');
       }
       if (destination != null) {
         _validatePlacement(
@@ -832,41 +757,37 @@ class DriftScheduleRepository implements ScheduleRepository {
           destination.date.dayNumber(destination.calendar),
         );
       }
-      final existing = await _exception(owner, item);
-      if (existing?.version != expectedVersion) {
-        throw StateError('Occurrence override changed. Reload before editing.');
-      }
-      final version = (expectedVersion ?? 0) + 1;
-      await _sql.write(
-        '''INSERT INTO schedule_exceptions(schedule_id,nominal_key,owner_id,version,kind,
-          replacement_date,replacement_calendar,minute_of_day,end_minute,end_day_offset,timezone_mode,timezone_id)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
-          ON CONFLICT(schedule_id,nominal_key) DO UPDATE SET version=excluded.version,kind=excluded.kind,
-          replacement_date=excluded.replacement_date,replacement_calendar=excluded.replacement_calendar,
-          minute_of_day=excluded.minute_of_day,end_minute=excluded.end_minute,end_day_offset=excluded.end_day_offset,
-          timezone_mode=excluded.timezone_mode,timezone_id=excluded.timezone_id''',
-        [
-          item.scheduleId,
-          item.nominalKey,
-          owner,
-          version,
-          destination == null ? 'skip' : 'move',
-          destination?.date.coordinate,
-          destination?.calendar.name,
-          ..._timing(destination?.time),
-        ],
-        {'schedule_exceptions'},
-      );
-      if (placement != null) {
-        await _sql.write(
-          '''UPDATE scheduled_occurrences SET shape=?,civil_day=?,start_ms=?,end_ms=?,resolved_timezone=?
-            WHERE id=? AND owner_id=?''',
-          [..._placement(placement), item.id, owner],
-          {'scheduled_occurrences'},
+      final existingVersion = _overrideVersion(row);
+      if (existingVersion != (expectedVersion ?? 0)) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.stale,
+          'Occurrence override changed. Reload before editing.',
+          occurrenceId: occurrenceId,
         );
       }
-      // A skip suppresses a projection without deleting its slot or consuming
-      // an execution transition. It still counts as a valid recurrence slot.
+      if (_overrideFromRow(row, item)?.destination == null) {
+        final segments = await _editSegments(owner, schedule.id);
+        _expectMutableNominal(
+          item,
+          historical: segments.any(
+            (segment) => segment.historical && segment.contains(item.original!),
+          ),
+          editsBase: true,
+        );
+      }
+      _expectEditOwner(owner);
+      // Unlike a workflow move, the supplied placement needs no platform
+      // preflight. Compare both placements at the single write decision.
+      final time = _editTime(
+        civilToday,
+        floating:
+            item.placement.shape == ScheduleShape.date || placement?.shape == ScheduleShape.date,
+      );
+      _expectEditable(row, item, time);
+      if (placement != null) _checkEditDestination(placement, time, item.id);
+      final version = existingVersion + 1;
+      await _writeOverride(owner, item, version, destination, placement);
+      _expectEditOwner(owner);
       return ScheduleException(
         nominalKey: item.nominalKey,
         version: version,
@@ -875,22 +796,62 @@ class DriftScheduleRepository implements ScheduleRepository {
     });
   });
 
+  /// Writes the active override and optional resolved placement inside the
+  /// caller's transaction, after comparing the durable token and protection.
+  Future<void> _writeOverride(
+    String owner,
+    ScheduleOccurrence item,
+    int version,
+    ScheduleDestination? destination,
+    SchedulePlacement? placement,
+  ) async {
+    await _sql.write(
+      '''INSERT INTO schedule_exceptions(schedule_id,nominal_key,owner_id,version,kind,
+          replacement_date,replacement_calendar,minute_of_day,end_minute,end_day_offset,timezone_mode,timezone_id)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(schedule_id,nominal_key) DO UPDATE SET version=excluded.version,kind=excluded.kind,
+          replacement_date=excluded.replacement_date,replacement_calendar=excluded.replacement_calendar,
+          minute_of_day=excluded.minute_of_day,end_minute=excluded.end_minute,end_day_offset=excluded.end_day_offset,
+          timezone_mode=excluded.timezone_mode,timezone_id=excluded.timezone_id''',
+      [
+        item.scheduleId,
+        item.nominalKey,
+        owner,
+        version,
+        destination == null ? 'skip' : 'move',
+        destination?.date.coordinate,
+        destination?.calendar.name,
+        ..._timing(destination?.time),
+      ],
+      {'schedule_exceptions'},
+    );
+    if (placement != null) {
+      await _sql.write(
+        '''UPDATE scheduled_occurrences SET shape=?,civil_day=?,start_ms=?,end_ms=?,resolved_timezone=?
+            WHERE id=? AND owner_id=?''',
+        [..._placement(placement), item.id, owner],
+        {'scheduled_occurrences'},
+      );
+    }
+    // A skip suppresses a projection without deleting its slot or consuming
+    // an execution transition. It still counts as a valid recurrence slot.
+  }
+
   /// Completes only a visible planned slot. No related workflow is triggered.
   @override
-  EResultFuture<void> completeOccurrence(String occurrenceId) =>
-      _sql.attempt(() async {
-        if (await _sql.write(
-              '''UPDATE scheduled_occurrences AS o SET status='completed'
+  EResultFuture<void> completeOccurrence(String occurrenceId) => _sql.attempt(() async {
+    if (await _sql.write(
+          '''UPDATE scheduled_occurrences AS o SET status='completed'
         WHERE id=? AND owner_id=? AND status='planned' AND retired=0
         AND NOT EXISTS(SELECT 1 FROM schedule_exceptions e WHERE e.schedule_id=o.schedule_id
           AND e.nominal_key=o.nominal_key AND e.owner_id=o.owner_id AND e.kind='skip')''',
-              [occurrenceId, access.owner],
-              {'scheduled_occurrences'},
-            ) !=
-            1) {
-          throw StateError('Planned occurrence not found.');
-        }
-      });
+          [occurrenceId, access.owner],
+          {'scheduled_occurrences'},
+        ) !=
+        1) {
+      throw StateError('Planned occurrence not found.');
+    }
+  });
 
   /// Observes the existing half-open timed start-window contract.
   @override
@@ -900,13 +861,7 @@ class DriftScheduleRepository implements ScheduleRepository {
     String? projectId,
     String? categoryId,
     String? tagId,
-  }) => _watch(
-    from,
-    until,
-    projectId: projectId,
-    categoryId: categoryId,
-    tagId: tagId,
-  );
+  }) => _watch(from, until, projectId: projectId, categoryId: categoryId, tagId: tagId);
 
   /// Observes civil/instant membership with optional exact target scope.
   @override
@@ -942,17 +897,12 @@ class DriftScheduleRepository implements ScheduleRepository {
     String? categoryId,
     String? tagId,
   }) {
-    if (!until.isAfter(from) ||
-        (civilFrom != null && civilUntil! <= civilFrom)) {
-      return Stream.error(
-        ArgumentError('Agenda boundaries must be increasing.'),
-      );
+    if (!until.isAfter(from) || (civilFrom != null && civilUntil! <= civilFrom)) {
+      return Stream.error(ArgumentError('Agenda boundaries must be increasing.'));
     }
     final start = from.millisecondsSinceEpoch;
     final end = until.millisecondsSinceEpoch;
-    final window = civilFrom == null
-        ? 'o.start_ms>=? AND o.start_ms<?'
-        : _effectiveWindow;
+    final window = civilFrom == null ? 'o.start_ms>=? AND o.start_ms<?' : _effectiveWindow;
     return _sql
         .select(
           '''$_occurrences JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id
@@ -1000,8 +950,7 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   /// Shared effective membership predicate. Bind civil start/end, instant end,
   /// then instant start twice. The equality case preserves legacy points.
-  static const _effectiveWindow =
-      '''(o.shape='date' AND o.civil_day>=? AND o.civil_day<?)
+  static const _effectiveWindow = '''(o.shape='date' AND o.civil_day>=? AND o.civil_day<?)
     OR (o.shape!='date' AND o.start_ms<? AND
       (((o.end_ms IS NULL OR o.end_ms=o.start_ms) AND o.start_ms>=?) OR o.end_ms>?))''';
 }

@@ -72,6 +72,28 @@ services in an explicit repository materialization command.
 - The Drift adapter atomically applies scoped changes and only emits committed
   query results. Completed slots, linked activity, retained elapsed placements
   and durable exceptions are preserved; unprovable remapping fails.
+- The [schedule edit workflow](../lib/features/task_center/domain/usecases/schedule/schedule_edits.dart)
+  supplies observed occurrence tokens, single-slot edits, suffix termination
+  previews and confirmed whole-series edits. The Drift adapter resolves pending
+  replacements before its transaction and revalidates owner, revision, timing,
+  exceptions and activity before publishing. The same original-slot identity
+  survives restoration or eligible reprojection.
+- Whole-series edits freeze the old original-coordinate prefixes and their
+  named follow-device context in the segment timeline. Historical expansion
+  uses the retained rule and anchored limits; the replacement uses its own
+  future fence. A caller-supplied zone for uncached history is not a recorded
+  historical device setting and cannot replace stored placements. A timed
+  transaction checks bounded old and replacement nominal starts against a
+  fresh decision sample before writing, independently of cached projections.
+  Floating edits revalidate their explicit civil day. Preview and confirmation
+  share the split planner and recheck affected-state tokens before publication.
+- The edit adapter evaluates the original-key fence independently of the stored
+  placement. At a successful series decision it records known elapsed moves
+  with the existing occurrence retention bit, including moves whose base is
+  already frozen. Materialization and both exception writers respect that bit.
+  Restore tokens order commands; revision timestamps are not exception timestamps.
+  The clock alone cannot undo retention or establish unrecorded history. See
+  [AD-24](adr/024-scheduling-temporal-model.md) for positive evidence and limits.
 - SQLite v4 copies v2/v3 keys, UTC values and links unchanged and does not
   construct inferred legacy segments. Such series remain readable but blocked
   for expansion and schedule edits until explicitly reconciled.
@@ -136,12 +158,18 @@ times are not interchangeable with them. No remote DTOs, authentication, outbox,
 sync processor or collaboration permissions have been introduced.
 
 ## Schema and verification
-Schema version 3 allows an unassigned session only when it is stopped, manual and
+The v3 migration allows an unassigned session only when it is stopped, manual and
 has no occurrence. Timer associations and single-active-timer indexes remain.
 Frozen version-1/version-2 fixtures validate direct upgrades to v3. The v2 upgrade
 transactionally rebuilds time_sessions with references checked before commit;
 foreign-key enforcement is suspended only during startup migration and restored
 on success or failure. Unknown upgrades/downgrades remain rejected.
+Schema v5 adds only a durable restoration token to existing occurrences so a
+removed exception cannot make an earlier edit token valid again. Existing
+override versions and links survive the additive v4 upgrade.
+Schema v6 adds historical segment metadata without changing the v5 restore
+token or existing occurrence IDs. Uncached past slots retain their applicable
+revision without eager backfill.
 Tests cover migration success, failure rollback, native reopen, ownership, goals,
 timers, reactive updates and task UI workflows. A native Windows integration test
 uses a newly created temporary SQLite file, never application or Hive data.

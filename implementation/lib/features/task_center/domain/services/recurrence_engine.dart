@@ -128,12 +128,7 @@ abstract final class RecurrenceEngine {
     // Fixed/weekly patterns and clamped month patterns have no holes. Their
     // candidate index is already the count consumed. A counted SKIP pattern
     // that can hit a missing month day needs to recover rank from the anchor.
-    final scanPrefix =
-        limit != null &&
-        sequence is _MonthSequence &&
-        sequence._skipInvalid &&
-        rule.anchor.day >
-            (rule.calendar == ScheduleCalendar.gregorian ? 28 : 29);
+    final scanPrefix = limit != null && _needsSkipRank(rule, sequence);
     var index = after?._index ?? (scanPrefix ? 0 : start);
     var valid = after?._valid ?? (limit == null || scanPrefix ? 0 : start);
     var examined = 0;
@@ -166,6 +161,65 @@ abstract final class RecurrenceEngine {
           : null,
     );
   }
+
+  /// Returns zero-based ranks for [slots] admitted by [rule], omitting absent
+  /// slots. Count and inclusive-end limits apply; skips/moves stored by the
+  /// application do not. Origin filtering is the caller's responsibility.
+  ///
+  /// Fixed and CLAMP patterns seek directly. For month/year SKIP patterns,
+  /// a single ordered scan counts valid prefix candidates for all requested
+  /// ranks. The scan is bounded by the supported calendar's number of months,
+  /// even for rules spanning the entire supported civil axis.
+  static Map<OriginalScheduleSlot, int> ranks(
+    RecurrenceRule rule,
+    Iterable<OriginalScheduleSlot> slots,
+  ) {
+    if (rule.time.shape == ScheduleShape.legacy) {
+      throw ArgumentError('Slot ranks require a structured recurrence rule.');
+    }
+    final sequence = _sequence(rule);
+    final ranked = <({OriginalScheduleSlot slot, int index})>[];
+    final end = rule.inclusiveEndDate?.dayNumber(rule.calendar);
+    for (final slot in slots) {
+      if (slot.calendar != rule.calendar) continue;
+      final day = slot.date.dayNumber(rule.calendar, clamp: true);
+      if (end != null && day > end) continue;
+      final position = day * _minutesPerDay + (slot.minuteOfDay ?? 0);
+      final index = sequence.lowerBound(position);
+      // The half-open minute interval ensures we never dereference a past-end
+      // index. A clamped coordinate must also match its original month day.
+      if (index == sequence.lowerBound(position + 1)) continue;
+      final candidate = sequence.at(index);
+      if (candidate?.date == slot.date &&
+          candidate?.minute == slot.minuteOfDay) {
+        ranked.add((slot: slot, index: index));
+      }
+    }
+
+    final scanPrefix = _needsSkipRank(rule, sequence);
+    if (scanPrefix) ranked.sort((a, b) => a.index.compareTo(b.index));
+    var cursor = 0;
+    var valid = 0;
+    final ranks = <OriginalScheduleSlot, int>{};
+    for (final entry in ranked) {
+      // Do not count the queried slot in its own prefix rank.
+      if (scanPrefix) {
+        while (cursor < entry.index) {
+          if (sequence.at(cursor++) != null) valid++;
+        }
+      }
+      final rank = scanPrefix ? valid : entry.index;
+      final limit = rule.occurrenceLimit;
+      if (limit == null || rank < limit) ranks[entry.slot] = rank;
+    }
+    return ranks;
+  }
+
+  /// Detects when candidate index and valid rank can diverge.
+  static bool _needsSkipRank(RecurrenceRule rule, _Sequence sequence) =>
+      sequence is _MonthSequence &&
+      sequence._skipInvalid &&
+      rule.anchor.day > (rule.calendar == ScheduleCalendar.gregorian ? 28 : 29);
 
   /// Validates a civil window coordinate before multiplication, both to bound
   /// the common calendar axis and to prevent integer overflow on malformed input.

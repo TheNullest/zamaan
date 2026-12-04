@@ -226,6 +226,9 @@ CREATE TABLE schedule_segments (
   lower_slot TEXT,
   upper_slot TEXT,
   active INTEGER NOT NULL CHECK(active IN (0,1)),
+  -- Whole-series edits freeze old nominal prefixes without creating rows.
+  historical INTEGER NOT NULL DEFAULT 0 CHECK(historical IN (0,1)),
+  historical_device_zone TEXT CHECK(historical_device_zone IS NULL OR historical=1),
   CHECK(lower_slot IS NULL OR upper_slot IS NULL OR lower_slot<upper_slot),
   PRIMARY KEY(schedule_id,revision),
   FOREIGN KEY(schedule_id,revision,owner_id) REFERENCES schedule_revisions(schedule_id,revision,owner_id) ON DELETE RESTRICT,
@@ -250,6 +253,8 @@ CREATE TABLE scheduled_occurrences (
   status TEXT NOT NULL CHECK(status IN ('planned','completed','cancelled')),
   retired INTEGER NOT NULL DEFAULT 0 CHECK(retired IN (0,1)),
   retained INTEGER NOT NULL DEFAULT 0 CHECK(retained IN (0,1)),
+  -- The last restore advances the exception token even with no active row.
+  restored_exception_version INTEGER NOT NULL DEFAULT 0 CHECK(restored_exception_version>=0),
   CHECK(retired=0 OR retained=0),
   CHECK((shape='legacy' AND origin_revision IS NULL AND original_slot IS NULL AND civil_day IS NULL)
     OR (shape!='legacy' AND origin_revision IS NOT NULL AND original_slot IS NOT NULL AND civil_day IS NOT NULL)),

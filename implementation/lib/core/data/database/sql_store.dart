@@ -74,6 +74,9 @@ class SqlStore {
       while (cause is DriftRemoteException) {
         cause = cause.remoteCause;
       }
+      // Feature-level typed local rejections already contain public-safe text
+      // and structured context. Do not collapse them to a generic SQL failure.
+      if (cause is LocalException) return Left(cause);
       final message = switch (cause) {
         SqliteException e when e.resultCode == 19 =>
           'The operation conflicts with existing records or relationships.',

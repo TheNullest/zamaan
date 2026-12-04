@@ -219,17 +219,223 @@ Phase 7.4-C was accepted and published at `4cc240b` on
   identity, placement and zone after closing and reopening disposable native
   SQLite. No OS timezone setting was changed. Android SDK 36 and an attached
   Android device were absent; Android build/runtime discovery was not verified.
-- Authorized checkpoint on `origin/feature/presentation-layer`:
+- Published checkpoint `1d61f23dfaf102314fef97e59abac672e5994a1a` on
+  `origin/feature/presentation-layer`:
   `feat(scheduling): materialize bounded occurrence windows`. Final review
   confirmed the existing uniqueness and activity guards and clarified the
   source comments without changing executable code or rerunning the accepted
   validation baseline. The checkpoint uses the lowercase `implementation/`
   index paths.
 
-## Continuation after Phase 7.5-C
+## Phase 7.5-D — series edits and occurrence exceptions
 
-Stop at the accepted checkpoint; 7.5-D is not part of this change. Follow the
-[phase gates](ROADMAP.md) and [AD-24](adr/024-scheduling-temporal-model.md).
+- The application workflow observes owner-scoped edit tokens, moves/skips and
+  restores existing slots, previews a suffix's valid-slot termination, and
+  applies confirmed suffix or whole-series edits. The cut is the original
+  nominal coordinate, even for moved and skipped slots. Inclusive end dates
+  preserve their absolute civil day across calendar changes.
+- Projection planning uses the existing recurrence engine and temporal
+  resolver. SQLite rechecks revision, exception tokens, ownership, activity
+  and timing before committing revision, segment and placement changes
+  together. Compatible future placements reconcile in place; obsolete
+  projections retire without deletion. New sequence identities are produced
+  by an explicit materialization window, not by a background expansion.
+- Protected placements, activity and goals remain untouched. Unprovable
+  remapping, stale edits, exceeded request bounds, unsupported zones and
+  projections fail explicitly. Floating edits require an explicit civil day
+  when checking history. Existing intent-only definition saves still defer
+  reprojection, and no new presentation or late-action behavior was added.
+- SQLite v5 adds the minimum durable restore token, not a second exception
+  record. A restored slot keeps its original identity and advances the token,
+  so pre-restore writes cannot become valid again. The frozen v4 fixture
+  verifies preservation of existing active exception versions; v1–v3
+  migration paths remain supported. No dependency or native host change.
+- **Verified:** formatting for 14 handwritten Dart files, clean static
+  analysis, **83 targeted tests**, and **149 total unit/widget tests**.
+  Coverage includes competing edits, SQLite rollback after partial writes,
+  Gregorian/Jalali termination semantics, protected activity, and v4 upgrade.
+  **Five Windows integration scenarios passed** (excluding `tearDownAll`).
+  Production zone discovery returned `Asia/Tehran`; native SQLite reopen
+  preserved the original occurrence and rejected a stale pre-restore token.
+  Android discovery remains unverified; 7.5-G still blocks production release.
+- Proposed checkpoint: `feat(scheduling): add revision-aware schedule edits`.
+  Final acceptance review did not clear the conditional Git authorization.
+  Nothing was staged, committed, or pushed.
+
+### Final acceptance review
+
+- **Publication blocker (S6):** Whole-series editing protects already
+  materialized history, but does not preserve the old revision for elapsed
+  slots outside the cached window. In temporary in-memory SQLite, a January 4
+  edit from 09:00 to 10:00 succeeded with only January 4–5 materialized; a later
+  January 2–3 window produced new-revision slots at 10:00. An edit must not
+  change elapsed scheduling history merely because those dates were not cached.
+- **Preview/confirmation blocker:** A January 4 split preview accepted a
+  replacement anchored January 2. Confirmation using the unchanged preview
+  and tokens rejected the anchor as preceding the cut. The deterministic
+  boundary check must agree before the user confirms; the contract provides
+  no automatic reanchoring policy.
+- Migration review found the v5 scope limited to the durable restoration
+  token. The frozen v4 fixture byte-matches the published
+  `1d61f23` schema (Git blob `63370040d4dbfb16bbd2bd27883e6e7ed78303e0`).
+  Existing migration and Windows reopen tests cover prior versions,
+  active override versions, restoration tokens and stale-command rejection.
+  Generated source was produced by the filtered Drift build, not edited by hand.
+  Only the two uncovered edit behaviors were reproduced in this review;
+  no executable changes or repeat baseline run.
+
+## Phase 7.5-D-R1 — correctness remediation
+
+- Whole-series edits freeze old nominal prefixes before publishing the new
+  rule. Timed cuts use the injected edit instant; floating cuts use the
+  explicit civil day. The cache-order regression verifies the same historical
+  rule, anchor, count, calendar and identity when eligibility does not change
+  during the edit. No historical occurrence is eagerly inserted.
+- The approved policy requires a caller-supplied named timezone when an edit
+  needs uncached follow-device history without recorded context. A supplied
+  zone is projection context, not recorded historical device information.
+  Never infer it from the current device setting or rewrite a stored
+  historical placement. Interleaved DST cutovers fail explicitly.
+- Preview and confirmation now share the same edit planner. Invalid anchors
+  fail at preview; confirmation rechecks cut and affected-row tokens
+  and repeats temporal eligibility and protection checks inside its workflow.
+- Preserved the reviewed v5 restore-token migration. Schema v6 adds only
+  immutable historical segment indicators and optional device-zone context;
+  actual v5 development databases upgrade without losing restore tokens.
+  The published v4 fixture remains unchanged. No dependency or native host
+  change was needed.
+- **Verified:** formatting for 12 handwritten Dart files, clean static
+  analysis, **97 targeted tests** and **156 total unit/widget tests**.
+  Both review probes became permanent regressions. The suite also exercises
+  consecutive revisions, cache-order identity, Jalali floating dates,
+  device-zone history, stale sibling edits, and rollback of a frozen cut.
+  **Five Windows integration scenarios passed** excluding `tearDownAll`;
+  native SQLite reopened and materialized previously uncached history using
+  its frozen context and original revision. Android discovery remains unverified.
+
+### Final R1 acceptance review
+
+- Both original reproductions are permanent regressions. The existing
+  assertions remain intact: the productivity tests supply explicit timezone
+  context, migration tests expect v6, and the Windows test adds restore-token
+  and uncached-history assertions.
+- The v4 fixture byte-matches the published checkpoint. The v4 and v5
+  upgrades are additive, with the v5 restore token preserved; the v1–v3
+  fixtures cover supported earlier paths and preservation of activity links.
+  Generated Drift code was regenerated with the filtered build_runner build.
+- **Publication blocker:** An in-memory probe planned a whole-series edit
+  at 08:59 for an original 09:00 slot, then advanced the injected clock to
+  09:01 during the device-zone recheck. With a cached row, the transaction
+  rejected the edit as newly protected and retained 09:00. With a cold cache,
+  the same edit committed and the later window showed only the new 10:00
+  slot. Planning uses an earlier clock sample, while the commit-time check
+  only examines existing rows. Reject or replan an expired nominal boundary
+  independently of cached projections before publication.
+- Review changed documentation only. The 156 unit/widget and five Windows
+  results are the remediation baseline, not evidence for the uncovered
+  race. Nothing was staged, committed, or pushed.
+
+## Phase 7.5-D-R2 — transactional temporal consistency (checkpoint blocked)
+
+- R1 used an earlier clock for nominal history and a later check limited to
+  stored rows. R2 samples time inside the transaction after the awaited
+  state checks and before writing. A bounded nominal interval check rejects
+  a newly started old or replacement slot with cold, partial or warm
+  caches alike. Stored moves and recorded placements still receive their own
+  protection check. No rejected plan is silently recomputed.
+- Whole and suffix edits validate both sides of their nominal changes.
+  Moves, skips and restores check existing and proposed placements at the
+  same decision point. A later clock reversal cannot make a frozen base
+  placement editable. History materialization, not a caller-supplied
+  projection, remains authoritative for frozen slots. Preview and
+  confirmation bind the named live context, civil day and affected
+  decisions; past cut or replacement slots and stale previews fail explicitly.
+- Floating edits verify the supplied civil day against the injected clock
+  at both boundaries. This does not infer a past device setting. SQLite
+  can order edits at the synchronous decision sample, not freeze the host
+  clock or timezone through physical commit. See [AD-24](adr/024-scheduling-temporal-model.md)
+  for the temporal contract and limits. Schema v6 is unchanged.
+- **Verified:** formatting for seven touched Dart files, clean static
+  analysis, **108 targeted tests**, and **167 total unit/widget tests**.
+  All three review reproductions are permanent regressions. Adversarial
+  coverage includes an uncached replacement starting first, exact start
+  boundaries, DST gap resolution, overnight starts, civil midnight,
+  device-zone drift, stale split confirmation and attempts to edit frozen
+  history after clock reversal. **Five Windows integration scenarios passed**
+  (excluding `tearDownAll`), including native reopen with frozen history.
+  The v4 fixture still matches the published checkpoint byte-for-byte.
+
+### Final R2 acceptance review
+
+- The user approved the logical temporal decision point in [AD-24](adr/024-scheduling-temporal-model.md),
+  without changing historical timezone policy or claiming protection against
+  OS changes through physical SQLite commit. The three earlier defects
+  remain covered by permanent regressions. No executable code changed,
+  assertions were not weakened, and the 167 unit/widget (108 targeted) and
+  five Windows integration baseline was not repeated.
+- **Publication blocker:** A focused in-memory probe moved the January 2
+  nominal slot to January 3 at 09:00 UTC, then froze its original segment
+  with a whole-series edit on January 4. The destination was already elapsed.
+  An edit of that move was rejected at the January 4 clock. Rewinding to
+  January 3 at 08:59 let the same command overwrite the elapsed placement
+  with January 6 at 09:00. The frozen prefix excludes the row from series
+  reconciliation, and the exception path checks only the current clock for
+  an active move. Protect moves known to have elapsed at the earlier freeze
+  without incorrectly freezing destinations that were genuinely future.
+  No staging, commit or push was performed.
+
+## Phase 7.5-D-R3: unified historical protection
+
+**Root cause:** prefix exclusion was correct for nominal reconciliation but
+wrong for effective-placement retention. R2 checked an active move against
+only the new command's clock. A later rewind could therefore reopen a
+placement already elapsed at a successful series decision.
+
+**Correction:** the bounded planner distinguishes preserving the base rule
+from retaining a move's effective placement. Retention uses the existing
+occurrence bit in the same transaction as the revision and cut; no migration,
+backfill or global clock maximum. A move still in the future can be moved
+or skipped, but restoration cannot overwrite a frozen base. Completion,
+activity, and stale restore/exception tokens remain independent guards.
+Preview and confirmation validate the same plan, including moved siblings
+that start during transaction acquisition. Direct writes and device refreshes
+cannot overwrite retained history. See [AD-24](adr/024-scheduling-temporal-model.md)
+for recorded versus unavailable evidence, including the limited R2 proof
+for an unchanged first fixed move. No retrospective clock repair is implied.
+
+**Adversarial review:** checked newly and previously frozen prefixes; active
+suffixes with a moved-in past placement; timed series with floating moves;
+future-at-freeze moves; restoration to a frozen base; changed-origin
+re-entry after rewind; direct override and projection writes; device travel;
+late transaction failure and native reopen. Scoped historical correspondence
+that cannot be proved fails without silently changing the proposal. Existing
+cold/partial/warm, completion, session, quantity and stale-token tests remain.
+
+**Executed:** five handwritten Dart files formatted; clean static analysis.
+Four acceptance reproductions, eight focused R3 matrix cases, 106 scheduling
+and architecture tests, ten migration tests, 175 full unit/widget tests, and
+five Windows integration scenarios passed. Counts overlap; teardown is not a
+scenario. Native SQLite reopened a retained version-two move under a reversed
+clock. The v4 fixture still matches the published schema byte-for-byte.
+
+## Continuation after Phase 7.5-D-R3
+
+Final acceptance confirmed the approved R3 protection model and its evidence
+limits. The scoped review verified the four permanent regressions, nominal
+cache independence under equivalent evidence, retention across rewind and
+reopen, future move eligibility, stale/restore guards, atomic rollback, bounded
+work, and preservation of existing assertions and migration identities/tokens.
+No executable changes were needed; the reported validation baseline applies to
+this checkpoint without repeating the passing suites.
+
+Milestone publication: `feat(scheduling): add revision-aware schedule edits`
+on `origin/feature/presentation-layer`. The branch commit identifies the
+checkpoint. Unrelated working-tree changes are outside the commit.
+Phase 7.5-E has not started; broader temporal investigation remains in 7.5-F.
+Automatic live-device substitution for uncached historical context is not
+implemented; the workflow requires a caller-supplied named zone in that case.
+Follow the [phase gates](ROADMAP.md) and
+[AD-24](adr/024-scheduling-temporal-model.md).
 
 Phase 7.5-G must deliver offline, versioned IANA data, TZif POSIX footer
 interpretation or an equivalent reliable solution, and a documented update
@@ -239,8 +445,7 @@ IDs, nominal keys, and placements after a data update. Complete 7.5-G before
 the final temporal correctness audit (7.5-F); this checkpoint implements none
 of 7.5-G.
 
-Remaining-count previews are separate. The
-per-occurrence goal query can compute a bucket but does not choose the
+The per-occurrence goal query can compute a bucket but does not choose the
 historical target revision for the caller (S8).
 
 Advanced clock recovery remains open: no automatic historical repair is chosen,

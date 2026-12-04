@@ -11,6 +11,133 @@ import 'package:zamaan/core/data/database/zamaan_database.dart';
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
 void main() {
+  test(
+    'v4 upgrades without changing active overrides or original identities',
+    () async {
+      // The fixture is the frozen published v4 schema, with a synthetic
+      // version-seven skip and its original structured identity.
+      final folder = await Directory.systemTemp.createTemp('zamaan-v4-');
+      final file = File('${folder.path}/v4.sqlite');
+      try {
+        final raw = sqlite.sqlite3.open(file.path);
+        try {
+          raw.execute(await File('test/fixtures/schema_v4.sql').readAsString());
+          raw.execute('''
+          PRAGMA foreign_keys=ON;
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES ('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES ('task','owner','Task',0,1,'medium','pending',0);
+          INSERT INTO schedules VALUES ('series','owner','task',NULL,1);
+          INSERT INTO schedule_revisions(schedule_id,owner_id,revision,calendar_code,anchor_date,shape,weekdays_mask,created_at_ms)
+            VALUES ('series','owner',1,'gregorian','2030-01-02','date',0,0);
+          INSERT INTO schedule_segments VALUES ('series',1,'owner',1,NULL,NULL,NULL,1);
+          INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,
+            origin_revision,original_slot,shape,civil_day,status)
+            VALUES ('slot','owner','series',1,'v1:1:gregorian:2030-01-02/date',1,
+              '2030-01-02/date','date',21916,'planned');
+          INSERT INTO schedule_exceptions(schedule_id,nominal_key,owner_id,version,kind)
+            VALUES ('series','v1:1:gregorian:2030-01-02/date','owner',7,'skip');
+          PRAGMA user_version=4;
+        ''');
+        } finally {
+          raw.close();
+        }
+        final database = ZamaanDatabase(NativeDatabase(file));
+        try {
+          await database.initialize();
+          final row = await database.customSelect('''
+          SELECT o.id,o.nominal_key,o.restored_exception_version,e.version,e.kind
+          FROM scheduled_occurrences o JOIN schedule_exceptions e USING(schedule_id,nominal_key,owner_id)
+        ''').getSingle();
+          expect(row.data, {
+            'id': 'slot',
+            'nominal_key': 'v1:1:gregorian:2030-01-02/date',
+            'restored_exception_version': 0,
+            'version': 7,
+            'kind': 'skip',
+          });
+          expect(
+            (await database.customSelect('PRAGMA user_version').getSingle())
+                .data
+                .values
+                .single,
+            6,
+          );
+          expect(
+            await database.customSelect('PRAGMA foreign_key_check').get(),
+            isEmpty,
+          );
+        } finally {
+          await database.close();
+        }
+      } finally {
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+
+  test('v5 upgrades without inventing a historical cutoff or resetting a restore token', () async {
+    // Reconstruct the reviewed v5 schema exactly from the frozen v4 fixture
+    // and its only additive column. Use a disposable file and reopen it.
+    final folder = await Directory.systemTemp.createTemp('zamaan-v5-');
+    final file = File('${folder.path}/v5.sqlite');
+    try {
+      final raw = sqlite.sqlite3.open(file.path);
+      try {
+        raw.execute(await File('test/fixtures/schema_v4.sql').readAsString());
+        raw.execute('''
+          PRAGMA foreign_keys=ON;
+          ALTER TABLE scheduled_occurrences ADD COLUMN restored_exception_version INTEGER NOT NULL
+            DEFAULT 0 CHECK(restored_exception_version>=0);
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES ('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES ('task','owner','Task',0,1,'medium','pending',0);
+          INSERT INTO schedules VALUES ('series','owner','task',NULL,1);
+          INSERT INTO schedule_revisions(schedule_id,owner_id,revision,calendar_code,anchor_date,shape,weekdays_mask,created_at_ms)
+            VALUES ('series','owner',1,'gregorian','2030-01-02','date',0,0);
+          INSERT INTO schedule_segments VALUES ('series',1,'owner',1,NULL,NULL,NULL,1);
+          INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,
+            origin_revision,original_slot,shape,civil_day,status,restored_exception_version)
+            VALUES ('slot','owner','series',1,'v1:1:gregorian:2030-01-02/date',1,
+              '2030-01-02/date','date',21916,'planned',8);
+          PRAGMA user_version=5;
+        ''');
+      } finally {
+        raw.close();
+      }
+      final database = ZamaanDatabase(NativeDatabase(file));
+      try {
+        await database.initialize();
+        final row = await database.customSelect('''
+          SELECT o.id,o.restored_exception_version,g.historical,g.historical_device_zone
+          FROM scheduled_occurrences o JOIN schedule_segments g
+            ON o.schedule_id=g.schedule_id AND o.schedule_revision=g.revision
+        ''').getSingle();
+        expect(row.data, {
+          'id': 'slot',
+          'restored_exception_version': 8,
+          'historical': 0,
+          'historical_device_zone': null,
+        });
+        expect(
+          (await database.customSelect('PRAGMA user_version').getSingle())
+              .data
+              .values
+              .single,
+          6,
+        );
+        expect(
+          await database.customSelect('PRAGMA foreign_key_check').get(),
+          isEmpty,
+        );
+      } finally {
+        await database.close();
+      }
+    } finally {
+      await folder.delete(recursive: true);
+    }
+  });
+
   // Arrange only synthetic records/connections. Assertions below exercise the
   // named success/failure scenarios; teardown must never remove live user data.
   test('v2 upgrade retains timers, manual records, corrections and foreign keys', () async {
@@ -54,7 +181,7 @@ void main() {
             .data
             .values
             .single,
-        4,
+        6,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -278,7 +405,7 @@ void main() {
               .data
               .values
               .single,
-          4,
+          6,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(

@@ -398,7 +398,13 @@ void main() {
       );
       // A zone-only revision preserves the original slot, but the completed
       // placement and its source revision cannot be updated in place.
-      right(await schedules.revise(definition, changed));
+      right(
+        await schedules.revise(
+          definition,
+          changed,
+          historicalDeviceZone: 'UTC',
+        ),
+      );
       expect((await schedules.revise(definition, changed)).isLeft(), true);
       expect(
         (await schedules.saveOccurrence(
@@ -996,6 +1002,7 @@ void main() {
             timezoneId: 'Europe/Paris',
           ),
         ),
+        historicalDeviceZone: 'UTC',
       ),
     );
     expect(right(await schedules.revisionsFor(revised)), [initial, revised]);

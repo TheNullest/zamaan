@@ -2,6 +2,8 @@
 abstract interface class DeviceScheduleZoneProvider {
   /// Reads a fresh IANA identity. Throws [ScheduleTimezoneException] when the
   /// platform or identity is unsupported. An offset alone is never sufficient.
+  /// The result is a snapshot, not a lease on the live OS setting. A write
+  /// may verify it again during preflight without holding a database lock.
   Future<String> capture();
 }
 

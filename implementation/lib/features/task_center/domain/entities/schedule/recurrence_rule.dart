@@ -518,6 +518,29 @@ final class RecurrenceRule extends Equatable {
         date.dayNumber(calendar, clamp: true) <= end.dayNumber(calendar);
   }
 
+  /// Returns this repeating sequence with a different validated termination.
+  /// Pass [count], [end], or neither for an unlimited rule; a once-only rule
+  /// has no recurrence termination and rejects this operation.
+  RecurrenceRule withTermination({int? count, CivilDate? end}) {
+    if (frequency == null) {
+      throw ArgumentError(
+        'A once-only schedule has no recurrence termination.',
+      );
+    }
+    return RecurrenceRule(
+      calendar: calendar,
+      frequency: frequency!,
+      interval: interval!,
+      anchor: anchor,
+      time: time,
+      invalidDatePolicy: invalidDatePolicy!,
+      weekdays: weekdays,
+      occurrenceLimit: count,
+      inclusiveEndDate: end,
+      intervalUnit: intervalUnit,
+    );
+  }
+
   /// Full persisted intent used for value equality.
   @override
   List<Object?> get props => [
