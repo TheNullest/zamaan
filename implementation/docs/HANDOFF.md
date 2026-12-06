@@ -38,9 +38,35 @@ without visiting Calendar: fake-clock cleanup waited on TimerCubit unregistratio
 No production timer defect was established or timer behavior changed. The calendar
 route test isolates its own branch and drains Drift cleanup within the widget clock.
 
-E2 layouts and E3 editing/confirmation remain pending. Android SDK 36/device
+E1 is the foundation for E2 layouts and E3 editing/confirmation. Android SDK 36/device
 validation remains unavailable; 7.5-G is still a production release blocker
 before 7.5-F. No schema, dependency or generated-file changes.
+
+## Phase 7.5-E2 — responsive calendar and agenda (acceptance pending)
+
+The implementation was published early at `d702a728c8fae7b11a2ebb3d1bea1b278d21988b`.
+The route now displays a month grid and selected-day agenda in Simple mode,
+with day, week, month, agenda, organization filters and sorting in Advanced.
+Both modes use the E1 worker and committed placements. Width and text scale
+select a stacked or two-pane layout. Dense windows fail explicitly and can be
+retried with the selected day; occurrence lists are rendered lazily.
+
+Local follow-up corrected two widget-test timing/interaction assumptions without
+changing the intended production behavior: explicitly refresh before checking
+loading, verify the budget failure, settle scrolling before tapping the recovery
+action, and verify successful recovery before reading the result. Formatting,
+UTF-8 BOM cleanup and brace-only lint corrections followed.
+
+The developer reports passing full unit/widget tests, final focused calendar
+checks, clean static analysis and manual calendar resizing. Exact final test
+counts, native integration results and screenshot review are not recorded here.
+No formal acceptance or final checkpoint publication is claimed yet.
+
+The detailed interactive timeline and application-wide adaptive navigation
+remain future presentation work (7.11). Preserve route state and drafts across
+navigation layout changes. E3 editing/confirmation, Android validation and the
+7.5-G timezone gate remain outstanding. No database or dependency change is
+part of E2.
 
 ## Completed work and publication
 - Phases 6-7.2 remain intact: Drift schema v3, local identity/startup/DI,

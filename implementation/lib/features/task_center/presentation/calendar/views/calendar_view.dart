@@ -19,7 +19,11 @@ part 'calendar_filters.dart';
 final class CalendarView extends StatefulWidget {
   /// Factories are resolved at the composition boundary. Filter options are
   /// observed only while the organization controls are open.
-  const CalendarView({super.key, required this.createCubit, required this.createOrganizations});
+  const CalendarView({
+    super.key,
+    required this.createCubit,
+    required this.createOrganizations,
+  });
 
   /// Creates the owned calendar workflow.
   final CalendarCubit Function() createCubit;
@@ -70,9 +74,12 @@ final class _CalendarViewState extends State<CalendarView> {
           builder: (context, state) => Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: ZamaanDesign.editorWidth),
+              constraints: const BoxConstraints(
+                maxWidth: ZamaanDesign.editorWidth,
+              ),
               child: LayoutBuilder(
-                builder: (context, box) => _workspace(context, state, box.maxWidth),
+                builder: (context, box) =>
+                    _workspace(context, state, box.maxWidth),
               ),
             ),
           ),
@@ -88,7 +95,8 @@ final class _CalendarViewState extends State<CalendarView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _controls(context),
-          if (nav.visiblePage == CalendarPage.calendar || nav.visiblePage == CalendarPage.week)
+          if (nav.visiblePage == CalendarPage.calendar ||
+              nav.visiblePage == CalendarPage.week)
             _DateGrid(
               nav: nav,
               rows: state is CalendarRows ? state.rows : const [],
@@ -100,7 +108,8 @@ final class _CalendarViewState extends State<CalendarView> {
       ),
     );
     final agenda = _agenda(context, state);
-    if (width >= ZamaanDesign.splitWidth * MediaQuery.textScalerOf(context).scale(1)) {
+    if (width >=
+        ZamaanDesign.splitWidth * MediaQuery.textScalerOf(context).scale(1)) {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -120,7 +129,10 @@ final class _CalendarViewState extends State<CalendarView> {
           sliver: SliverToBoxAdapter(child: workspace),
         ),
         ...agenda.map(
-          (s) => SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 12), sliver: s),
+          (s) => SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            sliver: s,
+          ),
         ),
       ],
     );
@@ -133,7 +145,9 @@ final class _CalendarViewState extends State<CalendarView> {
     final unit = _pageName(page);
     final previous = nav.step(-1);
     final next = nav.step(1);
-    final months = nav.calendar == ScheduleCalendar.jalali ? _jalaliMonths : _gregorianMonths;
+    final months = nav.calendar == ScheduleCalendar.jalali
+        ? _jalaliMonths
+        : _gregorianMonths;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -146,13 +160,17 @@ final class _CalendarViewState extends State<CalendarView> {
           children: [
             IconButton(
               tooltip: 'Previous $unit',
-              onPressed: previous == null ? null : () => nav.navigate(previous - nav.day),
+              onPressed: previous == null
+                  ? null
+                  : () => nav.navigate(previous - nav.day),
               icon: const Icon(Icons.chevron_left),
             ),
             TextButton(onPressed: nav.today, child: const Text('Today')),
             IconButton(
               tooltip: 'Next $unit',
-              onPressed: next == null ? null : () => nav.navigate(next - nav.day),
+              onPressed: next == null
+                  ? null
+                  : () => nav.navigate(next - nav.day),
               icon: const Icon(Icons.chevron_right),
             ),
             PopupMenuButton<ScheduleCalendar>(
@@ -163,13 +181,22 @@ final class _CalendarViewState extends State<CalendarView> {
                 for (final c in ScheduleCalendar.values)
                   PopupMenuItem(
                     value: c,
-                    enabled: nav.day >= c.firstDayNumber && nav.day <= c.lastDayNumber,
+                    enabled:
+                        nav.day >= c.firstDayNumber &&
+                        nav.day <= c.lastDayNumber,
                     child: Text(c.name),
                   ),
               ],
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-                child: Text(nav.calendar == ScheduleCalendar.jalali ? 'Jalali ▾' : 'Gregorian ▾'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 14,
+                ),
+                child: Text(
+                  nav.calendar == ScheduleCalendar.jalali
+                      ? 'Jalali ▾'
+                      : 'Gregorian ▾',
+                ),
               ),
             ),
           ],
@@ -188,23 +215,32 @@ final class _CalendarViewState extends State<CalendarView> {
                 ChoiceChip(
                   label: Text(_pageName(p)),
                   selected: page == p,
-                  onSelected: nav.busy ? null : (_) => nav.display(nav.calendar, p),
+                  onSelected: nav.busy
+                      ? null
+                      : (_) => nav.display(nav.calendar, p),
                 ),
               IconButton(
                 tooltip: 'Organization filters',
-                isSelected: nav.filters != (project: null, category: null, tag: null),
-                onPressed: () => _openFilters(context, nav, widget.createOrganizations),
+                isSelected:
+                    nav.filters != (project: null, category: null, tag: null),
+                onPressed: () =>
+                    _openFilters(context, nav, widget.createOrganizations),
                 icon: const Icon(Icons.filter_list),
               ),
               IconButton(
                 tooltip: nav.descending ? 'Sort ascending' : 'Sort descending',
                 onPressed: () => nav.sortDescending(!nav.descending),
-                icon: Icon(nav.descending ? Icons.arrow_upward : Icons.arrow_downward),
+                icon: Icon(
+                  nav.descending ? Icons.arrow_upward : Icons.arrow_downward,
+                ),
               ),
             ],
           ),
         if (!nav.advanced && page == CalendarPage.day)
-          TextButton(onPressed: nav.restoreWindow, child: const Text('Return to month')),
+          TextButton(
+            onPressed: nav.restoreWindow,
+            child: const Text('Return to month'),
+          ),
         if (nav.preferenceError case final error?) ...[
           Text(error),
           TextButton(
@@ -214,7 +250,10 @@ final class _CalendarViewState extends State<CalendarView> {
         ],
         if (nav.preferences?.error case final error?) ...[
           Text(error),
-          TextButton(onPressed: nav.preferences!.retry, child: const Text('Reload display mode')),
+          TextButton(
+            onPressed: nav.preferences!.retry,
+            child: const Text('Reload display mode'),
+          ),
         ],
       ],
     );
@@ -252,30 +291,45 @@ final class _CalendarViewState extends State<CalendarView> {
                   ),
                   IconButton(
                     tooltip: 'Next day',
-                    onPressed: nav.day < nav.calendar.lastDayNumber ? () => nav.navigate(1) : null,
+                    onPressed: nav.day < nav.calendar.lastDayNumber
+                        ? () => nav.navigate(1)
+                        : null,
                     icon: const Icon(Icons.chevron_right),
                   ),
                 ],
               ],
             ),
             if (state is CalendarLoading)
-              const LinearProgressIndicator(semanticsLabel: 'Loading occurrences'),
+              const LinearProgressIndicator(
+                semanticsLabel: 'Loading occurrences',
+              ),
             if (state is CalendarFailure) ...[
-              Text('Calendar unavailable', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                'Calendar unavailable',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               Text(state.message),
               Wrap(
                 children: [
-                  TextButton(onPressed: cubit.refresh, child: const Text('Retry')),
+                  TextButton(
+                    onPressed: cubit.refresh,
+                    child: const Text('Retry'),
+                  ),
                   if (nav.span > 1)
-                    TextButton(onPressed: nav.narrow, child: const Text('Load selected day')),
+                    TextButton(
+                      onPressed: nav.narrow,
+                      child: const Text('Load selected day'),
+                    ),
                 ],
               ),
             ],
             if (state is CalendarRows && rows.isEmpty)
-              if (nav.filters != (project: null, category: null, tag: null)) ...[
+              if (nav.filters !=
+                  (project: null, category: null, tag: null)) ...[
                 const Text('No matching occurrences'),
                 TextButton(
-                  onPressed: () => nav.filter((project: null, category: null, tag: null)),
+                  onPressed: () =>
+                      nav.filter((project: null, category: null, tag: null)),
                   child: const Text('Clear filters'),
                 ),
               ] else

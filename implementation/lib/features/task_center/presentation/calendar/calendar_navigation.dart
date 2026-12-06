@@ -31,7 +31,12 @@ typedef CalendarFilters = ({String? project, String? category, String? tag});
 /// Does not cache business records or execute scheduling commands.
 final class CalendarNavigation extends ChangeNotifier {
   /// Reads profile preferences from [storage]; [clock] supplies local today.
-  CalendarNavigation(this.storage, CurrentUserProvider identity, this.clock, {this.preferences}) {
+  CalendarNavigation(
+    this.storage,
+    CurrentUserProvider identity,
+    this.clock, {
+    this.preferences,
+  }) {
     preferences?.addListener(_modeChanged);
     _profiles = identity.userChanges.listen((user) => _selectOwner(user?.id));
     _selectOwner(identity.currentUser?.id);
@@ -45,8 +50,11 @@ final class CalendarNavigation extends ChangeNotifier {
   bool get advanced => preferences?.mode == DisplayMode.advanced;
 
   /// Simple mode always opens a month unless recovering a failed wider query.
-  CalendarPage get visiblePage => _singleDay ? CalendarPage.day :
-      advanced ? page : CalendarPage.calendar;
+  CalendarPage get visiblePage => _singleDay
+      ? CalendarPage.day
+      : advanced
+      ? page
+      : CalendarPage.calendar;
 
   /// Transient recovery does not overwrite the preferred page.
   bool _singleDay = false;
@@ -67,27 +75,40 @@ final class CalendarNavigation extends ChangeNotifier {
   void _modeChanged() => notifyListeners();
 
   /// ISO Monday starts the Gregorian grid; Saturday starts the Jalali grid.
-  int offset(int ordinal) => (ordinal + (calendar == ScheduleCalendar.jalali ? 5 : 3)) % 7;
+  int offset(int ordinal) =>
+      (ordinal + (calendar == ScheduleCalendar.jalali ? 5 : 3)) % 7;
 
   /// First ordinal actually queried; never interpret an ordinal as an instant.
-  int get first => preferences == null ? day : switch (visiblePage) {
-    CalendarPage.calendar => day - selected.day + 1,
-    CalendarPage.week => (day - offset(day)).clamp(calendar.firstDayNumber, day),
-    _ => day,
-  };
+  int get first => preferences == null
+      ? day
+      : switch (visiblePage) {
+          CalendarPage.calendar => day - selected.day + 1,
+          CalendarPage.week => (day - offset(day)).clamp(
+            calendar.firstDayNumber,
+            day,
+          ),
+          _ => day,
+        };
 
   /// Destination for a page arrow, or null at the representation boundary.
   /// Month steps clamp the selected day to the real destination month length.
   int? step(int direction) {
     if (visiblePage == CalendarPage.calendar) {
       final anchor = direction < 0 ? first - 1 : first + span;
-      if (anchor < calendar.firstDayNumber || anchor > calendar.lastDayNumber) return null;
+      if (anchor < calendar.firstDayNumber || anchor > calendar.lastDayNumber) {
+        return null;
+      }
       final date = calendar.dateFromDayNumber(anchor);
-      return CivilDate(date.year, date.month, selected.day.clamp(1, calendar.daysInMonth(date.year,date.month))).dayNumber(calendar);
+      return CivilDate(
+        date.year,
+        date.month,
+        selected.day.clamp(1, calendar.daysInMonth(date.year, date.month)),
+      ).dayNumber(calendar);
     }
     final target = day + direction * (visiblePage == CalendarPage.day ? 1 : 7);
-    return target.clamp(calendar.firstDayNumber, calendar.lastDayNumber) == day ? null :
-      target.clamp(calendar.firstDayNumber, calendar.lastDayNumber);
+    return target.clamp(calendar.firstDayNumber, calendar.lastDayNumber) == day
+        ? null
+        : target.clamp(calendar.firstDayNumber, calendar.lastDayNumber);
   }
 
   /// Existing platform string preference adapter, independent of display mode.
@@ -115,12 +136,20 @@ final class CalendarNavigation extends ChangeNotifier {
   int _day = 0;
 
   /// Number of requested civil days; the last supported date clips the page.
-  int get span => preferences == null ? _span : switch (visiblePage) {
-    CalendarPage.calendar => calendar.daysInMonth(selected.year,selected.month),
-    CalendarPage.week => (7 - offset(first)).clamp(1,calendar.lastDayNumber-first+1),
-    CalendarPage.agenda => 7.clamp(1,calendar.lastDayNumber-first+1),
-    CalendarPage.day => 1,
-  };
+  int get span => preferences == null
+      ? _span
+      : switch (visiblePage) {
+          CalendarPage.calendar => calendar.daysInMonth(
+            selected.year,
+            selected.month,
+          ),
+          CalendarPage.week => (7 - offset(first)).clamp(
+            1,
+            calendar.lastDayNumber - first + 1,
+          ),
+          CalendarPage.agenda => 7.clamp(1, calendar.lastDayNumber - first + 1),
+          CalendarPage.day => 1,
+        };
 
   /// Start with a single day; larger windows are chosen by the presentation.
   int _span = 1;
@@ -159,7 +188,8 @@ final class CalendarNavigation extends ChangeNotifier {
 
   /// Current organization restrictions.
   CalendarFilters get filters => preferences != null && !advanced
-      ? (project: null, category: null, tag: null) : _filters;
+      ? (project: null, category: null, tag: null)
+      : _filters;
 
   /// Session-local restrictions, cleared when the owner changes.
   CalendarFilters _filters = (project: null, category: null, tag: null);
@@ -177,7 +207,10 @@ final class CalendarNavigation extends ChangeNotifier {
   /// a DST day need not span 24 hours. Floating bounds remain ordinals.
   MaterializationWindow get window {
     final date = ScheduleCalendar.gregorian.dateFromDayNumber(first);
-    final days = span.clamp(1, ScheduleCalendar.gregorian.lastDayNumber - first + 1);
+    final days = span.clamp(
+      1,
+      ScheduleCalendar.gregorian.lastDayNumber - first + 1,
+    );
     return MaterializationWindow(
       from: DateTime(date.year, date.month, date.day),
       until: DateTime(date.year, date.month, date.day + days),
@@ -215,7 +248,11 @@ final class CalendarNavigation extends ChangeNotifier {
   /// Navigate to today's device-local civil components in either calendar.
   void today() {
     final now = clock().toLocal();
-    _day = CivilDate(now.year, now.month, now.day).dayNumber(ScheduleCalendar.gregorian);
+    _day = CivilDate(
+      now.year,
+      now.month,
+      now.day,
+    ).dayNumber(ScheduleCalendar.gregorian);
     notifyListeners();
   }
 

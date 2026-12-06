@@ -22,7 +22,8 @@ final class CalendarLoading extends CalendarResult {
 /// Complete persisted membership, including an explicitly successful empty list.
 final class CalendarRows extends CalendarResult {
   /// Snapshots [rows] without exposing list mutation to consumers.
-  CalendarRows._(List<ScheduleOccurrence> rows, this.sources) : rows = List.unmodifiable(rows);
+  CalendarRows._(List<ScheduleOccurrence> rows, this.sources)
+    : rows = List.unmodifiable(rows);
 
   /// Read-only schedule-to-target context captured for this owner and request.
   final Map<String, CalendarSource> sources;
@@ -57,7 +58,8 @@ typedef _Job = ({
 /// and one latest request pending, even during rapid navigation or travel.
 final class CalendarCubit extends Cubit<CalendarResult> {
   /// Takes ownership of [navigation]; [repository] remains composition-owned.
-  CalendarCubit(this.repository, this.navigation) : super(const CalendarLoading()) {
+  CalendarCubit(this.repository, this.navigation)
+    : super(const CalendarLoading()) {
     navigation.addListener(_changed);
     refresh();
   }
@@ -128,7 +130,12 @@ final class CalendarCubit extends Cubit<CalendarResult> {
             (sources) {
               if (scope != _scope) return;
               _invalidate();
-              _pending = (token: _token, sources: sources, window: window, filters: filters);
+              _pending = (
+                token: _token,
+                sources: sources,
+                window: window,
+                filters: filters,
+              );
               _worker ??= _drain();
             },
             onError: (Object error) {
@@ -190,12 +197,15 @@ final class CalendarCubit extends Cubit<CalendarResult> {
                 // A concurrent membership edit can notify the placement stream
                 // first. Wait for its matching input generation, never attach
                 // stale or missing target metadata to a newly visible record.
-                if (job.token == _token && rows.every((r) => sources.containsKey(r.scheduleId))) {
+                if (job.token == _token &&
+                    rows.every((r) => sources.containsKey(r.scheduleId))) {
                   emit(CalendarRows._(rows, sources));
                 }
               },
               onError: (Object error) {
-                if (job.token == _token) emit(CalendarFailure(error.toString()));
+                if (job.token == _token) {
+                  emit(CalendarFailure(error.toString()));
+                }
               },
             );
       } catch (error) {

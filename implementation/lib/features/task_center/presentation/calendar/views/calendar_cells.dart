@@ -33,12 +33,17 @@ const _jalaliMonths = [
 ];
 
 /// User-facing name of an E1-compatible persisted page.
-String _pageName(CalendarPage p) => p == CalendarPage.calendar ? 'month' : p.name;
+String _pageName(CalendarPage p) =>
+    p == CalendarPage.calendar ? 'month' : p.name;
 
 /// Device-local calendar coordinate of an instant, not an elapsed-day count.
 int _ordinal(DateTime instant) {
   final date = instant.toLocal();
-  return CivilDate(date.year, date.month, date.day).dayNumber(ScheduleCalendar.gregorian);
+  return CivilDate(
+    date.year,
+    date.month,
+    date.day,
+  ).dayNumber(ScheduleCalendar.gregorian);
 }
 
 /// Inclusive local-day interval touched by one effective placement. Subtract
@@ -103,7 +108,9 @@ class _DateGrid extends StatelessWidget {
           children: [
             for (final label in labels)
               Expanded(
-                child: Center(child: Text(label, style: theme.textTheme.labelSmall)),
+                child: Center(
+                  child: Text(label, style: theme.textTheme.labelSmall),
+                ),
               ),
           ],
         ),
@@ -111,7 +118,9 @@ class _DateGrid extends StatelessWidget {
           Row(
             children: [
               for (var col = 0; col < 7; col++)
-                Expanded(child: _cell(context, week * 7 + col - offset, counts)),
+                Expanded(
+                  child: _cell(context, week * 7 + col - offset, counts),
+                ),
             ],
           ),
       ],
@@ -128,7 +137,9 @@ class _DateGrid extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: known ? '${date.coordinate}, ${counts[index]} occurrences' : date.coordinate,
+      label: known
+          ? '${date.coordinate}, ${counts[index]} occurrences'
+          : date.coordinate,
       child: Material(
         color: selected ? scheme.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
@@ -143,13 +154,16 @@ class _DateGrid extends StatelessWidget {
                 children: [
                   Text(
                     '${date.day}',
-                    style: TextStyle(color: selected ? scheme.onPrimary : scheme.onSurface),
+                    style: TextStyle(
+                      color: selected ? scheme.onPrimary : scheme.onSurface,
+                    ),
                   ),
                   if (nav.visiblePage == CalendarPage.week && known)
                     Text(
                       '${counts[index]}',
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: selected ? scheme.onPrimary : scheme.secondary),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: selected ? scheme.onPrimary : scheme.secondary,
+                      ),
                     )
                   else
                     SizedBox(
@@ -160,7 +174,9 @@ class _DateGrid extends StatelessWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: selected ? scheme.onPrimary : scheme.secondary,
+                                  color: selected
+                                      ? scheme.onPrimary
+                                      : scheme.secondary,
                                 ),
                                 child: const SizedBox.square(dimension: 5),
                               ),
@@ -201,7 +217,9 @@ class _DayProfile extends StatelessWidget {
           final at = row.startsAt;
           if (at == null || !at.isBefore(end)) return false;
           final until = row.placement.endsAt;
-          return until == null || until == at ? !at.isBefore(start) : until.isAfter(start);
+          return until == null || until == at
+              ? !at.isBefore(start)
+              : until.isAfter(start);
         }).length,
       );
     }
@@ -211,7 +229,10 @@ class _DayProfile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Divider(),
-        Text('Timed occurrences', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Timed occurrences',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         for (var i = 0; i < counts.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -221,7 +242,8 @@ class _DayProfile extends StatelessWidget {
                 Text('${labels[i]}  ·  ${counts[i]}'),
                 LinearProgressIndicator(
                   value: counts[i] / peak,
-                  semanticsLabel: '${counts[i]} timed occurrences, ${labels[i]}',
+                  semanticsLabel:
+                      '${counts[i]} timed occurrences, ${labels[i]}',
                 ),
               ],
             ),
@@ -255,7 +277,8 @@ class _OccurrenceTile extends StatelessWidget {
   final bool showDate;
 
   /// Use Gregorian explicitly if a carry-in endpoint exceeds Jalali coverage.
-  String _date(int day) => day < nav.calendar.firstDayNumber || day > nav.calendar.lastDayNumber
+  String _date(int day) =>
+      day < nav.calendar.firstDayNumber || day > nav.calendar.lastDayNumber
       ? '${ScheduleCalendar.gregorian.dateFromDayNumber(day).coordinate} (Gregorian)'
       : nav.calendar.dateFromDayNumber(day).coordinate;
 
@@ -263,12 +286,18 @@ class _OccurrenceTile extends StatelessWidget {
   /// records never pass through DateTime. Labels are in the device timezone.
   String _timing(BuildContext context) {
     final start = row.startsAt?.toLocal();
-    if (start == null) return showDate ? '${_date(row.placement.civilDay!)} · All day' : 'All day';
+    if (start == null) {
+      return showDate
+          ? '${_date(row.placement.civilDay!)} · All day'
+          : 'All day';
+    }
     final end = row.placement.endsAt?.toLocal();
     final overnight = end != null && _ordinal(start) != _ordinal(end);
     String label(DateTime t) =>
         '${showDate || overnight ? "${_date(_ordinal(t))} " : ""}${TimeOfDay.fromDateTime(t).format(context)}';
-    return end == null || end == start ? label(start) : '${label(start)} – ${label(end)}';
+    return end == null || end == start
+        ? label(start)
+        : '${label(start)} – ${label(end)}';
   }
 
   /// Truthful metadata comes from the same SQL snapshot. Do not label an old
@@ -279,8 +308,11 @@ class _OccurrenceTile extends StatelessWidget {
     final rule = source.definition;
     final details = [
       source.target.kind.name,
-      if (row.state != ScheduledOccurrenceState.planned || nav.advanced) row.state.name,
-      if (nav.advanced && rule?.revision == row.scheduleRevision && rule?.rule.frequency != null)
+      if (row.state != ScheduledOccurrenceState.planned || nav.advanced)
+        row.state.name,
+      if (nav.advanced &&
+          rule?.revision == row.scheduleRevision &&
+          rule?.rule.frequency != null)
         'Recurring',
       if (nav.advanced && row.moved) 'Moved',
       if (nav.advanced && row.protected) 'Protected',
@@ -294,13 +326,17 @@ class _OccurrenceTile extends StatelessWidget {
           children: [
             Text(
               _timing(context),
-              style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.secondary),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.secondary,
+              ),
             ),
             const SizedBox(height: 4),
             Text(source.title, style: theme.textTheme.titleMedium),
             Text(
               details,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

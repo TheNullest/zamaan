@@ -179,13 +179,15 @@ Useful legacy domain drafts/use cases remain; first-release services use the typ
 contracts registered in the composition root. Historical Hive files and verified
 backups remain untouched. No importer exists.
 
-## Reactive calendar and agenda (7.5-E1)
+## Reactive calendar and agenda (7.5-E1/E2)
 
 The existing GoRouter calendar branch creates a route-owned [CalendarCubit](../lib/features/task_center/presentation/calendar/calendar_cubit.dart)
 through GetIt. Its [navigation model](../lib/features/task_center/presentation/calendar/calendar_navigation.dart)
 owns civil selection, window size, organization filters, sort direction and profile-local calendar/view preferences.
 The selected ordinal survives a representation switch; timed boundaries use device-local civil midnights, not 24-hour increments.
-The default page is a day. Callers may request up to 31 days; the existing materializer's stricter candidate and row limits still apply.
+The routed workspace defaults to a month in Simple mode; Advanced exposes day,
+week, month and agenda pages. The low-level E1 span API remains available.
+The existing materializer's stricter candidate and row limits still apply.
 
 The [repository](../lib/features/task_center/data/repositories/drift_schedule_repository.dart) watches
 owned source revisions, exceptions and target membership independently of projection writes.
@@ -193,8 +195,17 @@ A single worker coalesces pending requests, uses the existing materializer per e
 and subscribes to committed effective placements only after successful materialization.
 The read includes persisted opaque legacy placements without attempting legacy expansion.
 Tokens invalidate both late input events and late output/error callbacks on navigation, owner change or disposal.
-Changing sort or representation does not issue another query. App resume or explicit refresh recaptures device context;
+Sort changes do not issue another query. Representation and mode changes refresh only when effective query inputs change. App resume or explicit refresh recaptures device context;
 there is no background projection service. Simple and Advanced use this same route and workflow.
+
+The read-only calendar workspace uses the shared design components, stacks its
+panes at narrow widths and separates calendar and agenda at wider widths,
+accounting for text scale. Month/week indicators use effective civil placement
+bounds; the day view summarizes timed occurrences in four six-hour bands.
+Agenda rows use committed task/subtask titles and occurrence metadata, not
+regenerated recurrence data. Date-only rows remain floating; timed labels use
+device-local coordinates. A failed dense window offers a selected-day recovery
+without raising materialization budgets. The global navigation shell is unchanged.
 
 ## Outstanding product/platform gates
 Phase 7.5-G is a production release gate: replace the variable-offset cutoff
@@ -205,8 +216,10 @@ must not rewrite historical occurrence identities or placements. Complete this
 work before the 7.5-F final temporal correctness audit; see
 [AD-24](adr/024-scheduling-temporal-model.md) for the architecture contract.
 
-Final calendar/agenda layouts, occurrence-editing UI, reminders, localization UI, portable production restore,
+Occurrence-editing UI, reminders, localization UI, portable production restore,
 encryption and advanced clock recovery require their own increments and the
-remaining product policies. Android SDK 36 is missing on this machine. Production
+remaining product policies. E2 calendar layout acceptance is pending. Detailed
+interactive timeline and application-wide adaptive navigation are future 7.11
+presentation work. Android SDK 36 is missing on this machine. Production
 storage code compiles for web, but browser durability/multi-tab behavior is not
 runtime-verified. These limits must not be described as completed functionality.

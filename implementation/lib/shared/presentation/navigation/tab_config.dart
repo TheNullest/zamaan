@@ -59,7 +59,10 @@ class TabConfig {
         icon: Icons.calendar_today_outlined,
         label: 'Calendar',
       ),
-      viewBuilder: (_) => CalendarView(createCubit: () => sl<CalendarCubit>(), createOrganizations: () => sl<OrganizationCubit>()),
+      viewBuilder: (_) => CalendarView(
+        createCubit: () => sl<CalendarCubit>(),
+        createOrganizations: () => sl<OrganizationCubit>(),
+      ),
     ),
     TabConfig(
       path: RoutePaths.history,

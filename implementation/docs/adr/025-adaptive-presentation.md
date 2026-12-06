@@ -27,6 +27,21 @@ behavior; [AD-24](024-scheduling-temporal-model.md) continues to govern scheduli
   decide layout, not mode. Use directional padding/alignment, wrapping controls,
   and a scrollable body with visible primary actions.
 
+## Calendar workspace extension (7.5-E2, acceptance pending)
+
+The calendar uses the same profile-local mode and shared query worker. Simple
+shows a month and selected-day agenda, while Advanced adds alternate pages,
+organization restrictions and ordering. Effective query inputs, not layout
+changes, control materialization. A dense window can temporarily narrow to the
+selected day. Failed preference reads remain retryable without writing a fallback.
+
+The responsive workspace uses stacked or two-pane content according to available
+width and text scale. A detailed interactive timeline is deferred. Global adaptive
+navigation is a separate proposed 7.11 enhancement: bottom navigation on narrow
+windows, a compact rail on intermediate widths, and an expandable sidebar on
+wide windows. Preserve active routes, timers, unsaved forms and calendar state;
+final breakpoints and interaction details require design validation.
+
 ## Design tokens
 
 | Dark role | Value |
