@@ -128,7 +128,7 @@ Future<void> init({
   sl.registerFactory(
     () => CalendarCubit(
       sl<ScheduleRepository>(),
-      CalendarNavigation(preferences, identity, clock ?? DateTime.now),
+      CalendarNavigation(preferences, identity, clock ?? DateTime.now, preferences: sl<DisplayPreferences>()),
     ),
   );
   // Expose the confirmed edit workflow without registering a second state owner.

@@ -218,6 +218,8 @@ final class ScheduleOccurrence extends Equatable {
     required this.scheduleRevision,
     required OriginalScheduleSlot this.original,
     required this.placement,
+    this.moved = false,
+    this.protected = false,
     this.state = ScheduledOccurrenceState.planned,
   }) : nominalKey = original.key {
     if (id.isEmpty ||
@@ -234,6 +236,8 @@ final class ScheduleOccurrence extends Equatable {
     required this.scheduleId,
     required this.scheduleRevision,
     required this.nominalKey,
+    this.moved = false,
+    this.protected = false,
     required this.placement,
     required this.state,
   }) : original = null;
@@ -256,13 +260,20 @@ final class ScheduleOccurrence extends Equatable {
   /// Effective projection, potentially replaced by a move.
   final SchedulePlacement placement;
 
+  /// Positive persisted move evidence, never inferred from display-zone offsets.
+  final bool moved;
+
+  /// Positive protection evidence at read time; not an edit authorization.
+  final bool protected;
+
   /// Independent execution state.
   final ScheduledOccurrenceState state;
 
   /// Convenience start for existing timed consumers; null on date-only slots.
   DateTime? get startsAt => placement.startsAt;
 
-  /// Identity, provenance, placement and execution state.
+  /// Identity, provenance, placement and execution state. Joined exception and
+  /// protection evidence describes the read context, not a change to the slot.
   @override
   List<Object?> get props => [
     id,

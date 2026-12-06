@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:zamaan/core/services/flutter/secure_storage.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+
 import '../../domain/entities/schedule/materialization_window.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 
@@ -14,6 +16,12 @@ enum CalendarPage {
 
   /// Ordered agenda surface.
   agenda,
+
+  /// One selected civil day.
+  day,
+
+  /// One calendar-aligned week.
+  week,
 }
 
 /// Optional organization restrictions, inherited by subtasks from their parent.
@@ -23,9 +31,63 @@ typedef CalendarFilters = ({String? project, String? category, String? tag});
 /// Does not cache business records or execute scheduling commands.
 final class CalendarNavigation extends ChangeNotifier {
   /// Reads profile preferences from [storage]; [clock] supplies local today.
-  CalendarNavigation(this.storage, CurrentUserProvider identity, this.clock) {
+  CalendarNavigation(this.storage, CurrentUserProvider identity, this.clock, {this.preferences}) {
+    preferences?.addListener(_modeChanged);
     _profiles = identity.userChanges.listen((user) => _selectOwner(user?.id));
     _selectOwner(identity.currentUser?.id);
+  }
+
+  /// When supplied by the route, enables aligned workspace windows. Low-level
+  /// consumers can still request explicit E1 spans through [showDays].
+  final DisplayPreferences? preferences;
+
+  /// Whether advanced controls and their stored page are currently effective.
+  bool get advanced => preferences?.mode == DisplayMode.advanced;
+
+  /// Simple mode always opens a month unless recovering a failed wider query.
+  CalendarPage get visiblePage => _singleDay ? CalendarPage.day :
+      advanced ? page : CalendarPage.calendar;
+
+  /// Transient recovery does not overwrite the preferred page.
+  bool _singleDay = false;
+
+  /// Retry a failed window around the same selected date at minimum cost.
+  void narrow() {
+    _singleDay = true;
+    notifyListeners();
+  }
+
+  /// Restore the preferred window once the user chooses to leave recovery.
+  void restoreWindow() {
+    _singleDay = false;
+    notifyListeners();
+  }
+
+  /// Rebuild on preference notifications; the Cubit compares effective bounds.
+  void _modeChanged() => notifyListeners();
+
+  /// ISO Monday starts the Gregorian grid; Saturday starts the Jalali grid.
+  int offset(int ordinal) => (ordinal + (calendar == ScheduleCalendar.jalali ? 5 : 3)) % 7;
+
+  /// First ordinal actually queried; never interpret an ordinal as an instant.
+  int get first => preferences == null ? day : switch (visiblePage) {
+    CalendarPage.calendar => day - selected.day + 1,
+    CalendarPage.week => (day - offset(day)).clamp(calendar.firstDayNumber, day),
+    _ => day,
+  };
+
+  /// Destination for a page arrow, or null at the representation boundary.
+  /// Month steps clamp the selected day to the real destination month length.
+  int? step(int direction) {
+    if (visiblePage == CalendarPage.calendar) {
+      final anchor = direction < 0 ? first - 1 : first + span;
+      if (anchor < calendar.firstDayNumber || anchor > calendar.lastDayNumber) return null;
+      final date = calendar.dateFromDayNumber(anchor);
+      return CivilDate(date.year, date.month, selected.day.clamp(1, calendar.daysInMonth(date.year,date.month))).dayNumber(calendar);
+    }
+    final target = day + direction * (visiblePage == CalendarPage.day ? 1 : 7);
+    return target.clamp(calendar.firstDayNumber, calendar.lastDayNumber) == day ? null :
+      target.clamp(calendar.firstDayNumber, calendar.lastDayNumber);
   }
 
   /// Existing platform string preference adapter, independent of display mode.
@@ -53,7 +115,12 @@ final class CalendarNavigation extends ChangeNotifier {
   int _day = 0;
 
   /// Number of requested civil days; the last supported date clips the page.
-  int get span => _span;
+  int get span => preferences == null ? _span : switch (visiblePage) {
+    CalendarPage.calendar => calendar.daysInMonth(selected.year,selected.month),
+    CalendarPage.week => (7 - offset(first)).clamp(1,calendar.lastDayNumber-first+1),
+    CalendarPage.agenda => 7.clamp(1,calendar.lastDayNumber-first+1),
+    CalendarPage.day => 1,
+  };
 
   /// Start with a single day; larger windows are chosen by the presentation.
   int _span = 1;
@@ -91,7 +158,8 @@ final class CalendarNavigation extends ChangeNotifier {
   String? _error;
 
   /// Current organization restrictions.
-  CalendarFilters get filters => _filters;
+  CalendarFilters get filters => preferences != null && !advanced
+      ? (project: null, category: null, tag: null) : _filters;
 
   /// Session-local restrictions, cleared when the owner changes.
   CalendarFilters _filters = (project: null, category: null, tag: null);
@@ -108,13 +176,13 @@ final class CalendarNavigation extends ChangeNotifier {
   /// Bounded civil page. Construct both device midnights independently:
   /// a DST day need not span 24 hours. Floating bounds remain ordinals.
   MaterializationWindow get window {
-    final date = ScheduleCalendar.gregorian.dateFromDayNumber(day);
-    final days = span.clamp(1, ScheduleCalendar.gregorian.lastDayNumber - day + 1);
+    final date = ScheduleCalendar.gregorian.dateFromDayNumber(first);
+    final days = span.clamp(1, ScheduleCalendar.gregorian.lastDayNumber - first + 1);
     return MaterializationWindow(
       from: DateTime(date.year, date.month, date.day),
       until: DateTime(date.year, date.month, date.day + days),
-      civilFrom: day,
-      civilUntil: day + days,
+      civilFrom: first,
+      civilUntil: first + days,
     );
   }
 
@@ -122,6 +190,7 @@ final class CalendarNavigation extends ChangeNotifier {
   void _selectOwner(String? next) {
     if (_owner == next && _generation != 0) return;
     _owner = next;
+    _singleDay = false;
     _span = 1;
     final token = ++_generation;
     _calendar = ScheduleCalendar.gregorian;
@@ -172,6 +241,15 @@ final class CalendarNavigation extends ChangeNotifier {
     await _preferences(profile, _generation, write: (calendar, page));
   }
 
+  /// Retry failed storage access without persisting a fallback value.
+  Future<void> retryPreferences() async {
+    final profile = owner;
+    if (profile == null || busy) return;
+    _busy = true;
+    notifyListeners();
+    await _preferences(profile, _generation);
+  }
+
   /// Reads or commits the namespaced display pair. Late IO cannot apply to
   /// another profile; a failed write preserves the previous display.
   Future<void> _preferences(
@@ -194,6 +272,7 @@ final class CalendarNavigation extends ChangeNotifier {
         final next = ScheduleCalendar.values.byName(parts.first);
         final page = CalendarPage.values.byName(parts[1]);
         next.dateFromDayNumber(day);
+        _singleDay = false;
         _calendar = next;
         _page = page;
       }
@@ -211,6 +290,7 @@ final class CalendarNavigation extends ChangeNotifier {
   /// Invalidate outstanding storage reads and detach the identity listener.
   @override
   void dispose() {
+    preferences?.removeListener(_modeChanged);
     _generation++;
     unawaited(_profiles.cancel());
     super.dispose();

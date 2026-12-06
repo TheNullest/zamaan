@@ -98,6 +98,16 @@ final class DisplayPreferences extends ChangeNotifier {
     }
   }
 
+  /// Reload the stored preference after a failure, without writing the fallback.
+  Future<void> retry() async {
+    final owner = _owner;
+    if (owner == null || _busy || _disposed) return;
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    await _load(owner, _selection);
+  }
+
   /// Persists [mode] before switching the UI. On failure it retains the last
   /// displayed mode and reports the error without changing any draft.
   Future<void> setMode(DisplayMode mode) async {

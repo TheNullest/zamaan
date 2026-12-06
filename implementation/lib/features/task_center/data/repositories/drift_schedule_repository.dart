@@ -547,6 +547,8 @@ class DriftScheduleRepository implements ScheduleRepository {
         scheduleRevision: revision,
         nominalKey: row.read<String>('nominal_key'),
         state: state,
+      moved: row.readNullable<String>('exception_kind') == 'move',
+      protected: _isProtected(row),
         placement: SchedulePlacement.fromLegacy(
           access.instant(start!),
           end == null ? null : access.instant(end),
@@ -559,6 +561,8 @@ class DriftScheduleRepository implements ScheduleRepository {
       scheduleId: scheduleId,
       scheduleRevision: revision,
       state: state,
+      moved: row.readNullable<String>('exception_kind') == 'move',
+      protected: _isProtected(row),
       original: OriginalScheduleSlot(
         originRevision: row.read<int>('origin_revision'),
         calendar: ScheduleCalendar.values.byName(row.read<String>('calendar_code')),
@@ -978,6 +982,8 @@ class DriftScheduleRepository implements ScheduleRepository {
           ],
           {
             'scheduled_occurrences',
+            'time_sessions',
+            'goal_progress',
             'schedule_revisions',
             'schedule_exceptions',
             'schedules',

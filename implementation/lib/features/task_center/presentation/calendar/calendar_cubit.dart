@@ -95,7 +95,7 @@ final class CalendarCubit extends Cubit<CalendarResult> {
 
   /// Projection-affecting navigation inputs; sort/display remain local.
   (String?, int, int, CalendarFilters) get _query =>
-      (navigation.owner, navigation.day, navigation.span, navigation.filters);
+      (navigation.owner, navigation.first, navigation.span, navigation.filters);
 
   /// Restarts only for a changed owner, visible day range or filter.
   void _changed() {
