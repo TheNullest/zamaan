@@ -4,7 +4,8 @@
 - This directory is the canonical Flutter application. Run package commands here,
   not against the historical manifest in the parent directory.
 - Read [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md),
-  and the current [roadmap](docs/ROADMAP.md) before substantial changes.
+  the current [roadmap](docs/ROADMAP.md), [handoff](docs/HANDOFF.md), and
+  [product vision](docs/PRODUCT_VISION.md) before substantial changes.
 - Preserve pre-existing working-tree changes. Do not stage, commit, push, reset,
   change branches, or remove development databases without explicit authorization.
 - Never modify existing Hive database files or verified validation backups.
@@ -26,6 +27,14 @@
   increments; do not introduce general-purpose frameworks to enforce uniformity.
 - Do not implement remote auth, synchronization, collaboration, or unused remote DTOs.
 - Do not silently decide unresolved product policies; consult the requirement IDs.
+- Treat the approved FV capability families as long-term product scope, not
+  current implementation instructions. Do not implement focus sessions, custom
+  metrics, time banking, gamification or advanced analytics before a bounded
+  assignment and detailed policies are approved. Preserve extensibility through
+  existing boundaries, not speculative frameworks or schema changes.
+- Protect sustainable productivity and user agency. Future motivation features
+  must remain optional, non-punitive and independent of authoritative completion,
+  time and goal records. Do not invent scoring, earning or aggregation rules.
 
 ## Validation and reporting
 - Add behavior-focused tests for constraints, rollback, lifecycle, mapping, and recovery.
@@ -36,7 +45,9 @@
 - Keep reports concise: results, material risks, blockers, and required decisions.
 
 ## Documentation ownership
-- Requirements own product behavior and approval status.
+- Product vision owns long-term capability direction; requirements own approved
+  product behavior and policy status. Neither vision nor roadmap alone authorizes
+  implementing a future capability.
 - Architecture owns current component responsibilities and dependency direction.
 - ADRs own consequential decisions and rationale; roadmap owns implementation status.
 - Historical scenario/UML material is evidence, not an override of approved requirements.

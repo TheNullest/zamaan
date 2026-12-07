@@ -1,11 +1,36 @@
 # Zamaan implementation handoff
 
-Updated: 2026-12-04. Canonical application: [Implementation](..).
+Updated: 2026-12-07. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
-[roadmap](ROADMAP.md), [engineering standards](../AGENTS.md).
+[roadmap](ROADMAP.md), [engineering standards](../AGENTS.md),
+[product vision](PRODUCT_VISION.md).
 Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
+
+## Current handoff (2026-12-07)
+
+The latest verified development checkpoint is
+`a7b95065e6dd701fe4e002ef7be8b2bd7b35f431` on `feature/presentation-layer`
+(`fix(calendar): stabilize workspace tests and document E2`). Local and remote
+hashes matched in the developer's output; a GitHub comparison confirmed one
+commit and exactly 13 intended files beyond the early E2 checkpoint. Formal E2
+acceptance remains pending screenshot review and exact final native integration
+evidence; do not invent test counts or mark it unconditionally accepted.
+
+The user approved Focus Sessions/Pomodoro, custom measurements and performance
+metrics, time banking, personal/collaborative gamification and advanced analytics
+as long-term product capabilities. See PRODUCT_VISION.md and FV requirements.
+This documentation update does not implement these capabilities, approve detailed
+policies, assign a release or authorize first-release scope expansion. S5 and S8
+remain subject to the requirements register where detailed policy is proposed.
+
+Next implementation: Phase 7.5-E3, occurrence and series editing interfaces.
+Review existing schedule-edit contracts and UI ownership before making changes.
+Codex is temporarily unavailable due to its usage limit; collaborative work may
+use ChatGPT, GitHub inspection, VS Code and local PowerShell validation instead.
+Follow AGENTS.md, including source documentation and separate Git authorization.
+The documentation update is local until explicitly committed and pushed.
 
 ## Phase 7.5-E1 — reactive calendar foundation (accepted)
 
@@ -60,7 +85,8 @@ UTF-8 BOM cleanup and brace-only lint corrections followed.
 The developer reports passing full unit/widget tests, final focused calendar
 checks, clean static analysis and manual calendar resizing. Exact final test
 counts, native integration results and screenshot review are not recorded here.
-No formal acceptance or final checkpoint publication is claimed yet.
+The follow-up checkpoint was published at `a7b9506`; see the current handoff
+above. Formal acceptance is not claimed.
 
 The detailed interactive timeline and application-wide adaptive navigation
 remain future presentation work (7.11). Preserve route state and drafts across

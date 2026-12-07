@@ -1,6 +1,7 @@
 # Implementation roadmap
 
 Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
+Long-term capability scope: [PRODUCT_VISION](PRODUCT_VISION.md).
 
 ## Verified foundation
 - [x] Record approved requirements and accepted primary persistence decision.
@@ -70,7 +71,8 @@ Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
   and SQLite reopen. Four acceptance regressions and the protection matrix
   passed. See [handoff](HANDOFF.md) for validation and checkpoint scope.
 - [x] Phase 7.5-E1: owner-scoped reactive calendar queries, bounded navigation,
-  and a minimal routed query host. E2 layouts and E3 editing remain pending.
+  and a minimal routed query host. E2 layouts are now implemented and published;
+  formal E2 acceptance and E3 editing remain pending.
 
 ## Scheduling implementation order
 
@@ -90,7 +92,7 @@ Use [AD-24](adr/024-scheduling-temporal-model.md) and the numbered
 | **7.5-E3 — occurrence and series editing interfaces**. Pending. | Integrate the existing revision-aware edit workflows and explicit confirmation. | Verify stale requests, historical protection, recovery and responsive interaction. |
 | **7.5-G — Extended Timezone Coverage**. Production release blocker; complete before 7.5-F. | Use offline, versioned IANA data and interpret TZif POSIX footer rules or use an equivalent reliable solution. Extend variable-offset projections beyond the current 2038 UTC cutoff. Define how to update and validate the database. Preserve historical occurrence identities and placements; reject unsupported projections explicitly. | Verify post-cutoff gap/overlap and ordinary projections offline, failures outside supported rules, and unchanged historical keys, IDs and placements after a timezone-data update. |
 | **7.5-F — final temporal correctness audit**. Requires completed 7.5-G and the applicable scheduling increments. | Audit recurrence, temporal resolution, and materialization together, including extended coverage and update behavior. | Record the supported horizon, offline/platform evidence, and regression results before production release. |
-| **7.6 — occurrence goals**. Stable 7.5 IDs/agenda, S8 decided. | Select an explicit matching slot in goal, timer and manual-entry workflows; extend the existing goal/time repositories and Cubits. Attribute historical targets per S8 (add a minimal binding only if needed). Reuse exact minor-unit input and effective segments; no second total or completion coupling. | Two slots and two targets: isolated quantities, idempotent entry/correction, pause/reopen/stop and corrected durations update just the linked bucket; historical target survives revision/edit/restart. Reject wrong owner/target, preserve unlinked cumulative and standalone history. Attainment leaves occurrence, task and subtask states unchanged. |
+| **7.6 — occurrence goals**. Stable 7.5 IDs/agenda; finalize S8 before implementation. | Select an explicit matching slot in goal, timer and manual-entry workflows; extend the existing goal/time repositories and Cubits. Attribute historical targets per S8 (add a minimal binding only if needed). Reuse exact minor-unit input and effective segments; no second total or completion coupling. | Two slots and two targets: isolated quantities, idempotent entry/correction, pause/reopen/stop and corrected durations update just the linked bucket; historical target survives revision/edit/restart. Reject wrong owner/target, preserve unlinked cumulative and standalone history. Attainment leaves occurrence, task and subtask states unchanged. |
 
 For each implementation increment document changed source/tests, format, analyze,
 run focused regressions and update this roadmap/handoff. Validate native reopen
@@ -104,6 +106,35 @@ on temporary SQLite; Android/web durability requires separate runtime evidence.
    filtering and localized/Jalali entry beyond the completed basic workflows.
 4. Android runtime once SDK 36/device prerequisites are provided; deploy web assets
    and verify browser storage, offline shell and multi-tab behavior.
+
+## First-release sequencing and future presentation
+
+E3 remains the next bounded implementation increment; preserve the E2 publication
+and complete its outstanding acceptance evidence. The 7.5-G timezone gate must
+precede 7.5-F and production release. The requirements register remains the
+authority for unresolved policies, including S5 and S8. Application-wide adaptive
+navigation and a detailed interactive timeline remain proposed 7.11 presentation
+refinement work; final interaction designs and breakpoints are not approved.
+
+## Approved long-term capability backlog (not scheduled)
+
+The capability families below were approved on 2026-12-07. They extend the
+product vision without adding first-release gates or changing the active E3 scope.
+Dependencies are planning guidance, not an approved execution order or phase number.
+
+| Capability / requirement IDs | Planning dependency and acceptance focus |
+|---|---|
+| Focus Sessions / Pomodoro (FV-FOCUS-01) | Reuse stable timer and work associations; define work/rest states, recovery, transitions and notification behavior. |
+| Custom measurements and performance metrics (FV-MEASURE-01/02) | Reuse goal/time/task evidence; define typed observations, derived values and planned-effort semantics, corrections and aggregation. |
+| Personal gamification (FV-GAME-01) | Define trustworthy activity eligibility, optional rewards, flexible streaks, corrections and non-punitive behavior. |
+| Time banking (FV-BANK-01) | Define credit rules, exact accounting, spending, reversals and durable history separate from recorded time. |
+| Advanced analytics (FV-ANALYTICS-01) | Define consistent metrics, historical attribution, missing data and overlap behavior; validate useful summaries. |
+| Collaborative gamification (FV-GAME-02) | Requires separately approved accounts/sync/collaboration, sharing consent, permissions and reconciliation policies. |
+
+Before implementation, approve detailed requirements, architecture and a bounded
+increment with verification criteria. No speculative schema, package or remote
+service changes are needed now. First-release requirements and deferred remote
+work retain their existing priority boundaries.
 
 ## Safety and evidence
 SDK readiness was confirmed by the user before execution resumed.

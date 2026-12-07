@@ -2,6 +2,7 @@
 
 Primary persistence is Drift/SQLite ([AD-10](adr/010-drift-primary-persistence.md)).
 Product authority is [REQUIREMENTS](REQUIREMENTS.md); delivery status is [ROADMAP](ROADMAP.md).
+Approved long-term capability scope is in [PRODUCT_VISION](PRODUCT_VISION.md).
 
 ## Running application
 The composition root in [init_dependencies.dart](../lib/core/di/init_dependencies.dart)
@@ -206,6 +207,44 @@ Agenda rows use committed task/subtask titles and occurrence metadata, not
 regenerated recurrence data. Date-only rows remain floating; timed labels use
 device-local coordinates. A failed dense window offers a selected-day recovery
 without raising materialization budgets. The global navigation shell is unchanged.
+
+## Future capability integration boundaries (not implemented)
+
+The approved long-term vision adds focus sessions, measurements, performance
+metrics, time banking, personal/collaborative gamification and advanced analytics.
+The following are architectural guardrails and design considerations, not
+approved class layouts, schemas, algorithms or implementation commitments.
+
+- Focus workflows should reuse the composition-owned timer authority and existing
+  time-record contracts. Define phase/cycle identity, work/rest classification,
+  persistence, restart reconciliation and transitions without introducing a second
+  competing running timer. Break attribution and notification policy need approval.
+- Separate goal targets, recorded observations and derived metrics. Existing
+  TaskGoal quantity units are not a general measurement registry. Reuse committed
+  task/subtask/occurrence and time evidence; do not persist a duplicate authoritative
+  counter for derived values. New observation types, precision, versioning and
+  aggregation require a concrete use case and approved policy.
+- Planned effort, schedule range duration and actual elapsed work are different
+  concepts. Define their relationship before calculating efficiency. Missing data,
+  overlap policy and subjective ratings must not be silently converted into facts.
+- Rewards/gamification must consume committed evidence without changing completion,
+  goal progress or historical placements. Define stable evidence identities,
+  eligibility, rule revisions and idempotent correction/replay behavior. Prefer
+  recoverable, auditable adjustments over destructive recalculation. A separate
+  credit ledger is a candidate for time banking; its invariants and storage design
+  require approval. No generic event bus or ledger is introduced by this document.
+- Keep analytics read-oriented and derived from authoritative records where possible.
+  Any cached aggregates must have documented invalidation and correction semantics.
+  Bound workload and preserve profile isolation, civil-calendar/timezone correctness
+  and explicit unavailable-data states.
+- Personal features remain offline-first and optional in presentation. Future group
+  features require a separate approved remote architecture, consent, authorization,
+  sharing boundaries and conflict resolution. Local identity is not authentication.
+
+Maintain pure Dart domain boundaries, explicit dependencies and existing transaction
+ownership. Only add abstractions, packages, tables or background workers when a
+specific approved increment demonstrates the need. Preserve current SQLite v6,
+existing recurrence identities and history during unrelated development.
 
 ## Outstanding product/platform gates
 Phase 7.5-G is a production release gate: replace the variable-offset cutoff
