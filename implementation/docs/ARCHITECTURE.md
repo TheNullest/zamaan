@@ -211,7 +211,8 @@ without raising materialization budgets. The global navigation shell is unchange
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance
-metrics, time banking, personal/collaborative gamification and advanced analytics.
+metrics, behavioral challenges, time banking, personal/collaborative gamification
+and advanced analytics.
 The following are architectural guardrails and design considerations, not
 approved class layouts, schemas, algorithms or implementation commitments.
 
@@ -227,6 +228,18 @@ approved class layouts, schemas, algorithms or implementation commitments.
 - Planned effort, schedule range duration and actual elapsed work are different
   concepts. Define their relationship before calculating efficiency. Missing data,
   overlap policy and subjective ratings must not be silently converted into facts.
+- Behavioral challenges evaluate user-defined commitments over explicit windows,
+  including upper limits, abstinence and consistency rather than only minimum
+  targets. Keep observations, evidence provenance, rule evaluation and resulting
+  status distinct. Do not equate no record with successful avoidance. Preserve
+  check-in and correction history, and define civil-calendar/timezone boundaries,
+  exceptions, unknown evidence and rule revisions before implementation.
+  Reuse measurement and goal evaluation contracts where they fit; do not broaden
+  current TaskGoal semantics or assume a separate engine/table layout. Personal
+  challenges must work without rewards, connectivity or passive observation.
+  Optional device usage integrations require separate consent, permission,
+  data-minimization and platform validation; no automatic monitoring or blocking
+  is authorized by the approved capability scope.
 - Rewards/gamification must consume committed evidence without changing completion,
   goal progress or historical placements. Define stable evidence identities,
   eligibility, rule revisions and idempotent correction/replay behavior. Prefer

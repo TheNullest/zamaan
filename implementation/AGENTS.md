@@ -29,12 +29,16 @@
 - Do not silently decide unresolved product policies; consult the requirement IDs.
 - Treat the approved FV capability families as long-term product scope, not
   current implementation instructions. Do not implement focus sessions, custom
-  metrics, time banking, gamification or advanced analytics before a bounded
+  metrics, behavioral challenges, time banking, gamification or advanced analytics
+  before a bounded
   assignment and detailed policies are approved. Preserve extensibility through
   existing boundaries, not speculative frameworks or schema changes.
 - Protect sustainable productivity and user agency. Future motivation features
   must remain optional, non-punitive and independent of authoritative completion,
   time and goal records. Do not invent scoring, earning or aggregation rules.
+- Future behavioral challenges must distinguish missing evidence from success;
+  no passive device monitoring, app blocking or additional permissions without
+  separately approved privacy and platform policies.
 
 ## Validation and reporting
 - Add behavior-focused tests for constraints, rollback, lifecycle, mapping, and recovery.

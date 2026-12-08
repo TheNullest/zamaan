@@ -118,14 +118,16 @@ refinement work; final interaction designs and breakpoints are not approved.
 
 ## Approved long-term capability backlog (not scheduled)
 
-The capability families below were approved on 2026-12-07. They extend the
-product vision without adding first-release gates or changing the active E3 scope.
+The capability families below were approved on 2026-12-07, with behavioral
+challenges added on 2026-12-08. They extend the product vision without adding
+first-release gates or changing the active E3 scope.
 Dependencies are planning guidance, not an approved execution order or phase number.
 
 | Capability / requirement IDs | Planning dependency and acceptance focus |
 |---|---|
 | Focus Sessions / Pomodoro (FV-FOCUS-01) | Reuse stable timer and work associations; define work/rest states, recovery, transitions and notification behavior. |
 | Custom measurements and performance metrics (FV-MEASURE-01/02) | Reuse goal/time/task evidence; define typed observations, derived values and planned-effort semantics, corrections and aggregation. |
+| Personal behavioral challenges (FV-CHALLENGE-01) | Define abstinence/limit/consistency/replacement rules, civil evaluation windows, voluntary check-ins, missing evidence, corrections and non-punitive recovery. Reuse measurement and goal evaluation where appropriate; validate offline use independently of rewards. Any passive observation requires separate privacy and platform approval. |
 | Personal gamification (FV-GAME-01) | Define trustworthy activity eligibility, optional rewards, flexible streaks, corrections and non-punitive behavior. |
 | Time banking (FV-BANK-01) | Define credit rules, exact accounting, spending, reversals and durable history separate from recorded time. |
 | Advanced analytics (FV-ANALYTICS-01) | Define consistent metrics, historical attribution, missing data and overlap behavior; validate useful summaries. |

@@ -1,6 +1,6 @@
 # Zamaan product vision
 
-Status: approved long-term capability scope, 2026-12-07. Detailed future behavior,
+Status: approved long-term capability scope, updated 2026-12-08. Detailed future behavior,
 release allocation and implementation order remain subject to explicit approval.
 [Requirements](REQUIREMENTS.md) own binding product policies;
 [architecture](ARCHITECTURE.md) owns technical boundaries;
@@ -82,6 +82,36 @@ recorded effort. Define denominators, missing values, overlap handling,
 aggregation windows, unit changes and correction behavior before implementation.
 Do not treat subjective ratings or hours as objective measures of a person's worth.
 
+### Behavioral challenges (FV-CHALLENGE-01)
+
+Help users deliberately change habits and practice self-discipline through
+optional, time-bounded or recurring behavioral commitments. Examples include
+avoiding doomscrolling, limiting social-media use, keeping phones out of focus
+sessions, replacing unwanted scrolling with reading, and gradually reducing
+screen time. Support positive behaviors as well as abstinence and restrictions.
+A challenge may specify an allowed maximum, a behavior to avoid, a replacement
+activity or a consistency condition, rather than only a minimum output target.
+
+Challenges overlap conceptually with goals but deserve a distinct user-facing
+experience. TaskGoal remains a task/subtask duration or quantity target; a
+behavioral challenge can apply across activities or independently of a task.
+Reuse goal/measurement evaluation where appropriate; a separate persistence
+model or engine is not decided by this approval.
+
+Make voluntary check-ins and self-reported observations possible. Distinguish
+observed success, setbacks, excused/rest periods (if allowed) and unknown or
+unrecorded evidence; missing usage data is not proof of abstinence. Favor
+flexible targets, recovery and meaningful improvement over punitive streaks.
+A challenge must be usable without gamification, rewards, accounts or passive
+monitoring. Optional rewards may consume verified challenge outcomes later.
+
+Before implementation, define challenge rules, scope, evaluation windows and
+calendar/timezone semantics, check-in and correction history, pause/end/restart
+behavior, exceptions, evidence confidence and reward eligibility. Automatic
+screen-time or app-usage observation, if ever selected, requires a separate
+privacy, consent, permission and platform feasibility decision. App blocking,
+remote monitoring and access to other apps' content are not authorized here.
+
 ### Personal gamification (FV-GAME-01)
 
 Make repeated effort and meaningful achievements visible through optional points
@@ -123,8 +153,9 @@ No remote infrastructure or collaboration is authorized by this vision update.
 ## Relationship of capabilities
 
 Tasks and schedules express intentions; recorded work and focus sessions provide
-execution evidence; goals and measurements describe outcomes; analytics explains
-patterns; optional rewards and gamification reinforce meaningful progress.
+execution evidence; goals and measurements describe outcomes; behavioral challenges
+apply behavioral commitments to suitable observations; analytics explains patterns;
+optional rewards and gamification reinforce meaningful progress.
 Historical corrections must remain traceable through downstream calculations.
 None of these downstream capabilities may silently alter authoritative work,
 occurrence, time or goal records.
@@ -133,8 +164,9 @@ occurrence, time or goal records.
 
 Finish the first-release foundation and its acceptance gates before expanding
 scope. Candidate dependency order: focus sessions and measurements can build on
-stable timer/goal contracts; time banking and gamification need trustworthy
-activity evidence and correction policies; analytics needs defined measurements;
+stable timer/goal contracts; behavioral challenges need defined observation and
+evaluation semantics (manual check-ins need not depend on device monitoring); time
+banking and gamification need trustworthy activity evidence and correction policies; analytics needs defined measurements;
 collaborative features additionally need approved remote identity/sync/permissions.
 These are dependency considerations, not an approved linear phase sequence.
 Do not introduce speculative schemas, dependencies, background services, generic

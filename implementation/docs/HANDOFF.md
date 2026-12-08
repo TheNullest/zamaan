@@ -1,6 +1,6 @@
 # Zamaan implementation handoff
 
-Updated: 2026-12-07. Canonical application: [Implementation](..).
+Updated: 2026-12-08. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md),
 [product vision](PRODUCT_VISION.md).
@@ -8,7 +8,7 @@ Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
 
-## Current handoff (2026-12-07)
+## Current handoff (2026-12-08)
 
 The latest verified development checkpoint is
 `a7b95065e6dd701fe4e002ef7be8b2bd7b35f431` on `feature/presentation-layer`
@@ -24,6 +24,17 @@ as long-term product capabilities. See PRODUCT_VISION.md and FV requirements.
 This documentation update does not implement these capabilities, approve detailed
 policies, assign a release or authorize first-release scope expansion. S5 and S8
 remain subject to the requirements register where detailed policy is proposed.
+
+The product-vision documentation checkpoint `c03fd47` was published on
+`feature/presentation-layer`; GitHub comparison verified its six intended
+Markdown files. On 2026-12-08 the user additionally approved personal behavioral
+challenges (FV-CHALLENGE-01), including avoiding doomscrolling, upper usage
+limits, positive habits, replacement behaviors and gradual improvement. This is
+long-term product scope, not an E3 requirement. Manual evidence/check-ins and
+unknown evidence must remain distinct from inferred success. Detailed challenge
+policies, shared evaluation architecture, monitoring permissions and reward
+integration remain undecided. No implementation or passive monitoring is
+approved by this documentation change.
 
 Next implementation: Phase 7.5-E3, occurrence and series editing interfaces.
 Review existing schedule-edit contracts and UI ownership before making changes.

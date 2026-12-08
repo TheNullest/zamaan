@@ -2,7 +2,8 @@
 
 Authority: user approvals through Phase 7.5-B and subsequent documented
 policy decisions. On 2026-12-07 the user approved the long-term capability
-families in [PRODUCT_VISION](PRODUCT_VISION.md). Product approval does not
+families in [PRODUCT_VISION](PRODUCT_VISION.md); on 2026-12-08 the user also
+approved behavioral challenges as a future capability. Product approval does not
 prescribe a particular class/table layout. Historical material is retained in
 [Documentation](../../Documentation).
 
@@ -72,7 +73,7 @@ information from explicitly supplied projection context.
 These do not block unrelated foundation work. Implementations must not silently
 turn proposals into product requirements or perform destructive cascades.
 
-## Approved future capability requirements (2026-12-07)
+## Approved future capability requirements (2026-12-07; updated 2026-12-08)
 
 The user approved these capability families for future implementation. They
 are not first-release acceptance criteria, detailed implementation contracts or
@@ -85,6 +86,7 @@ for traceability; detailed requirements and delivery allocation remain open.
 | FV-FOCUS-01 | Configurable focus sessions, including Pomodoro, work/rest periods and cycles, integrated with existing work/time records. | Transition, pause/skip, restart, notification, work/rest attribution and timer ownership policies. |
 | FV-MEASURE-01 | Workflow-specific custom measurements, units, ratings and counters beyond duration alone. | Value types, precision, scope, input frequency, revisions, historical units and missing values. |
 | FV-MEASURE-02 | Performance metrics including focus quality, distractions, completed subtasks and planned-versus-actual effort. | Derived versus manual values, planned effort definition, aggregation, overlap, denominators and correction semantics. |
+| FV-CHALLENGE-01 | Optional personal behavioral challenges: abstinence, upper limits, positive habits, replacement activities, consistency and gradual improvement (e.g. avoiding doomscrolling). Support self-reported check-ins and distinguish unknown evidence from success; usable without rewards or accounts. | Rule/evaluation semantics, period/calendar/zone, evidence and missing values, exceptions/rest, check-ins/corrections, lifecycle, privacy/consent, and any optional measurement or reward integration. Automatic monitoring and blocking are not authorized. |
 | FV-BANK-01 | Earn, accumulate and spend configurable personal leisure/reward credits. | Eligible activity, rates, rounding, balance/spending rules, corrections, reversals and reward-rule changes. |
 | FV-GAME-01 | Optional personal gamification: points/XP, levels, badges, progress, milestones, streaks and rewards. | Eligibility, thresholds, rest/flexible streak rules, recalculation, opt-out and correction behavior. |
 | FV-GAME-02 | Collaborative gamification: group challenges, competitions and shared achievements. | Explicit participation, privacy, permissions, fairness, synchronization and conflict handling. |
