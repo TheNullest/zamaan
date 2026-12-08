@@ -208,6 +208,23 @@ regenerated recurrence data. Date-only rows remain floating; timed labels use
 device-local coordinates. A failed dense window offers a selected-day recovery
 without raising materialization budgets. The global navigation shell is unchanged.
 
+## Occurrence edit workflow (7.5-E3-1)
+
+The presentation-only [ScheduleEditCubit](../lib/features/task_center/presentation/scheduling/schedule_edit_cubit.dart)
+coordinates observation, immutable proposals, explicit confirmation and
+move/skip/restore through the existing ScheduleEdits service. A route pins its
+schedule, owner, target and occurrence identity; an explicit reload obtains
+current tokens without silently rebasing a rejected mutation. A proposal captures
+the observed revision/exception state and civil day. Only the exact pending
+proposal is confirmable. Duplicate submissions and superseded read results are
+ignored; disposal suppresses late callbacks without claiming to cancel storage.
+Typed rejections retain failed proposal context until explicit recovery. Raw form
+input belongs to the future route, not the Cubit; the repository remains the
+authority for persistence and temporal/historical protection. No calendar UI,
+series editing workflow, skipped-slot discovery, schema or dependency changes
+are introduced by E3-1. UI integration must invalidate pending confirmations when
+input changes and preserve raw drafts through reload and display-mode changes.
+
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance

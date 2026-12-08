@@ -36,12 +36,36 @@ policies, shared evaluation architecture, monitoring permissions and reward
 integration remain undecided. No implementation or passive monitoring is
 approved by this documentation change.
 
-Next implementation: Phase 7.5-E3, occurrence and series editing interfaces.
-Review existing schedule-edit contracts and UI ownership before making changes.
-Codex is temporarily unavailable due to its usage limit; collaborative work may
-use ChatGPT, GitHub inspection, VS Code and local PowerShell validation instead.
-Follow AGENTS.md, including source documentation and separate Git authorization.
-The documentation update is local until explicitly committed and pushed.
+The current published baseline is `50aba9ec00ca7ab929d6cdf2309464d228be4f74`
+on `feature/presentation-layer`. GitHub comparison verified one documentation-only
+commit beyond `c03fd47`, modifying the six intended governance documents.
+
+### Phase 7.5-E3-1 — occurrence editing workflow (locally validated)
+
+E3-1 adds `schedule_edit_cubit.dart` and `schedule_edit_cubit_test.dart` only.
+The route-owned Cubit coordinates revision-aware observation, exact immutable
+proposals, explicit confirmation, typed failures and explicit recovery through
+ScheduleEdits. It preserves repository authority, rejects duplicate confirmation,
+and ignores superseded reads and callbacks after disposal. The view will own raw
+form drafts. Existing domain/data contracts, SQLite v6 and dependencies are unchanged.
+
+Reported local evidence (2026-12-08): the guarded installer preflight verified
+branch and baseline; the two new files were installed and formatted. Initial
+analysis reported two initializing-formal lint infos, corrected locally. The
+developer reported passing analysis and focused tests (the source defines 21
+cases), followed by 208 passing full unit/widget tests. These counts overlap.
+The package source was reviewed against the published contracts; the final local
+formatted source and native runtime were not independently executed by ChatGPT.
+Separate scheduling regression counts were not provided. No E3-1-specific native
+or visual integration is claimed. E2 visual and exact final native integration
+evidence remain outstanding; full E3 acceptance is pending.
+
+Next implementation: E3-2, single-occurrence interfaces and bounded skipped-slot
+discovery. Preserve the approved E3 plan, use the existing edit workflow, and
+keep future capabilities (including FV-CHALLENGE-01) outside E3. Preserve untracked
+local IDE configuration and the root pubspec.yaml. The E3-1 changes are local
+until explicitly authorized, committed and pushed. Follow AGENTS.md, including
+source documentation and separate Git authorization.
 
 ## Phase 7.5-E1 — reactive calendar foundation (accepted)
 
