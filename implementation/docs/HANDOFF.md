@@ -10,7 +10,7 @@ implements approved S1–S3 and S6.
 
 ## Current handoff (2026-12-08)
 
-The latest verified development checkpoint is
+The earlier E2 development checkpoint was
 `a7b95065e6dd701fe4e002ef7be8b2bd7b35f431` on `feature/presentation-layer`
 (`fix(calendar): stabilize workspace tests and document E2`). Local and remote
 hashes matched in the developer's output; a GitHub comparison confirmed one
@@ -36,36 +36,63 @@ policies, shared evaluation architecture, monitoring permissions and reward
 integration remain undecided. No implementation or passive monitoring is
 approved by this documentation change.
 
-The current published baseline is `50aba9ec00ca7ab929d6cdf2309464d228be4f74`
+The pre-E3-1 published baseline was `50aba9ec00ca7ab929d6cdf2309464d228be4f74`
 on `feature/presentation-layer`. GitHub comparison verified one documentation-only
 commit beyond `c03fd47`, modifying the six intended governance documents.
 
-### Phase 7.5-E3-1 — occurrence editing workflow (locally validated)
+### Phase 7.5-E3-1 — occurrence editing workflow (published)
 
-E3-1 adds `schedule_edit_cubit.dart` and `schedule_edit_cubit_test.dart` only.
-The route-owned Cubit coordinates revision-aware observation, exact immutable
-proposals, explicit confirmation, typed failures and explicit recovery through
-ScheduleEdits. It preserves repository authority, rejects duplicate confirmation,
-and ignores superseded reads and callbacks after disposal. The view will own raw
-form drafts. Existing domain/data contracts, SQLite v6 and dependencies are unchanged.
+E3-1 introduced the route-owned ScheduleEditCubit and focused tests for revision-aware
+observation, immutable proposals, explicit confirmation, typed failures and explicit
+recovery through ScheduleEdits. It rejects duplicate confirmation and superseded reads
+and callbacks after disposal. Existing domain/data contracts, SQLite v6 and dependencies
+were unchanged. Reported local evidence: clean analysis, 21 focused cases and 208 full
+unit/widget tests. Counts overlap; native or visual integration was not established.
 
-Reported local evidence (2026-12-08): the guarded installer preflight verified
-branch and baseline; the two new files were installed and formatted. Initial
-analysis reported two initializing-formal lint infos, corrected locally. The
-developer reported passing analysis and focused tests (the source defines 21
-cases), followed by 208 passing full unit/widget tests. These counts overlap.
-The package source was reviewed against the published contracts; the final local
-formatted source and native runtime were not independently executed by ChatGPT.
-Separate scheduling regression counts were not provided. No E3-1-specific native
-or visual integration is claimed. E2 visual and exact final native integration
-evidence remain outstanding; full E3 acceptance is pending.
+### Phase 7.5-E3-2 — single-occurrence interfaces and skipped recovery
 
-Next implementation: E3-2, single-occurrence interfaces and bounded skipped-slot
-discovery. Preserve the approved E3 plan, use the existing edit workflow, and
-keep future capabilities (including FV-CHALLENGE-01) outside E3. Preserve untracked
-local IDE configuration and the root pubspec.yaml. The E3-1 changes are local
-until explicitly authorized, committed and pushed. Follow AGENTS.md, including
-source documentation and separate Git authorization.
+The published E3-1 checkpoint is `ab95f9bbed3b38c283cfbad090b7350c37a1f226`
+on `feature/presentation-layer`. E3-2A adds the destination draft and standalone
+OccurrenceEditor; E3-2B connects calendar activation to the existing edit workflow;
+E3-2C adds a separate owner-scoped reactive skipped-discovery route, bounded
+keyset pages and restore-only access. The existing repository remains the authority
+for durable exceptions, revisions and historical protection. No schema, dependency,
+series editing or generated-file changes. See [architecture](ARCHITECTURE.md).
+
+Reported local evidence (2026-12-08): E3-2A's 22 focused tests and 230 full tests
+passed; E3-2B's five focused tests and 235 full tests passed; E3-2C's seven focused
+tests passed. The consolidated suite passed twice with **242 unit/widget tests**
+and no static-analysis issues (16 seconds per test run). Counts overlap. The
+CRLF-aware Git whitespace check was clean and the developer's Git status showed
+six tracked modifications and seven intended new Dart files, with no staged
+changes and the two unrelated untracked files preserved. The final archives
+include the corrected source: E3-2B separates fixture seeding from redundant
+calendar worker creation and fixes a leftover comment; E3-2C supplies both tag
+filter bindings (15 SQL parameters) and resolves the two reported brace lint infos.
+The file-backed SQLite reopen test is part of the unit/widget suite, not evidence
+of a Windows application run. The review archive hashes establish expected source
+bytes; the developer's post-documentation check verified all 13 exact SHA-256
+source hashes. All three reviewed governance document Git blob hashes matched
+the displayed diff prefixes. No unrelated source changes were reported.
+
+E3-2D local acceptance (2026-12-08): the developer reported passing the Windows
+integration suite in `integration_test/windows_persistence_test.dart`. The
+suite contains five native scenarios; the exact execution log/count was not
+provided. The developer confirmed all eight manual Windows UI checks: opening
+occurrence details, moving a future occurrence, restoring the move, skipping,
+rediscovering the skipped occurrence, restoring normal calendar membership,
+checking Simple and Advanced modes, and restart persistence. These are reported
+local results, not independently executed or visually inspected by ChatGPT.
+
+E3-2 is locally accepted. The consolidation commit identifies the publication
+checkpoint; verify its remote hash on `feature/presentation-layer` after push.
+E2's separate formal visual acceptance and exact E2 native evidence, Android/web
+runtime evidence, E3-3 series editing, E3-4 responsive integration and E3-5
+final acceptance are not claimed. Keep 7.5-G and other existing release blockers
+in force. The next implementation increment after E3-2D publication is E3-3.
+Preserve future capability boundaries (including FV-CHALLENGE-01), untracked local
+IDE configuration and root pubspec.yaml. Follow AGENTS.md; obtain separate explicit
+Git authorization before staging, committing or pushing.
 
 ## Phase 7.5-E1 — reactive calendar foundation (accepted)
 

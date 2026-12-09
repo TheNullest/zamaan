@@ -1103,6 +1103,114 @@ class DriftScheduleRepository implements ScheduleRepository {
         .map((rows) => rows.map(_occurrence).toList());
   }
 
+  /// Watches committed skip exceptions with current schedule metadata in one
+  /// statement. No recurrence engine, materialization, or write is involved.
+  @override
+  Stream<SkippedOccurrencePage> watchSkippedPlacements({
+    required String ownerId,
+    required MaterializationWindow window,
+    String? afterId,
+    int limit = SkippedOccurrencePage.maxPageSize,
+    String? projectId,
+    String? categoryId,
+    String? tagId,
+  }) {
+    if (limit < 1 ||
+        limit > SkippedOccurrencePage.maxPageSize ||
+        window.civilUntil != window.civilFrom + 1 ||
+        (afterId != null && afterId.isEmpty)) {
+      return Stream.error(ArgumentError('Invalid skipped occurrence page.'));
+    }
+    if (ownerId.isEmpty || ownerId != access.identity.userId) {
+      return Stream.error(StateError('Profile changed.'));
+    }
+    // Current-rule columns are namespaced because the occurrence and current
+    // revision have different IDs, shapes, calendar and timing fields.
+    const definitionColumns = '''
+      d.id AS definition_id, d.owner_id AS definition_owner_id,
+      d.task_id AS definition_task_id, d.subtask_id AS definition_subtask_id,
+      d.revision AS definition_revision, d.calendar_code AS definition_calendar_code,
+      d.anchor_date AS definition_anchor_date, d.frequency_code AS definition_frequency_code,
+      d.shape AS definition_shape, d.minute_of_day AS definition_minute_of_day,
+      d.timezone_mode AS definition_timezone_mode, d.timezone_id AS definition_timezone_id,
+      d.end_minute AS definition_end_minute, d.end_day_offset AS definition_end_day_offset,
+      d.inclusive_end_date AS definition_inclusive_end_date, d.interval_unit AS definition_interval_unit,
+      d.weekdays_mask AS definition_weekdays_mask, d.occurrence_limit AS definition_occurrence_limit,
+      d.interval_count AS definition_interval_count, d.invalid_date_policy AS definition_invalid_date_policy''';
+    return _sql
+        .select(
+          '''SELECT o.*, $definitionColumns, coalesce(sub.title,t.title) AS target_title
+      FROM ($_occurrences) o
+      JOIN ($_definitions) d ON d.id=o.schedule_id AND d.owner_id=o.owner_id
+        AND d.revision=d.current_revision
+      LEFT JOIN subtasks sub ON sub.id=d.subtask_id AND sub.owner_id=d.owner_id
+      JOIN tasks t ON t.id=coalesce(d.task_id,sub.task_id) AND t.owner_id=d.owner_id
+      WHERE o.owner_id=? AND o.retired=0 AND o.exception_kind='skip'
+        AND o.original_slot IS NOT NULL AND d.shape!='legacy'
+        AND ($_effectiveWindow)
+        AND (? IS NULL OR o.id COLLATE BINARY>?)
+        AND (? IS NULL OR t.project_id=?) AND (? IS NULL OR t.category_id=?)
+        AND (? IS NULL OR EXISTS(SELECT 1 FROM task_tags tt
+          WHERE tt.task_id=t.id AND tt.owner_id=t.owner_id AND tt.tag_id=?))
+      ORDER BY o.id COLLATE BINARY LIMIT ?''',
+          [
+            ownerId,
+            window.civilFrom,
+            window.civilUntil,
+            window.until.millisecondsSinceEpoch,
+            window.from.millisecondsSinceEpoch,
+            window.from.millisecondsSinceEpoch,
+            afterId,
+            afterId,
+            projectId,
+            projectId,
+            categoryId,
+            categoryId,
+            tagId,
+            tagId,
+            limit + 1,
+          ],
+          {
+            'scheduled_occurrences',
+            'schedule_exceptions',
+            'schedules',
+            'schedule_revisions',
+            'tasks',
+            'subtasks',
+            'task_tags',
+            'time_sessions',
+            'goal_progress',
+          },
+        )
+        .watch()
+        .map((rows) {
+          // Do not publish a result for a profile that was deselected while SQL
+          // was running. The route independently revokes on identity events.
+          if (access.identity.userId != ownerId) {
+            throw StateError('Profile changed.');
+          }
+          final entries = <SkippedOccurrenceEntry>[];
+          for (final row in rows.take(limit)) {
+            final definitionRow = QueryRow({
+              for (final field in row.data.entries)
+                if (field.key.startsWith('definition_'))
+                  field.key.substring('definition_'.length): field.value,
+            }, _sql.database);
+            entries.add((
+              occurrence: _occurrence(row),
+              schedule: _definition(definitionRow),
+              title: row.read<String>('target_title'),
+            ));
+          }
+          return SkippedOccurrencePage(
+            entries,
+            nextAfterId: rows.length > limit
+                ? entries.last.occurrence.id
+                : null,
+          );
+        });
+  }
+
   /// Shared effective membership predicate. Bind civil start/end, instant end,
   /// then instant start twice. The equality case preserves legacy points.
   static const _effectiveWindow =

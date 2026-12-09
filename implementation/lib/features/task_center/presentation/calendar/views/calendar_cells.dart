@@ -253,15 +253,17 @@ class _DayProfile extends StatelessWidget {
   }
 }
 
-/// One stable row per occurrence, rather than stacked/colliding timed labels.
+/// One stable agenda row per occurrence, with optional details-route activation.
 class _OccurrenceTile extends StatelessWidget {
-  /// [showDate] includes the civil start in a multi-day list.
+  /// [showDate] includes the civil start in a multi-day list. [onOpen] is
+  /// absent for opaque legacy records, whose stored details remain visible.
   const _OccurrenceTile({
     super.key,
     required this.row,
     required this.source,
     required this.nav,
     required this.showDate,
+    required this.onOpen,
   });
 
   /// Persisted execution state and effective boundaries.
@@ -275,6 +277,9 @@ class _OccurrenceTile extends StatelessWidget {
 
   /// Whether this list spans multiple start dates.
   final bool showDate;
+
+  /// Opens the structured occurrence details; never mutates persistence itself.
+  final VoidCallback? onOpen;
 
   /// Use Gregorian explicitly if a carry-in endpoint exceeds Jalali coverage.
   String _date(int day) =>
@@ -301,10 +306,10 @@ class _OccurrenceTile extends StatelessWidget {
   }
 
   /// Truthful metadata comes from the same SQL snapshot. Do not label an old
-  /// revision using the frequency of a newer definition.
+  /// revision using the frequency of a newer definition. InkWell supplies
+  /// keyboard focus and activation without adding height to the lazy agenda.
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final rule = source.definition;
     final details = [
       source.target.kind.name,
@@ -316,31 +321,56 @@ class _OccurrenceTile extends StatelessWidget {
         'Recurring',
       if (nav.advanced && row.moved) 'Moved',
       if (nav.advanced && row.protected) 'Protected',
-      if (nav.advanced && row.original == null) 'Legacy',
+      if (onOpen == null) 'Legacy · Read-only',
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: EditorSection(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _timing(context),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.secondary,
+        child: onOpen == null
+            ? _content(context, details)
+            : Tooltip(
+                message: 'Open occurrence details',
+                child: InkWell(
+                  onTap: onOpen,
+                  child: Row(
+                    children: [
+                      Expanded(child: _content(context, details)),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? Icons.chevron_left
+                            : Icons.chevron_right,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(source.title, style: theme.textTheme.titleMedium),
-            Text(
-              details,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
+    );
+  }
+
+  /// Shared visible timing and target details for interactive and legacy rows.
+  Widget _content(BuildContext context, String details) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _timing(context),
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.secondary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(source.title, style: theme.textTheme.titleMedium),
+        Text(
+          details,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,7 +1,9 @@
 // Persistent destinations and presentation factories resolved at the composition boundary.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/views/calendar_view.dart';
 import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
@@ -59,9 +61,13 @@ class TabConfig {
         icon: Icons.calendar_today_outlined,
         label: 'Calendar',
       ),
+      // Resolve the shared application service and live identity here; each
+      // occurrence editor owns its own command Cubit and uses the calendar clock.
       viewBuilder: (_) => CalendarView(
         createCubit: () => sl<CalendarCubit>(),
         createOrganizations: () => sl<OrganizationCubit>(),
+        edits: sl<ScheduleEdits>(),
+        identity: sl<CurrentUserProvider>(),
       ),
     ),
     TabConfig(

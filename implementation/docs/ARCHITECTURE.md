@@ -225,6 +225,38 @@ series editing workflow, skipped-slot discovery, schema or dependency changes
 are introduced by E3-1. UI integration must invalidate pending confirmations when
 input changes and preserve raw drafts through reload and display-mode changes.
 
+## Single-occurrence interfaces and skipped recovery (7.5-E3-2)
+
+The [OccurrenceEditor](../lib/features/task_center/presentation/scheduling/occurrence_editor.dart)
+uses the existing route-owned ScheduleEditCubit and ScheduleEdits workflow.
+The destination draft owns raw form values and validates the applicable date,
+shape, calendar and timezone inputs before proposing a move. Calendar tiles
+open structured occurrence details with captured identity and source metadata;
+legacy rows remain read-only. Stale activation, duplicate editor opens and
+profile changes invalidate the route's authority. Confirmation is explicit;
+repository revision, exception-token and historical checks remain authoritative.
+The calendar continues to derive membership from committed placement streams,
+not editor return values, preserving the selected day and display preferences.
+
+[SkippedOccurrencesView](../lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart)
+is a separate recovery route. It captures the current owner, selected civil day
+and effective organization filters, then observes active skipped records using
+ScheduleRepository.watchSkippedPlacements. The Drift query uses last stored
+placement (including timed overlap), joins current structured schedule metadata,
+and applies inherited parent-task filters. It excludes retired and opaque legacy
+rows and never materializes recurrence. Pages use an exclusive occurrence-ID
+cursor, a maximum of 100 displayed records and one look-ahead row. Pages are
+reactive, not a frozen chronological snapshot; result size is bounded, not SQL
+scan time. Normal agenda membership and counts still exclude skipped records.
+
+Recovery opens the existing editor in restore-only mode. An already restored
+or otherwise changed record cannot turn this entry point into ordinary move or
+skip controls. Restoration delegates to the existing atomic edit transaction,
+which may return a previously moved and skipped record to its applicable base
+placement on a different day. No schema, dependency, generated-file or series
+editing changes are introduced. Native and broader responsive acceptance remain
+separate evidence gates (see [handoff](HANDOFF.md)).
+
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance

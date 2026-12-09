@@ -11,15 +11,28 @@ import 'package:zamaan/core/di/init_dependencies.dart';
 import 'package:zamaan/core/services/flutter/secure_storage.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/materialization_window.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_edit.dart';
+import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/calendar_navigation.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/views/calendar_view.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/occurrence_editor.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/schedule_draft.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/main.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+
+part 'calendar_occurrence_integration_cases.dart';
+part 'skipped_occurrence_integration_cases.dart';
 
 /// Fresh map per profile fixture; read failures are injectable without OS access.
 class _Storage implements FlutterSecureStorageWrapper {
@@ -84,10 +97,16 @@ Future<void> _capture(
   });
 }
 
-/// Creates a fresh database and actual profile. All placements are generated
-/// by the production engine; no screenshot or test row is injected into UI state.
-Future<CalendarCubit> _setup(_Storage storage, {bool dense = false}) async {
-  final db = ZamaanDatabase(NativeDatabase.memory());
+/// Creates an isolated database, local profile and schedule definitions.
+/// Leaves calendar worker creation to the caller or production router.
+Future<void> _seedCalendar(
+  _Storage storage, {
+  bool dense = false,
+  ZamaanDatabase? database,
+}) async {
+  // File-backed recovery tests supply a suite-owned temporary database;
+  // all existing calendar tests still use independent in-memory storage.
+  final db = database ?? ZamaanDatabase(NativeDatabase.memory());
   await init(
     database: db,
     clock: () => DateTime(2030, 1, 2),
@@ -171,6 +190,12 @@ Future<CalendarCubit> _setup(_Storage storage, {bool dense = false}) async {
       rule: rule,
     )).fold((f) => throw StateError(f.message), (_) {});
   }
+}
+
+/// Seeds the database before creating the standalone calendar worker.
+/// The production router instead creates its own route-owned worker.
+Future<CalendarCubit> _setup(_Storage storage, {bool dense = false}) async {
+  await _seedCalendar(storage, dense: dense);
   return sl<CalendarCubit>();
 }
 
@@ -202,24 +227,31 @@ Widget _host(
           : theme.copyWith(
               textTheme: theme.textTheme.apply(fontFamily: 'Segoe UI'),
             ),
-      builder: (context, child) => Directionality(
-        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-        child: MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale)),
-          child: child!,
+      builder: (context, child) => DisplayModeScope(
+        preferences: sl<DisplayPreferences>(),
+        child: Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
         ),
       ),
       home: CalendarView(
         createCubit: () => cubit,
         createOrganizations: () => sl<OrganizationCubit>(),
+        edits: sl<ScheduleEdits>(),
+        identity: sl<CurrentUserProvider>(),
       ),
     ),
   );
 }
 
-/// Exercises the actual E2 widget and worker through their public controls.
+/// Exercises the actual calendar, editor and worker through public controls.
 void main() {
+  _occurrenceIntegrationCases();
+  _skippedOccurrenceIntegrationCases();
   testWidgets(
     'Responsive calendar retains selection, labels and committed overlapping rows',
     (tester) async {

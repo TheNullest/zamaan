@@ -16,6 +16,33 @@ typedef CalendarSource = ({
   ScheduleDefinition? definition,
 });
 
+/// One skipped occurrence plus its current, owned schedule and target title.
+/// The occurrence retains its last stored placement, not a restored prediction.
+typedef SkippedOccurrenceEntry = ({
+  ScheduleOccurrence occurrence,
+  ScheduleDefinition schedule,
+  String title,
+});
+
+/// One bounded, immutable page in stable occurrence-ID order. [nextAfterId]
+/// is null when no further row existed at this snapshot; it is not a count.
+final class SkippedOccurrencePage {
+  /// Copies [entries] and retains the exclusive continuation cursor.
+  SkippedOccurrencePage(
+    Iterable<SkippedOccurrenceEntry> entries, {
+    required this.nextAfterId,
+  }) : entries = List.unmodifiable(entries);
+
+  /// Hard upper bound on returned rows, excluding one SQL look-ahead row.
+  static const maxPageSize = 100;
+
+  /// Committed records in deterministic order, never materialized by discovery.
+  final List<SkippedOccurrenceEntry> entries;
+
+  /// Last returned ID if another matching record exists, otherwise null.
+  final String? nextAfterId;
+}
+
 /// Owner-scoped schedule intent, projections and edit commands. Orchestrates
 /// bounded materialization without changing task, timer or goal state.
 abstract interface class ScheduleRepository {
@@ -99,6 +126,25 @@ abstract interface class ScheduleRepository {
     RecurrenceRule rule, {
     int? civilToday,
     String? historicalDeviceZone,
+  });
+
+  /// Watches one page of active skipped structured placements for [ownerId].
+  /// [window] must cover exactly one civil day with independent instant bounds.
+  /// [afterId] is exclusive and belongs to the same owner/day/filter scope;
+  /// [limit] is 1..100. Page membership uses the last stored placement, with
+  /// timed overlap and floating civil membership matching the visible agenda.
+  /// This read never materializes, restores, or changes calendar counts.
+  /// Committed changes update the page; pages are not a frozen multi-page
+  /// snapshot. Reopening from the first page discovers earlier insertions.
+  /// Invalid bounds, ownership loss and persistence failures surface as errors.
+  Stream<SkippedOccurrencePage> watchSkippedPlacements({
+    required String ownerId,
+    required MaterializationWindow window,
+    String? afterId,
+    int limit = SkippedOccurrencePage.maxPageSize,
+    String? projectId,
+    String? categoryId,
+    String? tagId,
   });
 
   /// Observes owned current definitions matching optional task organization.

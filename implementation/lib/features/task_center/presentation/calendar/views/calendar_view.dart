@@ -2,27 +2,35 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 
 import '../../../domain/entities/schedule/recurrence_rule.dart';
 import '../../../domain/entities/schedule/schedule_definition.dart';
 import '../../../domain/repositories/schedule_repository.dart';
+import '../../../domain/usecases/schedule/schedule_edits.dart';
 import '../../organization/organization_cubit.dart';
+import '../../scheduling/occurrence_editor.dart';
 import '../calendar_cubit.dart';
 import '../calendar_navigation.dart';
+import 'skipped_occurrences_view.dart';
 
 part 'calendar_cells.dart';
 part 'calendar_filters.dart';
 
-/// Read-only calendar branch; owns the E1 worker, never a second schedule store.
+/// Calendar branch owning the E1 worker and opening single-occurrence editors.
+/// Persisted placement streams, not route results, determine agenda membership.
 final class CalendarView extends StatefulWidget {
-  /// Factories are resolved at the composition boundary. Filter options are
-  /// observed only while the organization controls are open.
+  /// Factories and the composition-owned [edits] and [identity] are injected.
+  /// Filter options are observed only while organization controls are open.
+  /// An editor receives the same civil clock as the calendar and repository.
   const CalendarView({
     super.key,
     required this.createCubit,
     required this.createOrganizations,
+    required this.edits,
+    required this.identity,
   });
 
   /// Creates the owned calendar workflow.
@@ -30,6 +38,12 @@ final class CalendarView extends StatefulWidget {
 
   /// Creates an owner-scoped organization reader for the filter sheet.
   final OrganizationCubit Function() createOrganizations;
+
+  /// Existing application workflow shared by independently owned edit routes.
+  final ScheduleEdits edits;
+
+  /// Live profile identity used to guard route entry and revoke old-owner editors.
+  final CurrentUserProvider identity;
 
   /// Creates the branch lifecycle owner.
   @override
@@ -43,6 +57,9 @@ final class _CalendarViewState extends State<CalendarView> {
 
   /// Recaptures the device zone after returning from the background.
   late final AppLifecycleListener lifecycle;
+
+  /// One outstanding editor push per workspace, including its opening frame.
+  bool _editorOpen = false;
 
   /// Sole owner of civil selection and query controls.
   CalendarNavigation get nav => cubit.navigation;
@@ -259,6 +276,116 @@ final class _CalendarViewState extends State<CalendarView> {
     );
   }
 
+  /// Opens a structured row from the exact still-authoritative calendar snapshot.
+  /// No lookup silently replaces the current revision captured by the worker.
+  /// The editor separately observes identity and validates tokens in persistence.
+  /// Legacy rows have no reliable structured identity and stay read-only inline.
+  Future<void> _openOccurrence(
+    CalendarRows snapshot,
+    ScheduleOccurrence row,
+  ) async {
+    if (!mounted || _editorOpen || !identical(cubit.state, snapshot)) return;
+    final source = snapshot.sources[row.scheduleId];
+    final definition = source?.definition;
+    if (source == null ||
+        definition == null ||
+        row.original == null ||
+        definition.id != row.scheduleId ||
+        definition.target != source.target ||
+        definition.ownerId != nav.owner ||
+        definition.ownerId != widget.identity.userId ||
+        (nav.visiblePage != CalendarPage.agenda && !_covers(row, nav.day))) {
+      return;
+    }
+
+    // Set the latch before pushing: two activations of an old tile callback
+    // must not open competing editors, even before the next layout frame.
+    final edits = widget.edits;
+    final identity = widget.identity;
+    final clock = nav.clock;
+    _editorOpen = true;
+    try {
+      await Navigator.of(context, rootNavigator: true).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => OccurrenceEditor(
+            edits: edits,
+            schedule: definition,
+            occurrenceId: row.id,
+            title: source.title,
+            identity: identity,
+            clock: clock,
+          ),
+        ),
+      );
+    } finally {
+      // Do not infer success from a pop result or patch rows optimistically.
+      // The existing committed input/placement streams also cover back/exit
+      // after a successful mutation. Civil navigation is intentionally untouched.
+      _editorOpen = false;
+    }
+  }
+
+  /// Opens a separate recovery query even if normal materialization failed.
+  /// Capture selected day and effective filters, not the wider calendar window.
+  Future<void> _openSkipped() async {
+    final owner = nav.owner;
+    if (!mounted ||
+        _editorOpen ||
+        owner == null ||
+        owner != widget.identity.userId) {
+      return;
+    }
+    final day = nav.day;
+    final calendar = nav.calendar;
+    final dateLabel = '${nav.selected.coordinate} (${calendar.name})';
+    final filters = nav.filters;
+    final identity = widget.identity;
+    final edits = widget.edits;
+    final clock = nav.clock;
+    final repository = cubit.repository;
+    _editorOpen = true;
+    // Cover the transition before the new route's own identity listener mounts.
+    var revoked = false;
+    final guard = identity.userChanges.listen(
+      (user) {
+        if (user?.id != owner) revoked = true;
+      },
+      onError: (Object _) => revoked = true,
+      onDone: () => revoked = true,
+    );
+    try {
+      await Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) {
+            if (revoked || identity.userId != owner) {
+              return Scaffold(
+                appBar: AppBar(title: const Text('Skipped occurrences')),
+                body: const Center(
+                  child: Text('Profile changed. Close recovery and reopen it.'),
+                ),
+              );
+            }
+            return SkippedOccurrencesView(
+              repository: repository,
+              edits: edits,
+              identity: identity,
+              ownerId: owner,
+              day: day,
+              calendar: calendar,
+              dateLabel: dateLabel,
+              filters: filters,
+              clock: clock,
+            );
+          },
+        ),
+      );
+    } finally {
+      unawaited(guard.cancel());
+      // Normal calendar subscriptions remain the only placement authority.
+      _editorOpen = false;
+    }
+  }
+
   /// A selected day includes carry-in ranges; agenda shows each window row once.
   List<Widget> _agenda(BuildContext context, CalendarResult state) {
     final all = nav.visiblePage == CalendarPage.agenda;
@@ -298,6 +425,15 @@ final class _CalendarViewState extends State<CalendarView> {
                   ),
                 ],
               ],
+            ),
+            // Available in both modes and on query failure. It does not
+            // contribute a hidden row to agenda membership or day counts.
+            TextButton.icon(
+              onPressed: nav.owner == null
+                  ? null
+                  : () => unawaited(_openSkipped()),
+              icon: const Icon(Icons.history),
+              label: const Text('Skipped occurrences'),
             ),
             if (state is CalendarLoading)
               const LinearProgressIndicator(
@@ -342,12 +478,16 @@ final class _CalendarViewState extends State<CalendarView> {
           itemCount: rows.length,
           itemBuilder: (context, index) {
             final row = rows[index];
+            final source = state.sources[row.scheduleId]!;
             return _OccurrenceTile(
               key: ValueKey(row.id),
               row: row,
-              source: state.sources[row.scheduleId]!,
+              source: source,
               nav: nav,
               showDate: all,
+              onOpen: source.definition == null || row.original == null
+                  ? null
+                  : () => unawaited(_openOccurrence(state, row)),
             );
           },
         ),
