@@ -1,6 +1,6 @@
 # Zamaan implementation handoff
 
-Updated: 2026-12-08. Canonical application: [Implementation](..).
+Updated: 2026-12-09. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md),
 [product vision](PRODUCT_VISION.md).
@@ -8,7 +8,28 @@ Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
 
-## Current handoff (2026-12-08)
+## Current handoff (2026-12-09)
+
+**Documentation governance:** [development evidence](development/README.md) now
+holds reconstructed checkpoint records and separate Git/archived-byte manifests.
+See the [audit](development/AUDIT-2026-12-09.md), [milestone index](development/MILESTONE_INDEX.md)
+and [validation history](development/VALIDATION_HISTORY.md). Historical records
+below are retained; they are not new executions.
+
+**Current local implementation:** E3-3A whole-series preview and confirmed
+execution was prepared on published checkpoint `50c841ffe4010b606680da3a09a9df6a8b9623c3`.
+The developer reported 258 passing full unit/widget tests (16 new focused cases)
+after correcting the profile-isolation test; analysis then reported one brace
+info. The final reviewed archive includes the brace correction and its six exact
+SHA-256 hashes were independently recomputed. On 2026-12-09, after installing
+revised documentation governance, the developer reported clean analysis (4.8 s)
+and all 258 tests passed (18 s). Git status matches six modified Dart files,
+six modified documentation files and 59 new evidence files; unrelated IDE/root
+manifest files are preserved. These are reported local execution results, not an
+independent Flutter run. E3-3A is locally validated, unpublished. See
+[E3-3A](development/milestones/7.5-E3-3A.md). E3-3B is next after separate approval;
+preserve the reviewed source baseline and obtain explicit Git authorization.
+
 
 The earlier E2 development checkpoint was
 `a7b95065e6dd701fe4e002ef7be8b2bd7b35f431` on `feature/presentation-layer`
@@ -84,8 +105,9 @@ rediscovering the skipped occurrence, restoring normal calendar membership,
 checking Simple and Advanced modes, and restart persistence. These are reported
 local results, not independently executed or visually inspected by ChatGPT.
 
-E3-2 is locally accepted. The consolidation commit identifies the publication
-checkpoint; verify its remote hash on `feature/presentation-layer` after push.
+E3-2 is accepted and published at `50c841ffe4010b606680da3a09a9df6a8b9623c3`.
+The developer's local and remote hashes matched; GitHub comparison independently
+confirmed one commit, all 16 intended paths, and no branch divergence at verification.
 E2's separate formal visual acceptance and exact E2 native evidence, Android/web
 runtime evidence, E3-3 series editing, E3-4 responsive integration and E3-5
 final acceptance are not claimed. Keep 7.5-G and other existing release blockers

@@ -1,0 +1,211 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "ad66057aa2e80c3a33a30f6363d4a9ce39d25a71",
+    "tree":  "b465b85b4cf685b5859fe4627e5503953581d234",
+    "parents":  [
+                    "2a9d555f3d7064bd336e3785658d544a6b24564c"
+                ],
+    "subject":  "feat: add missing schedule use cases",
+    "comparison_parent":  "2a9d555f3d7064bd336e3785658d544a6b24564c",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  24,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/date_range/create_date_range_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4b57f719dfba3084ac4e80dbfdb1bbcd0ddc2c00"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/date_range/delete_date_range_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "dcae2a80b75138010705da2a7cf806852feae680"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/date_range/get_date_ranges_for_parent_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "68f86048d2da511107a78f33ace71d6bcdc3ff85"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/date_range/update_date_range_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "6c3a7a188e2864445de71f5044fadcda6e8d029c"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/schedule_constraints/create_schedule_constraints_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b0e57b70c6a53da8e289932a4a00dc724c7eadee"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/schedule_constraints/delete_schedule_constraints_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4bdffbad02d615a2a92b40c2057e1c93e3408045"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/schedule_constraints/get_schedule_constraints_for_task_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "8b130e54629f2e9b043a4018c43a2757c4616bcf"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/schedule_constraints/update_schedule_constraints_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b971f91c26770dd3eafb4cdcafec19a900d0b052"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_day_time/create_scheduled_day_time_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "34d8fab58e3db2b88d7ecd09aa46bc5aa13d2004"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_day_time/delete_scheduled_day_time_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "224df1eed88cf616169e94fabedbde16a89c45da"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_day_time/get_scheduled_day_times_for_task_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "de01ab98d1086252a4459cbe9b6d1f5f0afb5b99"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_day_time/update_scheduled_day_time_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4bf5fe5c0c22571ab09833119e6081fbf6712018"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_interval/create_scheduled_interval_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "de711c20cd2cdb15a98552c6e4318b8df77acebc"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_interval/delete_scheduled_interval_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "27a69db987a2cac2336b1087109107b2492e2f55"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_interval/get_scheduled_intervals_for_task_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4a7be5309c7a2f7635e49a3ed51afd15ad12ba1d"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_interval/update_scheduled_interval_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4c69d93fae9201f25c14d03e9f66cafb51c5128f"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_occurrence/create_scheduled_occurrence_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "03f4c142b578d5dc28ce1198e28f3605f75d3d85"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_occurrence/delete_scheduled_occurrence_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e19814eb56a763b28efe9448f7ded447e5c0ef8a"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_occurrence/get_scheduled_occurrences_for_task_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "cc6a43e7eda2f8096e3001a8a86b190303a5a555"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/scheduled_occurrence/update_scheduled_occurrence_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b946a2f7b5792b0abdb39c131f3e35f68f62e819"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/time_range/create_time_range_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "97d5f30074f7aeccbafe6a2faeda73bbf238d191"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/time_range/delete_time_range_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "1b3244ccb93324125016b612e148336db9651a76"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/time_range/get_time_ranges_for_parent_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "7d06704facf36a9f9ed802fbc0d406043edbb466"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/schedule/time_range/update_time_range_use_case.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "f3f8b84b74d7a8e471b976cab6bd3a89bcc49c05"
+                    }
+                ]
+}

@@ -1,0 +1,43 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "781d20bb458e940b18a5744942434fd7c2d4a802",
+    "tree":  "4a4d9f152fc3f4953ae74e8a155efe903188f829",
+    "parents":  [
+                    "74c59085e19e1e95fdfe26bbb1c279d3b3cac684"
+                ],
+    "subject":  "chore(di): register presentation viewmodels in init_presentation",
+    "comparison_parent":  "74c59085e19e1e95fdfe26bbb1c279d3b3cac684",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  3,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.imports.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "48fd2eebd922a36e0b60106700b78ffe785daaef",
+                        "new_object_id":  "842b4443b05d1a34d5c016be6e086ea98ca26004"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.main.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a610a0f912b23239f947aa25217d5d7399356432",
+                        "new_object_id":  "e288f5fefbf6a5dfdd04dfcf8af09a55850a3682"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_presentation.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c400e36edce1508b578327617c6e4145bef6e048"
+                    }
+                ]
+}

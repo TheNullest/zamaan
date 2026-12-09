@@ -1,0 +1,115 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "90db885549170c30c83878e3aa0fe994df382581",
+    "tree":  "9b59f42552680d54bf48a1c5ab993c85b86a2e1d",
+    "parents":  [
+                    "c215f68e834a08bb977b1b6dfc304d554f3c5a53"
+                ],
+    "subject":  "feat(calendar): add reactive occurrence windows and civil navigation",
+    "comparison_parent":  "c215f68e834a08bb977b1b6dfc304d554f3c5a53",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  12,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "e42e96a14da76bac571a51f4ad7969af27852ca5",
+                        "new_object_id":  "270724052f258487420c74bee78e95e9ae93a6a1"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a219647ac633da14b3d8fb9de96be4b1f899edbd",
+                        "new_object_id":  "a85c1f24e5c12a4b870f8167e7a49759dfe08cf8"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "87acbbcf0c285a6a0c7a0ff780f4e8222499260c",
+                        "new_object_id":  "972d046b48deff52acd7b90b98be59d6e6695838"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "73d69f114e5f98daeb92c17b59c5cc9d81c58340",
+                        "new_object_id":  "2c00c7dcb6ce2274ac97cbcde788e1442ea5e2cb"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "5be6346838ef2d2ab35680cac3c009f117860ea8",
+                        "new_object_id":  "6e7e03438a93b072b77210d7d96839a439b0cc19"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "54ef411e30bf6ee43e31fafd14eb77160af4f9de",
+                        "new_object_id":  "cf462253f4410d8b137b95e83f24d3c91ad79b10"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/calendar_cubit.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e6fecbb6984c7d8053b2e11ad9ddf9eb59b25cf6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/calendar_navigation.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c009c72cf5c822fc543b1618cf3ae8ea8ca9a2e8"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7c875988112522e5129605d51d7b33f587f53c9f",
+                        "new_object_id":  "6cb449ca7f6b785124688b73e613b477885b2cda"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/navigation/tab_config.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "2395312505c815d72cfd6e43a82b150610be2c4f",
+                        "new_object_id":  "60199a8a3314c42b63c7577f333f3c4c6ef3ad48"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/occurrence_materialization_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "95143b0b3eda38489f301420a614614435670f3b",
+                        "new_object_id":  "64e119eacfb7c64257c0ec97ddd52dd31ca0a6eb"
+                    },
+                    {
+                        "git_path":  "implementation/test/widget_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "d73faa1920c96e0dd81b0186eb5d95520824bf83",
+                        "new_object_id":  "b99fc5d70f8448454f717d9f8491d534a546ae73"
+                    }
+                ]
+}

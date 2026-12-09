@@ -79,6 +79,14 @@
   documentation-only change, verify executable-token/behavior preservation.
   Record discovered defects in HANDOFF.md rather than silently changing behavior.
 
+## Permanent milestone evidence
+- Read [development evidence](docs/development/README.md) and the [milestone index](docs/development/MILESTONE_INDEX.md) when continuing a milestone. Maintain the record, validation history, known-issue index and integrity manifest for each validated increment, using the existing template.
+- Record approved scope, intended paths, baseline, exact test commands/results and evidence limits. Distinguish independently inspected Git/archived bytes, developer-reported executions, reconstructed history, pending checks and actual executions. Counts of defined cases are not executed test results.
+- Preserve historic records and blockers; append or explicitly supersede evidence. Link published commits after remote verification, without claiming a self-referential commit hash. Keep Git object IDs distinct from reviewed raw-byte SHA-256 hashes.
+- Never invent missing logs or acceptance; keep secrets, personal diagnostic content, live databases, backup copies, installers and duplicate source out of permanent evidence. Store only reviewed, relevant metadata.
+- For installer preflight, check Git checkpoint/object IDs separately from local file content. Compare audited UTF-8 documentation to the committed blob using ordinal CRLF-to-LF normalization only; preserve original line endings and all other characters. Never normalize reviewed raw-byte SHA-256 source manifests. Diagnose expected/actual IDs and content differences separately; stop on genuine edits, do not bypass or alter global Git configuration.
+- Every future implementation prompt must include the mandatory source documentation standard and this milestone evidence standard. Update handoff/roadmap and affected architecture, requirements or ADRs, and keep publication separately authorized.
+
 ## Git milestone checkpoints
 - Review tracked modifications, deletions and untracked files after each validated
   milestone. Separate completed implementation from unrelated/unfinished changes.

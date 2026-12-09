@@ -1,0 +1,67 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "50aba9ec00ca7ab929d6cdf2309464d228be4f74",
+    "tree":  "5d97df673075e58c283cadddc2abddf5f10b113c",
+    "parents":  [
+                    "c03fd47f87e9abc174baea89ae7bf36fe1bed225"
+                ],
+    "subject":  "docs(product): add behavioral challenges to product vision",
+    "comparison_parent":  "c03fd47f87e9abc174baea89ae7bf36fe1bed225",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  6,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/AGENTS.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a9f09f4b5efac8898186e01af3f8668c81777c02",
+                        "new_object_id":  "7759ca42174803287345e766855183f5e3686f87"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a1ccb8428a619cb31e9a20305ff4149c44d75ace",
+                        "new_object_id":  "59b8d65bb55555a5bbc2b7c2d805f573f3c5576f"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "b41041b7a7c3fd6d3f6398104c7b7b0ac38a4cda",
+                        "new_object_id":  "4be42b95c160aadf996e267aee877ffbf22651b5"
+                    },
+                    {
+                        "git_path":  "implementation/docs/PRODUCT_VISION.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "8aae0f4e3e8dc0039c017e864b8ea962be0206c5",
+                        "new_object_id":  "59eb2cf98c9c86a6c612b2c8c169cbc2d9219d8c"
+                    },
+                    {
+                        "git_path":  "implementation/docs/REQUIREMENTS.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "67322fdae63e3bab5d31c11c5a9da6c1c075a977",
+                        "new_object_id":  "4c30d9851c946e1731e58871c2a2b60c31bae069"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "32a63efa163ba5ef7e8ac6eaff9660b2cf4f17a2",
+                        "new_object_id":  "cfd75101d843518cc0f4c8766c6608342aec43da"
+                    }
+                ]
+}

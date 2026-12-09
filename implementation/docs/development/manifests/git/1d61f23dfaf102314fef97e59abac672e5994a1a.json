@@ -1,0 +1,155 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "1d61f23dfaf102314fef97e59abac672e5994a1a",
+    "tree":  "f7b94fb871f31ebb0855c7055c3c2a1d4f7f311c",
+    "parents":  [
+                    "bccad374d93eb469622514ccfc797725eb23023e"
+                ],
+    "subject":  "feat(scheduling): materialize bounded occurrence windows",
+    "comparison_parent":  "bccad374d93eb469622514ccfc797725eb23023e",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  17,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/android/app/src/main/kotlin/com/rohaan/zamaan/MainActivity.kt",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "815cec05f2e975bb68d75759499044d00486259e",
+                        "new_object_id":  "7c49302379740857c616cfd296433ddfdaf80a92"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "b18da8d52285c87d9bf64d22ff9aeb882b689033",
+                        "new_object_id":  "a957915ff4f316a38543b0e5f9b107650b38739f"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "bfa3d32b0c875954efc1ad0767026a098a7afca4",
+                        "new_object_id":  "afb2dadc4a2c110b519631d1497c250fb239c162"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "aeeec9a854f38e015a8a2c8b2fb39d6ddc20eb7d",
+                        "new_object_id":  "13d8582b5399b685782921f125adf7edac6ea89e"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/024-scheduling-temporal-model.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "e96be2270bea4796b8b9f7f31faa8426f8dbdeac",
+                        "new_object_id":  "afc350462b8c0d213c0a37e4b66f6669223e7eca"
+                    },
+                    {
+                        "git_path":  "implementation/integration_test/windows_persistence_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "c0af100ef7398238df0b8b48afd5a3d8d42c3416",
+                        "new_object_id":  "ca99318effd209e3f97ddf0e3758620ceb284a06"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "28b9b06e661f4a3bc98854d097bde6cf1f98c483",
+                        "new_object_id":  "062031069d3246a6e211284a63f05f829220dda2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "203fbe9bd8279b234e1bdedce327cdb65d9393e6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "fff9bf78a12ca70aeabf133fdb3aedde63fdc165",
+                        "new_object_id":  "a9d46d28f3f38c44ba35c5831da3296248e55418"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/timezone/iana_schedule_timezones.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "801241f057d6a56de89357996885195a3a73bea9",
+                        "new_object_id":  "15d7d5b50343eda5a900acad56a7ba677181289d"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/timezone/platform_device_schedule_zone.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "50d13bc8e7cf5707990c8074df6d4ac96384a570"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/materialization_window.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "3677db4afa0fb60dd419fde99dcc1b1b36e3cf20"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "36555b10157ac0b7d8b535c1c0246ecc9b18e1e6",
+                        "new_object_id":  "3c6538ba9069336f440de3fc0e15094c9f7563ff"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/services/schedule_timezone.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "2b0cefb5a53f4180bfeeed5cb804cedaa28d8e1a",
+                        "new_object_id":  "878004e75ef9f575e10e59aa53a664e6b2ac7e03"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/occurrence_materialization_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "86d7e9af0b66324367c49b2f83c8d6db7ec4657f"
+                    },
+                    {
+                        "git_path":  "implementation/windows/runner/flutter_window.cpp",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "62f23b38ba1be562e15aec08bc52ead695d05478",
+                        "new_object_id":  "93707fd419bd05d4ea0203cf569d4dbd73983a58"
+                    },
+                    {
+                        "git_path":  "implementation/windows/runner/flutter_window.h",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "d77e7a7bd12b1a060d6b9413b3f5fc1583a7e1c4",
+                        "new_object_id":  "5d5b5fdb30232b739b48a3857b5627462bbcb2ed"
+                    }
+                ]
+}

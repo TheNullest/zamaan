@@ -1,0 +1,43 @@
+{
+  "phase": "7.5-E3-3A",
+  "published_base": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
+  "branch": "feature/presentation-layer",
+  "review_archive_sha256": "cd0b58dc398c5bbf7a9dd6859366a163d1f60f422efc3eb58a2b4ddc6a58d452",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/schedule/schedule_edit.dart",
+      "sha256": "a0743bedde5edd89458e2078cdb46ebed974f04db6cd4fda6d62bea77e98099a",
+      "bytes": 5659
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+      "sha256": "bc4c6324f72085af8578fdc1ed6ffd01bd1a6449c133f20196820c1b64476620",
+      "bytes": 11217
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/usecases/schedule/schedule_edits.dart",
+      "sha256": "eba898212bccdaddeded230dca7c832b0c18ac32afabf0577f765ed3622ec08e",
+      "bytes": 4236
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+      "sha256": "5640856c1551b52026a5dbca4777acda25db8c173c4676047aceee524f6d5203",
+      "bytes": 48463
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_schedule_editing.dart",
+      "sha256": "973597d502c63dbc6f9d7c578e5121071c9534ceb2d3f6d66d49bb1490230b90",
+      "bytes": 72408
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "sha256": "d99717dcf42d9bfac2412c93cd945ad15da9d9bcca0f8aa329d61b37febdfcea",
+      "bytes": 111991
+    }
+  ],
+  "review_scope": "All five production patches and existing test/source content match package and published base under whitespace and trailing-comma normalization, except intended brace correction and owner test correction. Exact reviewed bytes recorded here.",
+  "validation": "Developer reported 258 passing unit/widget tests before final brace correction and, on 2026-12-09 after correction and governance installation, clean analysis (4.8 s) and 258 passing tests (18 s). Exact archive hashes independently recomputed on 2026-12-09. Runtime results are developer-reported, not independently rerun.",
+  "schema_version": 1,
+  "evidence_kind": "review_archive_bytes_verified",
+  "publication_status": "local_unpublished"
+}

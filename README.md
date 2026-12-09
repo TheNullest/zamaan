@@ -1,5 +1,7 @@
 # Zamaan: Simple Todo App in Flutter
 
+> Historical README: the descriptions below preserve the earlier Hive/MVVM design. For the current local-first Drift/SQLite application, approved requirements, development instructions and validation status, use [the canonical application README](implementation/README.md) and [development evidence](implementation/docs/development/README.md). Remote authentication and synchronization remain deferred.
+
 Welcome to Zamaan! This project is a comprehensive example of a Flutter application that leverages various state management techniques, testing frameworks, and architectural patterns to create a robust and scalable solution. Below, you’ll find an overview of the key features and technologies used in this app.
 
 ## Features

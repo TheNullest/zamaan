@@ -1,0 +1,59 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "242714b50bb8046a84ff6a54c6f8f0e86b792188",
+    "tree":  "46148122125ffe7cf5e780b11ad297ed790f092f",
+    "parents":  [
+                    "115be58e7f2545022c65a3891e38ebcc416c71d1"
+                ],
+    "subject":  "fix(di): initialize Hive before registering boxes",
+    "comparison_parent":  "115be58e7f2545022c65a3891e38ebcc416c71d1",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  5,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/devtools_options.yaml",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "fa0b357c4f4a29c3de7c5abfa47ba9ea8e52dd92"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.imports.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "842b4443b05d1a34d5c016be6e086ea98ca26004",
+                        "new_object_id":  "0f770eb1c01f400dea6e42b2f0b6bdb7821669c2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.main.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "e288f5fefbf6a5dfdd04dfcf8af09a55850a3682",
+                        "new_object_id":  "4f0c66524566a75bc33b319e9b8247870c0e74fa"
+                    },
+                    {
+                        "git_path":  "implementation/lib/main.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "244a702cf925a4583b8d24c4b96a9d8c260d1116",
+                        "new_object_id":  "c38c91d5227a516e811aab4b21422c038aa85949"
+                    },
+                    {
+                        "git_path":  "implementation/pubspec.yaml",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ea5b7aa7f6dc411118797449622eb48a5b2b8d89",
+                        "new_object_id":  "6e8532a5b09ef3f9486f888df9258cd9e09d1621"
+                    }
+                ]
+}

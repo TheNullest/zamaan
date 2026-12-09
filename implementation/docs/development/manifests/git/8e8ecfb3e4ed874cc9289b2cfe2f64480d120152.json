@@ -1,0 +1,91 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "8e8ecfb3e4ed874cc9289b2cfe2f64480d120152",
+    "tree":  "8fc4907b7595df4949cf2bdb4769089297d43c7d",
+    "parents":  [
+                    "8b4084908f27a117e65f873211128701fd3486cc"
+                ],
+    "subject":  "docs: record approved architecture and implementation status",
+    "comparison_parent":  "8b4084908f27a117e65f873211128701fd3486cc",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  9,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/AGENTS.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "be2b801c5f6857d15a8f77d81b2be67c6306c1fe"
+                    },
+                    {
+                        "git_path":  "implementation/README.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "22f1133fa0172d6586982d35eee1f4af18fcb446",
+                        "new_object_id":  "a4785a666a2521f8b2f5e80a701935fd449dfbd4"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "607b56a4dbc17cb08c4bf2c4306f0391ff514947"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "8d2292951984bad0f77c9d45fe9af1f8715bbe02"
+                    },
+                    {
+                        "git_path":  "implementation/docs/REQUIREMENTS.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "39f10e0b8b2427eef20c7ccb2ef407c0733485e8"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "d4bc5b98c6eba39f044bd2b58471bd7a8ceec3e2"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/008-local-consistency.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "62b751c2860e96fbbe6362ddf6c6acd6a9e7bc5b"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/010-drift-primary-persistence.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "af31296d632f9da13dd5cf58727092bc55e5ac17"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/023-task-goal-history.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "0d36e4027bc2c42496978254c66f4bd579871c48"
+                    }
+                ]
+}

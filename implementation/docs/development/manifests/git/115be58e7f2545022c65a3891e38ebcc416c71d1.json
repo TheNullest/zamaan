@@ -1,0 +1,27 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "115be58e7f2545022c65a3891e38ebcc416c71d1",
+    "tree":  "7b79929479584bfc6911fbf5558480ab87958dad",
+    "parents":  [
+                    "781d20bb458e940b18a5744942434fd7c2d4a802"
+                ],
+    "subject":  "feat(routing): add go_router and wire router in main",
+    "comparison_parent":  "781d20bb458e940b18a5744942434fd7c2d4a802",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  1,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/core/presentation/router.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "a0ef97bbbca5d3f09813061ac3cd6d4ddac4d463"
+                    }
+                ]
+}

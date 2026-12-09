@@ -257,6 +257,21 @@ placement on a different day. No schema, dependency, generated-file or series
 editing changes are introduced. Native and broader responsive acceptance remain
 separate evidence gates (see [handoff](HANDOFF.md)).
 
+## Whole-series confirmation (7.5-E3-3A locally validated, unpublished)
+
+The unpublished E3-3A source adds `ScheduleWholePreview` and `ScheduleEdits`
+`previewAll` / `applyAllConfirmed`, backed by the existing bounded repository
+planner and atomic edit transaction. The token binds replacement intent,
+revision, effective segments, stored row state, planned row actions, historical
+fences, explicit civil/historical-zone context and live zone. Replanning checks
+uncached nominal starts and clock rewind before the existing final transaction
+guards. Counts describe stored projection actions, not total recurrence size.
+Existing direct whole-series and suffix APIs remain available. No new UI,
+schema or dependencies are part of E3-3A. The conservative fence comparison
+can require renewed preview even without a nominal start; evaluate in later UI.
+See [local evidence](development/milestones/7.5-E3-3A.md) for the reported clean
+analysis and 258 passing tests after final correction. Publication is pending.
+
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance

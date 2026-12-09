@@ -1,0 +1,1107 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "114c0f8baecde84f699570a179a7082065fe3626",
+    "tree":  "3fc0a868ef1d23e75256b52d6d670177e4d4bc9f",
+    "parents":  [
+                    "ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a"
+                ],
+    "subject":  "Provide entities",
+    "comparison_parent":  "ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  136,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/core/base/base_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "72160462460ea8445929fc86e685138a7522b23e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/base/base_owned_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "cfb0a18255199d8a6901fd48e95cb9101d2b9009"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/base/hive_base_type_adapter.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "ccfd4f62c1e7708f4cbd29a6e3e30d4357350aa2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/constants/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/constants/collection_paths.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "84779b305ce493b83dec15ff237021a40390f6d6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/constants/hive_boxes.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e0c095befad14667e62b82a88565a73168f4dc28"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/constants/hive_type_ids.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "64667ffcc9a111913c44a3562405282002946d1c"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/database/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/custom_auth_exception.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "a3f7627adbbd889a0174ac11f801fd5b0e724748"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/failure.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "d849024fb70d619d4b7a484ef2d8252c7310ae97"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/hive_exception.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b29fc43171dfd7851805e5c6d049fecd8a84a928"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/local_exception.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "987ed0ad6c625a06f4c081e8581c31cb8e43b0e8"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/remote_exception.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "423355be9351656d752e73108c8649b17148b4eb"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/unexpected_exception.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "63ac670c0169cbed87538f3155b27828d5ef60eb"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/error/exceptions/validation_exceptions.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "2610ec13c1943b2124ffeaa48c4b8c58a02fbb57"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/context_extension.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b9a200ef8ae5d96e3648eceb27d519e2f548f4f1"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/date_time.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "0b09016fbffadc51838fa0186a0240a3bf96201e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/duration.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c5d2ee88f7d2ea7cc0e23e396288e42558b7ac5e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/int.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "5a5cca9a7d0ddd16ff8f4154630edf5822ca370e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/num.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "f3343c76db3b6ffe234a9d199d85d74ed0277cec"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/string.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "83198e12cc76ee431ee4d6d4c0ca0e103688f1a3"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/extensions/time_of_day.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e078e88adf27e3b1aa55b7eda62b2766218453f1"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/mappers/base_local_mapper.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "cc7abf79135dafec74f622a2be16133bdbf67f3b"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/mappers/base_remote_mapper.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/network/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/platform/directory_wrapper.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e0fa6bbc8c74f579edcefd7ce214ea0222daaac6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/platform/path_provider_wrapper.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c978fc5131b6c3bb725a3928e5448f677d6e51fe"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/platform/platform_wrapper.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "d0f5378973b5af2361857b6f835433ae7c561099"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/services/flutter/secure_storage.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "de62c1a57553557dd7b7373a1f8f727a69e4f7a5"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/services/hive/hive_box_runner.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c2eb90d6c6beff260b9df3cbb3f0154f1ee9faba"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/services/hive/hive_encryptions_service.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "22f9b6bc96014e219a328b01f060938b77a2f244"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/services/hive/hive_initializer.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e0ece2063cdc522e91233804a2be4bfdcdb08be7"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/services/hive/hive_wrapper.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "10a17a0eac02945466412f2fd4394edff1301a9b"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/theme/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/usecase/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/date_time.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "a9a63da484baa9dc6aabb292965ae4bcded78a68"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/days.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e34a215743e71f6c10541427bdd954e980763f8e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/failure_location.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "06468007667f1cc362a880f79fe10d122c8d404a"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/failure_type_detector.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "50f52d3960e259b61420057dfd6a1230c8616aa1"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/fold_either.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "5bfa94915ab2be61d1e96be2756197929a8b9190"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/get_device_info.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "59e8858de58d8430d5a63a2a982038f923c7e2f2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/snackbars.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "d1b6f93abbadd8a9ce5738d9e79810490357abc3"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/try_catch.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "406003886b7d65da8095176b7a334fb84c55d8ed"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/typedef.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "6ea636b8a65badac47d73f81912abca7b013ac76"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/uuid.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "3696d7ffb075110c7415f7f1eea5b3d03c7e97fb"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/validators/birthdate_validator.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "6092046f91d9ead959d8b0169728fff50ee7c4d1"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/validators/email_validator.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "9426304b00ef5f05a5baf72238eed346891eb8fe"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/utils/validators/name_validator.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "433cd429cde0b90b6e632d721f9b4ea89cc8f927"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/value_objects/hour_minute.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "fe2d42f8b8002106c52bccf391fc6f9ddea38612"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/data/datasources/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/data/models/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/data/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/domain/entities/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/domain/entities/user.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "ac00919077030eb1acf2d765ee6572ee9fe135f2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/domain/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/domain/usecases/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/bloc/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/pages/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/data/datasources/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/data/models/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/data/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/domain/entities/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/domain/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/domain/usecases/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/presentation/bloc/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/productivity/presentation/pages/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/data/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/domain/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/domain/entities/device_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "be9df7ae5e5a57a02897f590d1afbe01c4b68793"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/domain/entities/log_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "03622ce5e708c6b3f90037988249b9d3896b0f20"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/domain/entities/sync_log_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "3e2846ba49da8d409dde2513f85ae33b6eb6bea6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/domain/enums/os.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "2319d06530f33c7ae782922c7f97be6ba0df7e86"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/domain/utils/device_info.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c3af0d0b168122f27980d2560769edef9d7a45c1"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/sync/presentation/widgets/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/datasources/local/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/datasources/remote/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/models/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/category.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "96b0203afbfae44b5a946f4b503b3d2a30bf69f0"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/custom_measurement_unit.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "86993325795305c46eaf917a8c8df04d15ce6037"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/date_time_ranges/date_range.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e4ec9a96a4aece59909cfba7856ac3f344ea5eef"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/date_time_ranges/time_range.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "2b50030789feeee23ac7f90d8c2f8345ad07a1ae"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/goal.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4e18683dd89e3b8731cfdedfa50feb918858a3e2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/schedule_constraints.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4df028b09457fb9171a4bf571f590a18e7cc7b64"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/scheduled_day_time.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "1166a6c6aeef268d2c7cd649ff9e09f39cc251c7"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/scheduled_interval.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "49038fc499639e46ffb4d73dbdb482f9ffb20366"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/scheduled_occurrence.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "28cefd3a9ad52e3d05df8f90a63c22b10be3be48"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/sub_task.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "2aa0e530de5a15322ad5877827c493ea4d589748"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/tag.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c53512054b6e66d5994a75edebf15fad46cc67a2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/task.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "aec9881e1707b60d05e5d5578adfa7015fe83c2b"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/task/sub_task.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c08b76bb2cfb20ae8773ae0ef6c4e9bd2556c8c8"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/task/task.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "492e30f6d6c3f32edb089236a36ea22f85941b41"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/task_activity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "a20e25c3e913213dd7e4d0faece6fc821faab659"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/usecases/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/bloc/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/pages/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/widgets/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/data/models/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/data/models/local/base_hive_model.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "766ab5ce207f18bfd606474b02bf3343db9dc8a8"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/data/models/local/base_hive_owned_model.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "a2e0b8418ec3be501b973b199f45013cd2e0e870"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/data/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/entities/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/entities/base_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "695c6227519c39808e0dc059fbda21d72b972eff"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/entities/base_owned_entity.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "cdb9ea58b22885b459426079f1ce2ca1f067362f"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/datasource_policy.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "57a8bd7301c8ee8edcaa1e66e02fc5c2c87f2bbd"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/enums.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "de84d9271c04e45228b3cf4602770fd14f971923"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/failure_type.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "fd8929b4fc492febff9390897b60ec6cd166a6fe"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/helpers/measurement_units.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b058b91733c9691fe263a26478241b62509bc8d6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/day_type.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "ba4aeb4a3baab7f866c85401914918783a0a37b6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/goal_constraint.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "aea12831ebc883592c96da4acde9c8e6395dcafe"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/interval_unit.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "0f2ce99ea82f212261b83a8eb23d982fc1a9fd24"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/measurement_category.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "28476d7ba80b1d0c50f442ebad70819bf2e20392"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/measurement_unit.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b85c3bedcbbb85d1be689f23e48b33ad07bdac1f"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/occurrence_status.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "be6650a88a23eb9118d4503483a4be728b306d12"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/os.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "3357f3ef21d99d2efdea32d5d85668ece7441299"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/priority.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "55b98c46c9c68bff891ce0d126e4bcada0df316c"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/reference_type.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "9c2e22fd875f4985a55fd0f0c1e4096b71119fe4"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/repetition_type.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "6b5940acf1ff17886f8cdaca1020611730e80f2a"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/schedule_type.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "2d7f0ee93b0ec1594b340546225d02ed2f037b11"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/scheduled_time_mode.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "cb1f2032ff6612b305900fa75be442ad94bf676a"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/sync_action.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "39ce36fbc605c08153449148da43986e28163d51"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/task_status.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "9f520cce54588e58bcde63c3a1436673b58a9889"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/hive/week_day.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "ae302b069aaef9407b30224b54f3e4cb3376e54f"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/operators.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e50dfd88fc77be32e0fca8ebaa4abccd630ea9f3"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/enums/sync_operation.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "642bf6d6c91229cdd280c1af0eeddd21ba7c8580"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/domain/repositories/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/widgets/.gitkeep",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+                    },
+                    {
+                        "git_path":  "implementation/tools/append_text_to_file_names.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "8dc465fb2ab5a7664dc1d52f82e6de5cdd849f0a"
+                    },
+                    {
+                        "git_path":  "implementation/tools/change_everythings.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "92914f27b8030f3e7c02bffde3a67a8dcb5e4fa1"
+                    },
+                    {
+                        "git_path":  "implementation/tools/change_folders_name.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "533a7d94649f07f339bcdfb3c3406405d1cc4a56"
+                    },
+                    {
+                        "git_path":  "implementation/tools/create_folders.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "28672547dfd519d8f043a60ea028f4682f261fe0"
+                    },
+                    {
+                        "git_path":  "implementation/tools/directory_structure_scanner.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "fd367f8841bea4026ff67cf53e822619cb24ca71"
+                    },
+                    {
+                        "git_path":  "implementation/tools/inject_imports.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "9eead84a166b51d724b04e1bbbd1236061e21ff6"
+                    },
+                    {
+                        "git_path":  "implementation/tools/reorganize_structure.js",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "6d6eb4f80a11bffacdcdf4a4f2b0b4fc07d0807e"
+                    }
+                ]
+}

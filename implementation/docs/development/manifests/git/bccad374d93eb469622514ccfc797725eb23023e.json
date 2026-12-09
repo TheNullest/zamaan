@@ -1,0 +1,115 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "bccad374d93eb469622514ccfc797725eb23023e",
+    "tree":  "60eb7d8a8b792657c56a65519fd5faa42d73a213",
+    "parents":  [
+                    "d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f"
+                ],
+    "subject":  "feat(scheduling): resolve nominal slots with offline timezone rules",
+    "comparison_parent":  "d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  12,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "d62840c2971d605d94f2fe31c8634fdc5e520d51",
+                        "new_object_id":  "b18da8d52285c87d9bf64d22ff9aeb882b689033"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "8f21c477e6ea145cd24c4465fd9f7cdae5d9a570",
+                        "new_object_id":  "bfa3d32b0c875954efc1ad0767026a098a7afca4"
+                    },
+                    {
+                        "git_path":  "implementation/docs/REQUIREMENTS.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "47f8ddfa81b0b6b9965e1104a290d7d1a70f87f1",
+                        "new_object_id":  "0ccb3afa1be492258354b1a4d37971a771e5070b"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "1f96d727e323e92966af9c615d1bc7565fcabf86",
+                        "new_object_id":  "aeeec9a854f38e015a8a2c8b2fb39d6ddc20eb7d"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/024-scheduling-temporal-model.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "3d385e30f42514d3018d925a40678765c5db94d7",
+                        "new_object_id":  "e96be2270bea4796b8b9f7f31faa8426f8dbdeac"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/timezone/iana_schedule_timezones.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "801241f057d6a56de89357996885195a3a73bea9"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "5f24a8b9409abf61e1ff8b7d0a57a1a5b5c7f5a2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/services/schedule_timezone.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "2b0cefb5a53f4180bfeeed5cb804cedaa28d8e1a"
+                    },
+                    {
+                        "git_path":  "implementation/pubspec.lock",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "fae4c7bcba8321d7aa8e550893ced20137aef701",
+                        "new_object_id":  "2585a38590091094c9ee5d25507116bfb9395305"
+                    },
+                    {
+                        "git_path":  "implementation/pubspec.yaml",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "151c563b4fdb8f2ba872a633bc55454f49cf3aa9",
+                        "new_object_id":  "0aef053482303f509eeb59a44c40582c8935aa05"
+                    },
+                    {
+                        "git_path":  "implementation/test/architecture/domain_isolation_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ffb568ef155a3354c3b9460f2cd757001eb292e9",
+                        "new_object_id":  "f1eb1ab9e1604433c4890f898b9a7bd9f6f446ae"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/domain/schedule_temporal_resolver_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "c8e83b05d3f69425c5f2005bef67a2d490112803"
+                    }
+                ]
+}

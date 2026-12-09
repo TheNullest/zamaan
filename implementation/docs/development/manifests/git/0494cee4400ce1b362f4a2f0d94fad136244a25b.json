@@ -1,0 +1,35 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "0494cee4400ce1b362f4a2f0d94fad136244a25b",
+    "tree":  "21e83da0c6f560ab08deba36fdc05d88a920ea2d",
+    "parents":  [
+                    "9a6a436fb344cd56582fbc8f27c0fb15a650bd57"
+                ],
+    "subject":  "chore(repo): protect local data and validation artifacts",
+    "comparison_parent":  "9a6a436fb344cd56582fbc8f27c0fb15a650bd57",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  2,
+    "changes":  [
+                    {
+                        "git_path":  ".gitignore",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "65ea288017f61dd5c3cf2f1e75130368d2ee30f0",
+                        "new_object_id":  "fcedc63858a47f6de1ec3373789db341e214a943"
+                    },
+                    {
+                        "git_path":  "implementation/.gitignore",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "3820a95c65c3e5983cc66d481e2e68706a750090",
+                        "new_object_id":  "91ea6bf36686aa8d52095db0f86d43a1332b460d"
+                    }
+                ]
+}

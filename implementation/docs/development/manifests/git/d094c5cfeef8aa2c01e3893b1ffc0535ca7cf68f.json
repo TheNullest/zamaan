@@ -1,0 +1,75 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f",
+    "tree":  "419a279ec08d1648ecb10c67862d48dd47e494ea",
+    "parents":  [
+                    "4cc240bdb2e45f758d0e132e0b44cd9cc96ea495"
+                ],
+    "subject":  "feat(scheduling): calculate nominal recurrence windows",
+    "comparison_parent":  "4cc240bdb2e45f758d0e132e0b44cd9cc96ea495",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  7,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "afb849726bcdc3f5a8bf43541733ee3042380547",
+                        "new_object_id":  "d62840c2971d605d94f2fe31c8634fdc5e520d51"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "14860c4f4fedb1073e9654232843953e56e58ac3",
+                        "new_object_id":  "8f21c477e6ea145cd24c4465fd9f7cdae5d9a570"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7908ade6c04d17556f77802cd89146a72d43f765",
+                        "new_object_id":  "1f96d727e323e92966af9c615d1bc7565fcabf86"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/024-scheduling-temporal-model.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "25be0443c50e3b4325ba300046d4ad99461bf3ae",
+                        "new_object_id":  "3d385e30f42514d3018d925a40678765c5db94d7"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "2b1fc1fb778ae29ab0f022a260f9aea6aef804b1",
+                        "new_object_id":  "194a01fece86a8df0fa4a647b094431f47ddb9b9"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/services/recurrence_engine.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "cfa1e7503a7f51171a16c50a672535c6b7f31e6c"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/domain/recurrence_engine_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "004921e2792de31186ca797437c183f7e4c41c17"
+                    }
+                ]
+}

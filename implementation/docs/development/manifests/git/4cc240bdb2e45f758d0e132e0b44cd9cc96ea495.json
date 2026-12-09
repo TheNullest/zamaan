@@ -1,0 +1,187 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "4cc240bdb2e45f758d0e132e0b44cd9cc96ea495",
+    "tree":  "780c3ae7bc71919b85a419816e9cf6800dfbbf51",
+    "parents":  [
+                    "c0bc63644e978e21cd0b13c30fd49199b4066ad0"
+                ],
+    "subject":  "feat(scheduling): add adaptive schedule editors",
+    "comparison_parent":  "c0bc63644e978e21cd0b13c30fd49199b4066ad0",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  21,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "fe8fe3700bad0727038b6224bcca1983b400ecaf",
+                        "new_object_id":  "afb849726bcdc3f5a8bf43541733ee3042380547"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "338ee252c365dc7586b47be15064c4333d5b5b2e",
+                        "new_object_id":  "14860c4f4fedb1073e9654232843953e56e58ac3"
+                    },
+                    {
+                        "git_path":  "implementation/docs/REQUIREMENTS.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "e99dbae567967b8c3045ae12aaf5d81d404710f1",
+                        "new_object_id":  "47f8ddfa81b0b6b9965e1104a290d7d1a70f87f1"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "3ae793f446238b84de24d6570e4f145af8951fc6",
+                        "new_object_id":  "7908ade6c04d17556f77802cd89146a72d43f765"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/024-scheduling-temporal-model.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7b1ba633c5c51aff7a13607362dfe020785205ed",
+                        "new_object_id":  "25be0443c50e3b4325ba300046d4ad99461bf3ae"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/025-adaptive-presentation.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "5b9f7c47661bf95963bbe5a965734780c499c274"
+                    },
+                    {
+                        "git_path":  "implementation/integration_test/windows_persistence_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "c4122e07dcc420f4081da5c8dd78350a1a201422",
+                        "new_object_id":  "c0af100ef7398238df0b8b48afd5a3d8d42c3416"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ab1cf0831cafa9436f9bda981bbde0b78b1c8518",
+                        "new_object_id":  "28b9b06e661f4a3bc98854d097bde6cf1f98c483"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/screens/local_profile_screen.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ba9a79ba1d2bf4f1f42eca575ad3d9f0c2ef4836",
+                        "new_object_id":  "3d2f61d526b8374da4816a6f2aed44addc325edc"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "5e5f1e67a6767c8d0fe690af756a9797c606dd37",
+                        "new_object_id":  "fff9bf78a12ca70aeabf133fdb3aedde63fdc165"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "8d4b22efee4e7578d98f113e4ff4cda179f539ea"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "f6e3231b9f7a8478f1a9f89bbe19429914295b25"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_editor_cubit.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "23e2d63cfdd9466b6397fe84e5a3d88c20ac9fb2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_section.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "70be33704db3bf89cb25471161878a10a169ddcf"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "648671a6c584f2269141808e4565c965d0183902",
+                        "new_object_id":  "2e4a90a29c91443adfb27d134593520ab80d36e6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/main.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "268e0fb2cf5b7dab66d51b282eab495aa9bba19c",
+                        "new_object_id":  "770965f71f226906820e655bdc9f4fa9d6cc134e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/design/zamaan_design.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "8bd8a8ed8a5854e79c9b32fec1b56a86ffe8be7a"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/navigation/router.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a9af5ef07426973b27f5f7ec623f4da0057e6295",
+                        "new_object_id":  "224e5a3ea4b88948cdd5cca66b172b25056200c7"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/preferences/display_preferences.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4329f8ac04167304c4f7812c52786220be75ce91"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/schedule_editor_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "dc7c24a0fb903942018e5729059b1720205a3fff"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/time_history_widgets_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ada47d6f4d1809d5349a606c4eb5c1620e79efa8",
+                        "new_object_id":  "eba9dbd3365daf6b472cf917c85966411733a721"
+                    }
+                ]
+}

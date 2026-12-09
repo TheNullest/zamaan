@@ -1,0 +1,163 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "b50bd05e72f66aa1e753df4d47684c1a130966ee",
+    "tree":  "eb526e284f45194e7267b922c124ae83b6431e6c",
+    "parents":  [
+                    "02b911d2a5ca01a73e44214ecf87bb10b91c9c7a"
+                ],
+    "subject":  "feat(timer): complete persistent timer workflows",
+    "comparison_parent":  "02b911d2a5ca01a73e44214ecf87bb10b91c9c7a",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  18,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "607b56a4dbc17cb08c4bf2c4306f0391ff514947",
+                        "new_object_id":  "7a9d8ac5cb629140c3fba2db36d8f23968b916b9"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7d54d96416321fdcc196d9dfb4446b02310e1b5b",
+                        "new_object_id":  "ae6dcfc1803779f19b83590ff61bae5c09b50bc3"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "1e57f8d11a6d68cfa0a7f074ec50a5ef91103835",
+                        "new_object_id":  "7d99137fc9890390154724463f3d6558eb1e1a2b"
+                    },
+                    {
+                        "git_path":  "implementation/integration_test/windows_persistence_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "55f8e0cce6fddda3b9314910841246b8ebe479f2",
+                        "new_object_id":  "a348c75749deb1e545e3e17852d4f4a9d785ba9d"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "068d3a3a378338c26f68766416d3f7caf83d0c3f",
+                        "new_object_id":  "ab1cf0831cafa9436f9bda981bbde0b78b1c8518"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "daf9683c506701ce13974ce33d7ab3a718fbb278",
+                        "new_object_id":  "bf0bf1750f4526604f39876a124928ea31cdb535"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/time_session.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ec997d806f2666e898d88c884cfd664378c5f6b6",
+                        "new_object_id":  "057779efbe5437435af50a36ff532936d049af3b"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "c401d03414966a3d0a314a84086f6ea4b9381d4c",
+                        "new_object_id":  "45320671eb5493e6583b7d28e4d525597503280f"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "8a538c6597c92cbc442ddc9c41b49df073453ee9",
+                        "new_object_id":  "eea768d4a112ee7a8bdde1a63976de5fe28fcfc2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "c0d6b3a1ddba6290a0e1e24e5548c2c5e741acce",
+                        "new_object_id":  "ab7b4364a28bdcae70e8ef0340ac9a1514aaa602"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "afae08aadae3be298282ef800f9c47929dfbff9f",
+                        "new_object_id":  "648671a6c584f2269141808e4565c965d0183902"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "792fb50c33ea8f681c9c60eab0fb04b0f8cb6214"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "87ff3d662bfb89b77117908aea0c3ee224cc3acc",
+                        "new_object_id":  "d1a24dd0fa92426bee9c3560540b107052a6bbaf"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/navigation/router.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "b7f21b131e7a073b3f54aec027fb330ca8bdb18d",
+                        "new_object_id":  "a9af5ef07426973b27f5f7ec623f4da0057e6295"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/navigation/tab_config.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "eaa3854bd6e837fed95e89cb9aa510f077f8401e",
+                        "new_object_id":  "2395312505c815d72cfd6e43a82b150610be2c4f"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/timer_widgets_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "47f9dda9d2ca19500b74e984048ebf6bd86b943e"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/timer_workflow_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "578f8e6d071d65ead8be6d8df33340cd1aa1678b"
+                    },
+                    {
+                        "git_path":  "implementation/test/widget_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "9249e2da67d73dbff7e3eec2f25eb189f59e89a7",
+                        "new_object_id":  "d73faa1920c96e0dd81b0186eb5d95520824bf83"
+                    }
+                ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "recovered_review_archive_bytes_verified",
+  "published_commit": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
+  "branch": "feature/presentation-layer",
+  "archives": [
+    {
+      "name": "Zamaan-E3-2A-Review.zip",
+      "sha256": "ebeed8866ec591b47a2284e6753e554b89d92dcfc450693281c7b979973f2d76"
+    },
+    {
+      "name": "Zamaan-E3-2B-Review.zip",
+      "sha256": "af2877d05eedfe82f7236799df9ab0634256b6552084495d074535520eecf8e8"
+    },
+    {
+      "name": "Zamaan-E3-2B-Updated-Review.zip",
+      "sha256": "a7ba6876976141339ad3e4b11b989b233e9cde6cde73ab064cb1347d1652e69e"
+    },
+    {
+      "name": "Zamaan-E3-2C-Review.zip",
+      "sha256": "a8a534969704e900c82d15c03b0443a3c1824da1c4edc49a1c517a465963e9e0"
+    }
+  ],
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "sha256": "3ab130f70e84cc78de7e2d00d17a7aa9c434e025f5b85039640e79e3ba34d03b",
+      "bytes": 13227,
+      "archive": "Zamaan-E3-2B-Review.zip"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "sha256": "388ed1b0532b16a9490fd8b34184276dd5ee1130963a4de3a6fa3f46d32e2f06",
+      "bytes": 13026,
+      "archive": "Zamaan-E3-2B-Updated-Review.zip"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "sha256": "4a4168448dfd70979734d847fa0940eec563c3995013042ff12200ec71c376e6",
+      "bytes": 17888,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "sha256": "bdb47a05e6058d5403d6422e4531ccd145408c3e110b13df9e0fe86d308e94fa",
+      "bytes": 17185,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+      "sha256": "089c43bcc780da0a560f691b660307dff3c64a148fbb6beb1327e814cfda7f28",
+      "bytes": 47608,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart",
+      "sha256": "f90eef819d32b7f5d1d3c9101eca989c8f235aa49ce6d9ddbbdaf5fe8656350c",
+      "bytes": 6636,
+      "archive": "Zamaan-E3-2A-Review.zip"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_destination_draft_test.dart",
+      "sha256": "68bde1f593300615f2102cb5826592e21a97a5fab8922116366c4375c9b8fc8e",
+      "bytes": 10732,
+      "archive": "Zamaan-E3-2A-Review.zip"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_editor.dart",
+      "sha256": "206db1e682a72f775f17be2dacc9caeeb8caf3f7acaa6c1168c2e48b87e3781a",
+      "bytes": 30470,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_editor_test.dart",
+      "sha256": "0c987150d1b8228a10bcdf786a916f70d4a5cf308e84e7ad2dd72b70444e3a6b",
+      "bytes": 24280,
+      "archive": "Zamaan-E3-2A-Review.zip"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+      "sha256": "fc4d18faef1241301eb114f9b2bfadd691aedef87fb1ce564fc6aaf2f3bdd87f",
+      "bytes": 10353,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/test/features/task_center/skipped_occurrence_integration_cases.dart",
+      "sha256": "e52414d45665ce45a6eef79426128a236873cdb35a9bdd3b41304ba17b02f997",
+      "bytes": 18321,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart",
+      "sha256": "e4cd0bd727470884200097b903da2f8261deff52c9cc566fa575cfd91dd52200",
+      "bytes": 16364,
+      "archive": "Zamaan-E3-2C-Review.zip"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/tab_config.dart",
+      "sha256": "6eef720c184f112c2d4a37bf793c2445f9d401222d2e0b0ea50f1ddf17b6eb73",
+      "bytes": 4269,
+      "archive": "Zamaan-E3-2B-Review.zip"
+    }
+  ],
+  "notes": "All 13 raw source SHA-256 values recomputed from actual recovered review ZIPs and matched the finalization script. Developer reported exact working-file matches before staging. Git blob IDs are separate committed-content evidence; line-ending filters can change bytes."
+}

@@ -1,0 +1,123 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "a7b95065e6dd701fe4e002ef7be8b2bd7b35f431",
+    "tree":  "e9ea6d055e6f1fb0f33271ea3f3489c6d3c3abe6",
+    "parents":  [
+                    "d702a728c8fae7b11a2ebb3d1bea1b278d21988b"
+                ],
+    "subject":  "fix(calendar): stabilize workspace tests and document E2",
+    "comparison_parent":  "d702a728c8fae7b11a2ebb3d1bea1b278d21988b",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  13,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "270724052f258487420c74bee78e95e9ae93a6a1",
+                        "new_object_id":  "40df6128dd1a6ec8acc7b5a48f6952bf8e8e1049"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a85c1f24e5c12a4b870f8167e7a49759dfe08cf8",
+                        "new_object_id":  "28ec23e9a26f264c273a9f7ebec94deecc9ab6e4"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "972d046b48deff52acd7b90b98be59d6e6695838",
+                        "new_object_id":  "ef5ef701834ccf12754b759d819373743eda1226"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/025-adaptive-presentation.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "5b9f7c47661bf95963bbe5a965734780c499c274",
+                        "new_object_id":  "1c87713a3ae45a84c34d1dbb0955336ace9a5404"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "6368ced4db1750568bfd7aca85e0061c278d259f",
+                        "new_object_id":  "09b60d3b0c007b2a904ac67507d96a3f6019bcd2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "06df32fe7ab458660805292e2346ea3a28c955b5",
+                        "new_object_id":  "f1e5c336fe3b7820856ba01b5fd0be9fddbe50e5"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/calendar_cubit.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "f3ae3e856583de4e46bfaf072b11a829ee4f5f68",
+                        "new_object_id":  "4b4a9b6ca1a7c0570e610be9f0c10200d49fc42f"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/calendar_navigation.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "77f49e37f5aa96c334b18c15d5703bb73753abb3",
+                        "new_object_id":  "7ad860290a98c71df3a92e30486f5cbb2b0cf021"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "b46f2017ea249db542e614a5b555bea71096b552",
+                        "new_object_id":  "9eda5558594f2aabc11da5ebfeec69e782ccb48e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_filters.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "c22e500372cb4616a4d6f4eef217e06b73254d4e",
+                        "new_object_id":  "2c20ddf77b754806ac92d40a57e09f766a3eec98"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "13a92e53e61b83f3e50e22fbe4d79e22dea79647",
+                        "new_object_id":  "ae0ba3bf0d97df6d6f004600ca78a5cf1b20532d"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/navigation/tab_config.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "0f5f35e4d2e06c176cdc5717f579b41cfbfe6447",
+                        "new_object_id":  "f196b3fc5bbc1f745937fad50b1f4a2381663f23"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/calendar_workspace_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "b3aa682ad1cbd35b7d79423ad0dbb942389f772b",
+                        "new_object_id":  "2b518636622411e8ccb7de85bb4d6a592ab6aaf9"
+                    }
+                ]
+}

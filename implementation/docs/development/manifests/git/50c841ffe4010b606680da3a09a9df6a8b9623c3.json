@@ -1,0 +1,147 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "50c841ffe4010b606680da3a09a9df6a8b9623c3",
+    "tree":  "158ea34a8636de594f0c8b4380cfd815fc4ced31",
+    "parents":  [
+                    "ab95f9bbed3b38c283cfbad090b7350c37a1f226"
+                ],
+    "subject":  "feat(scheduling): integrate occurrence editing and skipped recovery",
+    "comparison_parent":  "ab95f9bbed3b38c283cfbad090b7350c37a1f226",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  16,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "216e6db38808bb27bb589116693a2ec1a134840a",
+                        "new_object_id":  "bf48db41aaf61080c9592c0d46d6adfbb64e2543"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "9d789823c0eb3d2367c211e29a5783755178f007",
+                        "new_object_id":  "b4d87de75e23da79dbd8f06013c6d0d00cb34b8c"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "72a880ee8e7788b73b02bb5040c59af93f1a900a",
+                        "new_object_id":  "ba50a88f7498e6a361083e74ff545ae7ba686423"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "f1e5c336fe3b7820856ba01b5fd0be9fddbe50e5",
+                        "new_object_id":  "c5fcdebdf588920cc8953b00281e583cbee0aee4"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "cf462253f4410d8b137b95e83f24d3c91ad79b10",
+                        "new_object_id":  "ca123cae9e2c0c0cd6a568fbfafd47fc45f34694"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "9eda5558594f2aabc11da5ebfeec69e782ccb48e",
+                        "new_object_id":  "3cda4be701d7ffe8ebaccb9f94ddf4de0ef77fae"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ae0ba3bf0d97df6d6f004600ca78a5cf1b20532d",
+                        "new_object_id":  "90f73fa77b6b42bc18816d405292a51b3a81f007"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "be3b4bdc8c8f1dcd0c7f913482ce7187b977f2bf"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4a96f06374b25e9b591e22aa32b93ef8e435f3b2"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/scheduling/occurrence_editor.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "b181664432f49b275ce044c07bc574c9df208259"
+                    },
+                    {
+                        "git_path":  "implementation/lib/shared/presentation/navigation/tab_config.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "f196b3fc5bbc1f745937fad50b1f4a2381663f23",
+                        "new_object_id":  "a889f3dc5f00b6fa023e632938e31cd8fad82856"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "ef1c2f56342c38b3c44f7c90896c60d22d1fe9cd"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/calendar_workspace_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "2b518636622411e8ccb7de85bb4d6a592ab6aaf9",
+                        "new_object_id":  "c0e08e1f64db5a44d9c573d35890ee1971157963"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/occurrence_destination_draft_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "e63b6fb34875dccfb99da2bc8c27e2f975433fbc"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/occurrence_editor_test.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "9db499b77edf67dbf8ca2798bdc8fbed62b23d55"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/skipped_occurrence_integration_cases.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "143b74b1b6516a3cba463b4cccdb2d41902ac3ea"
+                    }
+                ]
+}

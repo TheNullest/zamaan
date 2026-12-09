@@ -1,0 +1,59 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "b910a7e1c6adeff5471ecf5bc89cab146a250236",
+    "tree":  "de0b53fce7757ccd087a9d5297f64a580e3a40f3",
+    "parents":  [
+                    "ad66057aa2e80c3a33a30f6363d4a9ce39d25a71"
+                ],
+    "subject":  "feat(presentation): scaffold presentation layer and add auth bootstrap + task list placeholders",
+    "comparison_parent":  "ad66057aa2e80c3a33a30f6363d4a9ce39d25a71",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  5,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/core/presentation/app_router.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "a02b1c82d352b86c32b3fe254870164f3d9042a6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/screens/auth_bootstrap_screen.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "bf544cbbbeb0f6aed24f70d8ba71178cafd1736c"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/viewmodels/auth_bootstrap_viewmodel.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "fc8101821c5134cc57d3fbdee71e1181f2d8889a"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/screens/task_list_screen.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "4c7630005e2d8ec7ad84fd4675fba538d7359977"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/presentation/viewmodels/task_list_viewmodel.dart",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "0514b1ecb721f7ffd77d5e0055bacf1a49ef83b7"
+                    }
+                ]
+}

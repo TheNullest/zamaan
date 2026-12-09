@@ -1,0 +1,21 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "245dceba2973dc32551314a834c90942caf84751",
+    "tree":  "46148122125ffe7cf5e780b11ad297ed790f092f",
+    "parents":  [
+                    "242714b50bb8046a84ff6a54c6f8f0e86b792188",
+                    "e4827fe3e76f189fee1d7a597bbee807fd8eef76"
+                ],
+    "subject":  "Merge branch \u0027feature/presentation-auth-bootstrap\u0027 of https://github.com/TheNullest/zamaan into feature/presentation-auth-bootstrap",
+    "comparison_parent":  "242714b50bb8046a84ff6a54c6f8f0e86b792188",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  0,
+    "changes":  [
+
+                ]
+}

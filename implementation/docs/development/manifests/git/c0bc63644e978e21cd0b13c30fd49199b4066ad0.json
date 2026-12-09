@@ -1,0 +1,155 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "c0bc63644e978e21cd0b13c30fd49199b4066ad0",
+    "tree":  "685390413a53d316c49350796731b9f7e6059d52",
+    "parents":  [
+                    "b50bd05e72f66aa1e753df4d47684c1a130966ee"
+                ],
+    "subject":  "feat(scheduling): add revisioned schedule persistence",
+    "comparison_parent":  "b50bd05e72f66aa1e753df4d47684c1a130966ee",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  17,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/docs/ARCHITECTURE.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7a9d8ac5cb629140c3fba2db36d8f23968b916b9",
+                        "new_object_id":  "fe8fe3700bad0727038b6224bcca1983b400ecaf"
+                    },
+                    {
+                        "git_path":  "implementation/docs/HANDOFF.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ae6dcfc1803779f19b83590ff61bae5c09b50bc3",
+                        "new_object_id":  "338ee252c365dc7586b47be15064c4333d5b5b2e"
+                    },
+                    {
+                        "git_path":  "implementation/docs/REQUIREMENTS.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "39f10e0b8b2427eef20c7ccb2ef407c0733485e8",
+                        "new_object_id":  "e99dbae567967b8c3045ae12aaf5d81d404710f1"
+                    },
+                    {
+                        "git_path":  "implementation/docs/ROADMAP.md",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7d99137fc9890390154724463f3d6558eb1e1a2b",
+                        "new_object_id":  "3ae793f446238b84de24d6570e4f145af8951fc6"
+                    },
+                    {
+                        "git_path":  "implementation/docs/adr/024-scheduling-temporal-model.md",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "7b1ba633c5c51aff7a13607362dfe020785205ed"
+                    },
+                    {
+                        "git_path":  "implementation/integration_test/windows_persistence_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "a348c75749deb1e545e3e17852d4f4a9d785ba9d",
+                        "new_object_id":  "c4122e07dcc420f4081da5c8dd78350a1a201422"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/data/database/schema.drift",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "ea3db32cadcb624de8d81aba9563e4419122ab9d",
+                        "new_object_id":  "63370040d4dbfb16bbd2bd27883e6e7ed78303e0"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/data/database/zamaan_database.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "7be90a1adcc26b504e2265c9e75f42503a368af6",
+                        "new_object_id":  "8bc7533d4a1c9b2f5e18fd253728bccf31fccbf6"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/data/database/zamaan_database.g.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "bba0ec4eff309745cd52cb0f10e858e121733e59",
+                        "new_object_id":  "accf31afd7565c21def0f1307fb987c643c434ff"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "f2aa7516f6ef5d8a9ae498fa8971afb882812c0a",
+                        "new_object_id":  "5e5f1e67a6767c8d0fe690af756a9797c606dd37"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/data/repositories/work_record_access.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "f1ca4c2d448fb932d1356a5cbf22d71de2066109",
+                        "new_object_id":  "d17bcefe202c762ee4b63f7768923cac0166db4b"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "89b71029ff660e6f79f55f8bc816c3a95a308318",
+                        "new_object_id":  "2b1fc1fb778ae29ab0f022a260f9aea6aef804b1"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/entities/schedule/schedule_definition.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "472d88412ee4597e6e775bc48fcba35b6fa451c4",
+                        "new_object_id":  "c9ed3496445558cf63630a1084a291674c5db8aa"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "b6cdcdb384b0eab42f386dfb834b1648c655c9e6",
+                        "new_object_id":  "36555b10157ac0b7d8b535c1c0246ecc9b18e1e6"
+                    },
+                    {
+                        "git_path":  "implementation/test/core/data/database/migration_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "5f66e813709050ac39b3956891d610ceff0504aa",
+                        "new_object_id":  "9b81bdd6fb4f3e2331e07ce7bf495241b47c861e"
+                    },
+                    {
+                        "git_path":  "implementation/test/features/task_center/drift_productivity_test.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "096b3720737124be7148bfb2b2022fb806c1197d",
+                        "new_object_id":  "9113034436198d816375b1766da8ff8731070acc"
+                    },
+                    {
+                        "git_path":  "implementation/test/fixtures/schema_v3.sql",
+                        "status":  "A",
+                        "old_mode":  "000000",
+                        "new_mode":  "100644",
+                        "old_object_id":  null,
+                        "new_object_id":  "ea3db32cadcb624de8d81aba9563e4419122ab9d"
+                    }
+                ]
+}

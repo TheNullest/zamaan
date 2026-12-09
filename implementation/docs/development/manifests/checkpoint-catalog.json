@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "repository": "TheNullest/zamaan",
+  "branch": "feature/presentation-layer",
+  "audited_head": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
+  "evidence_kind": "github_commit_metadata_observed",
+  "inventory_scope": "All commits reachable from audited HEAD returned by GitHub commit listing, including merged ancestry; no test execution inferred.",
+  "commits": [
+    {
+      "commit": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
+      "tree": "158ea34a8636de594f0c8b4380cfd815fc4ced31",
+      "parents": [
+        "ab95f9bbed3b38c283cfbad090b7350c37a1f226"
+      ],
+      "subject": "feat(scheduling): integrate occurrence editing and skipped recovery"
+    },
+    {
+      "commit": "ab95f9bbed3b38c283cfbad090b7350c37a1f226",
+      "tree": "a53fc834b69757f474b506bd1351cbbd1ba15d5e",
+      "parents": [
+        "50aba9ec00ca7ab929d6cdf2309464d228be4f74"
+      ],
+      "subject": "feat(scheduling): add revision-aware occurrence editing workflow"
+    },
+    {
+      "commit": "50aba9ec00ca7ab929d6cdf2309464d228be4f74",
+      "tree": "5d97df673075e58c283cadddc2abddf5f10b113c",
+      "parents": [
+        "c03fd47f87e9abc174baea89ae7bf36fe1bed225"
+      ],
+      "subject": "docs(product): add behavioral challenges to product vision"
+    },
+    {
+      "commit": "c03fd47f87e9abc174baea89ae7bf36fe1bed225",
+      "tree": "1288bbe0e4cedb1f353e9cbf0e7dca744d646f75",
+      "parents": [
+        "a7b95065e6dd701fe4e002ef7be8b2bd7b35f431"
+      ],
+      "subject": "docs(product): formalize long-term vision and future capabilities"
+    },
+    {
+      "commit": "a7b95065e6dd701fe4e002ef7be8b2bd7b35f431",
+      "tree": "e9ea6d055e6f1fb0f33271ea3f3489c6d3c3abe6",
+      "parents": [
+        "d702a728c8fae7b11a2ebb3d1bea1b278d21988b"
+      ],
+      "subject": "fix(calendar): stabilize workspace tests and document E2"
+    },
+    {
+      "commit": "d702a728c8fae7b11a2ebb3d1bea1b278d21988b",
+      "tree": "85cbce733011855e2415b44f794f8ae744665793",
+      "parents": [
+        "90db885549170c30c83878e3aa0fe994df382581"
+      ],
+      "subject": "feat(calendar): add month, week, and day occurrence workspaces"
+    },
+    {
+      "commit": "90db885549170c30c83878e3aa0fe994df382581",
+      "tree": "9b59f42552680d54bf48a1c5ab993c85b86a2e1d",
+      "parents": [
+        "c215f68e834a08bb977b1b6dfc304d554f3c5a53"
+      ],
+      "subject": "feat(calendar): add reactive occurrence windows and civil navigation"
+    },
+    {
+      "commit": "c215f68e834a08bb977b1b6dfc304d554f3c5a53",
+      "tree": "4a4336e4f165c7fe06f5b5466e64b049e74d5104",
+      "parents": [
+        "1d61f23dfaf102314fef97e59abac672e5994a1a"
+      ],
+      "subject": "feat(scheduling): add revision-aware schedule edits"
+    },
+    {
+      "commit": "1d61f23dfaf102314fef97e59abac672e5994a1a",
+      "tree": "f7b94fb871f31ebb0855c7055c3c2a1d4f7f311c",
+      "parents": [
+        "bccad374d93eb469622514ccfc797725eb23023e"
+      ],
+      "subject": "feat(scheduling): materialize bounded occurrence windows"
+    },
+    {
+      "commit": "bccad374d93eb469622514ccfc797725eb23023e",
+      "tree": "60eb7d8a8b792657c56a65519fd5faa42d73a213",
+      "parents": [
+        "d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f"
+      ],
+      "subject": "feat(scheduling): resolve nominal slots with offline timezone rules"
+    },
+    {
+      "commit": "d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f",
+      "tree": "419a279ec08d1648ecb10c67862d48dd47e494ea",
+      "parents": [
+        "4cc240bdb2e45f758d0e132e0b44cd9cc96ea495"
+      ],
+      "subject": "feat(scheduling): calculate nominal recurrence windows"
+    },
+    {
+      "commit": "4cc240bdb2e45f758d0e132e0b44cd9cc96ea495",
+      "tree": "780c3ae7bc71919b85a419816e9cf6800dfbbf51",
+      "parents": [
+        "c0bc63644e978e21cd0b13c30fd49199b4066ad0"
+      ],
+      "subject": "feat(scheduling): add adaptive schedule editors"
+    },
+    {
+      "commit": "c0bc63644e978e21cd0b13c30fd49199b4066ad0",
+      "tree": "685390413a53d316c49350796731b9f7e6059d52",
+      "parents": [
+        "b50bd05e72f66aa1e753df4d47684c1a130966ee"
+      ],
+      "subject": "feat(scheduling): add revisioned schedule persistence"
+    },
+    {
+      "commit": "b50bd05e72f66aa1e753df4d47684c1a130966ee",
+      "tree": "eb526e284f45194e7267b922c124ae83b6431e6c",
+      "parents": [
+        "02b911d2a5ca01a73e44214ecf87bb10b91c9c7a"
+      ],
+      "subject": "feat(timer): complete persistent timer workflows"
+    },
+    {
+      "commit": "02b911d2a5ca01a73e44214ecf87bb10b91c9c7a",
+      "tree": "69e632fc64624e477cd397e5a422dcebdb721544",
+      "parents": [
+        "8e8ecfb3e4ed874cc9289b2cfe2f64480d120152"
+      ],
+      "subject": "docs: establish comprehensive code documentation standards"
+    },
+    {
+      "commit": "8e8ecfb3e4ed874cc9289b2cfe2f64480d120152",
+      "tree": "8fc4907b7595df4949cf2bdb4769089297d43c7d",
+      "parents": [
+        "8b4084908f27a117e65f873211128701fd3486cc"
+      ],
+      "subject": "docs: record approved architecture and implementation status"
+    },
+    {
+      "commit": "8b4084908f27a117e65f873211128701fd3486cc",
+      "tree": "93cbe2364c4e780343df93cce4f334652211ce57",
+      "parents": [
+        "0494cee4400ce1b362f4a2f0d94fad136244a25b"
+      ],
+      "subject": "feat: checkpoint Drift persistence and local task workflows"
+    },
+    {
+      "commit": "0494cee4400ce1b362f4a2f0d94fad136244a25b",
+      "tree": "21e83da0c6f560ab08deba36fdc05d88a920ea2d",
+      "parents": [
+        "9a6a436fb344cd56582fbc8f27c0fb15a650bd57"
+      ],
+      "subject": "chore(repo): protect local data and validation artifacts"
+    },
+    {
+      "commit": "9a6a436fb344cd56582fbc8f27c0fb15a650bd57",
+      "tree": "f093e69c64e94c9087c829d1a29d87f4ca9895db",
+      "parents": [
+        "46d04679aca51ebf9e7086c0be8d7594bcedf85b"
+      ],
+      "subject": "feat: add Project grouping and home screen navigation shell"
+    },
+    {
+      "commit": "46d04679aca51ebf9e7086c0be8d7594bcedf85b",
+      "tree": "e56629ec9db35ab3b7429008c0a8f1fba6460116",
+      "parents": [
+        "35ea8ce2226367eed5429a9bc7810c7b0447c632",
+        "e240eea169c55b0710c14f0afae707c6f58925f0"
+      ],
+      "subject": "Merge branch 'feature/presentation-auth-bootstrap'"
+    },
+    {
+      "commit": "e240eea169c55b0710c14f0afae707c6f58925f0",
+      "tree": "e56629ec9db35ab3b7429008c0a8f1fba6460116",
+      "parents": [
+        "245dceba2973dc32551314a834c90942caf84751"
+      ],
+      "subject": "Init"
+    },
+    {
+      "commit": "35ea8ce2226367eed5429a9bc7810c7b0447c632",
+      "tree": "46148122125ffe7cf5e780b11ad297ed790f092f",
+      "parents": [
+        "11601190ae00c330cb326e961c5ea85b7d25ea70",
+        "245dceba2973dc32551314a834c90942caf84751"
+      ],
+      "subject": "Merge pull request #11 from TheNullest/backup/feature-presentation-auth-bootstrap"
+    },
+    {
+      "commit": "11601190ae00c330cb326e961c5ea85b7d25ea70",
+      "tree": "46148122125ffe7cf5e780b11ad297ed790f092f",
+      "parents": [
+        "ad66057aa2e80c3a33a30f6363d4a9ce39d25a71",
+        "e4827fe3e76f189fee1d7a597bbee807fd8eef76"
+      ],
+      "subject": "Merge pull request #10 from TheNullest/feature/presentation-auth-bootstrap"
+    },
+    {
+      "commit": "245dceba2973dc32551314a834c90942caf84751",
+      "tree": "46148122125ffe7cf5e780b11ad297ed790f092f",
+      "parents": [
+        "242714b50bb8046a84ff6a54c6f8f0e86b792188",
+        "e4827fe3e76f189fee1d7a597bbee807fd8eef76"
+      ],
+      "subject": "Merge branch 'feature/presentation-auth-bootstrap' of https://github.com/TheNullest/zamaan into feature/presentation-auth-bootstrap"
+    },
+    {
+      "commit": "242714b50bb8046a84ff6a54c6f8f0e86b792188",
+      "tree": "46148122125ffe7cf5e780b11ad297ed790f092f",
+      "parents": [
+        "115be58e7f2545022c65a3891e38ebcc416c71d1"
+      ],
+      "subject": "fix(di): initialize Hive before registering boxes"
+    },
+    {
+      "commit": "e4827fe3e76f189fee1d7a597bbee807fd8eef76",
+      "tree": "46148122125ffe7cf5e780b11ad297ed790f092f",
+      "parents": [
+        "115be58e7f2545022c65a3891e38ebcc416c71d1"
+      ],
+      "subject": "fix(di): initialize Hive before registering boxes"
+    },
+    {
+      "commit": "115be58e7f2545022c65a3891e38ebcc416c71d1",
+      "tree": "7b79929479584bfc6911fbf5558480ab87958dad",
+      "parents": [
+        "781d20bb458e940b18a5744942434fd7c2d4a802"
+      ],
+      "subject": "feat(routing): add go_router and wire router in main"
+    },
+    {
+      "commit": "781d20bb458e940b18a5744942434fd7c2d4a802",
+      "tree": "4a4d9f152fc3f4953ae74e8a155efe903188f829",
+      "parents": [
+        "74c59085e19e1e95fdfe26bbb1c279d3b3cac684"
+      ],
+      "subject": "chore(di): register presentation viewmodels in init_presentation"
+    },
+    {
+      "commit": "74c59085e19e1e95fdfe26bbb1c279d3b3cac684",
+      "tree": "b3acf0a17e6bb72604d8db3be155e351016a6b83",
+      "parents": [
+        "b910a7e1c6adeff5471ecf5bc89cab146a250236"
+      ],
+      "subject": "feat(presentation/auth): implement bootstrap form and viewmodel wiring"
+    },
+    {
+      "commit": "b910a7e1c6adeff5471ecf5bc89cab146a250236",
+      "tree": "de0b53fce7757ccd087a9d5297f64a580e3a40f3",
+      "parents": [
+        "ad66057aa2e80c3a33a30f6363d4a9ce39d25a71"
+      ],
+      "subject": "feat(presentation): scaffold presentation layer and add auth bootstrap + task list placeholders"
+    },
+    {
+      "commit": "ad66057aa2e80c3a33a30f6363d4a9ce39d25a71",
+      "tree": "b465b85b4cf685b5859fe4627e5503953581d234",
+      "parents": [
+        "2a9d555f3d7064bd336e3785658d544a6b24564c"
+      ],
+      "subject": "feat: add missing schedule use cases"
+    },
+    {
+      "commit": "2a9d555f3d7064bd336e3785658d544a6b24564c",
+      "tree": "64f739555b0b951d8fe0aa53684315ae991e0c59",
+      "parents": [
+        "114c0f8baecde84f699570a179a7082065fe3626"
+      ],
+      "subject": "feat: implement domain and data layers for offline-first task management"
+    },
+    {
+      "commit": "114c0f8baecde84f699570a179a7082065fe3626",
+      "tree": "3fc0a868ef1d23e75256b52d6d670177e4d4bc9f",
+      "parents": [
+        "ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a"
+      ],
+      "subject": "Provide entities"
+    },
+    {
+      "commit": "ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a",
+      "tree": "a1d0f823c5398fec73d232aa99a82c260e39adb4",
+      "parents": [],
+      "subject": "feat: initial skeleton for Zamaan"
+    }
+  ]
+}

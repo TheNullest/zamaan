@@ -40,6 +40,8 @@ plus browser runtime validation; compilation alone is not a durability guarantee
 - [Implemented and remaining work](docs/ROADMAP.md)
 - [Current implementation handoff](docs/HANDOFF.md)
 - [Persistence decision](docs/adr/010-drift-primary-persistence.md)
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Development evidence and milestone index](docs/development/README.md)
 
 Historical scenario/UML material remains in [Documentation](../Documentation).
 Accounts, synchronization and collaboration are deferred. Portable production

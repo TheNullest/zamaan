@@ -1,0 +1,44 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "46d04679aca51ebf9e7086c0be8d7594bcedf85b",
+    "tree":  "e56629ec9db35ab3b7429008c0a8f1fba6460116",
+    "parents":  [
+                    "35ea8ce2226367eed5429a9bc7810c7b0447c632",
+                    "e240eea169c55b0710c14f0afae707c6f58925f0"
+                ],
+    "subject":  "Merge branch \u0027feature/presentation-auth-bootstrap\u0027",
+    "comparison_parent":  "35ea8ce2226367eed5429a9bc7810c7b0447c632",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  3,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/core/presentation/app_router.dart",
+                        "status":  "D",
+                        "old_mode":  "100644",
+                        "new_mode":  "000000",
+                        "old_object_id":  "a02b1c82d352b86c32b3fe254870164f3d9042a6",
+                        "new_object_id":  null
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/services/hive/hive_initializer.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "755a9f04712a8e6748af15ad7f208c73e761a412",
+                        "new_object_id":  "f5149101df43f551f5196fda350679de1575ba3b"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/screens/auth_bootstrap_screen.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "5b0dd9b78d0492b66700114965aaf7f4982bfefc",
+                        "new_object_id":  "f931b1a38cf90c8486a2397cf59937895ff446b4"
+                    }
+                ]
+}

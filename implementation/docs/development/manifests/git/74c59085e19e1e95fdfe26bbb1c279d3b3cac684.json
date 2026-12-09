@@ -1,0 +1,51 @@
+{
+    "schema_version":  1,
+    "evidence_kind":  "reconstructed_git_object_metadata",
+    "repository":  "TheNullest/zamaan",
+    "commit":  "74c59085e19e1e95fdfe26bbb1c279d3b3cac684",
+    "tree":  "b3acf0a17e6bb72604d8db3be155e351016a6b83",
+    "parents":  [
+                    "b910a7e1c6adeff5471ecf5bc89cab146a250236"
+                ],
+    "subject":  "feat(presentation/auth): implement bootstrap form and viewmodel wiring",
+    "comparison_parent":  "b910a7e1c6adeff5471ecf5bc89cab146a250236",
+    "comparison_policy":  "first parent; root relative to empty tree; rename detection disabled",
+    "path_encoding":  "git core.quotepath=true; C-quoted where necessary",
+    "object_format":  "sha1",
+    "scope":  "complete committed path metadata, no file bodies or test execution evidence",
+    "changed_path_count":  4,
+    "changes":  [
+                    {
+                        "git_path":  "implementation/lib/core/di/init_dependencies.imports.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "490dcf975499accfbbdf9f22779d96c6cf9ff1cc",
+                        "new_object_id":  "48fd2eebd922a36e0b60106700b78ffe785daaef"
+                    },
+                    {
+                        "git_path":  "implementation/lib/core/di/init_use_cases.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "1555c8d993bf19aea96e01d3e74d96c35b47a20f",
+                        "new_object_id":  "0a61e61d4660c40a2d60d74d2dce9552c9782d6e"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/screens/auth_bootstrap_screen.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "bf544cbbbeb0f6aed24f70d8ba71178cafd1736c",
+                        "new_object_id":  "5b0dd9b78d0492b66700114965aaf7f4982bfefc"
+                    },
+                    {
+                        "git_path":  "implementation/lib/features/auth/presentation/viewmodels/auth_bootstrap_viewmodel.dart",
+                        "status":  "M",
+                        "old_mode":  "100644",
+                        "new_mode":  "100644",
+                        "old_object_id":  "fc8101821c5134cc57d3fbdee71e1181f2d8889a",
+                        "new_object_id":  "ee1b20283b867dc79a05d94c774d9224e8bbf6c3"
+                    }
+                ]
+}
