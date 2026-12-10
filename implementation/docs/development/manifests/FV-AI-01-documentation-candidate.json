@@ -1,0 +1,76 @@
+{
+    "schema_version":  1,
+    "phase":  "FV-AI-01-documentation",
+    "branch":  "feature/presentation-layer",
+    "published_base":  "0a1ddc16ac9f104cc15026867595fb0ebfa0ee08",
+    "evidence_kind":  "local_documentation_candidate",
+    "publication_status":  "local_unpublished",
+    "specification_sha256":  "283d77b7111e5fc8fa912392863c7b379918a0255cf1738ac951888c8c5132ad",
+    "package_sha256":  "f4f4349425d6d22e30529823e4829ea77e06a28a104bb0ceb1462b66addb6f88",
+    "protected_reviewed_source_entries":  18,
+    "first_release_requirements_preserved":  24,
+    "prior_future_requirements_preserved":  8,
+    "files":  [
+                  {
+                      "path":  "implementation/docs/PRODUCT_VISION.md",
+                      "original_git_blob":  "59eb2cf98c9c86a6c612b2c8c169cbc2d9219d8c",
+                      "bytes":  19062,
+                      "sha256":  "93b86ae89d56d8a888da3ca5757e847408436370c3a560f6785b50c2fa1266be"
+                  },
+                  {
+                      "path":  "implementation/docs/REQUIREMENTS.md",
+                      "original_git_blob":  "4c30d9851c946e1731e58871c2a2b60c31bae069",
+                      "bytes":  16516,
+                      "sha256":  "30178b58869e4f442268f8f56e3e9be03ec4f5f9fd5f05fe967964c805e8588d"
+                  },
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "original_git_blob":  "afd1a452d1ed5260ba4c0ff0e5be491e346cee94",
+                      "bytes":  33335,
+                      "sha256":  "84cf50cf9a0b50e27e0f87e48148fa29613cb9b0bc34486ccb7814c54c04f979"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "original_git_blob":  "80aca52a9ec7faead464d33e22aa1c7c7a721da2",
+                      "bytes":  17891,
+                      "sha256":  "427e99aaa4c8651ce79b21c6b3c45711b84ab18814e08a5776789d2256d795a1"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "original_git_blob":  "424f6c823fbb1b4b2c52b6af4d14a28fc8430e73",
+                      "bytes":  47166,
+                      "sha256":  "80e1ca20cabc1f9b01845350865a0b8be7e3c6e5d17b4474fdc2b3f9a193d9c7"
+                  },
+                  {
+                      "path":  "implementation/AGENTS.md",
+                      "original_git_blob":  "0b430837a8a70e61e7051e53cfb0927716ee175b",
+                      "bytes":  9323,
+                      "sha256":  "1f9a55be654072d344029f2051aa99b074c35433c940fdf32090f4897f6caaf7"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "original_git_blob":  "e6378c92e64cc40c508f3f702f0417163c87ff84",
+                      "bytes":  4440,
+                      "sha256":  "59877fce445defbb591d55492bd6c59893473823a97fe35ea26f0a4967c17318"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "original_git_blob":  "8863ea79f21c1d074ec54c55a13e955dd876746c",
+                      "bytes":  3369,
+                      "sha256":  "b2d8d98da75c22e2f31291dca5a5ce340301edecf6b7e8000d9549577cebc63c"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "original_git_blob":  "310cf38ff778b81afbe528d571c4f99bd1057af4",
+                      "bytes":  9217,
+                      "sha256":  "b1cd0e257bd74924abeee4e14bc4d52ac19270f0bd42a852d43b9fbd80668676"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/FV-AI-01-documentation.md",
+                      "original_git_blob":  null,
+                      "bytes":  4529,
+                      "sha256":  "c05ed296bc3acae0443de5c71eded0f06e5e7f09c75ace573dc84ace97a29204"
+                  }
+              ],
+    "validation":  "Document inputs and expected output checked; final scope/source/whitespace checks and PASS output are required. No SDK tests rerun. No AI implementation."
+}

@@ -89,7 +89,7 @@ Use [AD-24](adr/024-scheduling-temporal-model.md) and the numbered
 | **7.5-D / R3 — series edits and occurrence exceptions**. Accepted. | Keep elapsed effective moves and frozen original history across rewinds; retain future editing, restore versions, bounded planning and atomic publication. R3 reuses SQLite v6; no new migration or UI changes. | See [handoff](HANDOFF.md) for separate regression and Windows counts. |
 | **7.5-E1 — reactive calendar foundation**. Accepted. | Materialize bounded windows and observe committed placements, including task/subtask context, filters and device-zone refresh. Civil navigation is independent of locale and display mode. | See [handoff](HANDOFF.md) for stale-request, ownership, legacy-read and regression evidence. |
 | **7.5-E2 — responsive calendar and agenda**. Implemented; acceptance pending. | Shared Simple and Advanced calendar workspace, civil navigation, filters, responsive panes and explicit dense-window recovery. | See [handoff](HANDOFF.md) for reported validation and outstanding evidence. |
-| **7.5-E3 - occurrence and series editing interfaces**. E3-1, E3-2 and E3-3A/B/R1 published. | **7.5-E3-3C Series Editing Interfaces:** [C1 shared fields](development/milestones/7.5-E3-3C1.md) accepted locally with both low findings closed. [C2 standalone editor](development/milestones/7.5-E3-3C2.md) accepted locally at R3; [R1 remediation](development/milestones/7.5-E3-3C2-R1.md) independently reviewed (311 full passes), still conditional. [R2](development/milestones/7.5-E3-3C2-R2.md) was independently reviewed (319 full passes); inactive-route initialization closed, input authority remained conditional. [R3](development/milestones/7.5-E3-3C2-R3.md) was independently accepted locally (321 full passes); both input-consistency findings closed. All C increments remain unpublished. [C3 calendar entry](development/milestones/7.5-E3-3C3.md) accepted on reviewed source and local execution evidence (327 full, six C3, 20 calendar passes; clean analysis). E3-3C publication awaits separate approval; FV-AI-01 documentation follows verified publication. See the [handoff](HANDOFF.md#75-e3-3c-series-editing-interfaces). E3-4 responsive integration and E3-5 final acceptance remain separate. | [R1 publication and validation](development/milestones/7.5-E3-3AB-R1.md): 284 prior independent unit/widget passes. E2 visual/native and broader platform gates remain open. |
+| **7.5-E3 - occurrence and series editing interfaces**. E3-1, E3-2, E3-3A/B/R1 and E3-3C published. | **7.5-E3-3C Series Editing Interfaces:** [C1 shared fields](development/milestones/7.5-E3-3C1.md) accepted locally with both low findings closed. [C2 standalone editor](development/milestones/7.5-E3-3C2.md) accepted locally at R3; [R1 remediation](development/milestones/7.5-E3-3C2-R1.md) independently reviewed (311 full passes), still conditional. [R2](development/milestones/7.5-E3-3C2-R2.md) was independently reviewed (319 full passes); inactive-route initialization closed, input authority remained conditional. [R3](development/milestones/7.5-E3-3C2-R3.md) was independently accepted locally (321 full passes); both input-consistency findings closed. [C3 calendar entry](development/milestones/7.5-E3-3C3.md) accepted on reviewed source and local execution evidence (327 full, six C3, 20 calendar passes; clean analysis). E3-3C published at [verified checkpoint](https://github.com/TheNullest/zamaan/commit/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08); FV-AI-01 recorded separately as future scope only. See the [handoff](HANDOFF.md#75-e3-3c-series-editing-interfaces). Next implementation: E3-4 responsive integration, coordinated with E3-5 final acceptance in a cohesive user-facing assignment; retain separate acceptance gates. | [R1 publication and validation](development/milestones/7.5-E3-3AB-R1.md): 284 prior independent unit/widget passes. E2 visual/native and broader platform gates remain open. |
 | **7.5-G — Extended Timezone Coverage**. Production release blocker; complete before 7.5-F. | Use offline, versioned IANA data and interpret TZif POSIX footer rules or use an equivalent reliable solution. Extend variable-offset projections beyond the current 2038 UTC cutoff. Define how to update and validate the database. Preserve historical occurrence identities and placements; reject unsupported projections explicitly. | Verify post-cutoff gap/overlap and ordinary projections offline, failures outside supported rules, and unchanged historical keys, IDs and placements after a timezone-data update. |
 | **7.5-F — final temporal correctness audit**. Requires completed 7.5-G and the applicable scheduling increments. | Audit recurrence, temporal resolution, and materialization together, including extended coverage and update behavior. | Record the supported horizon, offline/platform evidence, and regression results before production release. |
 | **7.6 — occurrence goals**. Stable 7.5 IDs/agenda; finalize S8 before implementation. | Select an explicit matching slot in goal, timer and manual-entry workflows; extend the existing goal/time repositories and Cubits. Attribute historical targets per S8 (add a minimal binding only if needed). Reuse exact minor-unit input and effective segments; no second total or completion coupling. | Two slots and two targets: isolated quantities, idempotent entry/correction, pause/reopen/stop and corrected durations update just the linked bucket; historical target survives revision/edit/restart. Reject wrong owner/target, preserve unlinked cumulative and standalone history. Attainment leaves occurrence, task and subtask states unchanged. |
@@ -109,8 +109,11 @@ on temporary SQLite; Android/web durability requires separate runtime evidence.
 
 ## First-release sequencing and future presentation
 
-E3 remains the next bounded implementation increment; preserve the E2 publication
-and complete its outstanding acceptance evidence. The 7.5-G timezone gate must
+E3-3C is published. Coordinate E3-4 responsive integration and E3-5 final
+acceptance as a cohesive user-facing assignment, keeping each gate separately
+verifiable; preserve E2 publication and complete its outstanding evidence.
+Prioritize discoverability, consistent responsive layouts and complete usable
+workflows within the approved scope, with tests and documentation included. The 7.5-G timezone gate must
 precede 7.5-F and production release. The requirements register remains the
 authority for unresolved policies, including S5 and S8. Application-wide adaptive
 navigation and a detailed interactive timeline remain proposed 7.11 presentation
@@ -119,7 +122,8 @@ refinement work; final interaction designs and breakpoints are not approved.
 ## Approved long-term capability backlog (not scheduled)
 
 The capability families below were approved on 2026-12-07, with behavioral
-challenges added on 2026-12-08. They extend the product vision without adding
+challenges added on 2026-12-08 and FV-AI-01 confirmed on 2026-12-10.
+They extend the product vision without adding
 first-release gates or changing the active E3 scope.
 Dependencies are planning guidance, not an approved execution order or phase number.
 
@@ -132,6 +136,22 @@ Dependencies are planning guidance, not an approved execution order or phase num
 | Time banking (FV-BANK-01) | Define credit rules, exact accounting, spending, reversals and durable history separate from recorded time. |
 | Advanced analytics (FV-ANALYTICS-01) | Define consistent metrics, historical attribution, missing data and overlap behavior; validate useful summaries. |
 | Collaborative gamification (FV-GAME-02) | Requires separately approved accounts/sync/collaboration, sharing consent, permissions and reconciliation policies. |
+| AI-assisted conversational scheduling and natural language planning (FV-AI-01) | Second major release or later; approved future family only, not implemented or scheduled. Prefer deterministic offline NLP, then optional on-device AI; evaluate suitable affordable optional hybrid/remote AI later. No first-release AI gate. |
+
+FV-AI-01 maturity dependencies (conceptual, not phases or estimates):
+
+- Natural Language Input: stable task, schedule and command/form interfaces.
+- Intelligent Scheduling and Planning Assistant: approved availability, priority,
+  constraint, goal and conflict policies in addition to those interfaces.
+- Personal Productivity Intelligence: explicitly authorized historical evidence
+  and, where applicable, mature focus, measurement, challenge and analytics.
+- Advanced Planning Agent: separate authorization, delegation, confirmation,
+  audit, cancellation, recovery, privacy/security and, for collaboration,
+  approved synchronization/permission foundations.
+
+Do not make basic natural-language input depend on all future capability
+families. Define a detailed roadmap only when the relevant future release is
+planned. Preserve existing first-release milestone IDs, sequence and blockers.
 
 Before implementation, approve detailed requirements, architecture and a bounded
 increment with verification criteria. No speculative schema, package or remote

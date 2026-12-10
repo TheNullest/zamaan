@@ -292,7 +292,7 @@ schema or dependencies change. Developer-reported clean analysis and 283 passing
 
 The repository's v2 suffix fingerprint includes the same canonical replacement definition used by whole-series confirmation, after suffix termination is adjusted to its stored anchor. It also includes the cut's original slot key, the applicable day and live zone, and affected rows and actions. Two rules need not produce different cached rows to require separate confirmations. A mismatch fails as stale before the write transaction; owner, revision and historical protections still apply independently. Tokens are transient optimistic checks, not credentials. The whole-series encoding is unchanged. See [acceptance evidence](development/milestones/7.5-E3-3AB-R1.md).
 
-### Shared recurrence fields (E3-3C1 accepted locally)
+### Shared recurrence fields (E3-3C1 accepted and published with C3)
 
 The definition editor composes the essentials and details of
 [RecurrenceFields](../lib/features/task_center/presentation/scheduling/recurrence_fields.dart)
@@ -303,7 +303,7 @@ accepted picker edits through the same change handler. The existing draft
 still validates and converts the rule, and the definition command Cubit still
 owns saving. These controls own no series workflow.
 
-### Series editor (E3-3C2-R3 independently accepted locally)
+### Series editor (E3-3C2-R3 independently accepted locally; published with C3)
 
 [SeriesEditor](../lib/features/task_center/presentation/scheduling/series_editor.dart)
 pins its opening owner, target, series revision and optional original cut. Its
@@ -346,14 +346,15 @@ revision. Profile revocation and stale calendar context suppress the pending
 launch. The route receives the existing service and civil clock; its own Cubit
 and drafts remain unchanged. Returning to the calendar never patches rows or
 requests an extra refresh: committed streams remain authoritative. No new task
-or subtask form launcher. C3 local integration validation passed; see the
+or subtask form launcher. C3 local integration validation passed and E3-3C was
+published at [verified checkpoint](https://github.com/TheNullest/zamaan/commit/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08). See the
 [milestone record](development/milestones/7.5-E3-3C3.md) for evidence limits.
 
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance
-metrics, behavioral challenges, time banking, personal/collaborative gamification
-and advanced analytics.
+metrics, behavioral challenges, time banking, personal/collaborative gamification,
+advanced analytics and AI-assisted conversational planning.
 The following are architectural guardrails and design considerations, not
 approved class layouts, schemas, algorithms or implementation commitments.
 
@@ -399,6 +400,56 @@ Maintain pure Dart domain boundaries, explicit dependencies and existing transac
 ownership. Only add abstractions, packages, tables or background workers when a
 specific approved increment demonstrates the need. Preserve current SQLite v6,
 existing recurrence identities and history during unrelated development.
+
+### Future AI integration (FV-AI-01; not implemented)
+
+AI is an optional interpretation, reasoning and recommendation layer. Existing
+Clean Architecture, feature-first application/domain authority and offline-first
+local persistence remain the source of truth. No AI-specific implementation,
+class/interface layout, schema, package, provider or framework is selected here.
+
+Conceptual flow (future guidance): natural-language request -> context
+interpretation -> structured action proposal -> deterministic validation ->
+conflict/consequence analysis -> user preview and confirmation -> existing
+application/domain use cases -> repository transaction -> committed result and
+reactive UI update. Proposals are editable and discardable; generated model output
+or external conversational content is untrusted input, never persisted truth or
+execution authorization. Use the existing deterministic recurrence/calendar,
+occurrence-editing and timezone rules, timer authority, goal computation,
+repository ownership constraints and transactions. Do not create a parallel
+scheduler, duplicate arithmetic/timer/goal authority, emit AI-generated SQL or
+allow arbitrary database writes, bypass ownership or transactions, or synthesize
+recorded evidence. Preserve stable occurrence identities, revision tokens,
+historical records and correction history. Revalidate stale proposals; prevent
+duplicate/unauthorized commands; report actual committed or failed outcomes,
+not model assumptions. Define partial failure and recovery policy before
+multi-record execution. Autonomous/background execution or unrestricted control
+requires separately approved authorization, delegation, audit, confirmation,
+cancellation and recovery rules.
+
+Separate context access, interpretation and proposal generation from validated
+execution. Scope access to the authorized operation and current owner. Design for
+prompt injection, invalid identifiers, malformed structured output, excessive
+permissions, partial execution failure and unauthorized data access. Define
+consent, inspection/correction/deletion and sensitive-data handling before use.
+Future remote providers require transparency about what leaves the device, why,
+where and by whom it is processed, retention/training, opt-out and cost limits.
+No assumed full-database access, persistent AI memory, conversation retention,
+embeddings, retrieval store or remote account. The application dataset remains
+local-first and authoritative; providers must not own it exclusively.
+
+Preferred evaluation: deterministic offline natural-language interpretation and
+local NLP, then optional on-device inference, and only later optional hybrid or
+online processing when suitability, accessibility, affordability, privacy and
+user consent justify it. Keep provider independence and cost controls; no chosen
+model, inference framework, hardware minimum or fixed deployment strategy.
+Core workflows, startup, local identity, persistence, backups and recovery must
+function without AI, remote identity or connectivity. AI outages and opt-out
+must leave conventional workflows usable. Keep business behavior identical
+across Simple/Advanced modes, localization, calendars and responsive layouts.
+The four capability maturity levels in [PRODUCT_VISION](PRODUCT_VISION.md) are
+conceptual, not a technology stack or implementation sequence. Do not add
+speculative adapters, agents, background services, vector stores or persistence.
 
 ## Outstanding product/platform gates
 Phase 7.5-G is a production release gate: replace the variable-offset cutoff

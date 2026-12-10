@@ -1,6 +1,6 @@
 # Zamaan implementation handoff
 
-Updated: 2026-12-09. Canonical application: [Implementation](..).
+Updated: 2026-12-10. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md),
 [product vision](PRODUCT_VISION.md).
@@ -14,6 +14,13 @@ E3-3A/B/R1 is accepted and published at [published implementation checkpoint](ht
 
 ### 7.5-E3-3C Series Editing Interfaces
 
+Publication verified on 2026-12-10: [E3-3C checkpoint](https://github.com/TheNullest/zamaan/commit/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08) on
+`feature/presentation-layer`, parent `bc818ce62e88bb034fd2992dd67f036c55df29dd`. The
+remote commit contains exactly the 31 milestone paths (10 Dart source/test
+files and 21 documentation/evidence files); unrelated local paths are excluded.
+Historical candidate manifests retain their original publication status at
+review time. No Flutter rerun is implied by publication.
+
 [C1](development/milestones/7.5-E3-3C1.md) is independently accepted locally;
 both low findings are closed. [C2](development/milestones/7.5-E3-3C2.md) is
 accepted locally at R3. Its earlier independent 297-test review was conditional
@@ -26,15 +33,15 @@ review verified 319 full passes and closed inactive-route initialization, but
 remained conditional on an obsolete dropdown choice and a late text event
 diverging from the draft. Independent [R3 acceptance](development/milestones/7.5-E3-3C2-R3.md)
 closed both findings on the reviewed bytes (321 full, 34 series editor, 10
-definition editor passes; clean analysis, formatting and whitespace). All C
-increments remain unpublished. [C3](development/milestones/7.5-E3-3C3.md)
+definition editor passes; clean analysis, formatting and whitespace). [C3](development/milestones/7.5-E3-3C3.md)
 is accepted on source review and local execution evidence: 327 full, six C3
 and 20 calendar tests passed; clean analysis and final formatting. The
 review verified the exact uploaded bytes and prior evidence; the author
 reviewed the archive, not a separate independent SDK execution. See the
 [C3 reviewed-source manifest](development/manifests/7.5-E3-3C3-reviewed.json).
-E3-3C is ready for separately authorized publication. The original R3
-source bytes and prior evidence are protected.
+E3-3C is published. The original R3 source bytes and prior evidence are
+protected; the [publication reconciliation](development/milestones/FV-AI-01-documentation.md)
+records the observed remote checkpoint separately from historical evidence.
 The C2 design uses one route-owned
 `SeriesEditCubit` with immutable suffix and whole-series proposals. Keep raw draft
 input in the route across Simple/Advanced and responsive layout changes. Require
@@ -49,12 +56,20 @@ retains authority over writes, revision checks and historical protection.
 E3-4 responsive integration and E3-5 final acceptance remain separate. E2 visual
 and final native evidence, native durability, Android/web validation and the
 7.5-G timezone horizon remain open. Native IME behavior is unverified. The
-FV-AI-01 documentation assignment remains pending and was not executed.
-After verified E3-3C publication, reconcile and execute the full approved
-FV-AI-01 specification as documentation only. Prefer larger cohesive,
-user-facing development assignments thereafter; coordinate E3-4/E3-5
-without merging their acceptance gates or weakening mandatory evidence,
-source-integrity, documentation, or Git authorization standards.
+FV-AI-01 future capability is documented in this documentation-only candidate;
+see [product vision](PRODUCT_VISION.md), [requirements](REQUIREMENTS.md),
+[architecture](ARCHITECTURE.md) and [evidence](development/milestones/FV-AI-01-documentation.md).
+Second major release or later; not implemented, not part of first-release
+scope. Preserve deterministic offline NLP first, optional on-device AI next,
+and consider affordable suitable hybrid/online AI only later with explicit
+privacy and authorization policies. No provider, implementation or autonomous
+execution is approved. The current published checkpoint is the E3-3C commit
+above until this candidate receives separate Git authorization and remote
+verification. Next implementation assignment: coordinate E3-4/E3-5 in a
+larger cohesive, user-facing increment emphasizing visible usability,
+responsive consistency and discoverability, without merging acceptance gates
+or weakening source integrity, documentation, validation or Git governance.
+No remaining first-release gate is waived by this documentation change.
 
 ## Historical handoff (2026-12-09)
 

@@ -115,3 +115,16 @@ Acceptance is based on reviewed local execution evidence, not a separate
 independent Flutter run; no SDK commands were replayed at closeout.
 See [C3 record](milestones/7.5-E3-3C3.md) and [reviewed source manifest](manifests/7.5-E3-3C3-reviewed.json).
 Native/platform, visual and publication gates remain separate.
+
+### E3-3C publication reconciliation and FV-AI-01 documentation, 2026-12-10
+
+Git observed: [E3-3C publication](https://github.com/TheNullest/zamaan/commit/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08) on `feature/presentation-layer`,
+parent `bc818ce62e88bb034fd2992dd67f036c55df29dd`, with exactly 31 milestone paths
+(10 Dart and 21 documentation/evidence). This supersedes historical local-
+unpublished status, not the original test evidence or review provenance.
+The prior 327 full / 20 calendar / six C3 passes remain developer-executed
+local results reviewed by the candidate author. Native/visual/platform gates
+remain open. FV-AI-01 is documentation only, not implemented. No SDK tests
+were replayed. See the [documentation record](milestones/FV-AI-01-documentation.md)
+and local documentation manifest for scoped validation; no AI test execution
+or new product acceptance is claimed.

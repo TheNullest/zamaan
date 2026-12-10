@@ -3,7 +3,9 @@
 Authority: user approvals through Phase 7.5-B and subsequent documented
 policy decisions. On 2026-12-07 the user approved the long-term capability
 families in [PRODUCT_VISION](PRODUCT_VISION.md); on 2026-12-08 the user also
-approved behavioral challenges as a future capability. Product approval does not
+approved behavioral challenges as a future capability; on 2026-12-10 the user
+confirmed AI-assisted conversational planning for the second major release or
+later. Product approval does not
 prescribe a particular class/table layout. Historical material is retained in
 [Documentation](../../Documentation).
 
@@ -73,13 +75,14 @@ information from explicitly supplied projection context.
 These do not block unrelated foundation work. Implementations must not silently
 turn proposals into product requirements or perform destructive cascades.
 
-## Approved future capability requirements (2026-12-07; updated 2026-12-08)
+## Approved future capability requirements (2026-12-07; updated 2026-12-10)
 
 The user approved these capability families for future implementation. They
 are not first-release acceptance criteria, detailed implementation contracts or
 permission to expand the current milestone. See [PRODUCT_VISION](PRODUCT_VISION.md)
 for intent, examples and policy questions. FV identifiers are introduced here
-for traceability; detailed requirements and delivery allocation remain open.
+for traceability; detailed requirements and delivery allocation remain open
+except the explicit second-major-release-or-later classification for FV-AI-01.
 
 | ID | Approved future scope | Detailed decisions required before implementation |
 |---|---|---|
@@ -91,6 +94,7 @@ for traceability; detailed requirements and delivery allocation remain open.
 | FV-GAME-01 | Optional personal gamification: points/XP, levels, badges, progress, milestones, streaks and rewards. | Eligibility, thresholds, rest/flexible streak rules, recalculation, opt-out and correction behavior. |
 | FV-GAME-02 | Collaborative gamification: group challenges, competitions and shared achievements. | Explicit participation, privacy, permissions, fairness, synchronization and conflict handling. |
 | FV-ANALYTICS-01 | Advanced analytics and personal insights on productivity, consistency, focus and outcomes. | Metric definitions, historical attribution, time windows, overlap semantics, privacy and display. |
+| FV-AI-01 | Optional AI-assisted conversational scheduling and natural language planning in English/Persian; editable structured drafts, advisory planning and later optional insights. Second major release or later; not a first-release criterion; not implemented. Four conceptual maturity levels in [PRODUCT_VISION](PRODUCT_VISION.md). Offline-first deterministic NLP preferred, then optional on-device AI; affordable, suitable hybrid/remote AI only later. | Detailed supported intents, ambiguity/availability/conflict/priority/optimization policies, permission and confirmation granularity, privacy/consent, history/personalization, model/provider evaluation, cost controls, UX/accessibility and failure/recovery policies. Autonomous or collaborative execution requires separate approval. |
 
 Sustainable productivity is a product principle: avoid harsh streak penalties,
 mandatory scoring and pressure to maximize raw hours. Rest and necessary breaks
@@ -98,6 +102,21 @@ must not depend on earning credits. Do not couple gamification to authoritative
 completion or alter history through rewards. Use existing data where possible
 rather than requiring duplicate manual measurements. The concrete mechanisms
 for these principles remain subject to feature-level design approval.
+
+FV-AI-01 binding future guardrails: AI is optional and disableable; core
+first-release behavior remains available offline without AI, mandatory remote
+identity or paid service. No AI service failure may prevent startup or core
+work. Interpret ambiguous requests through clarification, not silent execution.
+Use editable proposals, deterministic application validation, consequence review,
+explicit user authorization/confirmation, stale revalidation and existing
+transactional commands. Preserve owner scope, revision/history/correction
+integrity, privacy and data minimization; users may inspect, edit, reject or
+manually execute proposals. Do not equate AI output, incomplete evidence or
+invented metrics with committed facts. No autonomous execution, model/provider,
+new schema, data-retention default, remote processing permission or implementation
+is approved by this requirement. See [ARCHITECTURE](ARCHITECTURE.md) for future
+integration boundaries and [PRODUCT_VISION](PRODUCT_VISION.md) for examples and
+proposed levels. The original FR/NFR register and acceptance gates are unchanged.
 
 ## Deferred and excluded
 Accounts, Supabase integration, synchronization/outbox processing, multi-device

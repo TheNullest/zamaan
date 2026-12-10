@@ -1,14 +1,16 @@
 # Zamaan product vision
 
-Status: approved long-term capability scope, updated 2026-12-08. Detailed future behavior,
-release allocation and implementation order remain subject to explicit approval.
+Status: approved long-term capability scope, updated 2026-12-10. Detailed future behavior
+and implementation order remain subject to explicit approval; FV-AI-01 is allocated
+to the second major release or later.
 [Requirements](REQUIREMENTS.md) own binding product policies;
 [architecture](ARCHITECTURE.md) owns technical boundaries;
 [roadmap](ROADMAP.md) owns delivery status; [handoff](HANDOFF.md) owns evidence.
 
 ## Purpose
 
-Zamaan is an offline-first, cross-platform personal productivity platform that
+Zamaan is an extensible, offline-first, cross-platform personal productivity and
+personal development platform that
 unifies tasks, scheduling, actual effort, measurable outcomes and sustainable
 motivation. It should help users decide what to do, when to do it, how much
 progress they have made and how to improve their routines without requiring
@@ -150,12 +152,126 @@ offline. Participation and sharing should be voluntary. Visibility, fairness,
 anti-abuse, cross-device conflicts and group ownership require separate policies.
 No remote infrastructure or collaboration is authorized by this vision update.
 
+### AI-assisted conversational scheduling and natural language planning (FV-AI-01)
+
+**Approved future capability; not implemented. Target allocation: second major
+release or later, not a first-release requirement.** Detailed behavior,
+technology/provider choice and delivery sequencing are not approved by this entry.
+AI complements the existing offline-first productivity platform; it does not
+replace its ordinary interfaces or authoritative services.
+
+#### Natural language interaction and scheduling
+
+Allow users to express productivity intentions in ordinary conversational English
+and Persian. Potential operations include preparing editable tasks/subtasks,
+organizing them into projects/categories and assigning tags, one-off and recurring
+schedules, goals and measurable objectives, reminders, focus sessions, behavioral
+challenges, finding/reviewing existing plans and proposing record changes. Clarify
+ambiguous intentions rather than silently treating them as commands.
+
+Illustrative requests (not finalized parsing or automation contracts):
+
+- "Schedule English practice every weekday at 8 AM for 45 minutes."
+- "Move tomorrow's workout to the evening."
+- "Find two available hours for programming next week."
+- "Schedule a reading session on the first day of every Jalali month."
+- "Move my remaining study sessions to next week."
+- "Help me organize my activities around my working hours."
+
+Use the existing recurrence model, Gregorian/Jalali arithmetic, timezone
+policies, stable occurrence identities, revision-aware edits and historical
+protections. Clarification, structured proposals and deterministic validation
+precede explicit authorization and consequential changes.
+
+#### Planning and personal productivity intelligence
+
+Possible planning assistance includes daily, weekly, monthly and long-term plans;
+availability and conflict analysis; priority-based suggestions; workload balancing;
+goal-oriented planning and decomposition of objectives; coordinated multi-record
+proposals; feasible alternatives; rest and manageable focus sessions; and adapting
+plans when circumstances change. Unscheduled time is not necessarily available
+work time. Availability, priority, conflict and optimization policies require
+separate approval.
+
+Possible personalized assistance includes interpreting planned-versus-actual
+effort, time-tracking patterns, goal achievement, focus quality, distractions,
+behavioral challenges, habit consistency, workload, trends and sustainable
+improvement. Recommendations must be supportive, transparent and non-punitive;
+incomplete evidence must not be presented as confirmed facts. Optional
+personalization uses explicitly authorized records only.
+
+Integrate later with approved Focus Sessions/Pomodoro, custom measurements and
+performance metrics, TaskGoal and general-purpose goals, Behavioral Challenges,
+habit building and consistency, time banking, personal rewards, personal and
+collaborative gamification/achievements, advanced analytics and future collaboration.
+Consume trustworthy evidence and approved policies; never invent completion,
+time records, goal progress, measurements, challenge outcomes or reward formulas.
+
+#### Four conceptual capability maturity levels
+
+1. **Natural Language Input:** interpret requests into structured, editable drafts;
+   reuse existing forms, validation, commands and confirmation workflows to reduce
+   manual input complexity.
+2. **Intelligent Scheduling and Planning Assistant:** use authorized task, schedule,
+   goal, preference and availability context for conflict analysis, alternatives,
+   occurrence-edit proposals and interactive refinement. Remain advisory.
+3. **Personal Productivity Intelligence:** use explicitly authorized historical
+   records, goals, focus sessions, measurements, challenges and preferences for
+   optional, explainable, privacy-conscious insights and recommendations.
+4. **Advanced Planning Agent:** explore sophisticated multi-step planning and
+   adaptive suggestions. Any autonomous execution requires separate permission,
+   delegation, confirmation, auditability, cancellation and recovery policies.
+   No autonomous background execution or unrestricted control is authorized.
+
+These describe potential maturity, not approved phases, estimates, dates or
+implementation commitments. Basic input need not wait for every future capability.
+
+#### Preferred offline-first AI technology strategy
+
+The preferred evaluation order is deterministic natural-language interpretation
+and local NLP first, optional on-device language models next, and optional hybrid
+or remote AI only later if technically suitable, accessible, affordable and
+privacy-conscious. This is distinct from the four capability levels above; it is
+not a selected provider, model, inference framework, hardware minimum or deployment
+commitment. Prefer offline models while the project's economics do not justify
+remote processing. Evaluate online alternatives only when cost and suitability
+are acceptable; no revenue threshold or mandatory paid service is decided.
+Provider independence, explicit cost controls and capability fallback are future
+design requirements. AI remains disableable and optional; no AI subscription,
+mandatory remote authentication or connectivity is needed for the core application.
+AI failure must not block startup or ordinary work. Preserve local identity,
+tasks/subtasks, recurrence/scheduling, calendar/agenda, time tracking, goals,
+history/corrections, authoritative persistence and backup/recovery offline.
+
+#### User experience, privacy and control
+
+Respect Simple/Advanced modes sharing the same records and business logic,
+responsive mobile/desktop layouts, English/Persian localization, LTR/RTL,
+Gregorian/Jalali selection, accessibility and the established design system.
+Provide clear loading, cancellation, failure and recovery states. Possible UI
+surfaces include conversational workspaces, natural-language fields, contextual
+assistants and structured proposal editors; navigation and designs remain open.
+Users must be able to inspect, edit, reject and manually execute proposed plans.
+
+AI is optional/disableable with ordinary interfaces still available. Minimize data
+to the authorized operation; no unrestricted local database, notes, behavior or
+activity-history access. External processing needs separate transparent consent
+and policies for transmitted data, purpose, location, service, retention/training,
+sensitive data, opt-out, inspection, correction and deletion. Conversation
+retention, AI memory, personalization, embeddings and context retrieval are
+undecided; permanent conversation storage is not assumed. The local-first dataset
+remains authoritative, not exclusively owned by an external provider. See
+[requirements](REQUIREMENTS.md) and [future architecture](ARCHITECTURE.md) for
+binding scope and technical guardrails.
+
 ## Relationship of capabilities
 
 Tasks and schedules express intentions; recorded work and focus sessions provide
 execution evidence; goals and measurements describe outcomes; behavioral challenges
 apply behavioral commitments to suitable observations; analytics explains patterns;
-optional rewards and gamification reinforce meaningful progress.
+optional rewards and gamification reinforce meaningful progress. AI may interpret
+intent and propose plans or explain trustworthy evidence; deterministic domain
+services remain authoritative.
 Historical corrections must remain traceable through downstream calculations.
 None of these downstream capabilities may silently alter authoritative work,
 occurrence, time or goal records.
@@ -168,6 +284,11 @@ stable timer/goal contracts; behavioral challenges need defined observation and
 evaluation semantics (manual check-ins need not depend on device monitoring); time
 banking and gamification need trustworthy activity evidence and correction policies; analytics needs defined measurements;
 collaborative features additionally need approved remote identity/sync/permissions.
+AI dependencies vary by maturity: basic input needs stable task/schedule/command
+interfaces; planning needs explicit availability, priorities, constraints, goal
+and conflict policies; personalized intelligence may need mature focus, measurement,
+challenge and analytics capabilities; collaboration and autonomy require separate
+authorization, synchronization, privacy and security foundations.
 These are dependency considerations, not an approved linear phase sequence.
 Do not introduce speculative schemas, dependencies, background services, generic
 event platforms or remote infrastructure merely to anticipate future work.
@@ -183,8 +304,10 @@ The published foundation includes task organization, persistent timers, manual
 entries/corrections, cumulative goals with named quantity units, recurrence,
 temporal resolution, revision-aware edit services and reactive calendar views.
 E2 is published with formal visual/native acceptance evidence outstanding.
-Occurrence-editing UI (E3), extended timezone coverage, temporal audit,
-occurrence-goal integration and other first-release increments remain pending.
+Occurrence/series-editing UI through E3-3C is published at [verified checkpoint](https://github.com/TheNullest/zamaan/commit/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08);
+E3-4 responsive integration and E3-5 final acceptance, extended timezone coverage,
+temporal audit, occurrence-goal integration and other first-release increments
+remain pending. Native/visual/platform gates are not closed by publication.
 Named quantity units provide partial support for custom measurement; they do
 not establish a general measurement engine. The other future capability families
 above are not implemented or scheduled for delivery by this document.

@@ -29,9 +29,9 @@
 - Do not silently decide unresolved product policies; consult the requirement IDs.
 - Treat the approved FV capability families as long-term product scope, not
   current implementation instructions. Do not implement focus sessions, custom
-  metrics, behavioral challenges, time banking, gamification or advanced analytics
-  before a bounded
-  assignment and detailed policies are approved. Preserve extensibility through
+  metrics, behavioral challenges, time banking, gamification, advanced analytics
+  or AI-assisted planning before a bounded assignment and detailed policies are
+  approved. Preserve extensibility through
   existing boundaries, not speculative frameworks or schema changes.
 - Protect sustainable productivity and user agency. Future motivation features
   must remain optional, non-punitive and independent of authoritative completion,
@@ -40,13 +40,27 @@
   no passive device monitoring, app blocking or additional permissions without
   separately approved privacy and platform policies.
 
+- FV-AI-01 is optional future scope for the second major release or later.
+  Preserve ordinary offline operation and deterministic domain/application
+  authority. Treat AI output as untrusted proposals, never direct persistence
+  or authorization. Prefer offline deterministic NLP and optional on-device
+  evaluation; remote/hybrid use requires separate affordability, suitability,
+  privacy, consent and authorization decisions. No speculative AI infrastructure,
+  unrestricted autonomy or implementation before a separately approved assignment.
+  Follow [product vision](docs/PRODUCT_VISION.md), [requirements](docs/REQUIREMENTS.md)
+  and [architecture](docs/ARCHITECTURE.md) for details.
+
 ## Validation and reporting
 - Add behavior-focused tests for constraints, rollback, lifecycle, mapping, and recovery.
 - Generate only the intended persistence artifacts. Never hand-edit generated files.
 - Check formatting, static analysis, and relevant tests for each implementation increment.
 - A compiling schema does not establish migration correctness or platform durability.
 - Clearly distinguish executed verification from pending tests and platform prerequisites.
-- Keep reports concise: results, material risks, blockers, and required decisions.
+- Prefer cohesive user-facing increments, combining implementation, relevant tests
+  and documentation where practical; retain separate correctness/acceptance
+  and Git authorization gates. Report visible functionality, executed validation,
+  material risks, blockers and required decisions; do not measure progress by test
+  counts alone.
 
 ## Documentation ownership
 - Product vision owns long-term capability direction; requirements own approved

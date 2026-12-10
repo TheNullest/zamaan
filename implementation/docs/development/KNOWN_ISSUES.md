@@ -7,11 +7,11 @@ This is an index, not a replacement for the requirements register or handoff. Ke
 | E3-3A final analyzer/regression after brace correction | Resolved locally: clean analysis and 258 tests reported; published with A/B/R1 | [E3-3A record](milestones/7.5-E3-3A.md) |
 | E3-3B workflow validation | Resolved locally: clean analysis, 25 focused and 283 full tests reported; published with A/B/R1 | [E3-3B record](milestones/7.5-E3-3B.md) |
 | Suffix confirmation could accept a different adjusted count with identical cached actions | Reproduced on the inherited fingerprint; fixed and independently validated locally. Acceptance condition closed; published with A/B/R1. | [Remediation](milestones/7.5-E3-3AB-R1.md) |
-| E3-3C1 shared fields | Independent C1 acceptance approved; both low findings closed; unpublished | [C1 record](milestones/7.5-E3-3C1.md) |
+| E3-3C1 shared fields | Independent C1 acceptance approved; both low findings closed; published with C3 | [C1 record](milestones/7.5-E3-3C1.md) |
 | E3-3C2 standalone series editor | Conditional 297-test review: obsolete callback mutation (high), revision provenance and race evidence (medium). Independent 311-test R1 review verified the historical reproductions and corrections, then found the narrower R2 gaps below. | [C2 record](milestones/7.5-E3-3C2.md), [R1 corrections](milestones/7.5-E3-3C2-R1.md) |
 | E3-3C2-R2 same-frame hidden input (medium); inactive but mounted route initialization (low) | Independent R2 review closed the inactive-route finding and the original direct-callback reproduction; broader input authority remained conditional. No unauthorized write was demonstrated. | [R2 record](milestones/7.5-E3-3C2-R2.md) |
 | E3-3C2-R3 obsolete dropdown option and rejected text divergence (both medium) | Both reproduced on R2 and closed by independent R3 acceptance. Native IME remains unverified; production entry locally validated in C3. | [R3 record](milestones/7.5-E3-3C2-R3.md) |
-| E3-3C3 production calendar entry | Production calendar entry locally validated and reviewed; native/visual accessibility gates remain open | [C3 record](milestones/7.5-E3-3C3.md) |
+| E3-3C3 production calendar entry | Production calendar entry locally validated, reviewed and published; native/visual accessibility gates remain open | [C3 record](milestones/7.5-E3-3C3.md) |
 | E3-4 responsive and E3-5 acceptance | Not implemented/accepted | [Roadmap](../ROADMAP.md) |
 | Formal E2 visual and exact final native evidence | Pending despite publication | [E2 record](milestones/7.5-E2.md) |
 | 7.5-G variable-offset coverage beyond 2038 | Production blocker before 7.5-F | [AD-24](../adr/024-scheduling-temporal-model.md) |
