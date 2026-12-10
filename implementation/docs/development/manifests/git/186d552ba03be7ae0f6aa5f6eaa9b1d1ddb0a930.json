@@ -1,0 +1,539 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "repository": "TheNullest/zamaan",
+  "commit": "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930",
+  "tree": "79cc225bbfbf9e50bb0de14e4f5a624b37c0678f",
+  "parents": [
+    "50c841ffe4010b606680da3a09a9df6a8b9623c3"
+  ],
+  "subject": "docs: consolidate milestone history and verification evidence",
+  "comparison_parent": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
+  "comparison_policy": "first parent; root relative to empty tree; rename detection disabled",
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "object_format": "sha1",
+  "scope": "complete committed path metadata, no file bodies or test execution evidence",
+  "changed_path_count": 65,
+  "changes": [
+    {
+      "git_path": "README.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "0c629824f2a16499c7fd19438d0fc530b2305a81",
+      "new_object_id": "b8adf974e944c3b51ad4506b971a8a2c45875cf5"
+    },
+    {
+      "git_path": "implementation/AGENTS.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "7759ca42174803287345e766855183f5e3686f87",
+      "new_object_id": "0b430837a8a70e61e7051e53cfb0927716ee175b"
+    },
+    {
+      "git_path": "implementation/README.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "a4785a666a2521f8b2f5e80a701935fd449dfbd4",
+      "new_object_id": "743d278c235a63b434a86ccf210ef75aa4074b0b"
+    },
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "bf48db41aaf61080c9592c0d46d6adfbb64e2543",
+      "new_object_id": "12d247e12977a7a401a9c4e3e6fe76f8148c5192"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "b4d87de75e23da79dbd8f06013c6d0d00cb34b8c",
+      "new_object_id": "653fd33291ed94cd15801325a96285ef4e36e466"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "ba50a88f7498e6a361083e74ff545ae7ba686423",
+      "new_object_id": "04c90e2bba4567d7ac85cf17e28373a0f3f131a5"
+    },
+    {
+      "git_path": "implementation/docs/development/AUDIT-2026-12-09.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "4d470dbb60450d858dd0f48f7a492943fa584b25"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "f2e86fa36daf1aac223fc28130eee6eb796394f4"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "13b6b4f07c2738fc0e04e082f7e872c5f7ade46d"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_TEMPLATE.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "ab1ca1cf9b4c53a534ba3236a0445e7d98df7dd0"
+    },
+    {
+      "git_path": "implementation/docs/development/README.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "96cba6c476c035fb1da4ea5215c148aac79eb633"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "b47d92a2c8ed45a66be8c850c8e6b51b8abdd48a"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-2-reviewed.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "cb7f6ebad748598eab800dee07e3fe274e73c6e4"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3A-reviewed.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "36efa66a76e5963bc7167386917a1bdfd597700b"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/checkpoint-catalog.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "0b5b38c4f11432eefafb659275cf57ecbf7b384b"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/02b911d2a5ca01a73e44214ecf87bb10b91c9c7a.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "38cfb45aa74470d57ba9ade0dbb95da46b2950d8"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/0494cee4400ce1b362f4a2f0d94fad136244a25b.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "af0d5dd0158f7a4b0c07e5e18dc62b046ded5b41"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/114c0f8baecde84f699570a179a7082065fe3626.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "21e48347c8b831b8ed209b8c0dc32ac215c6da2e"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/115be58e7f2545022c65a3891e38ebcc416c71d1.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "318d6f6d775935bd071f707f1e96602e6481bc7c"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/11601190ae00c330cb326e961c5ea85b7d25ea70.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "485cd066f403f4e2cd5f6bfa62b655d9b2a3aec2"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/1d61f23dfaf102314fef97e59abac672e5994a1a.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "30c7129ba6a3f9a4f1dcab540641764e33883121"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/242714b50bb8046a84ff6a54c6f8f0e86b792188.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "ef74f99ea379d794bcb9efbceb85296979d7ea9c"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/245dceba2973dc32551314a834c90942caf84751.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e112819d16ab202ae431965a43f9aa87fa40c991"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/2a9d555f3d7064bd336e3785658d544a6b24564c.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "2417b55d35d969cb742124afb77960c3cc44474c"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/35ea8ce2226367eed5429a9bc7810c7b0447c632.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "862c274287271e90222772f746284771fbfe3ad6"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/46d04679aca51ebf9e7086c0be8d7594bcedf85b.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "3c3c6090b490e51d234ca5bdf4d9ac36da90e1db"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/4cc240bdb2e45f758d0e132e0b44cd9cc96ea495.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "c7bfd4108cf2535255da551651c0c6c5115c7405"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/50aba9ec00ca7ab929d6cdf2309464d228be4f74.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "389647532fce8ae5b1d2a09b0a3aa533d050d7f7"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/50c841ffe4010b606680da3a09a9df6a8b9623c3.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "2c1d8ff63d8f7fb1d362558cd603eb7e671f7270"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/74c59085e19e1e95fdfe26bbb1c279d3b3cac684.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "52451898dd06063183894d1ff75c3ae91484d791"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/781d20bb458e940b18a5744942434fd7c2d4a802.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "aae551a4d883bcc0f3df75308dd7a7124f6298ed"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/8b4084908f27a117e65f873211128701fd3486cc.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e45565fe18a7eed216c05cd11ba072c44b7e449c"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/8e8ecfb3e4ed874cc9289b2cfe2f64480d120152.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "8c16dd17d05617a321f568baa5be0ba89bc6ea4c"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/90db885549170c30c83878e3aa0fe994df382581.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "3673864fc1d1f344f465248e19cb0d814c2a72f6"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/9a6a436fb344cd56582fbc8f27c0fb15a650bd57.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "7ad3df4d5c5dc2b91ffe4901c55558bdf07082ba"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/a7b95065e6dd701fe4e002ef7be8b2bd7b35f431.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "b9fa043b7a7b89d5c020f4d8cf8c855f8f4f5d77"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/ab95f9bbed3b38c283cfbad090b7350c37a1f226.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e16aeeaf7422dca815a7ad5553a495f172974f60"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/ad66057aa2e80c3a33a30f6363d4a9ce39d25a71.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "7b8cdc8a8112403e5221e6d79aa5423ca379342e"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/b50bd05e72f66aa1e753df4d47684c1a130966ee.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "a2af274cffc15ff4ca80bb3562587f3f395f9026"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/b910a7e1c6adeff5471ecf5bc89cab146a250236.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "f1198bd3f5a82bd176d8497e8cb58c41f0d77135"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/bccad374d93eb469622514ccfc797725eb23023e.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "9bf29d8dc10bd6b15fefed0aefd9cfcb76dd818a"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/c03fd47f87e9abc174baea89ae7bf36fe1bed225.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "1564b864e6fb5e27f8efaf33748010da8e348efa"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/c0bc63644e978e21cd0b13c30fd49199b4066ad0.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "87a416eeb37aad329057033b0e71f51cd89fcd6d"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/c215f68e834a08bb977b1b6dfc304d554f3c5a53.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "2ce5aa7db71cc8bdf6b4f7bcafc0edaacd71ddc1"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "9baf11aa3745910846d74a66715398ecbe9c5459"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/d702a728c8fae7b11a2ebb3d1bea1b278d21988b.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "02808b84c4c623ce939c3543165c780777c0d836"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/e240eea169c55b0710c14f0afae707c6f58925f0.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "7c75c8bf1d778a610400019feb8cbcc6c18e74d5"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/e4827fe3e76f189fee1d7a597bbee807fd8eef76.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "7bed52d2c173f25f5f662e7d7f9538195f2ada10"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "f24acf2e928c9c1313cef07df2bcb07c36fac4a6"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.3.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "b0f794966a1d712db47295e9486a2c4119eaa4db"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.4-A.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "39cdbaab14ddbc7a31ab71416d25613fc88f31d4"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.4-B.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "3ce83bc88bbec8f517a0c15c8fd07491183618ad"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.4-C.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "32dfff4c25c701ff56317bbad2d32ac4938047d6"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-A.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e039cdb6d2388d967185476be60ef43b902992fd"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-B.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "64dccb5af0e5bd9f4cdb83eac7948f6178abc214"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-C.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "de031a248d3f85658844039c2b6ad7deac326dff"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-D.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "2dda15ba9e6c8f294e8fb8fa2cc32b7100334487"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E1.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "07eba59b3f1f36722083868aad310be1471aea1e"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E2.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "4ee9ff891f4b007370075d02f973da47b79189da"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-1.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "5bb77dad551d132c78365a8a1c5f1f3a2548f822"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-2.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "1cbeb34cd4fb1f1420f3e652d0b0b040588417d6"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3A.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "422e708b7d0f7249660990d504c3dd3a412eee01"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/documentation-standard.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "c3f525c27acd686469dc0f003faf16e8ece389ff"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/early-foundation.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "b880fd548c21ad38da2983d56930ed91e7a10dc4"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/product-vision.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "5af2953c6e84a779b450ae056d2dac4a95a07215"
+    }
+  ]
+}

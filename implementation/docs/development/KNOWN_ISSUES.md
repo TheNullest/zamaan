@@ -4,9 +4,9 @@ This is an index, not a replacement for the requirements register or handoff. Ke
 
 | Item | Status | Authority |
 |---|---|---|
-| E3-3A final analyzer/regression after brace correction | Resolved locally: clean analysis and 258 tests reported; publication pending | [E3-3A record](milestones/7.5-E3-3A.md) |
-| E3-3B workflow validation | Resolved locally: clean analysis, 25 focused and 283 full tests reported; publication pending | [E3-3B record](milestones/7.5-E3-3B.md) |
-| Suffix confirmation could accept a different adjusted count with identical cached actions | Reproduced on the inherited fingerprint; fixed and independently validated locally. Acceptance condition closed; unpublished. | [Remediation](milestones/7.5-E3-3AB-R1.md) |
+| E3-3A final analyzer/regression after brace correction | Resolved locally: clean analysis and 258 tests reported; published with A/B/R1 | [E3-3A record](milestones/7.5-E3-3A.md) |
+| E3-3B workflow validation | Resolved locally: clean analysis, 25 focused and 283 full tests reported; published with A/B/R1 | [E3-3B record](milestones/7.5-E3-3B.md) |
+| Suffix confirmation could accept a different adjusted count with identical cached actions | Reproduced on the inherited fingerprint; fixed and independently validated locally. Acceptance condition closed; published with A/B/R1. | [Remediation](milestones/7.5-E3-3AB-R1.md) |
 | E3-3C onward, E3-4 responsive and E3-5 acceptance | Not implemented/accepted | [Roadmap](../ROADMAP.md) |
 | Formal E2 visual and exact final native evidence | Pending despite publication | [E2 record](milestones/7.5-E2.md) |
 | 7.5-G variable-offset coverage beyond 2038 | Production blocker before 7.5-F | [AD-24](../adr/024-scheduling-temporal-model.md) |

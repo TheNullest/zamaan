@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "repository": "TheNullest/zamaan",
+  "commit": "38d64f3b64d26943cd100bce027053c88315bf82",
+  "tree": "26920ab43fdd03bb57f3192a0a8bfe4116443fea",
+  "parents": [
+    "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930"
+  ],
+  "subject": "feat(scheduling): add confirmed series edit workflows",
+  "comparison_parent": "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930",
+  "comparison_policy": "first parent; root relative to empty tree; rename detection disabled",
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "object_format": "sha1",
+  "scope": "complete committed path metadata, no file bodies or test execution evidence",
+  "changed_path_count": 19,
+  "changes": [
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "12d247e12977a7a401a9c4e3e6fe76f8148c5192",
+      "new_object_id": "87158f912d0d884bfdc84589fefb996c8688b5b8"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "653fd33291ed94cd15801325a96285ef4e36e466",
+      "new_object_id": "aa804a553fa8eb29d8d0931029cbd64ef289245c"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "04c90e2bba4567d7ac85cf17e28373a0f3f131a5",
+      "new_object_id": "3992310598270b0d5325921ba660306739e96f9a"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "f2e86fa36daf1aac223fc28130eee6eb796394f4",
+      "new_object_id": "250438b7691cc700dd8e6f1d91ff9830f3f32960"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "13b6b4f07c2738fc0e04e082f7e872c5f7ade46d",
+      "new_object_id": "90fe0a34e969a1f3b8691979e89d1e780968eac2"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "b47d92a2c8ed45a66be8c850c8e6b51b8abdd48a",
+      "new_object_id": "bd5819df6c83914de7669fe7e2cbf82864761352"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3AB-R1-reviewed.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "30303100bca99a023ba8e3fa671240bc5a9974ea"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3B-candidate.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e81de99a9f31c3845697c3bb1aa1189cb85fedcf"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3B-reviewed.json",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "56a85210de63b31acdc56e5f76701def2451ace1"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3AB-R1.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e8c0069cd18641c7a61c92d15ce22626fc4e8e70"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3B.md",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "acc85b9850c820a332f6c099c58318bf8040ba01"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/data/repositories/drift_schedule_editing.dart",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "d3ab05157ca60063637ce22867a29dc18db1b400",
+      "new_object_id": "f5487825833afe1014d29a58b6ac9b409a2dcd23"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "c5fcdebdf588920cc8953b00281e583cbee0aee4",
+      "new_object_id": "629059466ae748dad7e4852ab4fe402d94a23cdb"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/domain/entities/schedule/schedule_edit.dart",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "ef708a512f96e2924f48a7d0a1eed3d86fe581e5",
+      "new_object_id": "8032f087fc581420fc93413a40db36596d1e2a18"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "ca123cae9e2c0c0cd6a568fbfafd47fc45f34694",
+      "new_object_id": "ce0f75a16c12029998138887650386b5cb78353b"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/domain/usecases/schedule/schedule_edits.dart",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "0d3c3bed02dbc76668f51c6c0521625c92499a92",
+      "new_object_id": "e77d877fc2ae6361d31a9ffeb28383834bee1dc7"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/scheduling/series_edit_cubit.dart",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "e5a20c117c4f198632ae0731f0d4b90177ec5c6c"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_object_id": "64e119eacfb7c64257c0ec97ddd52dd31ca0a6eb",
+      "new_object_id": "2deb7ab420ef8f0f5f1faece6314dc6f5d7ed580"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/series_edit_cubit_test.dart",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644",
+      "old_object_id": null,
+      "new_object_id": "8a11ef2c4c1c0c78c252b4a720b498619dfeda5c"
+    }
+  ]
+}

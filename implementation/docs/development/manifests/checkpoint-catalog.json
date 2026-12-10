@@ -2,10 +2,26 @@
   "schema_version": 1,
   "repository": "TheNullest/zamaan",
   "branch": "feature/presentation-layer",
-  "audited_head": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
-  "evidence_kind": "github_commit_metadata_observed",
-  "inventory_scope": "All commits reachable from audited HEAD returned by GitHub commit listing, including merged ancestry; no test execution inferred.",
+  "audited_head": "38d64f3b64d26943cd100bce027053c88315bf82",
+  "evidence_kind": "github_commit_metadata_observed_and_git_objects_verified",
+  "inventory_scope": "All commits reachable from audited HEAD, including merged ancestry. Historical 34 entries retain GitHub listing provenance; two later checkpoints derived from local Git objects on the independently verified remote branch. No test execution inferred.",
   "commits": [
+    {
+      "commit": "38d64f3b64d26943cd100bce027053c88315bf82",
+      "tree": "26920ab43fdd03bb57f3192a0a8bfe4116443fea",
+      "parents": [
+        "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930"
+      ],
+      "subject": "feat(scheduling): add confirmed series edit workflows"
+    },
+    {
+      "commit": "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930",
+      "tree": "79cc225bbfbf9e50bb0de14e4f5a624b37c0678f",
+      "parents": [
+        "50c841ffe4010b606680da3a09a9df6a8b9623c3"
+      ],
+      "subject": "docs: consolidate milestone history and verification evidence"
+    },
     {
       "commit": "50c841ffe4010b606680da3a09a9df6a8b9623c3",
       "tree": "158ea34a8636de594f0c8b4380cfd815fc4ced31",

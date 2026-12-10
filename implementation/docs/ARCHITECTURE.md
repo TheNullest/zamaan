@@ -257,9 +257,9 @@ placement on a different day. No schema, dependency, generated-file or series
 editing changes are introduced. Native and broader responsive acceptance remain
 separate evidence gates (see [handoff](HANDOFF.md)).
 
-## Whole-series confirmation (7.5-E3-3A locally validated, unpublished)
+## Whole-series confirmation (7.5-E3-3A published)
 
-The unpublished E3-3A source adds `ScheduleWholePreview` and `ScheduleEdits`
+E3-3A adds `ScheduleWholePreview` and `ScheduleEdits`
 `previewAll` / `applyAllConfirmed`, backed by the existing bounded repository
 planner and atomic edit transaction. The token binds replacement intent,
 revision, effective segments, stored row state, planned row actions, historical
@@ -270,9 +270,10 @@ Existing direct whole-series and suffix APIs remain available. No new UI,
 schema or dependencies are part of E3-3A. The conservative fence comparison
 can require renewed preview even without a nominal start; evaluate in later UI.
 See [local evidence](development/milestones/7.5-E3-3A.md) for the reported clean
-analysis and 258 passing tests after final correction. Publication is pending.
+analysis and 258 passing tests after final correction. The accepted A/B/R1 implementation is published; see the
+[R1 publication evidence](development/milestones/7.5-E3-3AB-R1.md).
 
-## Series edit presentation workflow (7.5-E3-3B locally validated, unpublished)
+## Series edit presentation workflow (7.5-E3-3B published)
 
 The route-owned `SeriesEditCubit` pins schedule, owner, target and optional
 original cut identity. Load checks the opening revision; explicit reload alone

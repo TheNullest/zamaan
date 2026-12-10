@@ -10,7 +10,24 @@ implements approved S1–S3 and S6.
 
 ## Current handoff (2026-12-10)
 
-E3-3A/B accepted locally after [bounded remediation](development/milestones/7.5-E3-3AB-R1.md); unpublished. The independent review was conditional at 283 tests; the corrected repository contract passed 284. The earlier statement below naming E3-3B as next is superseded, retained as the 2026-12-09 handoff. Publication and E3-3C require separate authorization.
+E3-3A/B/R1 is accepted and published at [published implementation checkpoint](https://github.com/TheNullest/zamaan/commit/38d64f3b64d26943cd100bce027053c88315bf82). The independent R1 acceptance established 284 passing unit/widget tests and clean analysis; publication reconciliation did not rerun them. The 2026-12-09/10 entries below retain the original local-status and developer-report provenance and no longer describe current publication status.
+
+### Next implementation: 7.5-E3-3C Series Editing Interfaces
+
+Not started; requires separate implementation authorization. Use one route-owned
+`SeriesEditCubit` with immutable suffix and whole-series proposals. Keep raw draft
+input in the route across Simple/Advanced and responsive layout changes. Require
+explicit preview and confirmation of the exact proposal, invalidating it whenever
+inputs change. Show the adjusted suffix termination and label stored-row-action
+counts as such, not as the total number of recurring occurrences. On typed stale
+failure, require explicit reload, fresh preview and confirmation; do not silently
+rebase or retry. Require explicit historical timezone context where applicable;
+never substitute the current device zone for historical context. The repository
+retains authority over writes, revision checks and historical protection.
+
+E3-4 responsive integration and E3-5 final acceptance remain separate. E2 visual
+and final native evidence, native durability, Android/web validation and the
+7.5-G timezone horizon remain open.
 
 ## Historical handoff (2026-12-09)
 

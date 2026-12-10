@@ -19,8 +19,10 @@ Reconstructed on 2026-12-09 from the published handoff, roadmap, ADRs, GitHub co
 | [Long-term product vision and behavioral challenges](milestones/product-vision.md) | Published documentation only | `c03fd47`, `50aba9e` |
 | [7.5-E3-1 Single-occurrence edit workflow](milestones/7.5-E3-1.md) | Published | `ab95f9b` |
 | [7.5-E3-2A/B/C/D Occurrence interfaces and recovery](milestones/7.5-E3-2.md) | Accepted and published | `50c841f` |
-| [7.5-E3-3A Whole-series preview and confirmation](milestones/7.5-E3-3A.md) | Locally validated; unpublished | No separate commit |
-| [7.5-E3-3B Series edit workflow](milestones/7.5-E3-3B.md) | Locally validated; unpublished | No separate commit |
-| [7.5-E3-3AB-R1 Suffix confirmation integrity](milestones/7.5-E3-3AB-R1.md) | A/B accepted locally; unpublished | No separate commit |
+| [7.5-E3-3A Whole-series preview and confirmation](milestones/7.5-E3-3A.md) | Accepted and published together | `38d64f3` |
+| [7.5-E3-3B Series edit workflow](milestones/7.5-E3-3B.md) | Accepted and published together | `38d64f3` |
+| [7.5-E3-3AB-R1 Suffix confirmation integrity](milestones/7.5-E3-3AB-R1.md) | Accepted and published together | `38d64f3` |
+| [Documentation governance](manifests/git/186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930.json) | Published | `186d552` |
+| 7.5-E3-3C Series Editing Interfaces | Next; not started | [Handoff](../HANDOFF.md#next-implementation-75-e3-3c-series-editing-interfaces) |
 
-[Complete Git history catalog](manifests/checkpoint-catalog.json) covers all 34 reachable commits. Older bootstrap commits have no invented phase mapping. D/R1/R2 and E3-2A/B/C are not separate published commits.
+[Complete Git history catalog](manifests/checkpoint-catalog.json) covers all 36 commits reachable through the E3-3A/B/R1 implementation checkpoint. Older bootstrap commits have no invented phase mapping. D/R1/R2 and E3-2A/B/C are not separate published commits.
