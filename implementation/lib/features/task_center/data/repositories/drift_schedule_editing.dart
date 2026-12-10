@@ -41,7 +41,11 @@ typedef _EditTime = ({int instant, int? civilDay});
 typedef _EditNominalScope = ({ScheduleSegment segment, String? zone});
 
 /// One edit's immutable historical prefixes and the replacement's lower fence.
-typedef _WholeSeriesCut = ({Map<int, String> prefixes, String lower, String? deviceZone});
+typedef _WholeSeriesCut = ({
+  Map<int, String> prefixes,
+  String lower,
+  String? deviceZone,
+});
 
 /// Nominal minute scale for comparing wall coordinates, not UTC timestamps.
 const _minutesPerCivilDay = 1440;
@@ -91,32 +95,43 @@ bool _timedStartReached(SchedulePlacement? placement, int instant) {
 
 /// Compares scalar row data including durable intent and history flags, not
 /// Dart QueryRow identity. Both callers recheck under the write transaction.
-bool _sameOccurrenceSnapshot(Map<String, QueryRow> current, Map<String, QueryRow> before) =>
+bool _sameOccurrenceSnapshot(
+  Map<String, QueryRow> current,
+  Map<String, QueryRow> before,
+) =>
     current.length == before.length &&
     current.entries.every((entry) {
       final previous = before[entry.key]?.data;
       return previous != null &&
-          entry.value.data.entries.every((field) => previous[field.key] == field.value);
+          entry.value.data.entries.every(
+            (field) => previous[field.key] == field.value,
+          );
     });
 
 /// Private editing mechanics on the same connection as materialization.
 extension _ScheduleEditing on DriftScheduleRepository {
   /// Converts input and temporal failures without losing machine-readable
   /// reasons. SQL failures remain sanitized by the shared persistence adapter.
-  EResultFuture<T> _editAttempt<T>(Future<T> Function() body) => _sql.attempt(() async {
-    try {
-      return await body();
-    } on ScheduleTimezoneException catch (error) {
-      throw ScheduleEditFailure(ScheduleEditError.timezone, error.toString());
-    } on ArgumentError catch (error) {
-      throw ScheduleEditFailure(ScheduleEditError.invalid, error.message.toString());
-    }
-  });
+  EResultFuture<T> _editAttempt<T>(Future<T> Function() body) => _sql.attempt(
+    () async {
+      try {
+        return await body();
+      } on ScheduleTimezoneException catch (error) {
+        throw ScheduleEditFailure(ScheduleEditError.timezone, error.toString());
+      } on ArgumentError catch (error) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.invalid,
+          error.message.toString(),
+        );
+      }
+    },
+  );
 
   /// Reads the monotonic token from either an active exception or the last
   /// restoration. Zero is reserved for an occurrence that was never edited.
   int _overrideVersion(QueryRow row) =>
-      row.readNullable<int>('exception_version') ?? row.read<int>('restored_exception_version');
+      row.readNullable<int>('exception_version') ??
+      row.read<int>('restored_exception_version');
 
   /// Creates the observed command state from one joined occurrence read, so
   /// the active exception and its version cannot come from different snapshots.
@@ -141,8 +156,12 @@ extension _ScheduleEditing on DriftScheduleRepository {
   /// Confirms [observed] still describes the current occurrence and exception.
   /// Refreshes or completion may change the placement/state independently of
   /// the exception version, so both parts of the observation are checked.
-  void _expectObserved(OccurrenceEditState observed, OccurrenceEditState current) {
-    if (observed.version != current.version || observed.occurrence != current.occurrence) {
+  void _expectObserved(
+    OccurrenceEditState observed,
+    OccurrenceEditState current,
+  ) {
+    if (observed.version != current.version ||
+        observed.occurrence != current.occurrence) {
       throw ScheduleEditFailure(
         ScheduleEditError.stale,
         'The occurrence changed. Reload before editing.',
@@ -166,17 +185,27 @@ extension _ScheduleEditing on DriftScheduleRepository {
   /// Combines durable row evidence with temporary eligibility of the exact
   /// observed [item]. Both series decisions and individual commands use
   /// the same owner-scoped edit read and verified [time].
-  bool _protectedAtDecision(QueryRow row, ScheduleOccurrence item, _EditTime time) =>
-      _isProtected(row) || row.read<int>('witnessed_move') != 0 || _startedBy(item.placement, time);
+  bool _protectedAtDecision(
+    QueryRow row,
+    ScheduleOccurrence item,
+    _EditTime time,
+  ) =>
+      _isProtected(row) ||
+      row.read<int>('witnessed_move') != 0 ||
+      _startedBy(item.placement, time);
 
   /// Compares the *effective* [placement], never its original nominal key,
   /// to one verified [time]. Ranges become immutable at their beginning;
   /// floating placements remain eligible throughout their own civil day.
   bool _startedBy(SchedulePlacement placement, _EditTime time) {
-    if (placement.startsAt != null) return _timedStartReached(placement, time.instant);
+    if (placement.startsAt != null) {
+      return _timedStartReached(placement, time.instant);
+    }
     final day = time.civilDay;
     if (day == null) {
-      throw ArgumentError('A civil edit date is required for floating occurrences.');
+      throw ArgumentError(
+        'A civil edit date is required for floating occurrences.',
+      );
     }
     return placement.civilDay! < day;
   }
@@ -203,8 +232,11 @@ extension _ScheduleEditing on DriftScheduleRepository {
   void _validateEditDay(int? civilToday) {
     const calendar = ScheduleCalendar.gregorian;
     if (civilToday != null &&
-        (civilToday < calendar.firstDayNumber || civilToday > calendar.lastDayNumber)) {
-      throw ArgumentError('The civil edit date is outside the supported range.');
+        (civilToday < calendar.firstDayNumber ||
+            civilToday > calendar.lastDayNumber)) {
+      throw ArgumentError(
+        'The civil edit date is outside the supported range.',
+      );
     }
   }
 
@@ -214,11 +246,17 @@ extension _ScheduleEditing on DriftScheduleRepository {
   /// [civilToday] remains caller-supplied and is never advanced implicitly.
   /// [sample] reuses the preflight instant when the resolved edit scope
   /// reveals a floating move on a timed series. Never resample mid-plan.
-  _EditTime _editTime(int? civilToday, {required bool floating, DateTime? sample}) {
+  _EditTime _editTime(
+    int? civilToday, {
+    required bool floating,
+    DateTime? sample,
+  }) {
     final wall = sample ?? access.clock();
     if (floating) {
       if (civilToday == null) {
-        throw ArgumentError('A civil edit date is required for floating occurrences.');
+        throw ArgumentError(
+          'A civil edit date is required for floating occurrences.',
+        );
       }
       final today = CivilDate(
         wall.year,
@@ -232,14 +270,20 @@ extension _ScheduleEditing on DriftScheduleRepository {
         );
       }
     }
-    return (instant: wall.millisecondsSinceEpoch, civilDay: floating ? civilToday : null);
+    return (
+      instant: wall.millisecondsSinceEpoch,
+      civilDay: floating ? civilToday : null,
+    );
   }
 
   /// Samples time after awaited state checks at preview or write decision.
   /// A reversed wall clock is not grounds to unprotect history. The caller
   /// completes the temporal check synchronously before returning or writing.
   _EditTime _writeTime(_EditTime planned) {
-    final fresh = _editTime(planned.civilDay, floating: planned.civilDay != null);
+    final fresh = _editTime(
+      planned.civilDay,
+      floating: planned.civilDay != null,
+    );
     if (fresh.instant < planned.instant) {
       throw ScheduleEditFailure(
         ScheduleEditError.stale,
@@ -255,7 +299,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
     if (time?.zoneMode != ScheduleZoneMode.device) return null;
     final provider = _deviceZone;
     if (provider == null) {
-      throw const ScheduleTimezoneException(null, 'Device timezone discovery is unavailable.');
+      throw const ScheduleTimezoneException(
+        null,
+        'Device timezone discovery is unavailable.',
+      );
     }
     return provider.capture();
   }
@@ -272,11 +319,21 @@ extension _ScheduleEditing on DriftScheduleRepository {
   }
 
   /// Resolves the temporal [slot] using [rule] and one captured [zone].
-  SchedulePlacement _resolveEdit(OriginalScheduleSlot slot, RecurrenceRule rule, String? zone) =>
-      ScheduleTemporalResolver(timezones: _timezones, deviceTimezoneId: zone).resolve(slot, rule);
+  SchedulePlacement _resolveEdit(
+    OriginalScheduleSlot slot,
+    RecurrenceRule rule,
+    String? zone,
+  ) => ScheduleTemporalResolver(
+    timezones: _timezones,
+    deviceTimezoneId: zone,
+  ).resolve(slot, rule);
 
   /// Rejects a proposed placement that would write into elapsed history.
-  void _checkEditDestination(SchedulePlacement placement, _EditTime time, String id) {
+  void _checkEditDestination(
+    SchedulePlacement placement,
+    _EditTime time,
+    String id,
+  ) {
     if (_startedBy(placement, time)) {
       throw ScheduleEditFailure(
         ScheduleEditError.protected,
@@ -307,7 +364,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     _expectObserved(observed, current);
     final original = current.occurrence.original!;
     final segments = await _editSegments(owner, schedule.id);
-    final matches = segments.where((segment) => segment.contains(original)).toList();
+    final matches = segments
+        .where((segment) => segment.contains(original))
+        .toList();
     if (matches.length != 1) {
       throw ScheduleEditFailure(
         ScheduleEditError.ambiguous,
@@ -342,7 +401,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
           rule?.time.shape == ScheduleShape.date,
     );
     _expectEditable(originalRow, current.occurrence, planned);
-    if (restoring && !RecurrenceEngine.ranks(base.rule, [original]).containsKey(original)) {
+    if (restoring &&
+        !RecurrenceEngine.ranks(base.rule, [original]).containsKey(original)) {
       throw ScheduleEditFailure(
         ScheduleEditError.ambiguous,
         'The effective rule no longer produces the original slot.',
@@ -360,7 +420,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
             minuteOfDay: destination.time.minuteOfDay,
           );
     final zone = await _zoneFor(rule?.time);
-    final placement = rule == null ? null : _resolveEdit(temporalSlot, rule, zone);
+    final placement = rule == null
+        ? null
+        : _resolveEdit(temporalSlot, rule, zone);
     if (placement != null) _checkEditDestination(placement, planned, id);
     await _verifyEditZone(rule?.time, zone);
 
@@ -399,7 +461,13 @@ extension _ScheduleEditing on DriftScheduleRepository {
           );
         }
       } else {
-        await _writeOverride(owner, latest.occurrence, version, destination, placement);
+        await _writeOverride(
+          owner,
+          latest.occurrence,
+          version,
+          destination,
+          placement,
+        );
       }
       final saved = await _loadOccurrence(owner, id);
       _expectEditOwner(owner);
@@ -432,7 +500,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     final cut = _editState(schedule, await _loadOccurrence(owner, id));
     final slot = cut.occurrence.original!;
     final segments = await _editSegments(owner, schedule.id);
-    final matching = segments.where((segment) => segment.contains(slot)).toList();
+    final matching = segments
+        .where((segment) => segment.contains(slot))
+        .toList();
     if (matching.length != 1) {
       throw ScheduleEditFailure(
         ScheduleEditError.ambiguous,
@@ -459,15 +529,22 @@ extension _ScheduleEditing on DriftScheduleRepository {
         ? replacement.calendar.dateFromDayNumber(oldEnd.dayNumber(old.calendar))
         : (inherit ? null : replacement.inclusiveEndDate);
     final count = inherit ? remaining : replacement.occurrenceLimit;
-    if (replacement.frequency == null && inherit && (count != null || end != null)) {
+    if (replacement.frequency == null &&
+        inherit &&
+        (count != null || end != null)) {
       throw ArgumentError(
         'Choose an explicit once-only replacement without inherited termination.',
       );
     }
     final sameSequence = replacement.hasSameSequence(old);
     // Keep an explicitly rebased count exactly representable on web as well.
-    if (!inherit && sameSequence && count != null && count > 9007199254740991 - rank) {
-      throw ArgumentError('The suffix count is too large for the anchored series.');
+    if (!inherit &&
+        sameSequence &&
+        count != null &&
+        count > 9007199254740991 - rank) {
+      throw ArgumentError(
+        'The suffix count is too large for the anchored series.',
+      );
     }
     final storedCount = count == null || !sameSequence ? count : rank + count;
     final rule = replacement.frequency == null
@@ -475,16 +552,31 @@ extension _ScheduleEditing on DriftScheduleRepository {
         : replacement.withTermination(count: storedCount, end: end);
     // Validate the entire proposal, not just its adjusted termination.
     // Replan on confirmation: this read-only result cannot authorize writes.
-    final plan = await _planSeriesEdit(owner, schedule, rule, id, cut, civilToday, true, null);
+    final plan = await _planSeriesEdit(
+      owner,
+      schedule,
+      rule,
+      id,
+      cut,
+      civilToday,
+      true,
+      null,
+    );
     _expectEditOwner(owner);
     await _checked(owner, schedule, current: true);
-    if (!_sameOccurrenceSnapshot(await _seriesRows(owner, schedule.id), plan.rows)) {
+    if (!_sameOccurrenceSnapshot(
+      await _seriesRows(owner, schedule.id),
+      plan.rows,
+    )) {
       throw ScheduleEditFailure(
         ScheduleEditError.stale,
         'Occurrences changed while previewing the edit. Reload before editing.',
       );
     }
-    _expectObserved(cut, _editState(schedule, await _loadOccurrence(owner, id)));
+    _expectObserved(
+      cut,
+      _editState(schedule, await _loadOccurrence(owner, id)),
+    );
     _expectEditOwner(owner);
     _checkSeriesDecision(plan, _writeTime(plan.time));
     return ScheduleSplitPreview(
@@ -495,29 +587,216 @@ extension _ScheduleEditing on DriftScheduleRepository {
     );
   });
 
-  /// Binds confirmation to affected rows and actions, ignoring harmless query
-  /// ordering differences. A changed exception, protected state, new suffix
-  /// row or elapsed slot that changes the plan requires another preview.
+  /// Fingerprints the suffix [plan] for optimistic comparison, not authorization.
+  /// Preview and confirmation use the planner's adjusted, anchor-relative rule:
+  /// identical cached row actions need not imply identical future recurrence.
+  /// The original cut key includes its origin revision, calendar and coordinate.
+  /// Changes to intent, cut, or affected state require a new preview; owner and
+  /// revision checks and the final transaction remain independently necessary.
   String _splitToken(_SeriesEditPlan plan) {
-    final affected = plan.affected.toList()..sort((a, b) => a.item.id.compareTo(b.item.id));
+    final affected = plan.affected.toList()
+      ..sort((a, b) => a.item.id.compareTo(b.item.id));
     final payload = jsonEncode([
+      _definitionValue(plan.next),
+      plan.cut!.key,
       plan.time.civilDay,
       plan.liveZone,
       for (final entry in affected)
         [
-          for (final key in (entry.row.data.keys.toList()..sort())) entry.row.data[key],
+          for (final key in (entry.row.data.keys.toList()..sort()))
+            entry.row.data[key],
           plan.retained.contains(entry.item.id),
           plan.retiring.contains(entry.item.id),
           plan.updating.containsKey(entry.item.id),
-          if (plan.updating[entry.item.id] case final placement?) _placement(placement),
+          if (plan.updating[entry.item.id] case final placement?)
+            _placement(placement),
         ],
     ]);
-    return const Uuid().v5(Namespace.url.value, 'zamaan:split:v1:$payload');
+    return const Uuid().v5(Namespace.url.value, 'zamaan:split:v2:$payload');
+  }
+
+  /// Produces a read-only whole-series proposal with the same planner used by
+  /// direct edits. Revision and bounded row checks bracket the awaited work;
+  /// the transaction will repeat them at confirmation, not trust this read.
+  EResultFuture<ScheduleWholePreview> _previewWhole(
+    ScheduleDefinition observed,
+    RecurrenceRule replacement,
+    int? civilToday,
+    String? historicalDeviceZone,
+  ) => _editAttempt(() async {
+    final owner = access.owner;
+    final current = await _checked(owner, observed, current: true);
+    final plan = await _planSeriesEdit(
+      owner,
+      current,
+      replacement,
+      null,
+      null,
+      civilToday,
+      true,
+      historicalDeviceZone,
+    );
+    _expectEditOwner(owner);
+    if (!_sameOccurrenceSnapshot(
+      await _seriesRows(owner, current.id),
+      plan.rows,
+    )) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.stale,
+        'Occurrences changed while previewing the edit. Reload before editing.',
+      );
+    }
+    await _checked(owner, current, current: true);
+    _expectEditOwner(owner);
+    _checkSeriesDecision(plan, _writeTime(plan.time));
+    return ScheduleWholePreview(
+      schedule: current,
+      rule: replacement,
+      civilToday: civilToday,
+      historicalDeviceZone: historicalDeviceZone,
+      liveDeviceZone: plan.liveZone,
+      sampledAtMs: plan.time.instant,
+      retainedCount: plan.retained.length,
+      retiringCount: plan.retiring.length,
+      updatingCount: plan.updating.length,
+      confirmationToken: _wholeToken(plan, plan.time.instant, civilToday),
+    );
+  });
+
+  /// Canonical scalar rule encoding mirrors the persisted fields. In particular,
+  /// weekday iteration order is irrelevant, but original anchor, calendar,
+  /// termination, shape and zone intent must all bind to confirmation.
+  List<Object?> _ruleValue(RecurrenceRule rule) => [
+    rule.calendar.name,
+    rule.anchor.coordinate,
+    rule.frequency?.name,
+    rule.interval,
+    rule.intervalUnit?.name,
+    rule.time.shape.name,
+    ..._timing(rule.time),
+    rule.weekdays.toList()..sort(),
+    rule.invalidDatePolicy?.name,
+    rule.occurrenceLimit,
+    rule.inclusiveEndDate?.coordinate,
+  ];
+
+  /// Encodes the schedule identity and revision together with its exact rule.
+  List<Object?> _definitionValue(ScheduleDefinition definition) => [
+    definition.ownerId,
+    definition.id,
+    definition.target.kind.name,
+    definition.target.id,
+    definition.revision,
+    _ruleValue(definition.rule),
+  ];
+
+  /// Encodes an effective segment including the historical projection context.
+  List<Object?> _wholeSegmentValue(ScheduleSegment segment) => [
+    _definitionValue(segment.definition),
+    segment.originRevision,
+    segment.replacesRevision,
+    segment.lowerSlot,
+    segment.upperSlot,
+    segment.historical,
+    segment.historicalDeviceZone,
+  ];
+
+  /// Fingerprints the bounded whole-series plan, including cold-cache fences
+  /// and nominal scopes (not represented by a row-only suffix token). All
+  /// unordered collections are sorted, so SQL iteration order is immaterial.
+  /// Bind the original preview sample, not the newly sampled confirmation
+  /// clock: eligibility and boundary changes are compared separately.
+  String _wholeToken(_SeriesEditPlan plan, int sampledAtMs, int? civilToday) {
+    final cut = plan.wholeCut!;
+    final rowIds = plan.rows.keys.toList()..sort();
+    final affected = plan.affected.toList()
+      ..sort((a, b) => a.item.id.compareTo(b.item.id));
+    final revisions = cut.prefixes.keys.toList()..sort();
+    final updatingIds = plan.updating.keys.toList()..sort();
+    final payload = jsonEncode([
+      _definitionValue(plan.next),
+      sampledAtMs,
+      civilToday,
+      plan.time.civilDay,
+      plan.liveZone,
+      plan.pivotIndex,
+      plan.origin,
+      cut.lower,
+      cut.deviceZone,
+      [
+        for (final revision in revisions) [revision, cut.prefixes[revision]],
+      ],
+      [for (final segment in plan.segments) _wholeSegmentValue(segment)],
+      [
+        for (final scope in plan.nominalScopes)
+          [_wholeSegmentValue(scope.segment), scope.zone],
+      ],
+      [
+        for (final id in rowIds)
+          [
+            id,
+            for (final key in (plan.rows[id]!.data.keys.toList()..sort()))
+              [key, plan.rows[id]!.data[key]],
+          ],
+      ],
+      [
+        for (final entry in affected) [entry.item.id, entry.frozenPrefix],
+      ],
+      plan.retained.toList()..sort(),
+      plan.retiring.toList()..sort(),
+      [
+        for (final id in updatingIds)
+          [
+            id,
+            if (plan.updating[id] case final placement?) _placement(placement),
+          ],
+      ],
+    ]);
+    return const Uuid().v5(Namespace.url.value, 'zamaan:whole:v1:$payload');
+  }
+
+  /// Compares the exact preview with the newly planned whole-series edit.
+  /// A rewind across the preview sample is stale even when the row set is
+  /// empty. Check uncached nominal starts since that sample as well as the
+  /// actual planned fences. The existing transaction guard then protects the
+  /// interval between this replan and SQLite's final decision sample.
+  void _expectWholePreview(ScheduleWholePreview preview, _SeriesEditPlan plan) {
+    if (plan.time.instant < preview.sampledAtMs ||
+        plan.liveZone != preview.liveDeviceZone ||
+        plan.retained.length != preview.retainedCount ||
+        plan.retiring.length != preview.retiringCount ||
+        plan.updating.length != preview.updatingCount ||
+        _wholeToken(plan, preview.sampledAtMs, preview.civilToday) !=
+            preview.confirmationToken) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.stale,
+        'The proposed whole-series edit changed. Preview the edit again.',
+      );
+    }
+    if (plan.time.instant == preview.sampledAtMs) return;
+    final budget = _EditBoundaryBudget();
+    for (final scope in plan.nominalScopes) {
+      if (_hasNominalStart(
+        scope,
+        preview.sampledAtMs,
+        plan.time.instant,
+        budget,
+      )) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.stale,
+          'A nominal occurrence started after the preview. Preview the edit again.',
+        );
+      }
+    }
   }
 
   /// Requires a trustworthy timeline and reads one overflow sentinel.
   Future<List<ScheduleSegment>> _editSegments(String owner, String id) async {
-    final segments = await _segments(owner, id, limit: _scheduleSegmentLimit + 1);
+    final segments = await _segments(
+      owner,
+      id,
+      limit: _scheduleSegmentLimit + 1,
+    );
     if (segments.isEmpty) {
       throw ScheduleEditFailure(
         ScheduleEditError.ambiguous,
@@ -525,7 +804,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
       );
     }
     if (segments.length > _scheduleSegmentLimit) {
-      throw ScheduleEditFailure(ScheduleEditError.budget, 'The edit exceeds the segment budget.');
+      throw ScheduleEditFailure(
+        ScheduleEditError.budget,
+        'The edit exceeds the segment budget.',
+      );
     }
     return segments;
   }
@@ -559,7 +841,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     for (final row in rows) {
       final item = _occurrence(row);
       final slot = item.original;
-      final index = slot == null ? -1 : segments.indexWhere((segment) => segment.contains(slot));
+      final index = slot == null
+          ? -1
+          : segments.indexWhere((segment) => segment.contains(slot));
       if (index < 0) {
         throw ScheduleEditFailure(
           ScheduleEditError.ambiguous,
@@ -568,7 +852,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
         );
       }
       if (index < pivot ||
-          (index == pivot && cut != null && slot!.coordinate.compareTo(cut.coordinate) < 0)) {
+          (index == pivot &&
+              cut != null &&
+              slot!.coordinate.compareTo(cut.coordinate) < 0)) {
         continue;
       }
       final segment = segments[index];
@@ -576,19 +862,27 @@ extension _ScheduleEditing on DriftScheduleRepository {
       // These occurrences belong to a frozen prefix by original coordinate,
       // whether or not a materialized row existed when that prefix was cut.
       final frozenPrefix =
-          segment.historical || (upper != null && slot!.coordinate.compareTo(upper) < 0);
+          segment.historical ||
+          (upper != null && slot!.coordinate.compareTo(upper) < 0);
       // The segment already protects a base or hidden skip. Only a move
       // can remain independently editable at a future effective placement.
-      if (frozenPrefix && row.readNullable<String>('exception_kind') != 'move') {
+      if (frozenPrefix &&
+          row.readNullable<String>('exception_kind') != 'move') {
         continue;
       }
-      affected.add((row: row, item: item, segment: segment, frozenPrefix: frozenPrefix));
+      affected.add((
+        row: row,
+        item: item,
+        segment: segment,
+        frozenPrefix: frozenPrefix,
+      ));
     }
     return affected;
   }
 
   /// Anchor coordinate in the rule's original calendar and temporal shape.
-  String _anchorSlot(RecurrenceRule rule) => _slotCoordinate(rule.anchor, rule.time.minuteOfDay);
+  String _anchorSlot(RecurrenceRule rule) =>
+      _slotCoordinate(rule.anchor, rule.time.minuteOfDay);
 
   /// Formats a lexical bound in precisely the same order as original keys.
   String _slotCoordinate(CivilDate date, int? minute) =>
@@ -599,14 +893,18 @@ extension _ScheduleEditing on DriftScheduleRepository {
 
   /// Converts an anchored civil coordinate to a sortable wall-minute index.
   int _anchorMinute(RecurrenceRule rule) =>
-      rule.anchor.dayNumber(rule.calendar) * _minutesPerCivilDay + (rule.time.minuteOfDay ?? 0);
+      rule.anchor.dayNumber(rule.calendar) * _minutesPerCivilDay +
+      (rule.time.minuteOfDay ?? 0);
 
   /// Conservative check used to avoid querying the platform for rules whose
   /// earliest wall coordinate is certainly after the edit instant.
   bool _needsCutZone(RecurrenceRule rule, int now) =>
       rule.time.zoneMode == ScheduleZoneMode.device &&
       _anchorMinute(rule) <=
-          _floor(now + _OccurrenceMaterialization._offsetLimit, Duration.millisecondsPerMinute);
+          _floor(
+            now + _OccurrenceMaterialization._offsetLimit,
+            Duration.millisecondsPerMinute,
+          );
 
   /// Older device history cannot be classified with an unrelated live zone.
   /// Only omit explicit context if even the earliest eligible nominal minute
@@ -617,7 +915,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
     final lower = segment.lowerSlot;
     if (lower == null) return true;
     return _timedBound(lower, rule.calendar) <=
-        _floor(now + _OccurrenceMaterialization._offsetLimit, Duration.millisecondsPerMinute);
+        _floor(
+          now + _OccurrenceMaterialization._offsetLimit,
+          Duration.millisecondsPerMinute,
+        );
   }
 
   /// Converts a timed nominal fence to a conservative wall-minute bound.
@@ -641,7 +942,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
       if (segment.historical) continue;
       final lower =
           wholeCut?.prefixes[segment.definition.revision] ??
-          (cut != null && segment == segments[pivotIndex] ? cut.coordinate : segment.lowerSlot);
+          (cut != null && segment == segments[pivotIndex]
+              ? cut.coordinate
+              : segment.lowerSlot);
       final upper = segment.upperSlot;
       if (lower != null && upper != null && lower.compareTo(upper) >= 0) {
         continue;
@@ -670,14 +973,19 @@ extension _ScheduleEditing on DriftScheduleRepository {
     final segment = scope.segment;
     final rule = segment.definition.rule;
     if (rule.time.shape == ScheduleShape.date) return false;
-    final id = rule.time.zoneMode == ScheduleZoneMode.device ? scope.zone : rule.time.timezoneId;
+    final id = rule.time.zoneMode == ScheduleZoneMode.device
+        ? scope.zone
+        : rule.time.timezoneId;
     final offsets = id == null ? null : _timezones.lookup(id);
     const envelope = _OccurrenceMaterialization._offsetLimit;
     const minuteMs = Duration.millisecondsPerMinute;
     final min = offsets?.minOffsetMillis ?? -envelope;
     final max = offsets?.maxOffsetMillis ?? envelope;
     if (min < -envelope || max > envelope) {
-      throw ScheduleTimezoneException(id, 'The edit cannot verify the timezone offset range.');
+      throw ScheduleTimezoneException(
+        id,
+        'The edit cannot verify the timezone offset range.',
+      );
     }
     var lower = _anchorMinute(rule);
     if (segment.lowerSlot case final bound?) {
@@ -722,7 +1030,11 @@ extension _ScheduleEditing on DriftScheduleRepository {
             'The edit can no longer prove its nominal start boundary. Refresh the edit.',
           );
         }
-        final start = _resolveEdit(slot, rule, scope.zone).startsAt!.millisecondsSinceEpoch;
+        final start = _resolveEdit(
+          slot,
+          rule,
+          scope.zone,
+        ).startsAt!.millisecondsSinceEpoch;
         if ((after == null || start > after) && start <= through) return true;
       }
     } while (cursor != null);
@@ -732,16 +1044,25 @@ extension _ScheduleEditing on DriftScheduleRepository {
   /// Tests nominal membership before an exclusive absolute civil [day].
   /// Both bounds remain civil: a date-only slot never acquires an instant.
   /// The shared [boundaryBudget] charges even empty recurrence pages.
-  bool _hasSlotBeforeDay(ScheduleSegment segment, int day, _EditBoundaryBudget boundaryBudget) {
+  bool _hasSlotBeforeDay(
+    ScheduleSegment segment,
+    int day,
+    _EditBoundaryBudget boundaryBudget,
+  ) {
     final rule = segment.definition.rule;
     var lower = rule.anchor.dayNumber(rule.calendar);
     if (segment.lowerSlot case final bound?) {
-      final day = _date(bound.split('/').first).dayNumber(rule.calendar, clamp: true);
+      final day = _date(bound.split('/').first)
+          .dayNumber(rule.calendar, clamp: true);
       if (day > lower) lower = day;
     }
-    var upper = day.clamp(rule.calendar.firstDayNumber, rule.calendar.lastDayNumber + 1);
+    var upper = day.clamp(
+      rule.calendar.firstDayNumber,
+      rule.calendar.lastDayNumber + 1,
+    );
     if (segment.upperSlot case final bound?) {
-      final day = _date(bound.split('/').first).dayNumber(rule.calendar, clamp: true);
+      final day = _date(bound.split('/').first)
+          .dayNumber(rule.calendar, clamp: true);
       if (day + 1 < upper) upper = day + 1;
     }
     if (lower >= upper) return false;
@@ -769,7 +1090,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
     _checkNominalTransition(plan, time);
     for (final entry in plan.affected) {
       final id = entry.item.id;
-      if (!plan.retained.contains(id) && _startedBy(entry.item.placement, time)) {
+      if (!plan.retained.contains(id) &&
+          _startedBy(entry.item.placement, time)) {
         throw ScheduleEditFailure(
           ScheduleEditError.protected,
           'An occurrence elapsed while planning the edit.',
@@ -787,7 +1109,12 @@ extension _ScheduleEditing on DriftScheduleRepository {
     if (fresh.instant == plan.time.instant) return;
     final boundaryBudget = _EditBoundaryBudget();
     for (final scope in plan.nominalScopes) {
-      if (_hasNominalStart(scope, plan.time.instant, fresh.instant, boundaryBudget)) {
+      if (_hasNominalStart(
+        scope,
+        plan.time.instant,
+        fresh.instant,
+        boundaryBudget,
+      )) {
         throw ScheduleEditFailure(
           ScheduleEditError.stale,
           'A nominal occurrence started while preparing the edit. Refresh the edit.',
@@ -817,7 +1144,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     final anchor = _anchorSlot(rule);
     if (rule.time.shape == ScheduleShape.date) {
       if (civilToday == null) {
-        throw ArgumentError('A civil edit date is required for floating occurrences.');
+        throw ArgumentError(
+          'A civil edit date is required for floating occurrences.',
+        );
       }
       if (civilToday <= rule.anchor.dayNumber(calendar)) return anchor;
       // An exclusive fence just beyond the final nominal day (including
@@ -832,9 +1161,13 @@ extension _ScheduleEditing on DriftScheduleRepository {
     const envelope = _OccurrenceMaterialization._offsetLimit;
     final anchorMinute = _anchorMinute(rule);
     if (anchorMinute > _floor(now + envelope, minuteMs)) return anchor;
-    final id = rule.time.zoneMode == ScheduleZoneMode.device ? deviceZone : rule.time.timezoneId;
+    final id = rule.time.zoneMode == ScheduleZoneMode.device
+        ? deviceZone
+        : rule.time.timezoneId;
     final rules = id == null ? null : _timezones.lookup(id);
-    if (rules == null || rules.minOffsetMillis < -envelope || rules.maxOffsetMillis > envelope) {
+    if (rules == null ||
+        rules.minOffsetMillis < -envelope ||
+        rules.maxOffsetMillis > envelope) {
       throw ScheduleTimezoneException(
         id,
         'A supported named timezone is required for the edit boundary.',
@@ -866,7 +1199,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
                 ? firstDay * _minutesPerCivilDay
                 : start - 1)
             .clamp(anchorMinute, end);
-    var fence = _slotCoordinate(calendar.dateFromDayNumber(firstDay), start % _minutesPerCivilDay);
+    var fence = _slotCoordinate(
+      calendar.dateFromDayNumber(firstDay),
+      start % _minutesPerCivilDay,
+    );
     OriginalScheduleSlot? firstFuture;
     RecurrenceCursor? cursor;
     do {
@@ -928,19 +1264,36 @@ extension _ScheduleEditing on DriftScheduleRepository {
       final oldZone = frozen.historicalDeviceZone ?? oldRule.time.timezoneId;
       final rules = oldZone == null ? null : _timezones.lookup(oldZone);
       if (rules == null) {
-        throw ScheduleTimezoneException(oldZone, 'Missing frozen projection context.');
+        throw ScheduleTimezoneException(
+          oldZone,
+          'Missing frozen projection context.',
+        );
       }
       // This is an upper bound, not a reconstruction of the decision time.
       // Original-minute fences are exclusive, except for the "~" successor.
-      final lastMinute = _timedBound(end, oldRule.calendar) - (end.endsWith('~') ? 0 : 1);
-      final through = lastMinute * Duration.millisecondsPerMinute - rules.minOffsetMillis;
+      final lastMinute =
+          _timedBound(end, oldRule.calendar) - (end.endsWith('~') ? 0 : 1);
+      final through =
+          lastMinute * Duration.millisecondsPerMinute - rules.minOffsetMillis;
       if (now >= through ||
-          _historyFence(frozen, now, civilToday, oldZone, budget).compareTo(end) >= 0) {
+          _historyFence(
+                frozen,
+                now,
+                civilToday,
+                oldZone,
+                budget,
+              ).compareTo(end) >=
+              0) {
         return;
       }
       overlaps = replacement.definition.rule.time.shape == ScheduleShape.date
           ? _hasSlotBeforeDay(replacement, endDay + 1, budget)
-          : _hasNominalStart((segment: replacement, zone: liveZone), now, through, budget);
+          : _hasNominalStart(
+              (segment: replacement, zone: liveZone),
+              now,
+              through,
+              budget,
+            );
     }
     if (overlaps) {
       throw ScheduleEditFailure(
@@ -963,7 +1316,13 @@ extension _ScheduleEditing on DriftScheduleRepository {
   ) {
     final boundaryBudget = _EditBoundaryBudget();
     final prefixes = <int, String>{};
-    var lower = _historyFence(replacement, now, civilToday, deviceZone, boundaryBudget);
+    var lower = _historyFence(
+      replacement,
+      now,
+      civilToday,
+      deviceZone,
+      boundaryBudget,
+    );
     for (final segment in segments) {
       if (segment.historical) {
         // An existing frozen prefix never inherits a new device snapshot.
@@ -995,18 +1354,27 @@ extension _ScheduleEditing on DriftScheduleRepository {
       );
       if (segment.originRevision == replacement.originRevision &&
           (segment.definition.rule.time != replacement.definition.rule.time ||
-              historicalDeviceZone != null && historicalDeviceZone != deviceZone) &&
+              historicalDeviceZone != null &&
+                  historicalDeviceZone != deviceZone) &&
           computed.compareTo(lower) < 0) {
-        _checkSameOriginCut(segment, replacement, computed, lower, boundaryBudget);
+        _checkSameOriginCut(
+          segment,
+          replacement,
+          computed,
+          lower,
+          boundaryBudget,
+        );
       }
       final end = segment.upperSlot;
       final upper = end != null && end.compareTo(computed) < 0 ? end : computed;
-      final beginning = segment.lowerSlot ?? _anchorSlot(segment.definition.rule);
+      final beginning =
+          segment.lowerSlot ?? _anchorSlot(segment.definition.rule);
       if (upper.compareTo(beginning) > 0) {
         prefixes[segment.definition.revision] = upper;
         // One original key cannot be historical in the old zone and also
         // newly generated in the replacement zone. Old history wins.
-        if (segment.originRevision == replacement.originRevision && upper.compareTo(lower) > 0) {
+        if (segment.originRevision == replacement.originRevision &&
+            upper.compareTo(lower) > 0) {
           lower = upper;
         }
       }
@@ -1025,8 +1393,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
   ) {
     final rule = replacement.definition.rule;
     final calendar = rule.calendar;
-    final from = _date(oldFence.split('/').first).dayNumber(calendar, clamp: true);
-    final until = _date(newFence.split('/').first).dayNumber(calendar, clamp: true) + 1;
+    final from = _date(oldFence.split('/').first)
+        .dayNumber(calendar, clamp: true);
+    final until =
+        _date(newFence.split('/').first).dayNumber(calendar, clamp: true) + 1;
     RecurrenceCursor? cursor;
     do {
       final page = RecurrenceEngine.generate(
@@ -1064,7 +1434,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     String? zone,
   ) {
     if (sameSequenceCut != null &&
-        RecurrenceEngine.ranks(rule, [sameSequenceCut]).containsKey(sameSequenceCut)) {
+        RecurrenceEngine.ranks(rule, [
+          sameSequenceCut,
+        ]).containsKey(sameSequenceCut)) {
       _resolveEdit(sameSequenceCut, rule, zone);
       return;
     }
@@ -1094,7 +1466,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
     if (historicalDeviceZone != null &&
         (!isNamedScheduleZone(historicalDeviceZone) ||
             _timezones.lookup(historicalDeviceZone) == null)) {
-      throw ScheduleTimezoneException(historicalDeviceZone, 'Unknown historical device timezone.');
+      throw ScheduleTimezoneException(
+        historicalDeviceZone,
+        'Unknown historical device timezone.',
+      );
     }
     final segments = await _editSegments(owner, current.id);
     final rows = await _seriesRows(owner, current.id);
@@ -1138,11 +1513,17 @@ extension _ScheduleEditing on DriftScheduleRepository {
       final cutDay = cut.date.dayNumber(cut.calendar, clamp: true);
       final newDay = rule.anchor.dayNumber(rule.calendar);
       if (newDay < cutDay ||
-          (newDay == cutDay && (rule.time.minuteOfDay ?? -1) < (cut.minuteOfDay ?? -1))) {
-        throw ArgumentError('The replacement anchor precedes the original split slot.');
+          (newDay == cutDay &&
+              (rule.time.minuteOfDay ?? -1) < (cut.minuteOfDay ?? -1))) {
+        throw ArgumentError(
+          'The replacement anchor precedes the original split slot.',
+        );
       }
     }
-    if (cut != null && !RecurrenceEngine.ranks(pivot.definition.rule, [cut]).containsKey(cut)) {
+    if (cut != null &&
+        !RecurrenceEngine.ranks(pivot.definition.rule, [
+          cut,
+        ]).containsKey(cut)) {
       throw ScheduleEditFailure(
         ScheduleEditError.ambiguous,
         'The effective rule does not admit the split slot.',
@@ -1173,11 +1554,13 @@ extension _ScheduleEditing on DriftScheduleRepository {
           (civilToday != null &&
               segments.any(
                 (segment) =>
-                    segment.historical && segment.definition.rule.time.shape == ScheduleShape.date,
+                    segment.historical &&
+                    segment.definition.rule.time.shape == ScheduleShape.date,
               )) ||
           (cut == null ? segments : oldSuffix).any(
             (segment) =>
-                !segment.historical && segment.definition.rule.time.shape == ScheduleShape.date,
+                !segment.historical &&
+                segment.definition.rule.time.shape == ScheduleShape.date,
           ),
     );
     final now = time.instant;
@@ -1190,12 +1573,24 @@ extension _ScheduleEditing on DriftScheduleRepository {
         .where((time) => time.zoneMode == ScheduleZoneMode.device)
         .firstOrNull;
     final zone = await _zoneFor(deviceTime);
-    final replacement = ScheduleSegment(definition: next, originRevision: origin);
+    final replacement = ScheduleSegment(
+      definition: next,
+      originRevision: origin,
+    );
     final wholeCut = cut == null
-        ? _planWholeCut(segments, replacement, now, time.civilDay, zone, historicalDeviceZone)
+        ? _planWholeCut(
+            segments,
+            replacement,
+            now,
+            time.civilDay,
+            zone,
+            historicalDeviceZone,
+          )
         : null;
     if (wholeCut != null &&
-        segments.where((segment) => segment.historical).length + wholeCut.prefixes.length + 1 >
+        segments.where((segment) => segment.historical).length +
+                wholeCut.prefixes.length +
+                1 >
             _scheduleSegmentLimit) {
       throw ScheduleEditFailure(
         ScheduleEditError.budget,
@@ -1204,7 +1599,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     }
     final nominalScopes = <_EditNominalScope>[
       for (final segment
-          in cut == null ? _editedNominalSegments(segments, pivotIndex, null, wholeCut) : oldSuffix)
+          in cut == null
+              ? _editedNominalSegments(segments, pivotIndex, null, wholeCut)
+              : oldSuffix)
         (segment: segment, zone: cut == null ? historicalDeviceZone : zone),
       (
         segment: ScheduleSegment(
@@ -1222,7 +1619,14 @@ extension _ScheduleEditing on DriftScheduleRepository {
     final proposed = nominalScopes.last;
     for (final segment in segments) {
       if (segment.historical && segment.originRevision != origin) {
-        _checkFrozenOverlap(segment, proposed.segment, now, time.civilDay, zone, boundaryBudget);
+        _checkFrozenOverlap(
+          segment,
+          proposed.segment,
+          now,
+          time.civilDay,
+          zone,
+          boundaryBudget,
+        );
       }
     }
     if (cut != null) {
@@ -1231,7 +1635,11 @@ extension _ScheduleEditing on DriftScheduleRepository {
         (scope) =>
             _hasNominalStart(scope, null, now, boundaryBudget) ||
             (scope.segment.definition.rule.time.shape == ScheduleShape.date &&
-                _hasSlotBeforeDay(scope.segment, time.civilDay!, boundaryBudget)),
+                _hasSlotBeforeDay(
+                  scope.segment,
+                  time.civilDay!,
+                  boundaryBudget,
+                )),
       )) {
         throw ScheduleEditFailure(
           ScheduleEditError.protected,
@@ -1252,7 +1660,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     // a placement whose editability actually depends on that day.
     if (time.civilDay == null &&
         affected.any(
-          (entry) => !_isProtected(entry.row) && entry.item.placement.shape == ScheduleShape.date,
+          (entry) =>
+              !_isProtected(entry.row) &&
+              entry.item.placement.shape == ScheduleShape.date,
         )) {
       time = _editTime(civilToday, floating: true, sample: sample);
     }
@@ -1291,7 +1701,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
       final matched =
           ranks.containsKey(item.original) &&
           (lower == null || item.original!.coordinate.compareTo(lower) >= 0);
-      final hasException = entry.row.readNullable<String>('exception_kind') != null;
+      final hasException =
+          entry.row.readNullable<String>('exception_kind') != null;
       if (protected || hasException) {
         if (!matched) {
           throw ScheduleEditFailure(
@@ -1338,6 +1749,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
   /// Plans outside SQLite, then rechecks the observed state and publishes
   /// the revision, segment cut and projection changes in one transaction.
   /// Only the confirmed workflow resolves matching pending projections now.
+  /// [wholePreview] additionally binds the entire plan and captured context;
+  /// direct commands and suffix tokens retain their original semantics.
   EResultFuture<ScheduleDefinition> _applySeriesEdit(
     ScheduleDefinition observed,
     RecurrenceRule rule,
@@ -1346,10 +1759,21 @@ extension _ScheduleEditing on DriftScheduleRepository {
     String? confirmationToken,
     int? civilToday,
     bool reconcile,
-    String? historicalDeviceZone,
-  ) => _editAttempt(() async {
+    String? historicalDeviceZone, {
+    ScheduleWholePreview? wholePreview,
+  }) => _editAttempt(() async {
     final owner = access.owner;
     final current = await _checked(owner, observed, current: true);
+    // The confirmed whole-series path is separate from the existing direct
+    // and suffix APIs. An explicit civil context cannot replace its preview.
+    if (wholePreview != null &&
+        (current != wholePreview.schedule ||
+            civilToday != wholePreview.civilToday)) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.stale,
+        'The observed schedule or civil edit date changed. Preview the edit again.',
+      );
+    }
     final _SeriesEditPlan plan;
     try {
       plan = await _planSeriesEdit(
@@ -1363,7 +1787,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
         historicalDeviceZone,
       );
     } on ScheduleEditFailure catch (failure) {
-      if (confirmationToken == null || failure.reason != ScheduleEditError.protected) {
+      if ((confirmationToken == null && wholePreview == null) ||
+          failure.reason != ScheduleEditError.protected) {
         rethrow;
       }
       throw ScheduleEditFailure(
@@ -1379,11 +1804,15 @@ extension _ScheduleEditing on DriftScheduleRepository {
         occurrenceId: occurrenceId,
       );
     }
+    if (wholePreview != null) _expectWholePreview(wholePreview, plan);
     final revision = plan.next.revision;
     return _sql.transaction(() async {
       _expectEditOwner(owner);
       await _checked(owner, current, current: true);
-      if (!_sameOccurrenceSnapshot(await _seriesRows(owner, current.id), plan.rows)) {
+      if (!_sameOccurrenceSnapshot(
+        await _seriesRows(owner, current.id),
+        plan.rows,
+      )) {
         throw ScheduleEditFailure(
           ScheduleEditError.stale,
           'Occurrences changed while planning the edit. Reload before editing.',
@@ -1416,7 +1845,13 @@ extension _ScheduleEditing on DriftScheduleRepository {
         origin: plan.origin,
         wholeCut: plan.wholeCut,
       );
-      await _writeSeriesPlacements(owner, revision, plan.retained, plan.retiring, plan.updating);
+      await _writeSeriesPlacements(
+        owner,
+        revision,
+        plan.retained,
+        plan.retiring,
+        plan.updating,
+      );
       _expectEditOwner(owner);
       return plan.next;
     });
@@ -1475,7 +1910,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
         replacesRevision: pivot.definition.revision,
         lowerSlot:
             wholeCut?.lower ??
-            (origin == pivot.originRevision ? (original?.coordinate ?? pivot.lowerSlot) : null),
+            (origin == pivot.originRevision
+                ? (original?.coordinate ?? pivot.lowerSlot)
+                : null),
       ),
     );
   }
@@ -1489,7 +1926,9 @@ extension _ScheduleEditing on DriftScheduleRepository {
     Set<String> retiring,
     Map<String, SchedulePlacement?> updating,
   ) => _sql.database.batch((batch) {
-    const changed = [TableUpdate('scheduled_occurrences', kind: UpdateKind.update)];
+    const changed = [
+      TableUpdate('scheduled_occurrences', kind: UpdateKind.update),
+    ];
     for (final id in retained) {
       batch.customStatement(
         'UPDATE scheduled_occurrences SET retained=1 WHERE id=? AND owner_id=?',

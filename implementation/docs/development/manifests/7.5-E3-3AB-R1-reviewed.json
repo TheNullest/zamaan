@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3AB-R1",
+  "branch": "feature/presentation-layer",
+  "published_base": "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930",
+  "published_tree": "79cc225bbfbf9e50bb0de14e4f5a624b37c0678f",
+  "publication_status": "local_unpublished",
+  "evidence_kind": "reviewed_working_tree_bytes",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/schedule/schedule_edit.dart",
+      "bytes": 5659,
+      "sha256": "a0743bedde5edd89458e2078cdb46ebed974f04db6cd4fda6d62bea77e98099a",
+      "previous_bytes": 5659,
+      "previous_sha256": "a0743bedde5edd89458e2078cdb46ebed974f04db6cd4fda6d62bea77e98099a",
+      "previous_manifest": "7.5-E3-3A-reviewed.json"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/schedule_repository.dart",
+      "bytes": 11217,
+      "sha256": "bc4c6324f72085af8578fdc1ed6ffd01bd1a6449c133f20196820c1b64476620",
+      "previous_bytes": 11217,
+      "previous_sha256": "bc4c6324f72085af8578fdc1ed6ffd01bd1a6449c133f20196820c1b64476620",
+      "previous_manifest": "7.5-E3-3A-reviewed.json"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/usecases/schedule/schedule_edits.dart",
+      "bytes": 4236,
+      "sha256": "eba898212bccdaddeded230dca7c832b0c18ac32afabf0577f765ed3622ec08e",
+      "previous_bytes": 4236,
+      "previous_sha256": "eba898212bccdaddeded230dca7c832b0c18ac32afabf0577f765ed3622ec08e",
+      "previous_manifest": "7.5-E3-3A-reviewed.json"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+      "bytes": 48463,
+      "sha256": "5640856c1551b52026a5dbca4777acda25db8c173c4676047aceee524f6d5203",
+      "previous_bytes": 48463,
+      "previous_sha256": "5640856c1551b52026a5dbca4777acda25db8c173c4676047aceee524f6d5203",
+      "previous_manifest": "7.5-E3-3A-reviewed.json"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_schedule_editing.dart",
+      "bytes": 72695,
+      "sha256": "9cc7972910f987218768e77995ebe016bacb949c89935125efe2db09e873dc3e",
+      "previous_bytes": 72408,
+      "previous_sha256": "973597d502c63dbc6f9d7c578e5121071c9534ceb2d3f6d66d49bb1490230b90",
+      "previous_manifest": "7.5-E3-3A-reviewed.json"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "bytes": 113695,
+      "sha256": "0c5db4ca643b5f1691408fafd9d8e4c8f7a40efd2eb89a78a51e1eb03de8f391",
+      "previous_bytes": 111991,
+      "previous_sha256": "d99717dcf42d9bfac2412c93cd945ad15da9d9bcca0f8aa329d61b37febdfcea",
+      "previous_manifest": "7.5-E3-3A-reviewed.json"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_edit_cubit.dart",
+      "bytes": 16470,
+      "sha256": "99d5f3eb539621598f7335becec1dc289f0eb19039397d32bde3537d8e345b27",
+      "previous_bytes": 16347,
+      "previous_sha256": "0b99295c3abb6178c2acd32e86179f91d3db64ba6dcf60355fbaed9f198c0857",
+      "previous_manifest": "7.5-E3-3B-reviewed.json"
+    },
+    {
+      "path": "implementation/test/features/task_center/series_edit_cubit_test.dart",
+      "bytes": 25109,
+      "sha256": "8cdd677997d20df6e31b46baa7aa1f7def1830e8da06acaaf4a2f99164887b8a",
+      "previous_bytes": 25109,
+      "previous_sha256": "8cdd677997d20df6e31b46baa7aa1f7def1830e8da06acaaf4a2f99164887b8a",
+      "previous_manifest": "7.5-E3-3B-reviewed.json"
+    }
+  ]
+}

@@ -8,7 +8,11 @@ Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
 
-## Current handoff (2026-12-09)
+## Current handoff (2026-12-10)
+
+E3-3A/B accepted locally after [bounded remediation](development/milestones/7.5-E3-3AB-R1.md); unpublished. The independent review was conditional at 283 tests; the corrected repository contract passed 284. The earlier statement below naming E3-3B as next is superseded, retained as the 2026-12-09 handoff. Publication and E3-3C require separate authorization.
+
+## Historical handoff (2026-12-09)
 
 **Documentation governance:** [development evidence](development/README.md) now
 holds reconstructed checkpoint records and separate Git/archived-byte manifests.
@@ -29,6 +33,18 @@ manifest files are preserved. These are reported local execution results, not an
 independent Flutter run. E3-3A is locally validated, unpublished. See
 [E3-3A](development/milestones/7.5-E3-3A.md). E3-3B is next after separate approval;
 preserve the reviewed source baseline and obtain explicit Git authorization.
+
+**E3-3B locally validated, unpublished:** The published documentation checkpoint is
+`186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930`. Two new Dart files implement the
+route-owned series workflow and isolated tests. Initial analysis found two
+initializing-formal infos and one nullable inference error; these were corrected
+without changing the repository contracts. On 2026-12-10 the developer reported
+clean analysis (4.9 s), 25 focused passes (2 s) and 283 full unit/widget passes
+(17 s). Counts overlap. Final archive bytes were independently reviewed; local
+source integrity is gated by the documentation finalizer. No independent Flutter
+execution, UI integration, native acceptance or publication is claimed. Preserve
+all six E3-3A files, local IDE files and root pubspec.yaml. See [E3-3B](development/milestones/7.5-E3-3B.md).
+Next: E3-3C after separate approval and implementation review.
 
 
 The earlier E2 development checkpoint was

@@ -128,6 +128,25 @@ abstract interface class ScheduleRepository {
     String? historicalDeviceZone,
   });
 
+  /// Plans a whole-series replacement without writes or recurrence materialization.
+  /// [civilToday] and [historicalDeviceZone] carry the same explicit context as
+  /// [editAll]. Returns the exact rule, bounded row-action counts and a token.
+  /// The current revision, historical fences and protected state are validated.
+  EResultFuture<ScheduleWholePreview> previewAll(
+    ScheduleDefinition schedule,
+    RecurrenceRule replacement, {
+    int? civilToday,
+    String? historicalDeviceZone,
+  });
+
+  /// Replans and atomically applies [preview] only while its observed state,
+  /// rule, temporal boundaries and context still match. An optional [civilToday]
+  /// must equal the captured value; omission reuses it. Never silently rebase.
+  EResultFuture<ScheduleDefinition> editAllConfirmed(
+    ScheduleWholePreview preview, {
+    int? civilToday,
+  });
+
   /// Watches one page of active skipped structured placements for [ownerId].
   /// [window] must cover exactly one civil day with independent instant bounds.
   /// [afterId] is exclusive and belongs to the same owner/day/filter scope;

@@ -8,7 +8,8 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
-import 'package:zamaan/core/data/database/zamaan_database.dart' show ZamaanDatabase;
+import 'package:zamaan/core/data/database/zamaan_database.dart'
+    show ZamaanDatabase;
 import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
@@ -91,12 +92,16 @@ final class _GatedEditStore extends SqlStore {
 }
 
 /// Converts fixture success to a value; failures fail the test with their cause.
-T _right<T>(EResult<T> result) =>
-    result.fold((failure) => throw StateError(failure.message), (value) => value);
+T _right<T>(EResult<T> result) => result.fold(
+  (failure) => throw StateError(failure.message),
+  (value) => value,
+);
 
 /// Extracts an expected operation failure without accepting false success.
-String _failure<T>(EResult<T> result) =>
-    result.fold((failure) => failure.message, (_) => throw StateError('Expected failure.'));
+String _failure<T>(EResult<T> result) => result.fold(
+  (failure) => failure.message,
+  (_) => throw StateError('Expected failure.'),
+);
 
 /// Extracts a typed edit rejection, not just its user-facing prose.
 ScheduleEditFailure _editFailure<T>(EResult<T> result) => result.fold(
@@ -114,7 +119,9 @@ MaterializationWindow _window(DateTime from, DateTime until, {int? civilDay}) =>
       from: from,
       until: until,
       civilFrom: civilDay ?? from.difference(DateTime.utc(1970)).inDays,
-      civilUntil: civilDay == null ? until.difference(DateTime.utc(1970)).inDays + 1 : civilDay + 1,
+      civilUntil: civilDay == null
+          ? until.difference(DateTime.utc(1970)).inDays + 1
+          : civilDay + 1,
     );
 
 /// A fixed point independent of the fake device context.
@@ -186,8 +193,13 @@ void main() {
   });
 
   /// Creates one owned schedule through the normal write API.
-  Future<ScheduleDefinition> create(String id, RecurrenceRule rule, [WorkTarget? target]) async =>
-      _right(await schedules.create(id: id, target: target ?? task, rule: rule));
+  Future<ScheduleDefinition> create(
+    String id,
+    RecurrenceRule rule, [
+    WorkTarget? target,
+  ]) async => _right(
+    await schedules.create(id: id, target: target ?? task, rule: rule),
+  );
 
   /// Materializes one explicit window and returns committed membership.
   Future<List<ScheduleOccurrence>> generate(
@@ -197,7 +209,9 @@ void main() {
 
   /// Reads actual stored rows, including suppressed ones, for rollback checks.
   Future<int> stored() async =>
-      (await sql.select('SELECT count(*) AS total FROM scheduled_occurrences').getSingle())
+      (await sql
+              .select('SELECT count(*) AS total FROM scheduled_occurrences')
+              .getSingle())
           .read<int>('total');
 
   /// Produces a workflow sharing the real database and owner but with a
@@ -209,6 +223,526 @@ void main() {
     ),
   );
 
+  /// Captures the persisted scheduling graph, including suppressed rows and
+  /// exception versions. Each table is ordered by its own stable key so
+  /// equality verifies durable state rather than query iteration order.
+  Future<List<Object?>> snapshot() async => [
+    for (final (table, order) in [
+      ('schedules', 'id'),
+      ('schedule_revisions', 'schedule_id,revision'),
+      ('schedule_segments', 'schedule_id,revision'),
+      ('scheduled_occurrences', 'id'),
+      ('schedule_exceptions', 'schedule_id,nominal_key'),
+    ])
+      (await sql.select('SELECT * FROM $table ORDER BY $order').get())
+          .map((row) => row.data)
+          .toList(),
+  ];
+
+  test(
+    'suffix confirmation binds the adjusted count beyond cached rows',
+    () async {
+      // Only the second slot is materialized. Both counts keep that slot, but
+      // the suffix's count is stored relative to the original sequence anchor.
+      final old = await create('suffix-count', _daily(_point(540)));
+      final cut = (await generate(
+        old,
+        _window(DateTime.utc(2030, 1, 3), DateTime.utc(2030, 1, 4)),
+      )).single;
+      final preview = _right(
+        await edits.previewFuture(
+          old,
+          cut.id,
+          old.rule.withTermination(count: 2),
+          inheritTermination: false,
+        ),
+      );
+      expect(preview.rule.occurrenceLimit, 3);
+      final before = await snapshot();
+      // Change only termination, not schedule, cut, time, cached rows or token.
+      final altered = ScheduleSplitPreview(
+        cut: preview.cut,
+        rule: preview.rule.withTermination(count: 4),
+        suffixCount: 3,
+        confirmationToken: preview.confirmationToken,
+      );
+      final result = await edits.applyFuture(altered);
+      expect(
+        result.fold((f) => f, (saved) => saved.rule.occurrenceLimit),
+        isA<ScheduleEditFailure>().having(
+          (f) => f.reason,
+          'reason',
+          ScheduleEditError.stale,
+        ),
+      );
+      expect(await snapshot(), before);
+      // Rejection consumes no version and changes no segment or occurrence.
+      final saved = _right(await edits.applyFuture(preview));
+      expect(saved.rule, preview.rule);
+      expect(_right(await schedules.revisionsFor(saved)), [old, saved]);
+      final rows = await generate(saved);
+      expect(rows, hasLength(3));
+      expect(rows[1].id, cut.id);
+    },
+  );
+
+  group('E3-3A whole-series preview', () {
+    test(
+      'preview is read-only and an unchanged plan publishes one revision',
+      () async {
+        final old = await create('whole-preview', _daily(_point(540)));
+        final original = await generate(old);
+        final before = await snapshot();
+        final replacement = _daily(_point(540, 'Europe/Paris'));
+        final preview = _right(await edits.previewAll(old, replacement));
+        final repeated = _right(await edits.previewAll(old, replacement));
+        expect(await snapshot(), before);
+        expect(preview.schedule, old);
+        expect(preview.rule, replacement);
+        expect(preview.confirmationToken, repeated.confirmationToken);
+        expect(preview.retainedCount, 0);
+        expect(preview.retiringCount, 0);
+        expect(preview.updatingCount, original.length);
+        // A harmless clock advance before the anchor does not invalidate this plan.
+        clock = clock.add(const Duration(seconds: 30));
+        final next = _right(await edits.applyAllConfirmed(preview));
+        expect(next.revision, old.revision + 1);
+        expect(next.rule, replacement);
+        final after = await generate(next);
+        expect(after.map((row) => row.id), original.map((row) => row.id));
+        expect(after.first.startsAt, DateTime.utc(2030, 1, 2, 8));
+        expect(_right(await schedules.revisionsFor(next)), [old, next]);
+      },
+    );
+
+    test(
+      'a direct revision invalidates a preview without replaying it',
+      () async {
+        final old = await create('whole-stale-revision', _daily(_point(540)));
+        final preview = _right(
+          await edits.previewAll(old, old.rule.withTermination(count: 6)),
+        );
+        final winner = _right(
+          await edits.applyAll(old, old.rule.withTermination(count: 5)),
+        );
+        final before = await snapshot();
+        expect(
+          _editFailure(await edits.applyAllConfirmed(preview)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+        expect(_right(await schedules.revisionsFor(winner)), [old, winner]);
+      },
+    );
+
+    test('concurrent confirmation publishes at most one revision', () async {
+      final old = await create('whole-duplicate', _daily(_point(540)));
+      final preview = _right(
+        await edits.previewAll(old, old.rule.withTermination(count: 6)),
+      );
+      final results = await Future.wait([
+        edits.applyAllConfirmed(preview),
+        edits.applyAllConfirmed(preview),
+      ]);
+      expect(results.where((result) => result.isRight()), hasLength(1));
+      expect(
+        _editFailure(results.singleWhere((result) => result.isLeft())).reason,
+        ScheduleEditError.stale,
+      );
+      expect(_right(await schedules.revisionsFor(old)), hasLength(2));
+    });
+
+    test(
+      'sibling skip and restoration each invalidate the stored row token',
+      () async {
+        final old = await create('whole-exception-token', _daily(_point(540)));
+        final slot = (await generate(old)).last;
+        final replacement = old.rule.withTermination(count: 6);
+        final beforeSkip = _right(await edits.previewAll(old, replacement));
+        final skipped = _right(
+          await edits.skip(_right(await edits.observe(old, slot.id))),
+        );
+        final skippedSnapshot = await snapshot();
+        expect(
+          _editFailure(await edits.applyAllConfirmed(beforeSkip)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), skippedSnapshot);
+        final beforeRestore = _right(await edits.previewAll(old, replacement));
+        final restored = _right(await edits.restore(skipped));
+        final restoredSnapshot = await snapshot();
+        expect(restored.version, skipped.version + 1);
+        expect(
+          _editFailure(await edits.applyAllConfirmed(beforeRestore)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), restoredSnapshot);
+      },
+    );
+
+    test('newly materialized rows invalidate a cold-cache preview', () async {
+      final old = await create('whole-new-rows', _daily(_point(540)));
+      final preview = _right(
+        await edits.previewAll(old, old.rule.withTermination(count: 6)),
+      );
+      expect(await stored(), 0);
+      expect(preview.updatingCount, 0);
+      await generate(old);
+      final before = await snapshot();
+      expect(
+        _editFailure(await edits.applyAllConfirmed(preview)).reason,
+        ScheduleEditError.stale,
+      );
+      expect(await snapshot(), before);
+    });
+
+    test(
+      'changed completion invalidates preview and fresh plan preserves history',
+      () async {
+        final old = await create('whole-completed', _daily(_point(540)));
+        final original = await generate(old);
+        final replacement = _daily(_point(540, 'America/New_York'));
+        final stale = _right(await edits.previewAll(old, replacement));
+        _right(await schedules.completeOccurrence(original[1].id));
+        final before = await snapshot();
+        expect(
+          _editFailure(await edits.applyAllConfirmed(stale)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+        clock = DateTime.utc(2030, 1, 2, 10);
+        final preview = _right(await edits.previewAll(old, replacement));
+        // The elapsed base slot is protected by its frozen segment, not a row action.
+        expect(preview.retainedCount, greaterThanOrEqualTo(1));
+        final next = _right(await edits.applyAllConfirmed(preview));
+        final after = await generate(next);
+        expect(after.first, original.first);
+        expect(after[1].state, ScheduledOccurrenceState.completed);
+        expect(after[1].placement, original[1].placement);
+        expect(after[2].id, original[2].id);
+        expect(after[2].startsAt, DateTime.utc(2030, 1, 4, 14));
+      },
+    );
+
+    test(
+      'new activity invalidates preview and fresh confirmation keeps links',
+      () async {
+        final old = await create('whole-linked', _daily(_point(540)));
+        final original = await generate(old);
+        final replacement = _daily(_point(540, 'Europe/Paris'));
+        final stale = _right(await edits.previewAll(old, replacement));
+        final timers = DriftTimeTrackingRepository(access);
+        final goals = DriftTaskGoalRepository(access);
+        _right(
+          await timers.start(
+            sessionId: 'live',
+            target: task,
+            occurrenceId: original.first.id,
+          ),
+        );
+        _right(
+          await goals.createUnit(QuantityUnit(id: 'pages', label: 'Pages')),
+        );
+        final goal = _right(
+          await goals.create(
+            id: 'target',
+            target: task,
+            scope: TaskGoalScope.occurrence,
+            value: QuantityGoalTarget(minorUnits: 10, unitId: 'pages'),
+          ),
+        );
+        _right(
+          await goals.record(
+            GoalProgressRecord(
+              id: 'delta',
+              goalId: goal.id,
+              goalRevision: goal.revision,
+              occurrenceId: original[1].id,
+              delta: 3,
+              recordedAt: clock,
+            ),
+          ),
+        );
+        final before = await snapshot();
+        expect(
+          _editFailure(await edits.applyAllConfirmed(stale)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+        final fresh = _right(await edits.previewAll(old, replacement));
+        expect(fresh.retainedCount, 2);
+        final next = _right(await edits.applyAllConfirmed(fresh));
+        final after = await generate(next);
+        expect(after.take(2), original.take(2));
+        expect(after[2].id, original[2].id);
+        expect(after[2].startsAt, DateTime.utc(2030, 1, 4, 8));
+        expect(
+          (await timers.watchActive().first)?.occurrenceId,
+          original.first.id,
+        );
+        final progress = await sql
+            .select('SELECT occurrence_id,delta_value FROM goal_progress')
+            .getSingle();
+        expect(progress.read<String>('occurrence_id'), original[1].id);
+        expect(progress.read<int>('delta_value'), 3);
+      },
+    );
+
+    test('a different owner cannot confirm an owned preview', () async {
+      final old = await create('whole-owner', _daily(_point(540)));
+
+      final preview = _right(
+        await edits.previewAll(old, old.rule.withTermination(count: 6)),
+      );
+
+      final originalOwner = identity.currentUser!;
+      final before = await snapshot();
+
+      // Direct profile switching is not supported.
+      // Clear selection without deleting the original profile or its data.
+      await identity.setCurrentUser(null);
+
+      await identity.setCurrentUser(
+        UserEntity.createLocal(displayName: 'Other owner'),
+      );
+
+      try {
+        expect(
+          _editFailure(await edits.applyAllConfirmed(preview)).reason,
+          ScheduleEditError.notFound,
+        );
+      } finally {
+        // Restore the original profile through the supported selection flow.
+        await identity.setCurrentUser(null);
+        await identity.setCurrentUser(originalOwner);
+      }
+
+      expect(await snapshot(), before);
+      expect(_right(await schedules.revisionsFor(old)), [old]);
+    });
+
+    test(
+      'an uncached nominal start crossing requires a new whole preview',
+      () async {
+        clock = DateTime.utc(2030, 1, 4, 8, 59);
+        final old = await create('whole-cold-boundary', _daily(_point(540)));
+        final preview = _right(
+          await edits.previewAll(old, _daily(_point(600))),
+        );
+        final before = await snapshot();
+        expect(await stored(), 0);
+        clock = DateTime.utc(2030, 1, 4, 9);
+        expect(
+          _editFailure(await edits.applyAllConfirmed(preview)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+        expect(_right(await schedules.revisionsFor(old)), [old]);
+      },
+    );
+
+    test(
+      'transaction acquisition still guards starts after a matching replan',
+      () async {
+        clock = DateTime.utc(2030, 1, 4, 8, 59);
+        final old = await create('whole-held-boundary', _daily(_point(540)));
+        final preview = _right(
+          await edits.previewAll(old, _daily(_point(600))),
+        );
+        final before = await snapshot();
+        final gate = _GatedEditStore(database);
+        final pending = gatedEdits(gate).applyAllConfirmed(preview);
+        // Release the transaction gate even if it is never reached, so an
+        // unexpected preflight rejection cannot hang the fixture teardown.
+        try {
+          final reached = await Future.any<bool>([
+            gate.reached.future.then((_) => true),
+            pending.then((_) => false),
+          ]).timeout(const Duration(seconds: 10));
+          expect(reached, isTrue);
+          clock = DateTime.utc(2030, 1, 4, 9);
+        } finally {
+          gate.proceed.complete();
+        }
+        expect(_editFailure(await pending).reason, ScheduleEditError.stale);
+        expect(await snapshot(), before);
+      },
+    );
+
+    test(
+      'clock rewind cannot confirm even an unchanged cold-cache plan',
+      () async {
+        final old = await create('whole-rewind', _daily(_point(540)));
+        final preview = _right(
+          await edits.previewAll(old, old.rule.withTermination(count: 6)),
+        );
+        final before = await snapshot();
+        clock = clock.subtract(const Duration(minutes: 1));
+        expect(
+          _editFailure(await edits.applyAllConfirmed(preview)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+      },
+    );
+
+    test(
+      'floating preview captures the exact civil day across midnight',
+      () async {
+        clock = DateTime.utc(2030, 1, 2, 23, 59);
+        final old = await create(
+          'whole-civil-boundary',
+          _daily(const ScheduleTime.date()),
+        );
+        final day = CivilDate(2030, 1, 2).dayNumber(_calendar);
+        final preview = _right(
+          await edits.previewAll(
+            old,
+            old.rule.withTermination(count: 6),
+            civilToday: day,
+          ),
+        );
+        final before = await snapshot();
+        expect(preview.civilToday, day);
+        expect(
+          _editFailure(
+            await edits.applyAllConfirmed(preview, civilToday: day + 1),
+          ).reason,
+          ScheduleEditError.stale,
+        );
+        clock = DateTime.utc(2030, 1, 3);
+        expect(
+          _editFailure(await edits.applyAllConfirmed(preview)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+      },
+    );
+
+    test(
+      'historical device context is explicit and survives later travel',
+      () async {
+        final old = await create(
+          'whole-history-zone',
+          _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+        );
+        clock = DateTime.utc(2030, 1, 4);
+        device.name = 'Europe/Paris';
+        final replacement = _daily(_point(600));
+        final before = await snapshot();
+        expect(
+          _editFailure(await edits.previewAll(old, replacement)).reason,
+          ScheduleEditError.timezone,
+        );
+        final preview = _right(
+          await edits.previewAll(
+            old,
+            replacement,
+            historicalDeviceZone: 'Europe/Paris',
+          ),
+        );
+        expect(preview.historicalDeviceZone, 'Europe/Paris');
+        expect(await snapshot(), before);
+        final next = _right(await edits.applyAllConfirmed(preview));
+        device.name = 'America/New_York';
+        final history = await generate(
+          next,
+          _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 4)),
+        );
+        expect(history.map((row) => row.startsAt), [
+          DateTime.utc(2030, 1, 2, 8),
+          DateTime.utc(2030, 1, 3, 8),
+        ]);
+        expect(
+          history.map((row) => row.placement.resolvedTimezone),
+          everyElement('Europe/Paris'),
+        );
+      },
+    );
+
+    test(
+      'a changed live zone invalidates the plan even without cached rows',
+      () async {
+        final old = await create('whole-live-zone', _daily(_point(540)));
+        final replacement = _daily(
+          ScheduleTime.point(600, ScheduleZoneMode.device),
+        );
+        final preview = _right(await edits.previewAll(old, replacement));
+        expect(preview.liveDeviceZone, 'Etc/UTC');
+        final before = await snapshot();
+        device.name = 'Europe/Paris';
+        expect(
+          _editFailure(await edits.applyAllConfirmed(preview)).reason,
+          ScheduleEditError.stale,
+        );
+        expect(await snapshot(), before);
+      },
+    );
+
+    test('a token cannot be reused for a different replacement rule', () async {
+      final old = await create('whole-rule-binding', _daily(_point(540)));
+      final preview = _right(
+        await edits.previewAll(old, old.rule.withTermination(count: 5)),
+      );
+      // Both requests have empty row sets and identical anchors. The exact
+      // replacement intent must be bound, not only its stored row actions.
+      final altered = ScheduleWholePreview(
+        schedule: preview.schedule,
+        rule: old.rule.withTermination(count: 6),
+        civilToday: preview.civilToday,
+        historicalDeviceZone: preview.historicalDeviceZone,
+        liveDeviceZone: preview.liveDeviceZone,
+        sampledAtMs: preview.sampledAtMs,
+        retainedCount: preview.retainedCount,
+        retiringCount: preview.retiringCount,
+        updatingCount: preview.updatingCount,
+        confirmationToken: preview.confirmationToken,
+      );
+      final before = await snapshot();
+      expect(
+        _editFailure(await edits.applyAllConfirmed(altered)).reason,
+        ScheduleEditError.stale,
+      );
+      expect(await snapshot(), before);
+    });
+
+    test(
+      'a retention write failure rolls the entire confirmed plan back',
+      () async {
+        final old = await create('whole-rollback', _daily(_point(540)));
+        final first = (await generate(old)).first;
+        final observed = _right(await edits.observe(old, first.id));
+        final moved = _right(
+          await edits.move(
+            observed,
+            ScheduleDestination(
+              calendar: _calendar,
+              date: CivilDate(2030, 1, 3),
+              time: _point(540),
+            ),
+          ),
+        );
+        clock = DateTime.utc(2030, 1, 4);
+        final preview = _right(
+          await edits.previewAll(old, old.rule.withTermination(count: 6)),
+        );
+        expect(preview.retainedCount, greaterThan(0));
+        final before = await snapshot();
+        await database.customStatement(
+          """CREATE TRIGGER reject_confirmed_retention AFTER UPDATE OF retained
+        ON scheduled_occurrences WHEN NEW.retained=1
+        BEGIN SELECT RAISE(ABORT,'test confirmed retention rollback'); END""",
+        );
+        expect((await edits.applyAllConfirmed(preview)).isLeft(), isTrue);
+        expect(await snapshot(), before);
+        expect(_right(await schedules.revisionsFor(old)), [old]);
+        final after = _right(await edits.observe(old, first.id));
+        expect(after.occurrence, moved.occurrence);
+        expect(after.version, moved.version);
+      },
+    );
+  });
+
   group('E1 calendar', () {
     late CalendarCubit calendar;
     late _CalendarStorage preferences;
@@ -218,14 +752,20 @@ void main() {
     /// disposes it before the outer fixture closes SQLite or identity.
     void open({int year = 2030}) {
       preferences = _CalendarStorage();
-      nav = CalendarNavigation(preferences, identity, () => DateTime(year, 1, 2));
+      nav = CalendarNavigation(
+        preferences,
+        identity,
+        () => DateTime(year, 1, 2),
+      );
       calendar = CalendarCubit(schedules, nav);
       expect(calendar.state, isA<CalendarLoading>());
     }
 
     /// Wait for a matching committed snapshot; surface query failures directly
     /// rather than letting an unexpected error look like a slow empty result.
-    Future<List<ScheduleOccurrence>> next(bool Function(List<ScheduleOccurrence>) matches) async {
+    Future<List<ScheduleOccurrence>> next(
+      bool Function(List<ScheduleOccurrence>) matches,
+    ) async {
       final result = await calendar.stream.firstWhere(
         (s) => s is CalendarFailure || (s is CalendarRows && matches(s.rows)),
       );
@@ -254,7 +794,9 @@ void main() {
         // is on the next UTC day, even when both instants share a display date.
         final instant = DateTime.utc(2030, 1, 2, 22).toLocal();
         nav.select(CivilDate(instant.year, instant.month, instant.day));
-        final rows = await next((r) => r.any((o) => o.scheduleId == 'overnight'));
+        final rows = await next(
+          (r) => r.any((o) => o.scheduleId == 'overnight'),
+        );
         expect(rows.firstWhere((o) => o.scheduleId == 'day').startsAt, isNull);
         final overnight = rows.firstWhere((o) => o.scheduleId == 'overnight');
         expect(
@@ -280,55 +822,68 @@ void main() {
         expect(filtered.any((o) => o.scheduleId == 'child-point'), isTrue);
         // Task metadata is reactive even when placement membership is unchanged.
         final renamed = calendar.stream.firstWhere(
-          (s) => s is CalendarRows && s.sources['child-point']?.title == 'Next chapter',
+          (s) =>
+              s is CalendarRows &&
+              s.sources['child-point']?.title == 'Next chapter',
         );
         await sql.write(
           "UPDATE subtasks SET title=? WHERE owner_id=? AND id=?",
           ['Next chapter', identity.userId, 'child'],
           {'subtasks'},
         );
-        expect(((await renamed) as CalendarRows).sources['child-point']!.target, child);
+        expect(
+          ((await renamed) as CalendarRows).sources['child-point']!.target,
+          child,
+        );
       } finally {
         await calendar.close();
       }
     });
 
-    test('revision, move, skip and restoration update committed membership', () async {
-      final series = await create('changes', _daily(_point(540)));
-      open();
-      try {
-        final first = (await next((r) => r.isNotEmpty)).single;
-        final revised = next((r) => r.any((o) => o.scheduleRevision == 2));
-        final current = _right(await edits.applyAll(series, _daily(_point(600))));
-        final item = (await revised).single;
-        final observed = _right(await edits.observe(current, item.id));
-        final removed = next((r) => r.isEmpty);
-        final moved = _right(
-          await edits.move(
-            observed,
-            ScheduleDestination(
-              calendar: _calendar,
-              date: CivilDate(2030, 2, 1),
-              time: _point(600),
+    test(
+      'revision, move, skip and restoration update committed membership',
+      () async {
+        final series = await create('changes', _daily(_point(540)));
+        open();
+        try {
+          final first = (await next((r) => r.isNotEmpty)).single;
+          final revised = next((r) => r.any((o) => o.scheduleRevision == 2));
+          final current = _right(
+            await edits.applyAll(series, _daily(_point(600))),
+          );
+          final item = (await revised).single;
+          final observed = _right(await edits.observe(current, item.id));
+          final removed = next((r) => r.isEmpty);
+          final moved = _right(
+            await edits.move(
+              observed,
+              ScheduleDestination(
+                calendar: _calendar,
+                date: CivilDate(2030, 2, 1),
+                time: _point(600),
+              ),
             ),
-          ),
-        );
-        await removed;
-        nav.select(CivilDate(2030, 2, 1));
-        expect((await next((r) => r.isNotEmpty)).single.original, item.original);
-        final skippedRows = next((r) => r.isEmpty);
-        final skipped = _right(await edits.skip(moved));
-        await skippedRows;
-        nav.today();
-        await next((r) => r.isEmpty);
-        final restored = next((r) => r.isNotEmpty);
-        _right(await edits.restore(skipped));
-        expect((await restored).single.id, item.id);
-        expect(first.scheduleId, item.scheduleId);
-      } finally {
-        await calendar.close();
-      }
-    });
+          );
+          await removed;
+          nav.select(CivilDate(2030, 2, 1));
+          expect(
+            (await next((r) => r.isNotEmpty)).single.original,
+            item.original,
+          );
+          final skippedRows = next((r) => r.isEmpty);
+          final skipped = _right(await edits.skip(moved));
+          await skippedRows;
+          nav.today();
+          await next((r) => r.isEmpty);
+          final restored = next((r) => r.isNotEmpty);
+          _right(await edits.restore(skipped));
+          expect((await restored).single.id, item.id);
+          expect(first.scheduleId, item.scheduleId);
+        } finally {
+          await calendar.close();
+        }
+      },
+    );
 
     test('dense paging, replay and representation changes preserve persisted identity', () async {
       // Floating identity remains independent of either display calendar; a
@@ -340,7 +895,10 @@ void main() {
         final ids = rows.map((o) => o.id).toList();
         expect(ids.toSet().length, ids.length);
         nav.sortDescending(true);
-        expect((calendar.state as CalendarRows).ordered(nav).first.id, ids.last);
+        expect(
+          (calendar.state as CalendarRows).ordered(nav).first.id,
+          ids.last,
+        );
         final ordinal = nav.day;
         await nav.display(ScheduleCalendar.jalali, CalendarPage.agenda);
         expect(nav.selected.dayNumber(ScheduleCalendar.jalali), ordinal);
@@ -357,7 +915,10 @@ void main() {
 
     test('overlapping pages preserve shared ids and reject a late successful window', () async {
       await create('floating-pages', _daily(const ScheduleTime.date()));
-      final series = await create('gate', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      final series = await create(
+        'gate',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+      );
       open();
       try {
         nav.showDays(3);
@@ -365,7 +926,9 @@ void main() {
           (r) => r.where((o) => o.scheduleId == 'floating-pages').length == 3,
         );
         final known = {
-          for (final o in initial.where((o) => o.scheduleId == 'floating-pages'))
+          for (final o in initial.where(
+            (o) => o.scheduleId == 'floating-pages',
+          ))
             o.nominalKey: o.id,
         };
         final entered = Completer<void>();
@@ -382,7 +945,9 @@ void main() {
         release.complete();
         final rows = await visible;
         expect(rows.every((o) => nav.window.includes(o.placement)), isTrue);
-        final dates = rows.where((o) => o.scheduleId == 'floating-pages').toList();
+        final dates = rows
+            .where((o) => o.scheduleId == 'floating-pages')
+            .toList();
         expect(dates.map((o) => o.placement.civilDay), [nav.day, nav.day + 1]);
         expect(dates.first.id, known[dates.first.nominalKey]);
         expect(rows.any((o) => o.scheduleId == series.id), isTrue);
@@ -396,9 +961,10 @@ void main() {
       // Model v3 storage after the additive migration: a stable key but no
       // structured original coordinates, segment history or reliable range rule.
       final owner = identity.userId;
-      await database.customStatement("INSERT INTO schedules VALUES('old',?,'task',NULL,1)", [
-        owner,
-      ]);
+      await database.customStatement(
+        "INSERT INTO schedules VALUES('old',?,'task',NULL,1)",
+        [owner],
+      );
       await database.customStatement(
         """INSERT INTO schedule_revisions
         (schedule_id,owner_id,revision,calendar_code,frequency_code,interval_count,anchor_date,
@@ -424,37 +990,51 @@ void main() {
       }
     });
 
-    test('blocked projection cannot publish after navigation or profile switch', () async {
-      await create('device', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
-      final entered = Completer<void>();
-      final release = Completer<void>();
-      device.holdNext = () async {
-        entered.complete();
-        await release.future;
-      };
-      open();
-      final published = <CalendarResult>[];
-      final listener = calendar.stream.listen(published.add);
-      try {
-        await entered.future;
-        nav.navigate(1);
-        nav.navigate(1);
-        expect(calendar.state, isA<CalendarLoading>());
-        await identity.setCurrentUser(null);
-        await identity.setCurrentUser(UserEntity.createLocal(displayName: 'Second'));
-        final empty = next((r) => r.isEmpty);
-        release.complete();
-        await empty;
-        expect(published.whereType<CalendarRows>().expand((s) => s.rows), isEmpty);
-      } finally {
-        if (!release.isCompleted) release.complete();
-        await listener.cancel();
-        await calendar.close();
-      }
-    });
+    test(
+      'blocked projection cannot publish after navigation or profile switch',
+      () async {
+        await create(
+          'device',
+          _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+        );
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        device.holdNext = () async {
+          entered.complete();
+          await release.future;
+        };
+        open();
+        final published = <CalendarResult>[];
+        final listener = calendar.stream.listen(published.add);
+        try {
+          await entered.future;
+          nav.navigate(1);
+          nav.navigate(1);
+          expect(calendar.state, isA<CalendarLoading>());
+          await identity.setCurrentUser(null);
+          await identity.setCurrentUser(
+            UserEntity.createLocal(displayName: 'Second'),
+          );
+          final empty = next((r) => r.isEmpty);
+          release.complete();
+          await empty;
+          expect(
+            published.whereType<CalendarRows>().expand((s) => s.rows),
+            isEmpty,
+          );
+        } finally {
+          if (!release.isCompleted) release.complete();
+          await listener.cancel();
+          await calendar.close();
+        }
+      },
+    );
 
     test('device refresh is explicit and cache output never schedules another pass', () async {
-      await create('travel', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      await create(
+        'travel',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+      );
       open();
       try {
         final before = (await next((r) => r.isNotEmpty)).single;
@@ -464,7 +1044,9 @@ void main() {
         expect(after.id, before.id);
         expect(after.startsAt, isNot(before.startsAt));
         final reads = device.reads;
-        final completed = next((r) => r.any((o) => o.state == ScheduledOccurrenceState.completed));
+        final completed = next(
+          (r) => r.any((o) => o.state == ScheduledOccurrenceState.completed),
+        );
         _right(await schedules.completeOccurrence(after.id));
         await completed;
         expect(device.reads, reads);
@@ -485,7 +1067,9 @@ void main() {
       );
       open(year: 2038);
       try {
-        final result = await calendar.stream.firstWhere((s) => s is! CalendarLoading);
+        final result = await calendar.stream.firstWhere(
+          (s) => s is! CalendarLoading,
+        );
         expect((result as CalendarFailure).message, contains('coverage'));
       } finally {
         await calendar.close();
@@ -493,7 +1077,10 @@ void main() {
     });
 
     test('close detaches inputs and suppresses a late projection', () async {
-      await create('closing', _daily(ScheduleTime.point(540, ScheduleZoneMode.device)));
+      await create(
+        'closing',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+      );
       final entered = Completer<void>();
       final release = Completer<void>();
       device.holdNext = () async {
@@ -519,7 +1106,9 @@ void main() {
       clock = DateTime.utc(2030, 1, 4, 8, 59);
       final old = await create('preflight-race-$cache', _daily(_point(540)));
       if (cache == 'partial') await generate(old, later);
-      final cached = cache == 'warm' ? (await generate(old, past)).single : null;
+      final cached = cache == 'warm'
+          ? (await generate(old, past)).single
+          : null;
       final rowsBefore = await stored();
       final waiting = Completer<void>();
       final resume = Completer<void>();
@@ -539,7 +1128,9 @@ void main() {
       } else {
         device.holdNext = blockZone;
       }
-      final replacement = _daily(ScheduleTime.point(600, ScheduleZoneMode.device));
+      final replacement = _daily(
+        ScheduleTime.point(600, ScheduleZoneMode.device),
+      );
       final operation = edits.applyAll(old, replacement);
       await waiting.future;
       clock = DateTime.utc(2030, 1, 4, 9, 1);
@@ -549,12 +1140,19 @@ void main() {
       expect(failure.message, contains('nominal occurrence started'));
       expect(await stored(), rowsBefore);
       expect(_right(await schedules.revisionsFor(old)), [old]);
-      expect(_right(await schedules.segmentsFor(old)).single.historical, isFalse);
+      expect(
+        _right(await schedules.segmentsFor(old)).single.historical,
+        isFalse,
+      );
 
       // Subsequent intentional edits preserve 09:00 through two generations.
       final next = _right(await edits.applyAll(old, replacement));
       final third = _right(
-        await edits.applyAll(next, _daily(_point(660)), historicalDeviceZone: 'Etc/UTC'),
+        await edits.applyAll(
+          next,
+          _daily(_point(660)),
+          historicalDeviceZone: 'Etc/UTC',
+        ),
       );
       final history = await generate(third, past);
       expect(history.first.startsAt, DateTime.utc(2030, 1, 4, 9));
@@ -597,125 +1195,152 @@ void main() {
     expect(original.placement.endsAt, DateTime.utc(2030, 1, 5, 1));
   });
 
-  test('an edit can cross a wall minute without a nominal start and still commit', () async {
-    // Both rules remain future at the decision point; synthetic minute
-    // fences changing alone must not reject an unchanged eligibility plan.
-    clock = DateTime.utc(2030, 1, 4, 8, 57);
-    final old = await create('safe-clock-advance', _daily(_point(540)));
-    final held = _GatedEditStore(database);
-    final pending = gatedEdits(held).applyAll(old, _daily(_point(600)));
-    await held.reached.future;
-    clock = DateTime.utc(2030, 1, 4, 8, 58);
-    held.proceed.complete();
-    final next = _right(await pending);
-    expect(next.revision, 2);
-    expect((await generate(next)).map((item) => item.scheduleRevision), [1, 1, 2, 2]);
-  });
-
   test(
-    'a newly started replacement invalidates the plan even while the old slot is future',
+    'an edit can cross a wall minute without a nominal start and still commit',
     () async {
-      // Both origins are uncached. Only the proposed 09:00 point reaches its
-      // start, so checking the old 10:00 timeline alone would miss this race.
-      clock = DateTime.utc(2030, 1, 4, 8, 59);
-      final old = await create('replacement-edit-race', _daily(_point(600)));
+      // Both rules remain future at the decision point; synthetic minute
+      // fences changing alone must not reject an unchanged eligibility plan.
+      clock = DateTime.utc(2030, 1, 4, 8, 57);
+      final old = await create('safe-clock-advance', _daily(_point(540)));
       final held = _GatedEditStore(database);
-      final write = gatedEdits(held).applyAll(old, _daily(_point(540)));
+      final pending = gatedEdits(held).applyAll(old, _daily(_point(600)));
       await held.reached.future;
-      clock = DateTime.utc(2030, 1, 4, 9);
+      clock = DateTime.utc(2030, 1, 4, 8, 58);
       held.proceed.complete();
-      expect(_editFailure(await write).reason, ScheduleEditError.stale);
-      expect(_right(await schedules.revisionsFor(old)), [old]);
-      expect(await stored(), 0);
-      final original = (await generate(
-        old,
-        _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5)),
-      )).single;
-      expect(original.startsAt, DateTime.utc(2030, 1, 4, 10));
+      final next = _right(await pending);
+      expect(next.revision, 2);
+      expect((await generate(next)).map((item) => item.scheduleRevision), [
+        1,
+        1,
+        2,
+        2,
+      ]);
     },
   );
 
-  test('a fixed DST gap uses the resolved start for transaction eligibility', () async {
-    // New York's nonexistent 02:30 shifts to 03:30 EDT, i.e. 07:30 UTC.
-    final anchor = CivilDate(2030, 3, 10);
-    clock = DateTime.utc(2030, 3, 10, 7, 29);
-    final old = await create(
-      'gap-edit-race',
-      RecurrenceRule.once(
-        calendar: _calendar,
-        anchor: anchor,
-        time: _point(150, 'America/New_York'),
-      ),
-    );
+  test('a newly started replacement invalidates the plan even while the old slot is future', () async {
+    // Both origins are uncached. Only the proposed 09:00 point reaches its
+    // start, so checking the old 10:00 timeline alone would miss this race.
+    clock = DateTime.utc(2030, 1, 4, 8, 59);
+    final old = await create('replacement-edit-race', _daily(_point(600)));
     final held = _GatedEditStore(database);
-    final write = gatedEdits(held)
-        .applyAll(old, RecurrenceRule.once(calendar: _calendar, anchor: anchor, time: _point(480)));
+    final write = gatedEdits(held).applyAll(old, _daily(_point(540)));
     await held.reached.future;
-    clock = DateTime.utc(2030, 3, 10, 7, 30);
+    clock = DateTime.utc(2030, 1, 4, 9);
     held.proceed.complete();
     expect(_editFailure(await write).reason, ScheduleEditError.stale);
+    expect(_right(await schedules.revisionsFor(old)), [old]);
     expect(await stored(), 0);
     final original = (await generate(
       old,
-      _window(DateTime.utc(2030, 3, 10), DateTime.utc(2030, 3, 11)),
+      _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5)),
     )).single;
-    expect(original.startsAt, clock);
-  });
-
-  test('floating edits expire across midnight without changing the explicit day', () async {
-    final today = CivilDate(2030, 1, 4).dayNumber(_calendar);
-    final window = MaterializationWindow(
-      from: DateTime.utc(2030, 1, 4),
-      until: DateTime.utc(2030, 1, 5),
-      civilFrom: today,
-      civilUntil: today + 1,
-    );
-    clock = DateTime.utc(2030, 1, 4, 23, 59);
-    final originalRule = _daily(const ScheduleTime.date());
-    final old = await create('midnight-race', originalRule);
-    final held = _GatedEditStore(database);
-    final write = gatedEdits(held)
-        .applyAll(old, originalRule.withTermination(count: 6), civilToday: today);
-    await held.reached.future;
-    clock = DateTime.utc(2030, 1, 5);
-    held.proceed.complete();
-    expect(_editFailure(await write).reason, ScheduleEditError.stale);
-    expect(await stored(), 0);
-    expect(_right(await schedules.revisionsFor(old)), [old]);
-    final next = _right(
-      await edits.applyAll(old, originalRule.withTermination(count: 6), civilToday: today + 1),
-    );
-    final past = (await generate(next, window)).single;
-    expect(past.scheduleRevision, old.revision);
-    expect(past.placement.civilDay, today);
+    expect(original.startsAt, DateTime.utc(2030, 1, 4, 10));
   });
 
   test(
-    'a split preview expires before confirmation or during its transaction acquisition',
+    'a fixed DST gap uses the resolved start for transaction eligibility',
     () async {
-      final window = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5));
-      for (final expiredBeforeConfirm in [false, true]) {
-        clock = DateTime.utc(2030, 1, 4, 8, 59);
-        final old = await create('split-time-$expiredBeforeConfirm', _daily(_point(540)));
-        final cut = (await generate(old, window)).single;
-        final preview = _right(await edits.previewFuture(old, cut.id, old.rule));
-        if (expiredBeforeConfirm) {
-          clock = DateTime.utc(2030, 1, 4, 9);
-          expect(_editFailure(await edits.applyFuture(preview)).reason, ScheduleEditError.stale);
-        } else {
-          final held = _GatedEditStore(database);
-          final write = gatedEdits(held).applyFuture(preview);
-          await held.reached.future;
-          clock = DateTime.utc(2030, 1, 4, 9);
-          held.proceed.complete();
-          expect(_editFailure(await write).reason, ScheduleEditError.stale);
-        }
-        expect(_right(await schedules.revisionsFor(old)), [old]);
-        expect(_right(await schedules.segmentsFor(old)), hasLength(1));
-        expect(await generate(old, window), [cut]);
-      }
+      // New York's nonexistent 02:30 shifts to 03:30 EDT, i.e. 07:30 UTC.
+      final anchor = CivilDate(2030, 3, 10);
+      clock = DateTime.utc(2030, 3, 10, 7, 29);
+      final old = await create(
+        'gap-edit-race',
+        RecurrenceRule.once(
+          calendar: _calendar,
+          anchor: anchor,
+          time: _point(150, 'America/New_York'),
+        ),
+      );
+      final held = _GatedEditStore(database);
+      final write = gatedEdits(held).applyAll(
+        old,
+        RecurrenceRule.once(
+          calendar: _calendar,
+          anchor: anchor,
+          time: _point(480),
+        ),
+      );
+      await held.reached.future;
+      clock = DateTime.utc(2030, 3, 10, 7, 30);
+      held.proceed.complete();
+      expect(_editFailure(await write).reason, ScheduleEditError.stale);
+      expect(await stored(), 0);
+      final original = (await generate(
+        old,
+        _window(DateTime.utc(2030, 3, 10), DateTime.utc(2030, 3, 11)),
+      )).single;
+      expect(original.startsAt, clock);
     },
   );
+
+  test(
+    'floating edits expire across midnight without changing the explicit day',
+    () async {
+      final today = CivilDate(2030, 1, 4).dayNumber(_calendar);
+      final window = MaterializationWindow(
+        from: DateTime.utc(2030, 1, 4),
+        until: DateTime.utc(2030, 1, 5),
+        civilFrom: today,
+        civilUntil: today + 1,
+      );
+      clock = DateTime.utc(2030, 1, 4, 23, 59);
+      final originalRule = _daily(const ScheduleTime.date());
+      final old = await create('midnight-race', originalRule);
+      final held = _GatedEditStore(database);
+      final write = gatedEdits(held).applyAll(
+        old,
+        originalRule.withTermination(count: 6),
+        civilToday: today,
+      );
+      await held.reached.future;
+      clock = DateTime.utc(2030, 1, 5);
+      held.proceed.complete();
+      expect(_editFailure(await write).reason, ScheduleEditError.stale);
+      expect(await stored(), 0);
+      expect(_right(await schedules.revisionsFor(old)), [old]);
+      final next = _right(
+        await edits.applyAll(
+          old,
+          originalRule.withTermination(count: 6),
+          civilToday: today + 1,
+        ),
+      );
+      final past = (await generate(next, window)).single;
+      expect(past.scheduleRevision, old.revision);
+      expect(past.placement.civilDay, today);
+    },
+  );
+
+  test('a split preview expires before confirmation or during its transaction acquisition', () async {
+    final window = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5));
+    for (final expiredBeforeConfirm in [false, true]) {
+      clock = DateTime.utc(2030, 1, 4, 8, 59);
+      final old = await create(
+        'split-time-$expiredBeforeConfirm',
+        _daily(_point(540)),
+      );
+      final cut = (await generate(old, window)).single;
+      final preview = _right(await edits.previewFuture(old, cut.id, old.rule));
+      if (expiredBeforeConfirm) {
+        clock = DateTime.utc(2030, 1, 4, 9);
+        expect(
+          _editFailure(await edits.applyFuture(preview)).reason,
+          ScheduleEditError.stale,
+        );
+      } else {
+        final held = _GatedEditStore(database);
+        final write = gatedEdits(held).applyFuture(preview);
+        await held.reached.future;
+        clock = DateTime.utc(2030, 1, 4, 9);
+        held.proceed.complete();
+        expect(_editFailure(await write).reason, ScheduleEditError.stale);
+      }
+      expect(_right(await schedules.revisionsFor(old)), [old]);
+      expect(_right(await schedules.segmentsFor(old)), hasLength(1));
+      expect(await generate(old, window), [cut]);
+    }
+  });
 
   test('a follow-device split confirmation cannot silently change its previewed zone', () async {
     final old = await create('preview-device-snapshot', _daily(_point(540)));
@@ -733,7 +1358,10 @@ void main() {
     // Both proposed suffixes would be eligible, but they resolve differently.
     // No original row changed, so the zone must be part of the preview token.
     device.name = 'America/New_York';
-    expect(_editFailure(await edits.applyFuture(preview)).reason, ScheduleEditError.stale);
+    expect(
+      _editFailure(await edits.applyFuture(preview)).reason,
+      ScheduleEditError.stale,
+    );
     expect(_right(await schedules.revisionsFor(old)), [old]);
     expect(await generate(old), original);
   });
@@ -747,7 +1375,10 @@ void main() {
     );
     for (final action in OccurrenceEditAction.values) {
       clock = DateTime.utc(2030, 1, 4, 8, 59);
-      final series = await create('single-race-${action.name}', _daily(_point(540)));
+      final series = await create(
+        'single-race-${action.name}',
+        _daily(_point(540)),
+      );
       final item = (await generate(series, window)).single;
       final base = _right(await edits.observe(series, item.id));
       // Restore checks the original 09:00 destination even though its
@@ -773,228 +1404,280 @@ void main() {
     }
   });
 
-  test(
-    'the direct override API cannot skip a slot that starts before transaction acquisition',
-    () async {
-      // Unlike the workflow APIs, the direct override accepts an already
-      // resolved move or a skip and has no separate platform preflight.
-      clock = DateTime.utc(2030, 1, 4, 8, 59);
-      final old = await create('direct-override-race', _daily(_point(540)));
-      final window = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5));
-      final item = (await generate(old, window)).single;
-      final held = _GatedEditStore(database);
-      final direct = DriftScheduleRepository(WorkRecordAccess(held, identity, clock: () => clock));
-      final write = direct.overrideOccurrence(old, item.id, expectedVersion: null);
-      await held.reached.future;
-      clock = DateTime.utc(2030, 1, 4, 9);
-      held.proceed.complete();
-      expect(_editFailure(await write).reason, ScheduleEditError.protected);
-      expect(_right(await schedules.exceptionFor(item.id)), isNull);
-      expect(await generate(old, window), [item]);
-    },
-  );
-
-  test('a later clock reversal cannot make a frozen base occurrence editable', () async {
-    // First publish an independently derived historical fence, then
-    // materialize its uncached slot and rewind the clock before its start.
-    clock = DateTime.utc(2030, 1, 4, 9);
-    final old = await create('frozen-rewind', _daily(_point(540)));
-    final next = _right(await edits.applyAll(old, _daily(_point(600))));
-    final window = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 4, 9, 30));
-    final item = (await generate(next, window)).single;
-    expect(item.scheduleRevision, old.revision);
+  test('the direct override API cannot skip a slot that starts before transaction acquisition', () async {
+    // Unlike the workflow APIs, the direct override accepts an already
+    // resolved move or a skip and has no separate platform preflight.
     clock = DateTime.utc(2030, 1, 4, 8, 59);
-    final state = _right(await edits.observe(next, item.id));
-    expect(_editFailure(await edits.skip(state)).reason, ScheduleEditError.protected);
-    expect(
-      _editFailure(await schedules.overrideOccurrence(next, item.id, expectedVersion: null)).reason,
-      ScheduleEditError.protected,
+    final old = await create('direct-override-race', _daily(_point(540)));
+    final window = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 5));
+    final item = (await generate(old, window)).single;
+    final held = _GatedEditStore(database);
+    final direct = DriftScheduleRepository(
+      WorkRecordAccess(held, identity, clock: () => clock),
     );
+    final write = direct.overrideOccurrence(
+      old,
+      item.id,
+      expectedVersion: null,
+    );
+    await held.reached.future;
+    clock = DateTime.utc(2030, 1, 4, 9);
+    held.proceed.complete();
+    expect(_editFailure(await write).reason, ScheduleEditError.protected);
     expect(_right(await schedules.exceptionFor(item.id)), isNull);
-    final overwrite = ScheduleOccurrence(
-      id: item.id,
-      scheduleId: item.scheduleId,
-      scheduleRevision: item.scheduleRevision,
-      original: item.original!,
-      placement: SchedulePlacement.timed(
-        civilDay: item.placement.civilDay!,
-        startsAt: item.startsAt!.add(const Duration(minutes: 15)),
-        resolvedTimezone: item.placement.resolvedTimezone!,
-      ),
-    );
-    expect(
-      _failure(await schedules.saveOccurrence(overwrite)),
-      contains('frozen historical placement'),
-    );
-    expect(await generate(next, window), [item]);
+    expect(await generate(old, window), [item]);
   });
 
-  /// Fixed destination on January [day], or device-following when requested.
-  ScheduleDestination destinationOn(int day, {bool deviceTime = false}) => ScheduleDestination(
-    date: CivilDate(2030, 1, day),
-    calendar: _calendar,
-    time: deviceTime ? ScheduleTime.point(540, ScheduleZoneMode.device) : _point(540),
-  );
-
   test(
-    'elapsed January 3 move stays historical after rewind; future move stays editable',
+    'a later clock reversal cannot make a frozen base occurrence editable',
     () async {
-      // Both originals enter the same frozen prefix. Their destinations, not
-      // their original dates or exception versions, distinguish the outcomes.
-      final initial = await create('freeze-moves', _daily(_point(540)));
-      final items = await generate(initial);
-      final first = _right(await edits.observe(initial, items.first.id));
-      final elapsed = _right(await edits.move(first, destinationOn(3)));
-      final future = _right(
-        await edits.move(_right(await edits.observe(initial, items[1].id)), destinationOn(7)),
+      // First publish an independently derived historical fence, then
+      // materialize its uncached slot and rewind the clock before its start.
+      clock = DateTime.utc(2030, 1, 4, 9);
+      final old = await create('frozen-rewind', _daily(_point(540)));
+      final next = _right(await edits.applyAll(old, _daily(_point(600))));
+      final window = _window(
+        DateTime.utc(2030, 1, 4),
+        DateTime.utc(2030, 1, 4, 9, 30),
       );
-      clock = DateTime.utc(2030, 1, 4);
-      final revision = _right(await edits.applyAll(initial, initial.rule));
-      final frozen = _right(await edits.observe(revision, first.occurrence.id));
+      final item = (await generate(next, window)).single;
+      expect(item.scheduleRevision, old.revision);
+      clock = DateTime.utc(2030, 1, 4, 8, 59);
+      final state = _right(await edits.observe(next, item.id));
       expect(
-        _editFailure(await edits.move(frozen, destinationOn(6))).reason,
+        _editFailure(await edits.skip(state)).reason,
         ScheduleEditError.protected,
       );
-      clock = DateTime.utc(2030, 1, 3, 8, 59);
-      for (final result in [
-        await edits.move(frozen, destinationOn(6)),
-        await edits.restore(frozen),
-        await edits.skip(frozen),
-      ]) {
-        expect(_editFailure(result).reason, ScheduleEditError.protected);
-      }
       expect(
         _editFailure(
           await schedules.overrideOccurrence(
-            revision,
-            first.occurrence.id,
-            expectedVersion: elapsed.version,
+            next,
+            item.id,
+            expectedVersion: null,
           ),
         ).reason,
         ScheduleEditError.protected,
       );
-      final unchanged = _right(await edits.observe(revision, first.occurrence.id));
-      expect(unchanged.occurrence, elapsed.occurrence);
-      expect(unchanged.version, elapsed.version);
-
-      // Restoration writes to the frozen original, unlike another future move.
-      final allowed = _right(await edits.observe(revision, future.occurrence.id));
-      expect(_editFailure(await edits.restore(allowed)).reason, ScheduleEditError.protected);
-      // This replacement did not exist at the January 4 decision. Although
-      // its new start precedes that stamp, it is still ahead of the live
-      // clock. A schedule-wide maximum would incorrectly forbid the edit.
-      final moved = _right(await edits.move(allowed, destinationOn(3)));
-      expect(moved.occurrence.original, allowed.occurrence.original);
-      expect(_editFailure(await edits.skip(allowed)).reason, ScheduleEditError.stale);
-      final skipped = _right(await edits.skip(moved));
-      expect(skipped.version, moved.version + 1);
-      expect(_editFailure(await edits.restore(skipped)).reason, ScheduleEditError.protected);
-    },
-  );
-
-  test(
-    'pre-R3 v6 first fixed move has a provable freeze decision even without retention',
-    () async {
-      final initial = await create('legacy-move', _daily(_point(540)));
-      final items = await generate(initial);
-      final moved = _right(
-        await edits.move(_right(await edits.observe(initial, items.first.id)), destinationOn(3)),
-      );
-      clock = DateTime.utc(2030, 1, 4);
-      final revision = _right(await schedules.revise(initial, initial.rule));
-      // Reproduce precisely the old implementation's missing retained bit
-      // without modifying any live database or historical migration fixture.
-      await database.customStatement('UPDATE scheduled_occurrences SET retained=0 WHERE id=?', [
-        moved.occurrence.id,
-      ]);
-      clock = DateTime.utc(2030, 1, 3, 8, 59);
-      final state = _right(await edits.observe(revision, moved.occurrence.id));
-      expect(_editFailure(await edits.skip(state)).reason, ScheduleEditError.protected);
-      // An unrelated suffix must carry forward the proven fact before its
-      // revision replaces the pointer, without changing the exception token.
-      final next = _right(await schedules.reviseFrom(revision, items.last.id, initial.rule));
-      final current = _right(await edits.observe(next, moved.occurrence.id));
-      expect(current.version, moved.version);
-      expect(
-        _editFailure(await edits.move(current, destinationOn(6))).reason,
-        ScheduleEditError.protected,
-      );
-    },
-  );
-
-  test('suffix preview and write reject a newly started sibling move', () async {
-    final initial = await create('suffix-move', _daily(_point(540)));
-    final items = await generate(initial);
-    final last = _right(await edits.observe(initial, items.last.id));
-    final moved = _right(await edits.move(last, destinationOn(3, deviceTime: true)));
-    clock = DateTime.utc(2030, 1, 3, 8, 59);
-    final preview = _right(await edits.previewFuture(initial, items[2].id, initial.rule));
-    final gate = _GatedEditStore(database);
-    final pending = gatedEdits(gate).applyFuture(preview);
-    await gate.reached.future;
-    clock = DateTime.utc(2030, 1, 3, 9);
-    gate.proceed.complete();
-    expect(_editFailure(await pending).reason, ScheduleEditError.protected);
-    expect(_right(await schedules.revisionsFor(initial)), [initial]);
-    expect(_editFailure(await edits.applyFuture(preview)).reason, ScheduleEditError.stale);
-
-    // A fresh preview can retain the already-started move without retargeting
-    // its original January 5 slot. Neither travel nor rewind may rebase it.
-    final fresh = _right(await edits.previewFuture(initial, items[2].id, initial.rule));
-    final next = _right(await edits.applyFuture(fresh));
-    clock = DateTime.utc(2030, 1, 2);
-    device.name = 'America/New_York';
-    expect(await generate(next), contains(moved.occurrence));
-    final observed = _right(await edits.observe(next, moved.occurrence.id));
-    expect(_editFailure(await edits.restore(observed)).reason, ScheduleEditError.protected);
-  });
-
-  test(
-    'restoration token survives a later freeze and direct projection cannot erase history',
-    () async {
-      final initial = await create('restored-freeze', _daily(_point(540)));
-      final first = (await generate(initial)).first;
-      final state = _right(await edits.observe(initial, first.id));
-      final restored = _right(await edits.restore(_right(await edits.skip(state))));
-      clock = DateTime.utc(2030, 1, 2, 9);
+      expect(_right(await schedules.exceptionFor(item.id)), isNull);
       final overwrite = ScheduleOccurrence(
-        id: first.id,
-        scheduleId: initial.id,
-        scheduleRevision: initial.revision,
-        original: first.original!,
+        id: item.id,
+        scheduleId: item.scheduleId,
+        scheduleRevision: item.scheduleRevision,
+        original: item.original!,
         placement: SchedulePlacement.timed(
-          civilDay: first.placement.civilDay!,
-          startsAt: DateTime.utc(2030, 1, 2, 10),
-          resolvedTimezone: 'Etc/UTC',
+          civilDay: item.placement.civilDay!,
+          startsAt: item.startsAt!.add(const Duration(minutes: 15)),
+          resolvedTimezone: item.placement.resolvedTimezone!,
         ),
       );
-      // Even before the freeze, a direct writer cannot move a started slot.
       expect(
-        _editFailure(await schedules.saveOccurrence(overwrite)).reason,
-        ScheduleEditError.protected,
+        _failure(await schedules.saveOccurrence(overwrite)),
+        contains('frozen historical placement'),
       );
-      final second = _right(await edits.applyAll(initial, initial.rule));
-      clock = DateTime.utc(2030, 1, 1);
-      final frozen = _right(await edits.observe(second, first.id));
-      expect(frozen.version, restored.version);
-      expect(frozen.exception, isNull);
-      expect(
-        _editFailure(await edits.move(frozen, destinationOn(6))).reason,
-        ScheduleEditError.protected,
-      );
-      expect(
-        _editFailure(
-          await schedules.overrideOccurrence(
-            second,
-            first.id,
-            expectedVersion: restored.version - 1,
-          ),
-        ).reason,
-        ScheduleEditError.stale,
-      );
-      expect(_right(await schedules.saveOccurrence(first)), first);
+      expect(await generate(next, window), [item]);
     },
   );
+
+  /// Fixed destination on January [day], or device-following when requested.
+  ScheduleDestination destinationOn(int day, {bool deviceTime = false}) =>
+      ScheduleDestination(
+        date: CivilDate(2030, 1, day),
+        calendar: _calendar,
+        time: deviceTime
+            ? ScheduleTime.point(540, ScheduleZoneMode.device)
+            : _point(540),
+      );
+
+  test('elapsed January 3 move stays historical after rewind; future move stays editable', () async {
+    // Both originals enter the same frozen prefix. Their destinations, not
+    // their original dates or exception versions, distinguish the outcomes.
+    final initial = await create('freeze-moves', _daily(_point(540)));
+    final items = await generate(initial);
+    final first = _right(await edits.observe(initial, items.first.id));
+    final elapsed = _right(await edits.move(first, destinationOn(3)));
+    final future = _right(
+      await edits.move(
+        _right(await edits.observe(initial, items[1].id)),
+        destinationOn(7),
+      ),
+    );
+    clock = DateTime.utc(2030, 1, 4);
+    final revision = _right(await edits.applyAll(initial, initial.rule));
+    final frozen = _right(await edits.observe(revision, first.occurrence.id));
+    expect(
+      _editFailure(await edits.move(frozen, destinationOn(6))).reason,
+      ScheduleEditError.protected,
+    );
+    clock = DateTime.utc(2030, 1, 3, 8, 59);
+    for (final result in [
+      await edits.move(frozen, destinationOn(6)),
+      await edits.restore(frozen),
+      await edits.skip(frozen),
+    ]) {
+      expect(_editFailure(result).reason, ScheduleEditError.protected);
+    }
+    expect(
+      _editFailure(
+        await schedules.overrideOccurrence(
+          revision,
+          first.occurrence.id,
+          expectedVersion: elapsed.version,
+        ),
+      ).reason,
+      ScheduleEditError.protected,
+    );
+    final unchanged = _right(
+      await edits.observe(revision, first.occurrence.id),
+    );
+    expect(unchanged.occurrence, elapsed.occurrence);
+    expect(unchanged.version, elapsed.version);
+
+    // Restoration writes to the frozen original, unlike another future move.
+    final allowed = _right(await edits.observe(revision, future.occurrence.id));
+    expect(
+      _editFailure(await edits.restore(allowed)).reason,
+      ScheduleEditError.protected,
+    );
+    // This replacement did not exist at the January 4 decision. Although
+    // its new start precedes that stamp, it is still ahead of the live
+    // clock. A schedule-wide maximum would incorrectly forbid the edit.
+    final moved = _right(await edits.move(allowed, destinationOn(3)));
+    expect(moved.occurrence.original, allowed.occurrence.original);
+    expect(
+      _editFailure(await edits.skip(allowed)).reason,
+      ScheduleEditError.stale,
+    );
+    final skipped = _right(await edits.skip(moved));
+    expect(skipped.version, moved.version + 1);
+    expect(
+      _editFailure(await edits.restore(skipped)).reason,
+      ScheduleEditError.protected,
+    );
+  });
+
+  test('pre-R3 v6 first fixed move has a provable freeze decision even without retention', () async {
+    final initial = await create('legacy-move', _daily(_point(540)));
+    final items = await generate(initial);
+    final moved = _right(
+      await edits.move(
+        _right(await edits.observe(initial, items.first.id)),
+        destinationOn(3),
+      ),
+    );
+    clock = DateTime.utc(2030, 1, 4);
+    final revision = _right(await schedules.revise(initial, initial.rule));
+    // Reproduce precisely the old implementation's missing retained bit
+    // without modifying any live database or historical migration fixture.
+    await database.customStatement(
+      'UPDATE scheduled_occurrences SET retained=0 WHERE id=?',
+      [moved.occurrence.id],
+    );
+    clock = DateTime.utc(2030, 1, 3, 8, 59);
+    final state = _right(await edits.observe(revision, moved.occurrence.id));
+    expect(
+      _editFailure(await edits.skip(state)).reason,
+      ScheduleEditError.protected,
+    );
+    // An unrelated suffix must carry forward the proven fact before its
+    // revision replaces the pointer, without changing the exception token.
+    final next = _right(
+      await schedules.reviseFrom(revision, items.last.id, initial.rule),
+    );
+    final current = _right(await edits.observe(next, moved.occurrence.id));
+    expect(current.version, moved.version);
+    expect(
+      _editFailure(await edits.move(current, destinationOn(6))).reason,
+      ScheduleEditError.protected,
+    );
+  });
+
+  test(
+    'suffix preview and write reject a newly started sibling move',
+    () async {
+      final initial = await create('suffix-move', _daily(_point(540)));
+      final items = await generate(initial);
+      final last = _right(await edits.observe(initial, items.last.id));
+      final moved = _right(
+        await edits.move(last, destinationOn(3, deviceTime: true)),
+      );
+      clock = DateTime.utc(2030, 1, 3, 8, 59);
+      final preview = _right(
+        await edits.previewFuture(initial, items[2].id, initial.rule),
+      );
+      final gate = _GatedEditStore(database);
+      final pending = gatedEdits(gate).applyFuture(preview);
+      await gate.reached.future;
+      clock = DateTime.utc(2030, 1, 3, 9);
+      gate.proceed.complete();
+      expect(_editFailure(await pending).reason, ScheduleEditError.protected);
+      expect(_right(await schedules.revisionsFor(initial)), [initial]);
+      expect(
+        _editFailure(await edits.applyFuture(preview)).reason,
+        ScheduleEditError.stale,
+      );
+
+      // A fresh preview can retain the already-started move without retargeting
+      // its original January 5 slot. Neither travel nor rewind may rebase it.
+      final fresh = _right(
+        await edits.previewFuture(initial, items[2].id, initial.rule),
+      );
+      final next = _right(await edits.applyFuture(fresh));
+      clock = DateTime.utc(2030, 1, 2);
+      device.name = 'America/New_York';
+      expect(await generate(next), contains(moved.occurrence));
+      final observed = _right(await edits.observe(next, moved.occurrence.id));
+      expect(
+        _editFailure(await edits.restore(observed)).reason,
+        ScheduleEditError.protected,
+      );
+    },
+  );
+
+  test('restoration token survives a later freeze and direct projection cannot erase history', () async {
+    final initial = await create('restored-freeze', _daily(_point(540)));
+    final first = (await generate(initial)).first;
+    final state = _right(await edits.observe(initial, first.id));
+    final restored = _right(
+      await edits.restore(_right(await edits.skip(state))),
+    );
+    clock = DateTime.utc(2030, 1, 2, 9);
+    final overwrite = ScheduleOccurrence(
+      id: first.id,
+      scheduleId: initial.id,
+      scheduleRevision: initial.revision,
+      original: first.original!,
+      placement: SchedulePlacement.timed(
+        civilDay: first.placement.civilDay!,
+        startsAt: DateTime.utc(2030, 1, 2, 10),
+        resolvedTimezone: 'Etc/UTC',
+      ),
+    );
+    // Even before the freeze, a direct writer cannot move a started slot.
+    expect(
+      _editFailure(await schedules.saveOccurrence(overwrite)).reason,
+      ScheduleEditError.protected,
+    );
+    final second = _right(await edits.applyAll(initial, initial.rule));
+    clock = DateTime.utc(2030, 1, 1);
+    final frozen = _right(await edits.observe(second, first.id));
+    expect(frozen.version, restored.version);
+    expect(frozen.exception, isNull);
+    expect(
+      _editFailure(await edits.move(frozen, destinationOn(6))).reason,
+      ScheduleEditError.protected,
+    );
+    expect(
+      _editFailure(
+        await schedules.overrideOccurrence(
+          second,
+          first.id,
+          expectedVersion: restored.version - 1,
+        ),
+      ).reason,
+      ScheduleEditError.stale,
+    );
+    expect(_right(await schedules.saveOccurrence(first)), first);
+  });
 
   test('a rewound whole edit cannot recreate frozen dates under a different origin', () async {
     // No materialized rows can warn the planner about duplicates. Changing
@@ -1005,7 +1688,10 @@ void main() {
     final second = _right(await edits.applyAll(first, _daily(_point(600))));
     clock = DateTime.utc(2030, 1, 2);
     for (final rule in [second.rule, _daily(_point(660))]) {
-      expect(_editFailure(await edits.applyAll(second, rule)).reason, ScheduleEditError.ambiguous);
+      expect(
+        _editFailure(await edits.applyAll(second, rule)).reason,
+        ScheduleEditError.ambiguous,
+      );
     }
     expect(_right(await schedules.revisionsFor(first)), [first, second]);
     expect(await stored(), 0);
@@ -1022,30 +1708,41 @@ void main() {
     ]);
   });
 
-  test('a rewound suffix cannot reintroduce a placement behind a frozen revision', () async {
-    // The new wall coordinate is after the cut in nominal order, but its
-    // UTC+14 placement would enter the preceding revision's frozen interval.
-    final initial = await create('suffix-rewind', _daily(_point(540)));
-    clock = DateTime.utc(2030, 1, 4, 8, 30);
-    final second = _right(await edits.applyAll(initial, _daily(_point(600))));
-    final cut = (await generate(second)).firstWhere((item) => item.original!.date.day == 4);
-    clock = DateTime.utc(2030, 1, 3, 8);
-    final earlier = RecurrenceRule.once(
-      calendar: _calendar,
-      anchor: cut.original!.date,
-      time: _point(660, 'Pacific/Kiritimati'),
-    );
-    expect(
-      _editFailure(await edits.previewFuture(second, cut.id, earlier, inheritTermination: false))
-          .reason,
-      ScheduleEditError.ambiguous,
-    );
-    expect(
-      _editFailure(await schedules.reviseFrom(second, cut.id, earlier)).reason,
-      ScheduleEditError.ambiguous,
-    );
-    expect(_right(await schedules.revisionsFor(initial)), [initial, second]);
-  });
+  test(
+    'a rewound suffix cannot reintroduce a placement behind a frozen revision',
+    () async {
+      // The new wall coordinate is after the cut in nominal order, but its
+      // UTC+14 placement would enter the preceding revision's frozen interval.
+      final initial = await create('suffix-rewind', _daily(_point(540)));
+      clock = DateTime.utc(2030, 1, 4, 8, 30);
+      final second = _right(await edits.applyAll(initial, _daily(_point(600))));
+      final cut = (await generate(second))
+          .firstWhere((item) => item.original!.date.day == 4);
+      clock = DateTime.utc(2030, 1, 3, 8);
+      final earlier = RecurrenceRule.once(
+        calendar: _calendar,
+        anchor: cut.original!.date,
+        time: _point(660, 'Pacific/Kiritimati'),
+      );
+      expect(
+        _editFailure(
+          await edits.previewFuture(
+            second,
+            cut.id,
+            earlier,
+            inheritTermination: false,
+          ),
+        ).reason,
+        ScheduleEditError.ambiguous,
+      );
+      expect(
+        _editFailure(await schedules.reviseFrom(second, cut.id, earlier))
+            .reason,
+        ScheduleEditError.ambiguous,
+      );
+      expect(_right(await schedules.revisionsFor(initial)), [initial, second]);
+    },
+  );
 
   test('failed retention batch rolls the revision, exception and historical fence back', () async {
     // Force a real SQLite failure after the revision and cut have been written.
@@ -1055,182 +1752,229 @@ void main() {
     final state = _right(await edits.observe(initial, first.id));
     final moved = _right(await edits.move(state, destinationOn(3)));
     clock = DateTime.utc(2030, 1, 4);
-    await database.customStatement("""CREATE TRIGGER reject_retention AFTER UPDATE OF retained
+    await database.customStatement(
+      """CREATE TRIGGER reject_retention AFTER UPDATE OF retained
       ON scheduled_occurrences WHEN NEW.retained=1
-      BEGIN SELECT RAISE(ABORT,'test retention rollback'); END""");
+      BEGIN SELECT RAISE(ABORT,'test retention rollback'); END""",
+    );
     expect((await edits.applyAll(initial, initial.rule)).isLeft(), isTrue);
     expect(_right(await schedules.revisionsFor(initial)), [initial]);
-    expect(_right(await schedules.segmentsFor(initial)).single.historical, isFalse);
+    expect(
+      _right(await schedules.segmentsFor(initial)).single.historical,
+      isFalse,
+    );
     clock = DateTime.utc(2030, 1, 3, 8, 59);
     final after = _right(await edits.observe(initial, first.id));
     expect(after.occurrence, moved.occurrence);
     expect(after.version, moved.version);
-    expect(_right(await edits.move(after, destinationOn(6))).version, moved.version + 1);
-  });
-
-  test('floating move on a timed series remains eligible today, retained tomorrow', () async {
-    final initial = await create('mixed-move', _daily(_point(540)));
-    final first = (await generate(initial)).first;
-    final day = CivilDate(2030, 1, 4).dayNumber(_calendar);
-    final state = _right(await edits.observe(initial, first.id));
-    final floating = ScheduleDestination(
-      calendar: _calendar,
-      date: CivilDate(2030, 1, 4),
-      time: const ScheduleTime.date(),
-    );
-    _right(
-      await edits.move(state, floating, civilToday: CivilDate(2029, 1, 1).dayNumber(_calendar)),
-    );
-    // This floating exception is out of scope for a later timed split.
-    // Previewing the suffix must not require an irrelevant civil date.
-    final cut = (await generate(initial)).last;
-    _right(await edits.previewFuture(initial, cut.id, initial.rule));
-    clock = DateTime.utc(2030, 1, 4);
-    expect((await edits.applyAll(initial, initial.rule)).isLeft(), isTrue);
-    final second = _right(await edits.applyAll(initial, initial.rule, civilToday: day));
-    // The destination is still current, despite the now-frozen January 2 key.
-    final today = _right(await edits.observe(second, first.id));
-    final renewed = _right(await edits.move(today, floating, civilToday: day));
-    clock = DateTime.utc(2030, 1, 5);
-    final third = _right(await edits.applyAll(second, initial.rule, civilToday: day + 1));
-    clock = DateTime.utc(2030, 1, 4);
-    final old = _right(await edits.observe(third, first.id));
-    expect(old.version, renewed.version);
     expect(
-      _editFailure(await edits.move(old, destinationOn(6), civilToday: day)).reason,
-      ScheduleEditError.protected,
+      _right(await edits.move(after, destinationOn(6))).version,
+      moved.version + 1,
     );
   });
 
   test(
-    'whole-series edits preserve identical history with cold, partial and warm caches',
+    'floating move on a timed series remains eligible today, retained tomorrow',
     () async {
-      // Clone only the owner and schedule identity into three isolated databases.
-      // The January 4 edit changes wall minute (hence origin), but January 2–3
-      // must always come from revision 1, even if those windows were never read.
-      final past = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 4));
-      final profile = identity.currentUser!;
-      // Every clone uses its own in-memory executor rather than sharing a DB.
-      final previousWarningSetting = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
-      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-      addTearDown(
-        () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = previousWarningSetting,
+      final initial = await create('mixed-move', _daily(_point(540)));
+      final first = (await generate(initial)).first;
+      final day = CivilDate(2030, 1, 4).dayNumber(_calendar);
+      final state = _right(await edits.observe(initial, first.id));
+      final floating = ScheduleDestination(
+        calendar: _calendar,
+        date: CivilDate(2030, 1, 4),
+        time: const ScheduleTime.date(),
       );
-      List<ScheduleOccurrence>? baseline;
-      for (final cachedDays in [0, 1, 2]) {
-        final isolated = ZamaanDatabase(NativeDatabase.memory());
-        final isolatedStore = SqlStore(isolated);
-        final local = DriftLocalIdentity(isolatedStore);
-        try {
-          await isolated.initialize();
-          await local.setCurrentUser(profile);
-          await isolated.customStatement(
-            "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
-            [profile.id],
-          );
-          var now = DateTime.utc(2030, 1, 4);
-          final repository = DriftScheduleRepository(
-            WorkRecordAccess(isolatedStore, local, clock: () => now),
-          );
-          final old = _right(
-            await repository.create(id: 'cache-order', target: task, rule: _daily(_point(540))),
-          );
-          final cached = cachedDays == 0
-              ? <ScheduleOccurrence>[]
-              : _right(
-                  await repository.materialize(
-                    old,
-                    _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 2 + cachedDays)),
-                  ),
-                );
-          final next = _right(await repository.editAll(old, _daily(_point(600))));
-          final count = await isolatedStore
-              .select('SELECT count(*) AS total FROM scheduled_occurrences')
-              .getSingle();
-          expect(
-            count.read<int>('total'),
-            cachedDays,
-            reason: 'Edit must not eagerly materialize history.',
-          );
-          final history = _right(await repository.materialize(next, past));
-          expect(history.take(cachedDays), cached);
-          expect(history.map((item) => item.startsAt), [
-            DateTime.utc(2030, 1, 2, 9),
-            DateTime.utc(2030, 1, 3, 9),
-          ]);
-          expect(history.map((item) => item.scheduleRevision), [1, 1]);
-          baseline ??= history;
-          expect(history, baseline, reason: 'Cache order must not affect IDs or results.');
-
-          // A subsequent edit only freezes the newly elapsed portion of r2.
-          now = DateTime.utc(2030, 1, 5);
-          final third = _right(await repository.editAll(next, _daily(_point(660))));
-          final all = _right(await repository.materialize(third, january));
-          expect(all.take(2), history);
-          expect(all.map((item) => item.scheduleRevision), [1, 1, 2, 3]);
-          expect(all.skip(2).map((item) => item.startsAt), [
-            DateTime.utc(2030, 1, 4, 10),
-            DateTime.utc(2030, 1, 5, 11),
-          ]);
-        } finally {
-          await local.dispose();
-          await isolated.close();
-        }
-      }
+      _right(
+        await edits.move(
+          state,
+          floating,
+          civilToday: CivilDate(2029, 1, 1).dayNumber(_calendar),
+        ),
+      );
+      // This floating exception is out of scope for a later timed split.
+      // Previewing the suffix must not require an irrelevant civil date.
+      final cut = (await generate(initial)).last;
+      _right(await edits.previewFuture(initial, cut.id, initial.rule));
+      clock = DateTime.utc(2030, 1, 4);
+      expect((await edits.applyAll(initial, initial.rule)).isLeft(), isTrue);
+      final second = _right(
+        await edits.applyAll(initial, initial.rule, civilToday: day),
+      );
+      // The destination is still current, despite the now-frozen January 2 key.
+      final today = _right(await edits.observe(second, first.id));
+      final renewed = _right(
+        await edits.move(today, floating, civilToday: day),
+      );
+      clock = DateTime.utc(2030, 1, 5);
+      final third = _right(
+        await edits.applyAll(second, initial.rule, civilToday: day + 1),
+      );
+      clock = DateTime.utc(2030, 1, 4);
+      final old = _right(await edits.observe(third, first.id));
+      expect(old.version, renewed.version);
+      expect(
+        _editFailure(await edits.move(old, destinationOn(6), civilToday: day))
+            .reason,
+        ScheduleEditError.protected,
+      );
     },
   );
 
-  test('floating Jalali history keeps its original calendar and anchored count', () async {
-    const jalali = ScheduleCalendar.jalali;
-    final anchor = CivilDate(1408, 1, 1);
-    final start = anchor.dayNumber(jalali);
-    final today = start + 5;
-    // The supplied civil edit day and the injected clock use the same frame.
-    clock = DateTime.utc(1970).add(Duration(days: today));
-    final old = _right(
-      await schedules.create(
-        id: 'jalali-float-cut',
-        target: child,
-        rule: RecurrenceRule(
-          calendar: jalali,
-          anchor: anchor,
-          time: const ScheduleTime.date(),
-          frequency: RecurrenceFrequency.daily,
-          interval: 2,
-          invalidDatePolicy: InvalidDatePolicy.skip,
-          occurrenceLimit: 2,
-        ),
-      ),
+  test('whole-series edits preserve identical history with cold, partial and warm caches', () async {
+    // Clone only the owner and schedule identity into three isolated databases.
+    // The January 4 edit changes wall minute (hence origin), but January 2–3
+    // must always come from revision 1, even if those windows were never read.
+    final past = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 4));
+    final profile = identity.currentUser!;
+    // Every clone uses its own in-memory executor rather than sharing a DB.
+    final previousWarningSetting =
+        driftRuntimeOptions.dontWarnAboutMultipleDatabases;
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    addTearDown(
+      () => driftRuntimeOptions.dontWarnAboutMultipleDatabases =
+          previousWarningSetting,
     );
-    final next = _right(
-      await edits.applyAll(
-        old,
-        RecurrenceRule(
-          calendar: _calendar,
-          anchor: _calendar.dateFromDayNumber(start),
-          time: const ScheduleTime.date(),
-          frequency: RecurrenceFrequency.daily,
-          interval: 1,
-          invalidDatePolicy: InvalidDatePolicy.skip,
-          occurrenceLimit: 7,
-        ),
-        civilToday: today,
-      ),
-    );
-    final all = await generate(
-      next,
-      MaterializationWindow(
-        from: DateTime.utc(2030),
-        until: DateTime.utc(2031),
-        civilFrom: start,
-        civilUntil: today + 3,
-      ),
-    );
-    expect(all.map((item) => item.placement.civilDay), [start, start + 2, today, today + 1]);
-    expect(all.map((item) => item.original!.calendar), [jalali, jalali, _calendar, _calendar]);
-    expect(all.map((item) => item.scheduleRevision), [1, 1, 2, 2]);
-    expect(all.map((item) => item.placement.startsAt), everyElement(isNull));
+    List<ScheduleOccurrence>? baseline;
+    for (final cachedDays in [0, 1, 2]) {
+      final isolated = ZamaanDatabase(NativeDatabase.memory());
+      final isolatedStore = SqlStore(isolated);
+      final local = DriftLocalIdentity(isolatedStore);
+      try {
+        await isolated.initialize();
+        await local.setCurrentUser(profile);
+        await isolated.customStatement(
+          "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Read',0,1,'medium','pending',0)",
+          [profile.id],
+        );
+        var now = DateTime.utc(2030, 1, 4);
+        final repository = DriftScheduleRepository(
+          WorkRecordAccess(isolatedStore, local, clock: () => now),
+        );
+        final old = _right(
+          await repository.create(
+            id: 'cache-order',
+            target: task,
+            rule: _daily(_point(540)),
+          ),
+        );
+        final cached = cachedDays == 0
+            ? <ScheduleOccurrence>[]
+            : _right(
+                await repository.materialize(
+                  old,
+                  _window(
+                    DateTime.utc(2030, 1, 2),
+                    DateTime.utc(2030, 1, 2 + cachedDays),
+                  ),
+                ),
+              );
+        final next = _right(await repository.editAll(old, _daily(_point(600))));
+        final count = await isolatedStore
+            .select('SELECT count(*) AS total FROM scheduled_occurrences')
+            .getSingle();
+        expect(
+          count.read<int>('total'),
+          cachedDays,
+          reason: 'Edit must not eagerly materialize history.',
+        );
+        final history = _right(await repository.materialize(next, past));
+        expect(history.take(cachedDays), cached);
+        expect(history.map((item) => item.startsAt), [
+          DateTime.utc(2030, 1, 2, 9),
+          DateTime.utc(2030, 1, 3, 9),
+        ]);
+        expect(history.map((item) => item.scheduleRevision), [1, 1]);
+        baseline ??= history;
+        expect(
+          history,
+          baseline,
+          reason: 'Cache order must not affect IDs or results.',
+        );
+
+        // A subsequent edit only freezes the newly elapsed portion of r2.
+        now = DateTime.utc(2030, 1, 5);
+        final third = _right(
+          await repository.editAll(next, _daily(_point(660))),
+        );
+        final all = _right(await repository.materialize(third, january));
+        expect(all.take(2), history);
+        expect(all.map((item) => item.scheduleRevision), [1, 1, 2, 3]);
+        expect(all.skip(2).map((item) => item.startsAt), [
+          DateTime.utc(2030, 1, 4, 10),
+          DateTime.utc(2030, 1, 5, 11),
+        ]);
+      } finally {
+        await local.dispose();
+        await isolated.close();
+      }
+    }
   });
+
+  test(
+    'floating Jalali history keeps its original calendar and anchored count',
+    () async {
+      const jalali = ScheduleCalendar.jalali;
+      final anchor = CivilDate(1408, 1, 1);
+      final start = anchor.dayNumber(jalali);
+      final today = start + 5;
+      // The supplied civil edit day and the injected clock use the same frame.
+      clock = DateTime.utc(1970).add(Duration(days: today));
+      final old = _right(
+        await schedules.create(
+          id: 'jalali-float-cut',
+          target: child,
+          rule: RecurrenceRule(
+            calendar: jalali,
+            anchor: anchor,
+            time: const ScheduleTime.date(),
+            frequency: RecurrenceFrequency.daily,
+            interval: 2,
+            invalidDatePolicy: InvalidDatePolicy.skip,
+            occurrenceLimit: 2,
+          ),
+        ),
+      );
+      final next = _right(
+        await edits.applyAll(
+          old,
+          RecurrenceRule(
+            calendar: _calendar,
+            anchor: _calendar.dateFromDayNumber(start),
+            time: const ScheduleTime.date(),
+            frequency: RecurrenceFrequency.daily,
+            interval: 1,
+            invalidDatePolicy: InvalidDatePolicy.skip,
+            occurrenceLimit: 7,
+          ),
+          civilToday: today,
+        ),
+      );
+      final all = await generate(
+        next,
+        MaterializationWindow(
+          from: DateTime.utc(2030),
+          until: DateTime.utc(2031),
+          civilFrom: start,
+          civilUntil: today + 3,
+        ),
+      );
+      expect(all.map((item) => item.placement.civilDay), [
+        start,
+        start + 2,
+        today,
+        today + 1,
+      ]);
+      expect(all.map((item) => item.original!.calendar), [
+        jalali,
+        jalali,
+        _calendar,
+        _calendar,
+      ]);
+      expect(all.map((item) => item.scheduleRevision), [1, 1, 2, 2]);
+      expect(all.map((item) => item.placement.startsAt), everyElement(isNull));
+    },
+  );
 
   test('uncached follow-device history uses its explicit named context after travel', () async {
     final old = await create(
@@ -1241,11 +1985,17 @@ void main() {
     device.name = 'Europe/Paris';
     // A live zone alone does not establish historical context. The caller
     // must supply it before the command can freeze an uncached prefix.
-    final unspecified = _editFailure(await edits.applyAll(old, _daily(_point(600))));
+    final unspecified = _editFailure(
+      await edits.applyAll(old, _daily(_point(600))),
+    );
     expect(unspecified.reason, ScheduleEditError.timezone);
     expect(_right(await schedules.revisionsFor(old)), [old]);
     final next = _right(
-      await edits.applyAll(old, _daily(_point(600)), historicalDeviceZone: 'Europe/Paris'),
+      await edits.applyAll(
+        old,
+        _daily(_point(600)),
+        historicalDeviceZone: 'Europe/Paris',
+      ),
     );
     device.name = 'America/New_York';
     final reads = device.reads;
@@ -1257,75 +2007,101 @@ void main() {
       DateTime.utc(2030, 1, 2, 8),
       DateTime.utc(2030, 1, 3, 8),
     ]);
-    expect(history.map((item) => item.placement.resolvedTimezone), everyElement('Europe/Paris'));
-    expect(history.map((item) => item.scheduleRevision), [1, 1]);
-    expect(device.reads, reads, reason: 'Frozen history needs no live zone read.');
-  });
-
-  test('split preview rejects the same invalid anchor as confirmation', () async {
-    final old = await create('preview-anchor', _daily(_point(540)));
-    final existing = await generate(old);
-    final cut = existing[2];
-    final invalid = _editFailure(await edits.previewFuture(old, cut.id, _daily(_point(600))));
-    expect(invalid.reason, ScheduleEditError.invalid);
-    expect(invalid.message, contains('precedes the original split slot'));
-    expect(_right(await schedules.revisionsFor(old)), [old]);
-
-    // Keep the accepted replacement anchored at the original cut. Preview
-    // adjusts the count; confirmation can apply it without any intervening write.
-    final rule = RecurrenceRule(
-      calendar: _calendar,
-      anchor: cut.original!.date,
-      time: _point(600),
-      frequency: RecurrenceFrequency.daily,
-      interval: 1,
-      invalidDatePolicy: InvalidDatePolicy.skip,
+    expect(
+      history.map((item) => item.placement.resolvedTimezone),
+      everyElement('Europe/Paris'),
     );
-    final preview = _right(await edits.previewFuture(old, cut.id, rule));
-    final next = _right(await edits.applyFuture(preview));
-    final after = await generate(next);
-    expect(after.take(2), existing.take(2));
-    expect(after.skip(2).map((item) => item.startsAt), [
-      DateTime.utc(2030, 1, 4, 10),
-      DateTime.utc(2030, 1, 5, 10),
-    ]);
+    expect(history.map((item) => item.scheduleRevision), [1, 1]);
+    expect(
+      device.reads,
+      reads,
+      reason: 'Frozen history needs no live zone read.',
+    );
   });
+
+  test(
+    'split preview rejects the same invalid anchor as confirmation',
+    () async {
+      final old = await create('preview-anchor', _daily(_point(540)));
+      final existing = await generate(old);
+      final cut = existing[2];
+      final invalid = _editFailure(
+        await edits.previewFuture(old, cut.id, _daily(_point(600))),
+      );
+      expect(invalid.reason, ScheduleEditError.invalid);
+      expect(invalid.message, contains('precedes the original split slot'));
+      expect(_right(await schedules.revisionsFor(old)), [old]);
+
+      // Keep the accepted replacement anchored at the original cut. Preview
+      // adjusts the count; confirmation can apply it without any intervening write.
+      final rule = RecurrenceRule(
+        calendar: _calendar,
+        anchor: cut.original!.date,
+        time: _point(600),
+        frequency: RecurrenceFrequency.daily,
+        interval: 1,
+        invalidDatePolicy: InvalidDatePolicy.skip,
+      );
+      final preview = _right(await edits.previewFuture(old, cut.id, rule));
+      final next = _right(await edits.applyFuture(preview));
+      final after = await generate(next);
+      expect(after.take(2), existing.take(2));
+      expect(after.skip(2).map((item) => item.startsAt), [
+        DateTime.utc(2030, 1, 4, 10),
+        DateTime.utc(2030, 1, 5, 10),
+      ]);
+    },
+  );
 
   test('a valid preview becomes stale when a sibling exception changes its suffix plan', () async {
     final old = await create('preview-sibling', _daily(_point(540)));
     final existing = await generate(old);
-    final preview = _right(await edits.previewFuture(old, existing[1].id, old.rule));
+    final preview = _right(
+      await edits.previewFuture(old, existing[1].id, old.rule),
+    );
     // The cut itself is unchanged, and the rule still admits the sibling.
     // Confirming must nevertheless reject the now-different reviewed plan.
-    _right(await edits.skip(_right(await edits.observe(old, existing.last.id))));
-    expect(_editFailure(await edits.applyFuture(preview)).reason, ScheduleEditError.stale);
+    _right(
+      await edits.skip(_right(await edits.observe(old, existing.last.id))),
+    );
+    expect(
+      _editFailure(await edits.applyFuture(preview)).reason,
+      ScheduleEditError.stale,
+    );
     expect(_right(await schedules.revisionsFor(old)), [old]);
   });
 
-  test('whole-series edit rejects a non-contiguous DST cut without writing', () async {
-    // At 07:15 UTC, New York's gap-shifted 02:16 is still future, but
-    // 03:00 is elapsed. A single nominal boundary cannot encode both.
-    final old = await create(
-      'dst-cut',
-      RecurrenceRule(
-        calendar: _calendar,
-        anchor: CivilDate(2030, 3, 10),
-        time: _point(0, 'America/New_York'),
-        frequency: RecurrenceFrequency.interval,
-        interval: 1,
-        intervalUnit: RecurrenceStepUnit.minutes,
-        invalidDatePolicy: InvalidDatePolicy.skip,
-      ),
-    );
-    clock = DateTime.utc(2030, 3, 10, 7, 15);
-    final error = _editFailure(await edits.applyAll(old, old.rule));
-    expect(error.reason, ScheduleEditError.ambiguous);
-    expect(_right(await schedules.revisionsFor(old)), [old]);
-    expect(await stored(), 0);
-  });
+  test(
+    'whole-series edit rejects a non-contiguous DST cut without writing',
+    () async {
+      // At 07:15 UTC, New York's gap-shifted 02:16 is still future, but
+      // 03:00 is elapsed. A single nominal boundary cannot encode both.
+      final old = await create(
+        'dst-cut',
+        RecurrenceRule(
+          calendar: _calendar,
+          anchor: CivilDate(2030, 3, 10),
+          time: _point(0, 'America/New_York'),
+          frequency: RecurrenceFrequency.interval,
+          interval: 1,
+          intervalUnit: RecurrenceStepUnit.minutes,
+          invalidDatePolicy: InvalidDatePolicy.skip,
+        ),
+      );
+      clock = DateTime.utc(2030, 3, 10, 7, 15);
+      final error = _editFailure(await edits.applyAll(old, old.rule));
+      expect(error.reason, ScheduleEditError.ambiguous);
+      expect(_right(await schedules.revisionsFor(old)), [old]);
+      expect(await stored(), 0);
+    },
+  );
 
   test('move, skip and restore preserve one slot and reject stale tokens after restore', () async {
-    final series = await create('edit-child', _daily(_point(540), count: 1), child);
+    final series = await create(
+      'edit-child',
+      _daily(_point(540), count: 1),
+      child,
+    );
     final original = (await generate(series)).single;
     final observed = _right(await edits.observe(series, original.id));
     // Both endpoints use New York's real transition. The start is before the
@@ -1347,7 +2123,10 @@ void main() {
     expect(moved.occurrence.startsAt, DateTime.utc(2030, 3, 10, 4));
     expect(moved.occurrence.placement.endsAt, DateTime.utc(2030, 3, 10, 7, 30));
     expect(await generate(series), isEmpty);
-    final destinationWindow = _window(DateTime.utc(2030, 3, 10), DateTime.utc(2030, 3, 11));
+    final destinationWindow = _window(
+      DateTime.utc(2030, 3, 10),
+      DateTime.utc(2030, 3, 11),
+    );
     expect((await generate(series, destinationWindow)).single.id, original.id);
 
     final skipped = _right(await edits.skip(moved));
@@ -1357,258 +2136,331 @@ void main() {
     expect(restored.version, 3);
     expect(restored.exception, isNull);
     expect(restored.occurrence, original);
-    expect(_editFailure(await edits.skip(observed)).reason, ScheduleEditError.stale);
+    expect(
+      _editFailure(await edits.skip(observed)).reason,
+      ScheduleEditError.stale,
+    );
     final again = _right(await edits.skip(restored));
     expect(again.version, 4);
-    expect(_editFailure(await edits.restore(skipped)).reason, ScheduleEditError.stale);
+    expect(
+      _editFailure(await edits.restore(skipped)).reason,
+      ScheduleEditError.stale,
+    );
     expect(await stored(), 1);
   });
 
-  test('restoring a move uses the active base revision and current device zone', () async {
-    final first = await create('restore-effective', _daily(_point(540), count: 2));
-    final before = await generate(first);
-    final selected = _right(await edits.observe(first, before.first.id));
-    _right(
-      await edits.move(
-        selected,
-        ScheduleDestination(
-          date: CivilDate(2030, 1, 7),
-          calendar: _calendar,
-          time: _point(600, 'Europe/Paris'),
+  test(
+    'restoring a move uses the active base revision and current device zone',
+    () async {
+      final first = await create(
+        'restore-effective',
+        _daily(_point(540), count: 2),
+      );
+      final before = await generate(first);
+      final selected = _right(await edits.observe(first, before.first.id));
+      _right(
+        await edits.move(
+          selected,
+          ScheduleDestination(
+            date: CivilDate(2030, 1, 7),
+            calendar: _calendar,
+            time: _point(600, 'Europe/Paris'),
+          ),
         ),
-      ),
-    );
-    device.name = 'America/New_York';
-    final next = _right(
-      await edits.applyAll(
-        first,
-        _daily(ScheduleTime.point(540, ScheduleZoneMode.device), count: 2),
-      ),
-    );
-    // The existing active move wins even when the base rule is reconciled.
-    expect((await generate(next)).single.startsAt, DateTime.utc(2030, 1, 3, 14));
-    final state = _right(await edits.observe(next, before.first.id));
-    expect(state.occurrence.scheduleRevision, first.revision);
-    expect(state.occurrence.placement.resolvedTimezone, 'Europe/Paris');
-    final restored = _right(await edits.restore(state)).occurrence;
-    expect(restored.id, before.first.id);
-    expect(restored.nominalKey, before.first.nominalKey);
-    expect(restored.scheduleRevision, next.revision);
-    expect(restored.startsAt, DateTime.utc(2030, 1, 2, 14));
-    expect((await generate(next)).first, restored);
-  });
-
-  test('split preview counts valid Gregorian slots before a moved cut', () async {
-    // February and April have no 31st. The skipped January slot still
-    // consumes one of the four valid slots before the May cut.
-    final rule = RecurrenceRule(
-      calendar: _calendar,
-      anchor: CivilDate(2030, 1, 31),
-      time: _point(540),
-      frequency: RecurrenceFrequency.monthly,
-      interval: 1,
-      invalidDatePolicy: InvalidDatePolicy.skip,
-      occurrenceLimit: 4,
-    );
-    final series = await create('ranked-split', rule);
-    final horizon = _window(DateTime.utc(2030, 1, 1), DateTime.utc(2030, 8, 1));
-    final before = await generate(series, horizon);
-    expect(before.map((item) => item.original!.date.month), [1, 3, 5, 7]);
-    _right(await edits.skip(_right(await edits.observe(series, before.first.id))));
-    _right(
-      await edits.move(
-        _right(await edits.observe(series, before[2].id)),
-        ScheduleDestination(date: CivilDate(2030, 6, 1), calendar: _calendar, time: _point(540)),
-      ),
-    );
-    final preview = _right(await edits.previewFuture(series, before[2].id, rule));
-    expect(preview.suffixCount, 2);
-    expect(preview.rule.occurrenceLimit, 4);
-    final next = _right(await edits.applyFuture(preview));
-    final segments = _right(await schedules.segmentsFor(next));
-    expect(segments.first.upperSlot, before[2].original!.coordinate);
-    expect(segments.last.lowerSlot, before[2].original!.coordinate);
-    expect(
-      (await generate(next, horizon)).map((item) => item.id),
-      before.skip(1).map((item) => item.id),
-    );
-
-    final shorter = _right(
-      await edits.previewFuture(
-        next,
-        before[2].id,
-        rule.withTermination(count: 1),
-        inheritTermination: false,
-      ),
-    );
-    expect(shorter.suffixCount, 1);
-    expect(shorter.rule.occurrenceLimit, 3);
-    final trimmed = _right(await edits.applyFuture(shorter));
-    expect((await generate(trimmed, horizon)).map((item) => item.id), [before[1].id, before[2].id]);
-  });
+      );
+      device.name = 'America/New_York';
+      final next = _right(
+        await edits.applyAll(
+          first,
+          _daily(ScheduleTime.point(540, ScheduleZoneMode.device), count: 2),
+        ),
+      );
+      // The existing active move wins even when the base rule is reconciled.
+      expect(
+        (await generate(next)).single.startsAt,
+        DateTime.utc(2030, 1, 3, 14),
+      );
+      final state = _right(await edits.observe(next, before.first.id));
+      expect(state.occurrence.scheduleRevision, first.revision);
+      expect(state.occurrence.placement.resolvedTimezone, 'Europe/Paris');
+      final restored = _right(await edits.restore(state)).occurrence;
+      expect(restored.id, before.first.id);
+      expect(restored.nominalKey, before.first.nominalKey);
+      expect(restored.scheduleRevision, next.revision);
+      expect(restored.startsAt, DateTime.utc(2030, 1, 2, 14));
+      expect((await generate(next)).first, restored);
+    },
+  );
 
   test(
-    'Jalali replacement interval and count open a new suffix without duplicating history',
+    'split preview counts valid Gregorian slots before a moved cut',
     () async {
-      final series = await create('cross-calendar', _daily(_point(540)));
-      final before = await generate(series);
-      _right(await schedules.completeOccurrence(before.first.id));
-      const jalali = ScheduleCalendar.jalali;
-      final anchor = jalali.dateFromDayNumber(CivilDate(2030, 1, 4).dayNumber(_calendar));
-      final nextRule = RecurrenceRule(
-        calendar: jalali,
-        anchor: anchor,
-        time: _point(600),
-        frequency: RecurrenceFrequency.interval,
-        interval: 2,
-        intervalUnit: RecurrenceStepUnit.days,
-        invalidDatePolicy: InvalidDatePolicy.clamp,
+      // February and April have no 31st. The skipped January slot still
+      // consumes one of the four valid slots before the May cut.
+      final rule = RecurrenceRule(
+        calendar: _calendar,
+        anchor: CivilDate(2030, 1, 31),
+        time: _point(540),
+        frequency: RecurrenceFrequency.monthly,
+        interval: 1,
+        invalidDatePolicy: InvalidDatePolicy.skip,
+        occurrenceLimit: 4,
       );
-      final preview = _right(await edits.previewFuture(series, before[2].id, nextRule));
-      expect(preview.rule.calendar, jalali);
-      expect(preview.rule.occurrenceLimit, 2);
+      final series = await create('ranked-split', rule);
+      final horizon = _window(
+        DateTime.utc(2030, 1, 1),
+        DateTime.utc(2030, 8, 1),
+      );
+      final before = await generate(series, horizon);
+      expect(before.map((item) => item.original!.date.month), [1, 3, 5, 7]);
+      _right(
+        await edits.skip(_right(await edits.observe(series, before.first.id))),
+      );
+      _right(
+        await edits.move(
+          _right(await edits.observe(series, before[2].id)),
+          ScheduleDestination(
+            date: CivilDate(2030, 6, 1),
+            calendar: _calendar,
+            time: _point(540),
+          ),
+        ),
+      );
+      final preview = _right(
+        await edits.previewFuture(series, before[2].id, rule),
+      );
+      expect(preview.suffixCount, 2);
+      expect(preview.rule.occurrenceLimit, 4);
       final next = _right(await edits.applyFuture(preview));
-      final horizon = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 7));
-      final after = await generate(next, horizon);
-      expect(after.first.id, before.first.id);
-      expect(after.first.state, ScheduledOccurrenceState.completed);
-      expect(after[1], before[1]);
-      expect(after.skip(2).map((item) => item.original!.calendar), [jalali, jalali]);
-      expect(after.skip(2).map((item) => item.startsAt), [
-        DateTime.utc(2030, 1, 4, 10),
-        DateTime.utc(2030, 1, 6, 10),
-      ]);
-      final overlap = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 7));
-      expect(await generate(next, overlap), after.skip(2));
-      expect(await generate(next, horizon), after);
-    },
-  );
-
-  test(
-    'bulk termination rejects removed overrides and preserves completed and elapsed rows',
-    () async {
-      final rule = _daily(_point(540));
-      final series = await create('bulk-guards', rule);
-      final original = await generate(series);
-      _right(await edits.skip(_right(await edits.observe(series, original.last.id))));
-      final result = _editFailure(await edits.applyAll(series, rule.withTermination(count: 3)));
-      expect(result.reason, ScheduleEditError.ambiguous);
-      expect(result.occurrenceId, original.last.id);
-      _right(await schedules.completeOccurrence(original[1].id));
-      clock = DateTime.utc(2030, 1, 2, 10);
-      final next = _right(await edits.applyAll(series, _daily(_point(540, 'America/New_York'))));
-      final after = await generate(next);
-      expect(after.first, original.first);
-      expect(after[1].state, ScheduledOccurrenceState.completed);
-      expect(after[1].placement, original[1].placement);
-      expect(after[2].id, original[2].id);
-      expect(after[2].startsAt, DateTime.utc(2030, 1, 4, 14));
+      final segments = _right(await schedules.segmentsFor(next));
+      expect(segments.first.upperSlot, before[2].original!.coordinate);
+      expect(segments.last.lowerSlot, before[2].original!.coordinate);
       expect(
-        _editFailure(await edits.skip(_right(await edits.observe(next, original.first.id)))).reason,
-        ScheduleEditError.protected,
+        (await generate(next, horizon)).map((item) => item.id),
+        before.skip(1).map((item) => item.id),
       );
-    },
-  );
 
-  test(
-    'competing edits and stale split previews cannot overwrite the winning exception or revision',
-    () async {
-      final rule = _daily(_point(540));
-      final series = await create('racing-edits', rule);
-      final original = await generate(series);
-      final slot = original[2];
-      final preview = _right(await edits.previewFuture(series, slot.id, rule));
-      final observed = _right(await edits.observe(series, slot.id));
-      final results = await Future.wait([edits.skip(observed), edits.skip(observed)]);
-      expect(results.where((result) => result.isRight()), hasLength(1));
-      expect(
-        _editFailure(results.singleWhere((result) => result.isLeft())).reason,
-        ScheduleEditError.stale,
-      );
-      expect(_editFailure(await edits.applyFuture(preview)).reason, ScheduleEditError.stale);
-      final revisions = await Future.wait([
-        edits.applyAll(series, _daily(_point(540, 'Asia/Tehran'))),
-        edits.applyAll(series, _daily(_point(540, 'Europe/Paris'))),
-      ]);
-      expect(revisions.where((result) => result.isRight()), hasLength(1));
-      expect(
-        _editFailure(revisions.singleWhere((result) => result.isLeft())).reason,
-        ScheduleEditError.stale,
-      );
-    },
-  );
-
-  test('confirmed edits retain session and goal links across timing changes', () async {
-    // Future slots can already have real activity. Neither occurrence is
-    // complete or elapsed, so it is the association alone that protects it.
-    final series = await create('linked-edits', _daily(_point(540)));
-    final before = await generate(series);
-    final timers = DriftTimeTrackingRepository(access);
-    final goals = DriftTaskGoalRepository(access);
-    _right(await timers.start(sessionId: 'live', target: task, occurrenceId: before.first.id));
-    _right(await goals.createUnit(QuantityUnit(id: 'pages', label: 'Pages')));
-    final goal = _right(
-      await goals.create(
-        id: 'target',
-        target: task,
-        scope: TaskGoalScope.occurrence,
-        value: QuantityGoalTarget(minorUnits: 10, unitId: 'pages'),
-      ),
-    );
-    _right(
-      await goals.record(
-        GoalProgressRecord(
-          id: 'delta',
-          goalId: goal.id,
-          goalRevision: goal.revision,
-          occurrenceId: before[1].id,
-          delta: 3,
-          recordedAt: clock,
+      final shorter = _right(
+        await edits.previewFuture(
+          next,
+          before[2].id,
+          rule.withTermination(count: 1),
+          inheritTermination: false,
         ),
-      ),
-    );
-    for (final item in before.take(2)) {
-      expect(
-        _editFailure(await edits.skip(_right(await edits.observe(series, item.id)))).reason,
-        ScheduleEditError.protected,
       );
-    }
-    final next = _right(await edits.applyAll(series, _daily(_point(540, 'Europe/Paris'))));
-    final after = await generate(next);
-    expect(after.take(2), before.take(2));
-    expect(after[2].id, before[2].id);
-    expect(after[2].startsAt, DateTime.utc(2030, 1, 4, 8));
-    expect((await timers.watchActive().first)?.occurrenceId, before.first.id);
-    final progress = await sql
-        .select('SELECT occurrence_id,delta_value FROM goal_progress')
-        .getSingle();
-    expect(progress.read<String>('occurrence_id'), before[1].id);
-    expect(progress.read<int>('delta_value'), 3);
+      expect(shorter.suffixCount, 1);
+      expect(shorter.rule.occurrenceLimit, 3);
+      final trimmed = _right(await edits.applyFuture(shorter));
+      expect((await generate(trimmed, horizon)).map((item) => item.id), [
+        before[1].id,
+        before[2].id,
+      ]);
+    },
+  );
+
+  test('Jalali replacement interval and count open a new suffix without duplicating history', () async {
+    final series = await create('cross-calendar', _daily(_point(540)));
+    final before = await generate(series);
+    _right(await schedules.completeOccurrence(before.first.id));
+    const jalali = ScheduleCalendar.jalali;
+    final anchor = jalali.dateFromDayNumber(
+      CivilDate(2030, 1, 4).dayNumber(_calendar),
+    );
+    final nextRule = RecurrenceRule(
+      calendar: jalali,
+      anchor: anchor,
+      time: _point(600),
+      frequency: RecurrenceFrequency.interval,
+      interval: 2,
+      intervalUnit: RecurrenceStepUnit.days,
+      invalidDatePolicy: InvalidDatePolicy.clamp,
+    );
+    final preview = _right(
+      await edits.previewFuture(series, before[2].id, nextRule),
+    );
+    expect(preview.rule.calendar, jalali);
+    expect(preview.rule.occurrenceLimit, 2);
+    final next = _right(await edits.applyFuture(preview));
+    final horizon = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 7));
+    final after = await generate(next, horizon);
+    expect(after.first.id, before.first.id);
+    expect(after.first.state, ScheduledOccurrenceState.completed);
+    expect(after[1], before[1]);
+    expect(after.skip(2).map((item) => item.original!.calendar), [
+      jalali,
+      jalali,
+    ]);
+    expect(after.skip(2).map((item) => item.startsAt), [
+      DateTime.utc(2030, 1, 4, 10),
+      DateTime.utc(2030, 1, 6, 10),
+    ]);
+    final overlap = _window(DateTime.utc(2030, 1, 4), DateTime.utc(2030, 1, 7));
+    expect(await generate(next, overlap), after.skip(2));
+    expect(await generate(next, horizon), after);
   });
 
-  test('inherited inclusive end keeps its civil day across a Jalali split', () async {
-    final oldEnd = CivilDate(2030, 1, 5);
-    final series = await create('end-calendar', _daily(_point(540)).withTermination(end: oldEnd));
-    final old = await generate(series);
-    const jalali = ScheduleCalendar.jalali;
-    final replacement = RecurrenceRule(
-      calendar: jalali,
-      anchor: jalali.dateFromDayNumber(CivilDate(2030, 1, 4).dayNumber(_calendar)),
-      time: _point(540),
-      frequency: RecurrenceFrequency.daily,
-      interval: 1,
-      invalidDatePolicy: InvalidDatePolicy.skip,
+  test('bulk termination rejects removed overrides and preserves completed and elapsed rows', () async {
+    final rule = _daily(_point(540));
+    final series = await create('bulk-guards', rule);
+    final original = await generate(series);
+    _right(
+      await edits.skip(_right(await edits.observe(series, original.last.id))),
     );
-    final preview = _right(await edits.previewFuture(series, old[2].id, replacement));
-    expect(preview.suffixCount, isNull);
-    expect(preview.rule.inclusiveEndDate!.dayNumber(jalali), oldEnd.dayNumber(_calendar));
-    final applied = _right(await edits.applyFuture(preview));
-    final horizon = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 8));
-    final after = await generate(applied, horizon);
-    expect(after.take(2), old.take(2));
-    expect(after.last.startsAt, DateTime.utc(2030, 1, 5, 9));
-    expect(after, hasLength(4));
+    final result = _editFailure(
+      await edits.applyAll(series, rule.withTermination(count: 3)),
+    );
+    expect(result.reason, ScheduleEditError.ambiguous);
+    expect(result.occurrenceId, original.last.id);
+    _right(await schedules.completeOccurrence(original[1].id));
+    clock = DateTime.utc(2030, 1, 2, 10);
+    final next = _right(
+      await edits.applyAll(series, _daily(_point(540, 'America/New_York'))),
+    );
+    final after = await generate(next);
+    expect(after.first, original.first);
+    expect(after[1].state, ScheduledOccurrenceState.completed);
+    expect(after[1].placement, original[1].placement);
+    expect(after[2].id, original[2].id);
+    expect(after[2].startsAt, DateTime.utc(2030, 1, 4, 14));
+    expect(
+      _editFailure(
+        await edits.skip(_right(await edits.observe(next, original.first.id))),
+      ).reason,
+      ScheduleEditError.protected,
+    );
   });
+
+  test('competing edits and stale split previews cannot overwrite the winning exception or revision', () async {
+    final rule = _daily(_point(540));
+    final series = await create('racing-edits', rule);
+    final original = await generate(series);
+    final slot = original[2];
+    final preview = _right(await edits.previewFuture(series, slot.id, rule));
+    final observed = _right(await edits.observe(series, slot.id));
+    final results = await Future.wait([
+      edits.skip(observed),
+      edits.skip(observed),
+    ]);
+    expect(results.where((result) => result.isRight()), hasLength(1));
+    expect(
+      _editFailure(results.singleWhere((result) => result.isLeft())).reason,
+      ScheduleEditError.stale,
+    );
+    expect(
+      _editFailure(await edits.applyFuture(preview)).reason,
+      ScheduleEditError.stale,
+    );
+    final revisions = await Future.wait([
+      edits.applyAll(series, _daily(_point(540, 'Asia/Tehran'))),
+      edits.applyAll(series, _daily(_point(540, 'Europe/Paris'))),
+    ]);
+    expect(revisions.where((result) => result.isRight()), hasLength(1));
+    expect(
+      _editFailure(revisions.singleWhere((result) => result.isLeft())).reason,
+      ScheduleEditError.stale,
+    );
+  });
+
+  test(
+    'confirmed edits retain session and goal links across timing changes',
+    () async {
+      // Future slots can already have real activity. Neither occurrence is
+      // complete or elapsed, so it is the association alone that protects it.
+      final series = await create('linked-edits', _daily(_point(540)));
+      final before = await generate(series);
+      final timers = DriftTimeTrackingRepository(access);
+      final goals = DriftTaskGoalRepository(access);
+      _right(
+        await timers.start(
+          sessionId: 'live',
+          target: task,
+          occurrenceId: before.first.id,
+        ),
+      );
+      _right(await goals.createUnit(QuantityUnit(id: 'pages', label: 'Pages')));
+      final goal = _right(
+        await goals.create(
+          id: 'target',
+          target: task,
+          scope: TaskGoalScope.occurrence,
+          value: QuantityGoalTarget(minorUnits: 10, unitId: 'pages'),
+        ),
+      );
+      _right(
+        await goals.record(
+          GoalProgressRecord(
+            id: 'delta',
+            goalId: goal.id,
+            goalRevision: goal.revision,
+            occurrenceId: before[1].id,
+            delta: 3,
+            recordedAt: clock,
+          ),
+        ),
+      );
+      for (final item in before.take(2)) {
+        expect(
+          _editFailure(
+            await edits.skip(_right(await edits.observe(series, item.id))),
+          ).reason,
+          ScheduleEditError.protected,
+        );
+      }
+      final next = _right(
+        await edits.applyAll(series, _daily(_point(540, 'Europe/Paris'))),
+      );
+      final after = await generate(next);
+      expect(after.take(2), before.take(2));
+      expect(after[2].id, before[2].id);
+      expect(after[2].startsAt, DateTime.utc(2030, 1, 4, 8));
+      expect((await timers.watchActive().first)?.occurrenceId, before.first.id);
+      final progress = await sql
+          .select('SELECT occurrence_id,delta_value FROM goal_progress')
+          .getSingle();
+      expect(progress.read<String>('occurrence_id'), before[1].id);
+      expect(progress.read<int>('delta_value'), 3);
+    },
+  );
+
+  test(
+    'inherited inclusive end keeps its civil day across a Jalali split',
+    () async {
+      final oldEnd = CivilDate(2030, 1, 5);
+      final series = await create(
+        'end-calendar',
+        _daily(_point(540)).withTermination(end: oldEnd),
+      );
+      final old = await generate(series);
+      const jalali = ScheduleCalendar.jalali;
+      final replacement = RecurrenceRule(
+        calendar: jalali,
+        anchor: jalali.dateFromDayNumber(
+          CivilDate(2030, 1, 4).dayNumber(_calendar),
+        ),
+        time: _point(540),
+        frequency: RecurrenceFrequency.daily,
+        interval: 1,
+        invalidDatePolicy: InvalidDatePolicy.skip,
+      );
+      final preview = _right(
+        await edits.previewFuture(series, old[2].id, replacement),
+      );
+      expect(preview.suffixCount, isNull);
+      expect(
+        preview.rule.inclusiveEndDate!.dayNumber(jalali),
+        oldEnd.dayNumber(_calendar),
+      );
+      final applied = _right(await edits.applyFuture(preview));
+      final horizon = _window(
+        DateTime.utc(2030, 1, 2),
+        DateTime.utc(2030, 1, 8),
+      );
+      final after = await generate(applied, horizon);
+      expect(after.take(2), old.take(2));
+      expect(after.last.startsAt, DateTime.utc(2030, 1, 5, 9));
+      expect(after, hasLength(4));
+    },
+  );
 
   test('failed restoration and failed revision publication roll back all writes', () async {
     final series = await create('edit-rollback', _daily(_point(540)));
@@ -1629,62 +2481,77 @@ void main() {
     // Fail at projection update after the new rule and segment were inserted.
     // January 2 is now elapsed, so the rollback also covers its frozen cut.
     clock = DateTime.utc(2030, 1, 2, 10);
-    await database.customStatement(
-      '''CREATE TRIGGER reject_projection BEFORE UPDATE OF start_ms ON scheduled_occurrences
-      BEGIN SELECT RAISE(ABORT,'projection failed'); END''',
+    await database.customStatement('''CREATE TRIGGER reject_projection BEFORE UPDATE OF start_ms ON scheduled_occurrences
+      BEGIN SELECT RAISE(ABORT,'projection failed'); END''');
+    expect(
+      (await edits.applyAll(
+        series,
+        _daily(_point(540, 'Europe/Paris')),
+      )).isLeft(),
+      isTrue,
     );
-    expect((await edits.applyAll(series, _daily(_point(540, 'Europe/Paris')))).isLeft(), isTrue);
     expect(_right(await schedules.revisionsFor(series)), [series]);
-    expect(_right(await schedules.segmentsFor(series)).single.historical, isFalse);
+    expect(
+      _right(await schedules.segmentsFor(series)).single.historical,
+      isFalse,
+    );
     expect(await generate(series), original);
   });
 
-  test('unsupported or collapsed edits fail until a valid placement is chosen', () async {
-    final series = await create('invalid-edits', _daily(_point(540)));
-    final before = await generate(series);
-    final state = _right(await edits.observe(series, before.first.id));
-    final unsupported = _editFailure(
-      await edits.move(
-        state,
-        ScheduleDestination(
-          date: CivilDate(2038, 2, 1),
-          calendar: _calendar,
-          time: _point(540, 'America/New_York'),
-        ),
-      ),
-    );
-    expect(unsupported.reason, ScheduleEditError.timezone);
-    final collapsed = _editFailure(
-      await edits.move(
-        state,
-        ScheduleDestination(
-          date: CivilDate(2030, 3, 10),
-          calendar: _calendar,
-          time: ScheduleTime.range(
-            minuteOfDay: 150,
-            endMinute: 210,
-            endsNextDay: false,
-            zoneMode: ScheduleZoneMode.fixed,
-            timezoneId: 'America/New_York',
+  test(
+    'unsupported or collapsed edits fail until a valid placement is chosen',
+    () async {
+      final series = await create('invalid-edits', _daily(_point(540)));
+      final before = await generate(series);
+      final state = _right(await edits.observe(series, before.first.id));
+      final unsupported = _editFailure(
+        await edits.move(
+          state,
+          ScheduleDestination(
+            date: CivilDate(2038, 2, 1),
+            calendar: _calendar,
+            time: _point(540, 'America/New_York'),
           ),
         ),
-      ),
-    );
-    expect(collapsed.reason, ScheduleEditError.invalid);
-    final invalidRule = RecurrenceRule.once(
-      calendar: _calendar,
-      anchor: CivilDate(2038, 2, 1),
-      time: _point(540, 'America/New_York'),
-    );
-    expect(
-      _editFailure(await edits.applyAll(series, invalidRule)).reason,
-      ScheduleEditError.timezone,
-    );
-    expect((await generate(series)), before);
-    await identity.setCurrentUser(null);
-    await identity.setCurrentUser(UserEntity.createLocal(displayName: 'Unrelated'));
-    expect(_editFailure(await edits.skip(state)).reason, ScheduleEditError.notFound);
-  });
+      );
+      expect(unsupported.reason, ScheduleEditError.timezone);
+      final collapsed = _editFailure(
+        await edits.move(
+          state,
+          ScheduleDestination(
+            date: CivilDate(2030, 3, 10),
+            calendar: _calendar,
+            time: ScheduleTime.range(
+              minuteOfDay: 150,
+              endMinute: 210,
+              endsNextDay: false,
+              zoneMode: ScheduleZoneMode.fixed,
+              timezoneId: 'America/New_York',
+            ),
+          ),
+        ),
+      );
+      expect(collapsed.reason, ScheduleEditError.invalid);
+      final invalidRule = RecurrenceRule.once(
+        calendar: _calendar,
+        anchor: CivilDate(2038, 2, 1),
+        time: _point(540, 'America/New_York'),
+      );
+      expect(
+        _editFailure(await edits.applyAll(series, invalidRule)).reason,
+        ScheduleEditError.timezone,
+      );
+      expect((await generate(series)), before);
+      await identity.setCurrentUser(null);
+      await identity.setCurrentUser(
+        UserEntity.createLocal(displayName: 'Unrelated'),
+      );
+      expect(
+        _editFailure(await edits.skip(state)).reason,
+        ScheduleEditError.notFound,
+      );
+    },
+  );
 
   test('once and recurring floating schedules preserve calendar and target identity', () async {
     // Both calendars share the window axis, not the original coordinate.
@@ -1723,112 +2590,170 @@ void main() {
       ),
       child,
     );
-    final window = _window(DateTime.utc(2030, 2, 28), DateTime.utc(2030, 3, 1), civilDay: day);
+    final window = _window(
+      DateTime.utc(2030, 2, 28),
+      DateTime.utc(2030, 3, 1),
+      civilDay: day,
+    );
     final results = [
       (await generate(once, window)).single,
       (await generate(clamped, window)).single,
       (await generate(other, window)).single,
     ];
-    expect(results.map((item) => item.placement), List.filled(3, SchedulePlacement.date(day)));
+    expect(
+      results.map((item) => item.placement),
+      List.filled(3, SchedulePlacement.date(day)),
+    );
     expect(results[1].original!.date, CivilDate(2030, 2, 31));
     expect(results[2].original!.date, jalaliDate);
     expect(results[2].original!.calendar, jalali);
     expect(results.map((item) => item.id).toSet(), hasLength(3));
     expect(await generate(once, window), [results.first]);
     expect(_right(await schedules.forTarget(task)), [once]);
-    expect(_right(await schedules.forTarget(child)), unorderedEquals([clamped, other]));
-    expect(device.reads, 0);
-  });
-
-  test('overnight ranges intersect but exclude an end exactly at the boundary', () async {
-    final series = await create(
-      'overnight',
-      RecurrenceRule.once(
-        calendar: _calendar,
-        anchor: CivilDate(2030, 1, 2),
-        time: ScheduleTime.range(
-          minuteOfDay: 23 * 60,
-          endMinute: 60,
-          endsNextDay: true,
-          zoneMode: ScheduleZoneMode.fixed,
-          timezoneId: 'Etc/UTC',
-        ),
-      ),
-    );
-    final nextDay = _window(DateTime.utc(2030, 1, 3), DateTime.utc(2030, 1, 3, 1));
-    final item = (await generate(series, nextDay)).single;
-    expect(item.startsAt, DateTime.utc(2030, 1, 2, 23));
-    expect(item.placement.endsAt, DateTime.utc(2030, 1, 3, 1));
     expect(
-      await generate(series, _window(DateTime.utc(2030, 1, 3, 1), DateTime.utc(2030, 1, 3, 2))),
-      isEmpty,
+      _right(await schedules.forTarget(child)),
+      unorderedEquals([clamped, other]),
     );
     expect(device.reads, 0);
   });
 
-  test('DST gaps and overlaps retain nominal minutes and a single canonical ID', () async {
-    // Independent New York transition vectors for 2030.
-    for (final (label, date, minute, instant) in [
-      ('gap', CivilDate(2030, 3, 10), 150, DateTime.utc(2030, 3, 10, 7, 30)),
-      ('overlap', CivilDate(2030, 11, 3), 90, DateTime.utc(2030, 11, 3, 5, 30)),
-    ]) {
+  test(
+    'overnight ranges intersect but exclude an end exactly at the boundary',
+    () async {
       final series = await create(
-        label,
+        'overnight',
         RecurrenceRule.once(
           calendar: _calendar,
-          anchor: date,
-          time: _point(minute, 'America/New_York'),
+          anchor: CivilDate(2030, 1, 2),
+          time: ScheduleTime.range(
+            minuteOfDay: 23 * 60,
+            endMinute: 60,
+            endsNextDay: true,
+            zoneMode: ScheduleZoneMode.fixed,
+            timezoneId: 'Etc/UTC',
+          ),
         ),
       );
-      final window = _window(instant, instant.add(const Duration(hours: 1)));
-      final item = (await generate(series, window)).single;
-      expect(item.original!.minuteOfDay, minute);
-      expect(item.startsAt, instant);
-      expect(await generate(series, window), [item]);
-    }
-    expect(await stored(), 2);
-  });
+      final nextDay = _window(
+        DateTime.utc(2030, 1, 3),
+        DateTime.utc(2030, 1, 3, 1),
+      );
+      final item = (await generate(series, nextDay)).single;
+      expect(item.startsAt, DateTime.utc(2030, 1, 2, 23));
+      expect(item.placement.endsAt, DateTime.utc(2030, 1, 3, 1));
+      expect(
+        await generate(
+          series,
+          _window(DateTime.utc(2030, 1, 3, 1), DateTime.utc(2030, 1, 3, 2)),
+        ),
+        isEmpty,
+      );
+      expect(device.reads, 0);
+    },
+  );
 
-  test('overlapping concurrent pages reuse stable IDs and never duplicate slots', () async {
-    final series = await create('dense', _dense());
-    final first = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 2, 12));
-    final second = _window(DateTime.utc(2030, 1, 2, 10), DateTime.utc(2030, 1, 2, 18));
-    // Two repository instances deliberately share the actual database, not an
-    // in-memory request lock. Snapshot races must converge at persistence.
-    final other = DriftScheduleRepository(access);
-    final results = await Future.wait([
-      generate(series, first),
-      other.materialize(series, second).then(_right),
-    ]);
-    expect(results.first, hasLength(720));
-    expect(results.last, hasLength(480));
-    expect(results.first.skip(600), results.last.take(120));
-    expect(await stored(), 1080);
-    expect(await generate(series, first), results.first);
-  });
+  test(
+    'DST gaps and overlaps retain nominal minutes and a single canonical ID',
+    () async {
+      // Independent New York transition vectors for 2030.
+      for (final (label, date, minute, instant) in [
+        ('gap', CivilDate(2030, 3, 10), 150, DateTime.utc(2030, 3, 10, 7, 30)),
+        (
+          'overlap',
+          CivilDate(2030, 11, 3),
+          90,
+          DateTime.utc(2030, 11, 3, 5, 30),
+        ),
+      ]) {
+        final series = await create(
+          label,
+          RecurrenceRule.once(
+            calendar: _calendar,
+            anchor: date,
+            time: _point(minute, 'America/New_York'),
+          ),
+        );
+        final window = _window(instant, instant.add(const Duration(hours: 1)));
+        final item = (await generate(series, window)).single;
+        expect(item.original!.minuteOfDay, minute);
+        expect(item.startsAt, instant);
+        expect(await generate(series, window), [item]);
+      }
+      expect(await stored(), 2);
+    },
+  );
 
-  test('selects the prefix and revised suffix at a skipped original cut', () async {
-    final first = await create('split', _daily(_point(540)));
-    final occurrences = await generate(first);
-    final skipped = occurrences[1];
-    _right(await schedules.overrideOccurrence(first, skipped.id, expectedVersion: null));
-    final next = _right(
-      await schedules.reviseFrom(first, skipped.id, _daily(_point(540), count: 6)),
-    );
-    expect(_failure(await schedules.materialize(first, january)), contains('changed'));
-    final placements = await generate(next);
-    expect(placements.map((item) => item.scheduleRevision), [1, 2, 2]);
-    expect(placements.map((item) => item.id), [
-      occurrences[0].id,
-      occurrences[2].id,
-      occurrences[3].id,
-    ]);
-    expect(_right(await schedules.exceptionFor(skipped.id))!.destination, isNull);
-    expect(await stored(), 4);
-  });
+  test(
+    'overlapping concurrent pages reuse stable IDs and never duplicate slots',
+    () async {
+      final series = await create('dense', _dense());
+      final first = _window(
+        DateTime.utc(2030, 1, 2),
+        DateTime.utc(2030, 1, 2, 12),
+      );
+      final second = _window(
+        DateTime.utc(2030, 1, 2, 10),
+        DateTime.utc(2030, 1, 2, 18),
+      );
+      // Two repository instances deliberately share the actual database, not an
+      // in-memory request lock. Snapshot races must converge at persistence.
+      final other = DriftScheduleRepository(access);
+      final results = await Future.wait([
+        generate(series, first),
+        other.materialize(series, second).then(_right),
+      ]);
+      expect(results.first, hasLength(720));
+      expect(results.last, hasLength(480));
+      expect(results.first.skip(600), results.last.take(120));
+      expect(await stored(), 1080);
+      expect(await generate(series, first), results.first);
+    },
+  );
+
+  test(
+    'selects the prefix and revised suffix at a skipped original cut',
+    () async {
+      final first = await create('split', _daily(_point(540)));
+      final occurrences = await generate(first);
+      final skipped = occurrences[1];
+      _right(
+        await schedules.overrideOccurrence(
+          first,
+          skipped.id,
+          expectedVersion: null,
+        ),
+      );
+      final next = _right(
+        await schedules.reviseFrom(
+          first,
+          skipped.id,
+          _daily(_point(540), count: 6),
+        ),
+      );
+      expect(
+        _failure(await schedules.materialize(first, january)),
+        contains('changed'),
+      );
+      final placements = await generate(next);
+      expect(placements.map((item) => item.scheduleRevision), [1, 2, 2]);
+      expect(placements.map((item) => item.id), [
+        occurrences[0].id,
+        occurrences[2].id,
+        occurrences[3].id,
+      ]);
+      expect(
+        _right(await schedules.exceptionFor(skipped.id))!.destination,
+        isNull,
+      );
+      expect(await stored(), 4);
+    },
+  );
 
   test('move enters a distant window and leaves its nominal window', () async {
-    final series = await create('move', _daily(const ScheduleTime.date(), count: 1));
+    final series = await create(
+      'move',
+      _daily(const ScheduleTime.date(), count: 1),
+    );
     final original = (await generate(series)).single;
     final moved = CivilDate(2030, 8, 1);
     final day = moved.dayNumber(_calendar);
@@ -1843,11 +2768,19 @@ void main() {
           time: const ScheduleTime.date(),
         ),
         placement: SchedulePlacement.date(day),
-        civilToday: CivilDate(clock.year, clock.month, clock.day).dayNumber(_calendar),
+        civilToday: CivilDate(
+          clock.year,
+          clock.month,
+          clock.day,
+        ).dayNumber(_calendar),
       ),
     );
     expect(await generate(series), isEmpty);
-    final distant = _window(DateTime.utc(2030, 8, 1), DateTime.utc(2030, 8, 2), civilDay: day);
+    final distant = _window(
+      DateTime.utc(2030, 8, 1),
+      DateTime.utc(2030, 8, 2),
+      civilDay: day,
+    );
     final result = (await generate(series, distant)).single;
     expect(result.id, original.id);
     expect(result.original, original.original);
@@ -1863,7 +2796,13 @@ void main() {
     final before = await generate(series, horizon);
     final timers = DriftTimeTrackingRepository(access);
     final goals = DriftTaskGoalRepository(access);
-    _right(await timers.start(sessionId: 's', target: task, occurrenceId: before[1].id));
+    _right(
+      await timers.start(
+        sessionId: 's',
+        target: task,
+        occurrenceId: before[1].id,
+      ),
+    );
     _right(await goals.createUnit(QuantityUnit(id: 'pages', label: 'Pages')));
     final goal = _right(
       await goals.create(
@@ -1925,7 +2864,10 @@ void main() {
       ),
     );
     device.name = 'America/New_York';
-    final movedIn = _window(DateTime.utc(2030, 6, 3, 13), DateTime.utc(2030, 6, 3, 14));
+    final movedIn = _window(
+      DateTime.utc(2030, 6, 3, 13),
+      DateTime.utc(2030, 6, 3, 14),
+    );
     final result = (await generate(series, movedIn)).single;
     expect(result.startsAt, DateTime.utc(2030, 6, 3, 13));
     expect(result.id, original.id);
@@ -1935,46 +2877,58 @@ void main() {
     expect(_right(await schedules.exceptionFor(original.id))!.version, 1);
   });
 
-  test('zone changes during planning discard stale snapshots; unknown names fail', () async {
-    final series = await create(
-      'snapshot',
-      _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
-    );
-    device.name = 'America/New_York';
-    device.firstSample = 'Etc/UTC';
-    expect((await generate(series)).first.startsAt, DateTime.utc(2030, 1, 2, 14));
-    expect(device.reads, 4);
-    device.name = 'Invalid/Device';
-    expect(_failure(await schedules.materialize(series, january)), contains('Unknown'));
-    expect(await stored(), 4);
-  });
+  test(
+    'zone changes during planning discard stale snapshots; unknown names fail',
+    () async {
+      final series = await create(
+        'snapshot',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+      );
+      device.name = 'America/New_York';
+      device.firstSample = 'Etc/UTC';
+      expect(
+        (await generate(series)).first.startsAt,
+        DateTime.utc(2030, 1, 2, 14),
+      );
+      expect(device.reads, 4);
+      device.name = 'Invalid/Device';
+      expect(
+        _failure(await schedules.materialize(series, january)),
+        contains('Unknown'),
+      );
+      expect(await stored(), 4);
+    },
+  );
 
-  test('completion during zone discovery cannot rewrite protected history', () async {
-    final series = await create(
-      'race-complete',
-      _daily(ScheduleTime.point(540, ScheduleZoneMode.device), count: 2),
-    );
-    final before = await generate(series);
-    final entering = Completer<void>();
-    final resume = Completer<void>();
-    device.name = 'America/New_York';
-    device.holdNext = () async {
-      entering.complete();
-      await resume.future;
-    };
-    final request = generate(series);
-    await entering.future;
-    try {
-      _right(await schedules.completeOccurrence(before.first.id));
-    } finally {
-      resume.complete();
-    }
-    final results = await request;
-    expect(results.first.state, ScheduledOccurrenceState.completed);
-    expect(results.first.placement, before.first.placement);
-    expect(results.last.id, before.last.id);
-    expect(results.last.startsAt, DateTime.utc(2030, 1, 3, 14));
-  });
+  test(
+    'completion during zone discovery cannot rewrite protected history',
+    () async {
+      final series = await create(
+        'race-complete',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device), count: 2),
+      );
+      final before = await generate(series);
+      final entering = Completer<void>();
+      final resume = Completer<void>();
+      device.name = 'America/New_York';
+      device.holdNext = () async {
+        entering.complete();
+        await resume.future;
+      };
+      final request = generate(series);
+      await entering.future;
+      try {
+        _right(await schedules.completeOccurrence(before.first.id));
+      } finally {
+        resume.complete();
+      }
+      final results = await request;
+      expect(results.first.state, ScheduledOccurrenceState.completed);
+      expect(results.first.placement, before.first.placement);
+      expect(results.last.id, before.last.id);
+      expect(results.last.startsAt, DateTime.utc(2030, 1, 3, 14));
+    },
+  );
 
   test('unsupported 2038 projection rolls back the entire refresh', () async {
     final series = await create(
@@ -1989,10 +2943,16 @@ void main() {
         occurrenceLimit: 2,
       ),
     );
-    final window = _window(DateTime.utc(2037, 12, 31), DateTime.utc(2038, 1, 2));
+    final window = _window(
+      DateTime.utc(2037, 12, 31),
+      DateTime.utc(2038, 1, 2),
+    );
     final before = await generate(series, window);
     device.name = 'America/New_York';
-    expect(_failure(await schedules.materialize(series, window)), contains('coverage'));
+    expect(
+      _failure(await schedules.materialize(series, window)),
+      contains('coverage'),
+    );
     expect(
       await schedules
           .watchPlacements(
@@ -2008,63 +2968,86 @@ void main() {
     expect(await generate(series, window), before);
   });
 
-  test('an interrupted later page rolls back earlier rows and can be retried', () async {
-    final series = await create('atomic', _dense());
-    final window = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 1, 2, 12));
-    final observer = StreamIterator(
-      schedules.watchPlacements(
-        window.from,
-        window.until,
-        civilFrom: window.civilFrom,
-        civilUntil: window.civilUntil,
-      ),
-    );
-    addTearDown(observer.cancel);
-    expect(await observer.moveNext(), isTrue);
-    expect(observer.current, isEmpty);
-    // Fail after 600 successful statements in the same commit, rather than
-    // rejecting during nominal computation.
-    await database.customStatement(
-      '''CREATE TRIGGER fail_late BEFORE INSERT ON scheduled_occurrences
+  test(
+    'an interrupted later page rolls back earlier rows and can be retried',
+    () async {
+      final series = await create('atomic', _dense());
+      final window = _window(
+        DateTime.utc(2030, 1, 2),
+        DateTime.utc(2030, 1, 2, 12),
+      );
+      final observer = StreamIterator(
+        schedules.watchPlacements(
+          window.from,
+          window.until,
+          civilFrom: window.civilFrom,
+          civilUntil: window.civilUntil,
+        ),
+      );
+      addTearDown(observer.cancel);
+      expect(await observer.moveNext(), isTrue);
+      expect(observer.current, isEmpty);
+      // Fail after 600 successful statements in the same commit, rather than
+      // rejecting during nominal computation.
+      await database.customStatement(
+        '''CREATE TRIGGER fail_late BEFORE INSERT ON scheduled_occurrences
       WHEN NEW.original_slot LIKE '%/0600' BEGIN SELECT RAISE(ABORT,'test failure'); END''',
-    );
-    expect((await schedules.materialize(series, window)).isLeft(), isTrue);
-    expect(await stored(), 0);
-    await database.customStatement('DROP TRIGGER fail_late');
-    final recovered = await generate(series, window);
-    expect(recovered, hasLength(720));
-    expect(await observer.moveNext(), isTrue);
-    expect(observer.current, recovered);
-    expect(await stored(), 720);
-    final oversized = _window(DateTime.utc(2030, 1, 2), DateTime.utc(2030, 3, 1));
-    expect(_failure(await schedules.materialize(series, oversized)), contains('budget'));
-    expect(await stored(), 720);
-  });
+      );
+      expect((await schedules.materialize(series, window)).isLeft(), isTrue);
+      expect(await stored(), 0);
+      await database.customStatement('DROP TRIGGER fail_late');
+      final recovered = await generate(series, window);
+      expect(recovered, hasLength(720));
+      expect(await observer.moveNext(), isTrue);
+      expect(observer.current, recovered);
+      expect(await stored(), 720);
+      final oversized = _window(
+        DateTime.utc(2030, 1, 2),
+        DateTime.utc(2030, 3, 1),
+      );
+      expect(
+        _failure(await schedules.materialize(series, oversized)),
+        contains('budget'),
+      );
+      expect(await stored(), 720);
+    },
+  );
 
-  test('rejects opaque legacy identity even outside the requested window', () async {
-    final series = await create('legacy', _daily(_point(540)));
-    await database.customStatement(
-      """INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,start_ms,resolved_timezone,status)
+  test(
+    'rejects opaque legacy identity even outside the requested window',
+    () async {
+      final series = await create('legacy', _daily(_point(540)));
+      await database.customStatement(
+        """INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,start_ms,resolved_timezone,status)
          VALUES ('opaque',?,'legacy',1,'opaque-key',0,'Etc/UTC','completed')""",
-      [identity.userId],
-    );
-    expect(_failure(await schedules.materialize(series, january)), contains('reconciliation'));
-    expect(await stored(), 1);
-  });
+        [identity.userId],
+      );
+      expect(
+        _failure(await schedules.materialize(series, january)),
+        contains('reconciliation'),
+      );
+      expect(await stored(), 1);
+    },
+  );
 
-  test('rejects a foreign owner or a forged target before generation', () async {
-    final series = await create('private', _daily(_point(540)));
-    final forged = ScheduleDefinition(
-      id: series.id,
-      ownerId: series.ownerId,
-      revision: series.revision,
-      target: child,
-      rule: series.rule,
-    );
-    expect((await schedules.materialize(forged, january)).isLeft(), isTrue);
-    await identity.setCurrentUser(null);
-    await identity.setCurrentUser(UserEntity.createLocal(displayName: 'Other profile'));
-    expect((await schedules.materialize(series, january)).isLeft(), isTrue);
-    expect(await stored(), 0);
-  });
+  test(
+    'rejects a foreign owner or a forged target before generation',
+    () async {
+      final series = await create('private', _daily(_point(540)));
+      final forged = ScheduleDefinition(
+        id: series.id,
+        ownerId: series.ownerId,
+        revision: series.revision,
+        target: child,
+        rule: series.rule,
+      );
+      expect((await schedules.materialize(forged, january)).isLeft(), isTrue);
+      await identity.setCurrentUser(null);
+      await identity.setCurrentUser(
+        UserEntity.createLocal(displayName: 'Other profile'),
+      );
+      expect((await schedules.materialize(series, january)).isLeft(), isTrue);
+      expect(await stored(), 0);
+    },
+  );
 }

@@ -20,5 +20,7 @@ Reconstructed on 2026-12-09 from the published handoff, roadmap, ADRs, GitHub co
 | [7.5-E3-1 Single-occurrence edit workflow](milestones/7.5-E3-1.md) | Published | `ab95f9b` |
 | [7.5-E3-2A/B/C/D Occurrence interfaces and recovery](milestones/7.5-E3-2.md) | Accepted and published | `50c841f` |
 | [7.5-E3-3A Whole-series preview and confirmation](milestones/7.5-E3-3A.md) | Locally validated; unpublished | No separate commit |
+| [7.5-E3-3B Series edit workflow](milestones/7.5-E3-3B.md) | Locally validated; unpublished | No separate commit |
+| [7.5-E3-3AB-R1 Suffix confirmation integrity](milestones/7.5-E3-3AB-R1.md) | A/B accepted locally; unpublished | No separate commit |
 
 [Complete Git history catalog](manifests/checkpoint-catalog.json) covers all 34 reachable commits. Older bootstrap commits have no invented phase mapping. D/R1/R2 and E3-2A/B/C are not separate published commits.

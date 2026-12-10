@@ -107,3 +107,54 @@ final class ScheduleSplitPreview {
   /// Opaque optimistic token for the planned suffix.
   final String confirmationToken;
 }
+
+/// Read-only, confirmable whole-series proposal. Counts describe stored row
+/// actions, not the number of occurrences in an unbounded recurrence. The
+/// opaque token detects stale plans; it is not an authorization credential.
+final class ScheduleWholePreview {
+  /// Captures the canonical observed [schedule], exact replacement [rule],
+  /// explicit [civilToday] and historical zone, and the sampled clock and
+  /// live zone. Only the repository can validate the resulting proposal.
+  const ScheduleWholePreview({
+    required this.schedule,
+    required this.rule,
+    required this.civilToday,
+    required this.historicalDeviceZone,
+    required this.liveDeviceZone,
+    required this.sampledAtMs,
+    required this.retainedCount,
+    required this.retiringCount,
+    required this.updatingCount,
+    required this.confirmationToken,
+  });
+
+  /// Canonical current revision and owned target observed during preview.
+  final ScheduleDefinition schedule;
+
+  /// Exact replacement intent; whole-series counts retain their anchor.
+  final RecurrenceRule rule;
+
+  /// Caller-supplied absolute civil day, never advanced at confirmation.
+  final int? civilToday;
+
+  /// Explicit historical context, not a reconstruction of past device settings.
+  final String? historicalDeviceZone;
+
+  /// Named live projection context, if required by the plan.
+  final String? liveDeviceZone;
+
+  /// UTC epoch milliseconds of the planner's initial clock sample.
+  final int sampledAtMs;
+
+  /// Number of stored IDs for which the plan carries retention evidence.
+  final int retainedCount;
+
+  /// Number of obsolete, unprotected stored projections to retire.
+  final int retiringCount;
+
+  /// Number of stored projections to update, including provenance-only changes.
+  final int updatingCount;
+
+  /// Deterministic opaque fingerprint of this proposal and its bounded plan.
+  final String confirmationToken;
+}

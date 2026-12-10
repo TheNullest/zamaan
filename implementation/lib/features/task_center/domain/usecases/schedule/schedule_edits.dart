@@ -78,6 +78,27 @@ final class ScheduleEdits {
     int? civilToday,
   }) => repository.editFuture(preview, civilToday: civilToday);
 
+  /// Obtains an exact read-only whole-series plan for [replacement], preserving
+  /// the explicit floating and historical device-zone context until confirmation.
+  EResultFuture<ScheduleWholePreview> previewAll(
+    ScheduleDefinition schedule,
+    RecurrenceRule replacement, {
+    int? civilToday,
+    String? historicalDeviceZone,
+  }) => repository.previewAll(
+    schedule,
+    replacement,
+    civilToday: civilToday,
+    historicalDeviceZone: historicalDeviceZone,
+  );
+
+  /// Applies only the reviewed [preview]. An explicitly supplied [civilToday]
+  /// must match the captured day; storage rechecks all temporal eligibility.
+  EResultFuture<ScheduleDefinition> applyAllConfirmed(
+    ScheduleWholePreview preview, {
+    int? civilToday,
+  }) => repository.editAllConfirmed(preview, civilToday: civilToday);
+
   /// Applies [rule] to all editable slots of [schedule], preserving protected
   /// history. [civilToday] supplies the floating-day boundary.
   /// [historicalDeviceZone] supplies explicit context for uncached device slots.

@@ -272,6 +272,25 @@ can require renewed preview even without a nominal start; evaluate in later UI.
 See [local evidence](development/milestones/7.5-E3-3A.md) for the reported clean
 analysis and 258 passing tests after final correction. Publication is pending.
 
+## Series edit presentation workflow (7.5-E3-3B locally validated, unpublished)
+
+The route-owned `SeriesEditCubit` pins schedule, owner, target and optional
+original cut identity. Load checks the opening revision; explicit reload alone
+accepts a newer owned revision. The caller retains raw form input. Suffix and
+whole-series proposals retain the exact read-only planner results and civil day;
+whole-series historical zone context is explicit. Only the exact current proposal
+may be confirmed, once, through `ScheduleEdits.applyFuture` or
+`applyAllConfirmed`. A replaced, discarded or stale proposal cannot write.
+Typed rejections require reload, fresh preview and explicit confirmation.
+Generation guards suppress obsolete reads/previews and callbacks after disposal;
+a submitted transaction remains repository-owned. No UI, domain/data contracts,
+schema or dependencies change. Developer-reported clean analysis and 283 passing full tests; see the
+[E3-3B record](development/milestones/7.5-E3-3B.md).
+
+### Suffix confirmation integrity (E3-3A/B remediation)
+
+The repository's v2 suffix fingerprint includes the same canonical replacement definition used by whole-series confirmation, after suffix termination is adjusted to its stored anchor. It also includes the cut's original slot key, the applicable day and live zone, and affected rows and actions. Two rules need not produce different cached rows to require separate confirmations. A mismatch fails as stale before the write transaction; owner, revision and historical protections still apply independently. Tokens are transient optimistic checks, not credentials. The whole-series encoding is unchanged. See [acceptance evidence](development/milestones/7.5-E3-3AB-R1.md).
+
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance

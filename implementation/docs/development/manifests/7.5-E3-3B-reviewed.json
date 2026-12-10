@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3B",
+  "published_base": "186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930",
+  "branch": "feature/presentation-layer",
+  "evidence_kind": "review_archive_bytes_verified",
+  "publication_status": "local_unpublished",
+  "review_archive_sha256": "51db90bb202310ab99429bb219db6452b4f068ac4f01c2a172fe4de86c1cd3d5",
+  "candidate_archive_sha256": "146c44136ff7d6dd88f83e5d905c003774ef0f6b2740609cd8997ac1afa6558b",
+  "e3_3a_review_archive_sha256": "cd0b58dc398c5bbf7a9dd6859366a163d1f60f422efc3eb58a2b4ddc6a58d452",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_edit_cubit.dart",
+      "sha256": "0b99295c3abb6178c2acd32e86179f91d3db64ba6dcf60355fbaed9f198c0857",
+      "bytes": 16347
+    },
+    {
+      "path": "implementation/test/features/task_center/series_edit_cubit_test.dart",
+      "sha256": "8cdd677997d20df6e31b46baa7aa1f7def1830e8da06acaaf4a2f99164887b8a",
+      "bytes": 25109
+    }
+  ],
+  "review_scope": "Both Dart files were independently compared with the candidate. Lexical comparison preserving strings and comments, allowing whitespace and trailing commas only, matched after the two initializing-formal corrections and explicit non-null OccurrenceEditState extraction. All six E3-3A archive byte lengths and SHA-256 values matched the recorded baseline. Both review ZIP archives passed integrity checks. No independent Dart/Flutter execution is claimed.",
+  "validation": {
+    "installation": "Developer-reported successful guarded installation of 10 paths, six E3-3A files and visible unrelated untracked files preserved, nothing staged.",
+    "initial_analysis": "Developer reported two prefer_initializing_formals infos and one argument_type_not_assignable error; reviewed final source incorporates corrections.",
+    "final_analysis": "Developer-reported flutter analyze --no-pub: no issues found (4.9 s).",
+    "focused_cases_defined": 25,
+    "focused_and_full_test_report": "Developer-reported flutter test --no-pub test/features/task_center/series_edit_cubit_test.dart: 25 passed (2 s); flutter test --no-pub: 283 passed (17 s). Counts overlap.",
+    "expected_full_count": 283,
+    "final_worktree_scope": "Developer-reported Git status matches six E3-3A tracked Dart modifications, six tracked Markdown modifications, two new Dart paths, two new evidence paths and two unrelated untracked files. No staged paths or diff --check diagnostics reported. Finalizer independently checks local raw-byte hashes and exact scope before applying documentation.",
+    "native_platform_manual": "Not executed in review environment; outside E3-3B scope.",
+    "formatting": "Developer supplied final formatted review archive; no independent formatter execution claimed."
+  },
+  "review_date": "2026-12-10"
+}

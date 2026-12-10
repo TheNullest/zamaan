@@ -401,6 +401,33 @@ class DriftScheduleRepository implements ScheduleRepository {
     historicalDeviceZone: historicalDeviceZone,
   );
 
+  /// Exposes the existing whole-series planner without a write transaction.
+  @override
+  EResultFuture<ScheduleWholePreview> previewAll(
+    ScheduleDefinition schedule,
+    RecurrenceRule replacement, {
+    int? civilToday,
+    String? historicalDeviceZone,
+  }) => _previewWhole(schedule, replacement, civilToday, historicalDeviceZone);
+
+  /// Uses the captured rule, day and historical zone; the shared transaction
+  /// accepts only a matching whole-series plan and the current revision.
+  @override
+  EResultFuture<ScheduleDefinition> editAllConfirmed(
+    ScheduleWholePreview preview, {
+    int? civilToday,
+  }) => _applySeriesEdit(
+    preview.schedule,
+    preview.rule,
+    null,
+    null,
+    null,
+    civilToday ?? preview.civilToday,
+    true,
+    preview.historicalDeviceZone,
+    wholePreview: preview,
+  );
+
   /// Routes the definition commands and confirmed edit workflow through the
   /// same revision, segment and identity transaction. Only the confirmed
   /// workflow requests immediate resolution of matching pending projections.
