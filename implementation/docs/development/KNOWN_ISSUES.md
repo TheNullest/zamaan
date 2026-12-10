@@ -12,7 +12,8 @@ This is an index, not a replacement for the requirements register or handoff. Ke
 | E3-3C2-R2 same-frame hidden input (medium); inactive but mounted route initialization (low) | Independent R2 review closed the inactive-route finding and the original direct-callback reproduction; broader input authority remained conditional. No unauthorized write was demonstrated. | [R2 record](milestones/7.5-E3-3C2-R2.md) |
 | E3-3C2-R3 obsolete dropdown option and rejected text divergence (both medium) | Both reproduced on R2 and closed by independent R3 acceptance. Native IME remains unverified; production entry locally validated in C3. | [R3 record](milestones/7.5-E3-3C2-R3.md) |
 | E3-3C3 production calendar entry | Production calendar entry locally validated, reviewed and published; native/visual accessibility gates remain open | [C3 record](milestones/7.5-E3-3C3.md) |
-| E3-4 responsive and E3-5 acceptance | Not implemented/accepted | [Roadmap](../ROADMAP.md) |
+| E3-4 responsive and E3-5 acceptance | E3-4 R5 and E3-5 R1 source/widget acceptance recorded locally; dense-month recovery regression closed (22/22 calendar, 331 full passes). Native/manual and platform gates unchanged | [E3-4](milestones/7.5-E3-4.md), [E3-5](milestones/7.5-E3-5.md) |
+| E3-5 visual polish | Non-blocking follow-up: compact occurrence title truncation, raw technical error prefix and mixed-direction English punctuation, desktop preview scroll position. Real-device usability/accessibility not yet verified | [E3-5](milestones/7.5-E3-5.md) |
 | Formal E2 visual and exact final native evidence | Pending despite publication | [E2 record](milestones/7.5-E2.md) |
 | 7.5-G variable-offset coverage beyond 2038 | Production blocker before 7.5-F | [AD-24](../adr/024-scheduling-temporal-model.md) |
 | Android SDK/device, web deployment and native durability | Not established by Windows results | [Roadmap](../ROADMAP.md) |

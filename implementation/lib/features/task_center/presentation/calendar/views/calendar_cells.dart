@@ -82,11 +82,13 @@ class _DateGrid extends StatelessWidget {
   final List<ScheduleOccurrence> rows;
 
   /// A difference array counts carry-in and multi-day rows in O(rows + days).
-  /// Narrow cells use short weekday labels and retain full date semantics.
+  /// Narrow panes scroll the date matrix to retain 48 dp targets and full date semantics.
   @override
   Widget build(BuildContext context) {
     final days = nav.span;
     final first = nav.first;
+    // Capture today once for the complete grid; it is a civil day, not a slot.
+    final today = _ordinal(nav.clock());
     final counts = List<int>.filled(days + 1, 0);
     for (final r in rows) {
       final (a, b) = _bounds(r);
@@ -101,7 +103,7 @@ class _DateGrid extends StatelessWidget {
         ? ['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr']
         : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
     final theme = Theme.of(context);
-    return Column(
+    final grid = Column(
       children: [
         const Divider(),
         Row(
@@ -119,16 +121,41 @@ class _DateGrid extends StatelessWidget {
             children: [
               for (var col = 0; col < 7; col++)
                 Expanded(
-                  child: _cell(context, week * 7 + col - offset, counts),
+                  child: _cell(context, week * 7 + col - offset, counts, today),
                 ),
             ],
           ),
       ],
     );
+    // Seven dates must each retain a 48 dp touch target. The usual phone
+    // layout fits without scrolling; a genuinely narrow pane can scroll only
+    // the date matrix, leaving navigation and the agenda in the vertical pane.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const minimumGridWidth = 7 * 48.0;
+        if (constraints.maxWidth >= minimumGridWidth) {
+          return grid;
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Scroll horizontally to see all dates',
+              style: theme.textTheme.bodySmall,
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: minimumGridWidth, child: grid),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   /// Material ink supplies keyboard activation, focus and pointer feedback.
-  Widget _cell(BuildContext context, int index, List<int> counts) {
+  /// [today] marks the current civil date independently of selection.
+  Widget _cell(BuildContext context, int index, List<int> counts, int today) {
     if (index < 0 || index >= nav.span) return const SizedBox.shrink();
     final ordinal = nav.first + index;
     final date = nav.calendar.dateFromDayNumber(ordinal);
@@ -137,12 +164,20 @@ class _DateGrid extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      value: ordinal == today ? 'Today' : null,
       label: known
           ? '${date.coordinate}, ${counts[index]} occurrences'
           : date.coordinate,
       child: Material(
         color: selected ? scheme.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: ordinal == today
+              ? BorderSide(
+                  color: selected ? scheme.onPrimary : scheme.secondary,
+                )
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => nav.select(date),
@@ -311,8 +346,8 @@ class _OccurrenceTile extends StatelessWidget {
   }
 
   /// Truthful metadata comes from the same SQL snapshot. Do not label an old
-  /// revision using the frequency of a newer definition. InkWell supplies
-  /// keyboard focus and activation without adding height to the lazy agenda.
+  /// revision using the frequency of a newer definition. Both independent
+  /// actions remain labeled and accessible across narrow and wide tiles.
   @override
   Widget build(BuildContext context) {
     final rule = source.definition;
@@ -331,18 +366,22 @@ class _OccurrenceTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: EditorSection(
-        child: Row(
-          children: [
-            Expanded(
-              // Keep the occurrence activation surface independent of the
-              // secondary button, including its stable test and focus identity.
-              child: KeyedSubtree(
-                key: ValueKey(row.id),
-                child: onOpen == null
-                    ? _content(context, details)
-                    : Tooltip(
-                        message: 'Open occurrence details',
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Keep the content and its original key separate from the series
+            // action, even when both controls fit on the same row.
+            final content = KeyedSubtree(
+              key: ValueKey(row.id),
+              child: onOpen == null
+                  ? _content(context, details)
+                  : Tooltip(
+                      message: 'Open occurrence details',
+                      // Paint focus, hover and tap ink above the panel surface,
+                      // rather than underneath its colored decoration.
+                      child: Material(
+                        type: MaterialType.transparency,
                         child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
                           onTap: onOpen,
                           child: Row(
                             children: [
@@ -360,16 +399,41 @@ class _OccurrenceTile extends StatelessWidget {
                           ),
                         ),
                       ),
-              ),
-            ),
-            if (onEditSeries != null)
-              IconButton(
+                    ),
+            );
+            if (onEditSeries == null) return content;
+            final series = Tooltip(
+              message: 'Edit series…',
+              child: TextButton(
                 key: ValueKey(('series', row.id)),
-                tooltip: 'Edit series…',
                 onPressed: onEditSeries,
-                icon: const Icon(Icons.edit_calendar),
+                child: const Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [Icon(Icons.edit_calendar), Text('Edit series')],
+                ),
               ),
-          ],
+            );
+            // A labeled button needs usable space alongside the title. On a
+            // narrow pane or at large text scale, let both take the full width.
+            if (box.maxWidth >=
+                520 * MediaQuery.textScalerOf(context).scale(1)) {
+              return Row(
+                children: [
+                  Expanded(child: content),
+                  series,
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                content,
+                Align(alignment: AlignmentDirectional.centerEnd, child: series),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -389,6 +453,13 @@ class _OccurrenceTile extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(source.title, style: theme.textTheme.titleMedium),
+        if (onOpen != null)
+          Text(
+            'View occurrence',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.secondary,
+            ),
+          ),
         Text(
           details,
           style: theme.textTheme.bodySmall?.copyWith(

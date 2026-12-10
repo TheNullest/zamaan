@@ -210,7 +210,7 @@ void _seriesIntegrationCases() {
       expect(moved.original, row.original);
       expect(moved.moved, isTrue);
       final snapshot = cubit.state;
-      final action = tester.widget<IconButton>(_seriesAction(row.id));
+      final action = tester.widget<TextButton>(_seriesAction(row.id));
       final activate = action.onPressed!;
       final primary = tester
           .widget<InkWell>(

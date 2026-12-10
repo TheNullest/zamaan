@@ -109,6 +109,15 @@ on temporary SQLite; Android/web durability requires separate runtime evidence.
 
 ## First-release sequencing and future presentation
 
+**Current local work:** [E3-4 responsive integration](development/milestones/7.5-E3-4.md)
+R5 accepted on reviewed source and developer-executed evidence (329 full passes).
+[E3-5 final acceptance](development/milestones/7.5-E3-5.md) R1 is accepted
+locally for source, automated and widget visual evidence (331 full passes,
+22 calendar, clean analysis, 18 reviewed widget captures); the initial recovery
+regression is closed. Native/manual verification is not established. Separate
+Git publication authorization is required. E2 formal closeout, native/platform
+checks, unresolved product policies and the 7.5-G release blocker remain open.
+
 E3-3C is published. Coordinate E3-4 responsive integration and E3-5 final
 acceptance as a cohesive user-facing assignment, keeping each gate separately
 verifiable; preserve E2 publication and complete its outstanding evidence.

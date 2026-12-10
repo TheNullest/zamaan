@@ -1,4 +1,4 @@
-/// Standalone series editing surface. No production launcher is installed here.
+/// Standalone series editing surface opened from the calendar workspace.
 library;
 
 import 'dart:async';
@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 
 import '../../domain/entities/schedule/recurrence_rule.dart';
@@ -557,6 +558,8 @@ final class _SeriesEditorState extends State<SeriesEditor> {
 
   /// Captures the rendered input branches separately from the semantic context.
   /// Inline review binds both buttons to the exact immutable proposal.
+  /// A bounded adaptive workspace separates scope, rule inputs and review
+  /// without changing the route, proposal, raw draft or controller ownership.
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SeriesEditCubit, SeriesEditState>(
@@ -596,199 +599,325 @@ final class _SeriesEditorState extends State<SeriesEditor> {
             ? form.draft.validate(inheritTermination: _suffix && _inherit)
             : null;
         final proposal = state.proposal;
+        // The review widgets bind the same immutable proposal in either layout.
+        final review = <Widget>[
+          if (state.phase == SeriesEditPhase.previewing)
+            const Text('Preparing preview…'),
+          if (state.phase == SeriesEditPhase.confirming &&
+              proposal != null) ...[
+            Text(_review(proposal)),
+            FilledButton(
+              onPressed: () {
+                if (!canEdit() || !identical(_cubit.state.proposal, proposal)) {
+                  return;
+                }
+                _epoch++;
+                unawaited(_cubit.confirm(proposal));
+              },
+              child: const Text('Confirm changes'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (canEdit()) _cubit.cancel(proposal);
+              },
+              child: const Text('Cancel preview'),
+            ),
+          ],
+          if (state.phase == SeriesEditPhase.submitting)
+            const Text(
+              'Saving changes. Closing the editor will not cancel this write.',
+            ),
+        ];
         return Scaffold(
           appBar: AppBar(
             title: const Text('Edit series'),
             actions: [if (_owned) const DisplayModePicker(compact: true)],
           ),
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!_owned)
-                    const Text(
-                      'This editor is unavailable for the selected profile.',
-                    )
-                  else if (state.phase == SeriesEditPhase.committed) ...[
-                    const Text('Series changes saved.'),
-                    FilledButton(
-                      onPressed: () {
-                        if (!current() ||
-                            _returned ||
-                            _cubit.state.phase != SeriesEditPhase.committed ||
-                            route?.isCurrent != true) {
-                          return;
-                        }
-                        _returned = true;
-                        Navigator.of(context).pop(true);
-                      },
-                      child: const Text('Done'),
-                    ),
-                  ] else ...[
-                    if (_route.occurrenceId != null)
-                      Wrap(
+            child: Align(
+              alignment: AlignmentDirectional.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: ZamaanDesign.editorWidth,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final width = (box.maxWidth - 2 * ZamaanDesign.space)
+                        .clamp(0.0, double.infinity)
+                        .toDouble();
+                    final wide =
+                        width >=
+                        ZamaanDesign.splitWidth *
+                            MediaQuery.textScalerOf(context).scale(1);
+                    final formWidth = wide
+                        ? (width - ZamaanDesign.gutter) * .6
+                        : width;
+                    final reviewWidth = wide
+                        ? width - ZamaanDesign.gutter - formWidth
+                        : width;
+                    // The same Wrap and route-owned controllers survive resize.
+                    // Layout is not an edit, a reload, or proposal invalidation.
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.all(ZamaanDesign.space),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final suffix in [true, false])
-                            ChoiceChip(
-                              label: Text(
-                                suffix
-                                    ? 'This and future occurrences'
-                                    : 'Entire series',
+                          if (!_owned)
+                            const Text(
+                              'This editor is unavailable for the selected profile.',
+                            )
+                          else if (state.phase == SeriesEditPhase.committed)
+                            EditorSection(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Text('Series changes saved.'),
+                                  FilledButton(
+                                    onPressed: () {
+                                      if (!current() ||
+                                          _returned ||
+                                          _cubit.state.phase !=
+                                              SeriesEditPhase.committed ||
+                                          route?.isCurrent != true) {
+                                        return;
+                                      }
+                                      _returned = true;
+                                      Navigator.of(context).pop(true);
+                                    },
+                                    child: const Text('Done'),
+                                  ),
+                                ],
                               ),
-                              selected: _suffix == suffix,
-                              onSelected:
-                                  state.observed != null &&
-                                      state.phase !=
+                            )
+                          else ...[
+                            EditorSection(
+                              title: 'Editing scope',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (_route.occurrenceId != null)
+                                    Wrap(
+                                      children: [
+                                        for (final suffix in [true, false])
+                                          ChoiceChip(
+                                            label: Text(
+                                              suffix
+                                                  ? 'This and future occurrences'
+                                                  : 'Entire series',
+                                            ),
+                                            selected: _suffix == suffix,
+                                            onSelected:
+                                                state.observed != null &&
+                                                    state.phase !=
+                                                        SeriesEditPhase
+                                                            .submitting &&
+                                                    state.phase !=
+                                                        SeriesEditPhase.failed
+                                                ? (_) {
+                                                    if (currentAction()) {
+                                                      _switch(suffix);
+                                                    }
+                                                  }
+                                                : null,
+                                          ),
+                                      ],
+                                    )
+                                  else
+                                    const Text('Entire series'),
+                                  if (!_suffix)
+                                    const Text(
+                                      'Historical and protected records remain subject to preservation rules.',
+                                    ),
+                                  if (state.phase == SeriesEditPhase.failed ||
+                                      _seedError != null)
+                                    Text(
+                                      _seedError ??
+                                          _failure(state.editFailure?.reason),
+                                    ),
+                                  if (state.phase !=
                                           SeriesEditPhase.submitting &&
-                                      state.phase != SeriesEditPhase.failed
-                                  ? (_) {
-                                      if (currentAction()) _switch(suffix);
-                                    }
-                                  : null,
-                            ),
-                        ],
-                      )
-                    else
-                      const Text('Entire series'),
-                    if (!_suffix)
-                      const Text(
-                        'Historical and protected records remain subject to preservation rules.',
-                      ),
-                    if (state.phase == SeriesEditPhase.failed ||
-                        _seedError != null)
-                      Text(_seedError ?? _failure(state.editFailure?.reason)),
-                    if (state.phase != SeriesEditPhase.submitting &&
-                        state.phase != SeriesEditPhase.loading)
-                      TextButton(
-                        onPressed: () {
-                          if (currentAction()) unawaited(_read());
-                        },
-                        child: const Text('Reload'),
-                      ),
-                    if (_prepared && form != null) ...[
-                      if (form.sourceRevision != observed?.revision ||
-                          form.initialObservation != observed?.revision)
-                        Text(
-                          'Draft retained from revision ${form.sourceRevision}. '
-                          'Observed at initialization: ${form.initialObservation}. '
-                          'Current observed revision: ${observed?.revision}.',
-                        ),
-                      if (_suffix)
-                        SwitchListTile(
-                          title: const Text('Inherit remaining ending'),
-                          subtitle: Text(
-                            _inherit
-                                ? 'Replacement ending fields are ignored.'
-                                : 'Use the replacement ending.',
-                          ),
-                          value: _inherit,
-                          onChanged: _editable
-                              ? (v) {
-                                  if (acceptsInput() && v != _inherit) {
-                                    _inherit = v;
-                                    _changed();
-                                  }
-                                }
-                              : null,
-                        )
-                      else
-                        TextField(
-                          controller: _history,
-                          enabled: _editable,
-                          onChanged: (_) {
-                            if (acceptsInput()) _changed();
-                          },
-                          decoration: const InputDecoration(
-                            labelText: 'Historical timezone (optional)',
-                            helperText: 'Named zone for historical records, not the replacement zone.',
-                          ),
-                        ),
-                      KeyedSubtree(
-                        key: ValueKey((_epoch, form, _editable)),
-                        child: Column(
-                          children: [
-                            RecurrenceFields.essentials(
-                              draft: form.draft,
-                              controllers: form.inputs,
-                              errors: validation?.fields ?? const {},
-                              enabled: _editable,
-                              advancedVisible: advanced,
-                              canMutate: acceptsInput,
-                              onDraftChanged: _changed,
-                              onPickGregorianDate: () {
-                                if (acceptsInput()) {
-                                  unawaited(_pick(form, canEdit));
-                                }
-                              },
-                            ),
-                            if (_displayPreferences?.mode !=
-                                DisplayMode.advanced)
-                              TextButton(
-                                onPressed: () {
-                                  if (acceptsInput()) {
-                                    setState(() => _setDetails(!_details));
-                                  }
-                                },
-                                child: Text(
-                                  advanced ? 'Hide details' : 'Show details',
-                                ),
+                                      state.phase != SeriesEditPhase.loading)
+                                    TextButton(
+                                      onPressed: () {
+                                        if (currentAction()) unawaited(_read());
+                                      },
+                                      child: const Text('Reload'),
+                                    ),
+                                ],
                               ),
-                            if (advanced)
-                              RecurrenceFields.details(
-                                draft: form.draft,
-                                controllers: form.inputs,
-                                errors: validation?.fields ?? const {},
-                                enabled: _editable,
-                                canMutate: acceptsInput,
-                                onDraftChanged: _changed,
-                              ),
+                            ),
+                            const SizedBox(height: ZamaanDesign.space),
+                            if (_prepared && form != null)
+                              Wrap(
+                                key: const ValueKey('series-responsive-layout'),
+                                spacing: ZamaanDesign.gutter,
+                                runSpacing: ZamaanDesign.space,
+                                children: [
+                                  SizedBox(
+                                    width: formWidth,
+                                    child: EditorSection(
+                                      title: 'Schedule changes',
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (form.sourceRevision !=
+                                                  observed?.revision ||
+                                              form.initialObservation !=
+                                                  observed?.revision)
+                                            Text(
+                                              'Draft retained from revision ${form.sourceRevision}. '
+                                              'Observed at initialization: ${form.initialObservation}. '
+                                              'Current observed revision: ${observed?.revision}.',
+                                            ),
+                                          if (_suffix)
+                                            // Keep ink above the colored EditorSection surface.
+                                            Material(
+                                              type: MaterialType.transparency,
+                                              child: SwitchListTile(
+                                                title: const Text(
+                                                  'Inherit remaining ending',
+                                                ),
+                                                subtitle: Text(
+                                                  _inherit
+                                                      ? 'Replacement ending fields are ignored.'
+                                                      : 'Use the replacement ending.',
+                                                ),
+                                                value: _inherit,
+                                                onChanged: _editable
+                                                    ? (v) {
+                                                        if (acceptsInput() &&
+                                                            v != _inherit) {
+                                                          _inherit = v;
+                                                          _changed();
+                                                        }
+                                                      }
+                                                    : null,
+                                              ),
+                                            )
+                                          else
+                                            TextField(
+                                              controller: _history,
+                                              enabled: _editable,
+                                              onChanged: (_) {
+                                                if (acceptsInput()) _changed();
+                                              },
+                                              decoration: const InputDecoration(
+                                                labelText: 'Historical timezone (optional)',
+                                                helperText: 'Named zone for historical records, not the replacement zone.',
+                                              ),
+                                            ),
+                                          KeyedSubtree(
+                                            key: ValueKey((
+                                              _epoch,
+                                              form,
+                                              _editable,
+                                            )),
+                                            child: Column(
+                                              children: [
+                                                RecurrenceFields.essentials(
+                                                  draft: form.draft,
+                                                  controllers: form.inputs,
+                                                  errors:
+                                                      validation?.fields ??
+                                                      const {},
+                                                  enabled: _editable,
+                                                  advancedVisible: advanced,
+                                                  canMutate: acceptsInput,
+                                                  onDraftChanged: _changed,
+                                                  onPickGregorianDate: () {
+                                                    if (acceptsInput()) {
+                                                      unawaited(
+                                                        _pick(form, canEdit),
+                                                      );
+                                                    }
+                                                  },
+                                                ),
+                                                if (_displayPreferences?.mode !=
+                                                    DisplayMode.advanced)
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      if (acceptsInput()) {
+                                                        setState(
+                                                          () => _setDetails(
+                                                            !_details,
+                                                          ),
+                                                        );
+                                                      }
+                                                    },
+                                                    child: Text(
+                                                      advanced
+                                                          ? 'Hide details'
+                                                          : 'Show details',
+                                                    ),
+                                                  ),
+                                                if (advanced)
+                                                  RecurrenceFields.details(
+                                                    draft: form.draft,
+                                                    controllers: form.inputs,
+                                                    errors:
+                                                        validation?.fields ??
+                                                        const {},
+                                                    enabled: _editable,
+                                                    canMutate: acceptsInput,
+                                                    onDraftChanged: _changed,
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                          if (validation?.message
+                                              case final message?)
+                                            Text(message),
+                                          FilledButton(
+                                            onPressed: _editable
+                                                ? () {
+                                                    if (currentAction() &&
+                                                        _editable) {
+                                                      _preview();
+                                                    }
+                                                  }
+                                                : null,
+                                            child: const Text(
+                                              'Preview changes',
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: reviewWidth,
+                                    child: EditorSection(
+                                      title: 'Review and confirm',
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (state.phase ==
+                                              SeriesEditPhase.ready)
+                                            const Text(
+                                              'Preview changes to review the exact proposal before saving.',
+                                            ),
+                                          ...review,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else ...[
+                              if (_seedError == null &&
+                                  state.phase != SeriesEditPhase.failed)
+                                const Text('Loading scheduling context…'),
+                              // Keep workflow status visible even if a form is not prepared.
+                              ...review,
+                            ],
                           ],
-                        ),
+                        ],
                       ),
-                      if (validation?.message case final message?)
-                        Text(message),
-                      FilledButton(
-                        onPressed: _editable
-                            ? () {
-                                if (currentAction() && _editable) _preview();
-                              }
-                            : null,
-                        child: const Text('Preview changes'),
-                      ),
-                    ] else if (_seedError == null &&
-                        state.phase != SeriesEditPhase.failed)
-                      const Text('Loading scheduling context…'),
-                    if (state.phase == SeriesEditPhase.previewing)
-                      const Text('Preparing preview…'),
-                    if (state.phase == SeriesEditPhase.confirming &&
-                        proposal != null) ...[
-                      Text(_review(proposal)),
-                      FilledButton(
-                        onPressed: () {
-                          if (!canEdit() ||
-                              !identical(_cubit.state.proposal, proposal)) {
-                            return;
-                          }
-                          _epoch++;
-                          unawaited(_cubit.confirm(proposal));
-                        },
-                        child: const Text('Confirm changes'),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          if (canEdit()) _cubit.cancel(proposal);
-                        },
-                        child: const Text('Cancel preview'),
-                      ),
-                    ],
-                    if (state.phase == SeriesEditPhase.submitting)
-                      const Text(
-                        'Saving changes. Closing the editor will not cancel this write.',
-                      ),
-                  ],
-                ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

@@ -4,6 +4,9 @@ Counts below are historical recorded or developer-reported evidence, not reruns.
 
 | Phase | Full unit/widget | Windows scenarios | Evidence status |
 |---|---:|---:|---|
+| [7.5-E3-4](milestones/7.5-E3-4.md) | 329 | Pending | R5 accepted locally on reviewed bytes and developer-executed logs; no independent SDK rerun |
+| [7.5-E3-5](milestones/7.5-E3-5.md) | Not run (focused failure) | Not run | Initial developer execution: format and analysis clean; calendar 21/22, series 36, definition 10, series Cubit 25, materialization 75. Verified archive bytes; R1/full/visual acceptance pending |
+| [7.5-E3-5 R1](milestones/7.5-E3-5.md) | 331 | Not run | Developer execution: 22 calendar, 36 series, 10 definition, 25 series Cubit, 75 materialization; clean analysis/format; 4 capture scenarios, 18 reviewed widget images. Independent archive-byte review, no independent SDK rerun. Local source/widget accepted; native/manual pending |
 | [7.3](milestones/7.3.md) | 72 | 2 | Accepted and published |
 | [7.4-B](milestones/7.4-B.md) | 83 | 3 | Accepted and published |
 | [7.4-C](milestones/7.4-C.md) | 90 | 4 | Accepted and published |

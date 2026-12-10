@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-4-R5",
+  "published_base": "5946dcf442ab28b63084a506ed01145c9d712008",
+  "branch": "feature/presentation-layer",
+  "evidence_kind": "reviewed_uploaded_working_tree_bytes_and_local_execution_logs",
+  "acceptance_status": "accepted_locally_on_source_and_execution_evidence",
+  "publication_status": "local_unpublished",
+  "review_archive_sha256": "8efd8f15a58470682ef0f99444f1fac5bd214ea9ba6f82dedef9138ab20aefcd",
+  "candidate_manifest_sha256": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00",
+  "validation_summary_sha256": "b28cb6d4492a97753025046fc751b41f2ea86bbee3d489befc77457e5ac723ee",
+  "independent_sdk_execution": false,
+  "results": [
+    {
+      "name": "01-format-r5",
+      "command": "dart \"format\" \"lib/features/task_center/presentation/scheduling/series_editor.dart\" \"test/features/task_center/series_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 47,
+      "stderr_bytes": 0,
+      "stdout_sha256": "40F77278B207E7B34E8996C0FE9C582929DAD3049F45062297F6B58782FAB9B8",
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "02-format-check",
+      "command": "dart \"format\" \"--output=none\" \"--set-exit-if-changed\" \"lib/features/task_center/presentation/calendar/views/calendar_view.dart\" \"lib/features/task_center/presentation/calendar/views/calendar_cells.dart\" \"lib/features/task_center/presentation/scheduling/series_editor.dart\" \"test/features/task_center/calendar_series_integration_cases.dart\" \"test/features/task_center/calendar_workspace_test.dart\" \"test/features/task_center/series_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 47,
+      "stderr_bytes": 0,
+      "stdout_sha256": "E7EF019DECD411C978BD04811872B0DC34136161A3C7F441020B882F9E7526D7",
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "03-analyze",
+      "command": "flutter \"analyze\" \"--no-pub\"",
+      "exit_code": 0,
+      "stdout_bytes": 96,
+      "stderr_bytes": 103,
+      "stdout_sha256": "D95458A8B29A1608BDFC92EE2587DE0DE1FECB55523BF1618BCC2D4185EF218D",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "calendar_workspace_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/calendar_workspace_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 1666,
+      "stderr_bytes": 103,
+      "stdout_sha256": "E5F825620C45CF06F6712D11395E637E0B1C81BE9BBDC9375055975258FD4715",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "series_editor_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/series_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 2728,
+      "stderr_bytes": 103,
+      "stdout_sha256": "9F18C5442273AAD0848FB60DD0684B5FA7E12A6A3456903136E96BDFF7D5CC85",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "schedule_editor_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/schedule_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 1130,
+      "stderr_bytes": 103,
+      "stdout_sha256": "90452A663D376766D7964146A63A89EDEADA6FFC0666EE0722E4F06CD6FDDCB0",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "series_edit_cubit_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/series_edit_cubit_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 1868,
+      "stderr_bytes": 103,
+      "stdout_sha256": "FA42E19CC7D7492E2A4B1AB79695D3B73B855A5F12EECBFDC74A96D74CB21A5D",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "occurrence_materialization_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/occurrence_materialization_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 6787,
+      "stderr_bytes": 103,
+      "stdout_sha256": "523FBC99AFC963609722FB44D35875AE5435E54F300E123F1A94E64E3556507D",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "full-regression",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\"",
+      "exit_code": 0,
+      "stdout_bytes": 55281,
+      "stderr_bytes": 103,
+      "stdout_sha256": "BC11304B1812C019DCB37511169A81A62BB448E217BAE9C40654230691CB4233",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "calendar-visual-capture",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"--dart-define=ZAMAAN_E2_SCREENSHOTS=D:\\OS Folders\\Downloads\\Zamaan-E3-4-R5-validation-20261210-233213-013\\calendar-screenshots\" \"test/features/task_center/calendar_workspace_test.dart\" \"--name\" \"Responsive calendar retains selection\"",
+      "exit_code": 0,
+      "stdout_bytes": 226,
+      "stderr_bytes": 103,
+      "stdout_sha256": "54331C7600F90492F2C50CA760D99216FF81B8F84B8E6D9D00D4AED672C9893C",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    }
+  ],
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "previous_git_blob": "a0b2aeb5336a46e98d2beebc3f8f60f9957f4a21",
+      "bytes": 21941,
+      "sha256": "990f3074970b31c605e0d65e3904cda50ea18ef5f977b98ed7e794d6333115f7"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "previous_git_blob": "87eb6b8afb1a73f1e0bf724dbbca5f36976556c3",
+      "bytes": 15978,
+      "sha256": "7a2255d4ee6af29f6407acaa29d1e06325d5086a2095b5a4e963845b881a4558"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "previous_git_blob": "87e40379b2c239996e278ec203eb8b5dbd7d6315",
+      "bytes": 41884,
+      "sha256": "83ff6dcf3c80c084bc0be4268a6c96d9bcaefdcbcc88b3ed43f605701d0744af"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+      "previous_git_blob": "628f4fd56fdcd31962526082f8258cfd2f0452e2",
+      "bytes": 16442,
+      "sha256": "90f32c06c3aa1625a40278463002660b02105a7096f7d0c9a55dd9b04ed1376e"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "previous_git_blob": "7281f89477d69e580fb5db0c863381491e7aa02f",
+      "bytes": 18081,
+      "sha256": "eee2e7388fe24b02896e0fc6e10694e20b9a94bf136c44ca1dbb136a5639e847"
+    },
+    {
+      "path": "implementation/test/features/task_center/series_editor_test.dart",
+      "previous_git_blob": "74bf806d59c7756fb137c555dec1f815606454ae",
+      "bytes": 54176,
+      "sha256": "53ea041cc799f5623bcf9fa8e83d24bda3bb1e5d996dd22cc10995b8365d4e8d"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "previous_git_blob": "930961a27258881e21c50fe348f1f4dd174036d7",
+      "bytes": 48045,
+      "sha256": "4535882fd78f4c4c6f7e1fc04093794ec7d5fd775409b7270e30db680d14653c"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "previous_git_blob": "a4b9e22ad5612180c1951061497d22b4ba238116",
+      "bytes": 18320,
+      "sha256": "a750ce927df8cb822ded597accc4586074a5287058481d4b1afb40a5f0c2f206"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "previous_git_blob": "87c91512ccbd8023f459a5ab49fd5986cbec78ee",
+      "bytes": 34392,
+      "sha256": "a8c811e9ba492a37d0488bf6655a267396ba3eb1b8ca83b417e1e037f09bd9ca"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "previous_git_blob": "6819ba13b337b645f5bef3feb87c11aad12b0ed1",
+      "bytes": 4681,
+      "sha256": "b6e8f65e5cc4ab75dc5804863d21f99fcea2cac9d16b3f61705dc775836c0449"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "previous_git_blob": "30af866ca493c7409a206edfa1e9f18ce54f2cab",
+      "bytes": 3469,
+      "sha256": "965c2e907b87156bb48dbf6702ece5531102989e12ced62154a10905c2b445a6"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "previous_git_blob": "1f272fdb9d250bd375cc17951e7248583afe6ef7",
+      "bytes": 9405,
+      "sha256": "83476738328eb4ee68776615b261a448041d94151d597c201f25e915f0720e07"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.5-E3-4.md",
+      "previous_git_blob": null,
+      "bytes": 6028,
+      "sha256": "196f2f2af07f00c3f9a5c09ac572f7ae975b83cf82253ca56f7b492a6df94d49"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "previous_git_blob": null,
+      "bytes": 1849,
+      "sha256": "71e578a6dc63f4b69e801c1167297d4fbe2b7387181d2100f8a7b2319d89dc52"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.5-E3-4-candidate.json",
+      "bytes": 6018,
+      "sha256": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00"
+    }
+  ]
+}

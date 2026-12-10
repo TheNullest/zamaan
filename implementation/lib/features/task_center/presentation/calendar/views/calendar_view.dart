@@ -93,7 +93,8 @@ final class _CalendarViewState extends State<CalendarView> {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: ZamaanDesign.editorWidth,
+                // The calendar has two independent content panes on desktop.
+                maxWidth: 1440,
               ),
               child: LayoutBuilder(
                 builder: (context, box) =>
@@ -107,11 +108,15 @@ final class _CalendarViewState extends State<CalendarView> {
   );
 
   /// Keep dense occurrence lists lazy on both sides of the layout breakpoint.
+  /// Use the actual padded width so large type never forces a narrow split.
+  /// Compact calendar insets retain the seven minimum-width date targets.
+  /// Keep failed-query recovery ahead of the potentially tall date matrix.
   Widget _workspace(BuildContext context, CalendarResult state, double width) {
     final workspace = EditorSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (state is CalendarFailure) _failureNotice(context, state),
           _controls(context),
           if (nav.visiblePage == CalendarPage.calendar ||
               nav.visiblePage == CalendarPage.week)
@@ -126,7 +131,8 @@ final class _CalendarViewState extends State<CalendarView> {
       ),
     );
     final agenda = _agenda(context, state);
-    if (width >=
+    // The split decision uses the usable width, not the outer window.
+    if (width - 2 * ZamaanDesign.space >=
         ZamaanDesign.splitWidth * MediaQuery.textScalerOf(context).scale(1)) {
       return Padding(
         padding: const EdgeInsets.all(16),
@@ -143,7 +149,8 @@ final class _CalendarViewState extends State<CalendarView> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          // Keep the full seven-column grid within 390 dp phones.
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
           sliver: SliverToBoxAdapter(child: workspace),
         ),
         ...agenda.map(
@@ -210,10 +217,18 @@ final class _CalendarViewState extends State<CalendarView> {
                   horizontal: 8,
                   vertical: 14,
                 ),
-                child: Text(
-                  nav.calendar == ScheduleCalendar.jalali
-                      ? 'Jalali ▾'
-                      : 'Gregorian ▾',
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      nav.calendar == ScheduleCalendar.jalali
+                          ? 'Jalali'
+                          : 'Gregorian',
+                    ),
+                    // A Material icon avoids dependence on a font's arrow glyph.
+                    const Icon(Icons.arrow_drop_down),
+                  ],
                 ),
               ),
             ),
@@ -477,6 +492,41 @@ final class _CalendarViewState extends State<CalendarView> {
     }
   }
 
+  /// Presents an unavailable query before the date matrix, including when
+  /// the agenda sliver has not been materialized in a compact viewport.
+  /// Recovery still delegates to the existing refresh and narrowing commands.
+  Widget _failureNotice(BuildContext context, CalendarFailure failure) =>
+      Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Calendar unavailable',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Text(failure.message),
+            Wrap(
+              children: [
+                TextButton(
+                  onPressed: cubit.refresh,
+                  child: const Text('Retry'),
+                ),
+                if (nav.span > 1)
+                  TextButton(
+                    onPressed: nav.narrow,
+                    child: const Text('Load selected day'),
+                  ),
+              ],
+            ),
+            const Divider(),
+          ],
+        ),
+      );
+
   /// A selected day includes carry-in ranges; agenda shows each window row once.
   List<Widget> _agenda(BuildContext context, CalendarResult state) {
     final all = nav.visiblePage == CalendarPage.agenda;
@@ -517,6 +567,11 @@ final class _CalendarViewState extends State<CalendarView> {
                 ],
               ],
             ),
+            if (state is CalendarRows)
+              Text(
+                "${rows.length} ${rows.length == 1 ? 'occurrence' : 'occurrences'}",
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             // Available in both modes and on query failure. It does not
             // contribute a hidden row to agenda membership or day counts.
             TextButton.icon(
@@ -530,26 +585,6 @@ final class _CalendarViewState extends State<CalendarView> {
               const LinearProgressIndicator(
                 semanticsLabel: 'Loading occurrences',
               ),
-            if (state is CalendarFailure) ...[
-              Text(
-                'Calendar unavailable',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(state.message),
-              Wrap(
-                children: [
-                  TextButton(
-                    onPressed: cubit.refresh,
-                    child: const Text('Retry'),
-                  ),
-                  if (nav.span > 1)
-                    TextButton(
-                      onPressed: nav.narrow,
-                      child: const Text('Load selected day'),
-                    ),
-                ],
-              ),
-            ],
             if (state is CalendarRows && rows.isEmpty)
               if (nav.filters !=
                   (project: null, category: null, tag: null)) ...[

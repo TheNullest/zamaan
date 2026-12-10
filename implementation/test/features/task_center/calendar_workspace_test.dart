@@ -278,6 +278,10 @@ void main() {
             await tester.pumpWidget(_host(cubit, surface));
             await tester.pumpAndSettle();
             expect(find.text('Plan the research brief'), findsOneWidget);
+            // Both action labels are discoverable at every tested width/mode.
+            expect(find.text('View occurrence'), findsWidgets);
+            expect(find.text('Edit series'), findsWidgets);
+            expect(find.text('4 occurrences'), findsOneWidget);
             expect(
               find.text('month'),
               mode == DisplayMode.advanced ? findsOneWidget : findsNothing,
@@ -291,6 +295,16 @@ void main() {
         final snapshot = cubit.state;
         nav.navigate(1);
         expect(identical(cubit.state, snapshot), isTrue);
+        await tester.pumpAndSettle();
+        // Today remains marked even when the selected date moves within the month.
+        final todayMarker = find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.value == 'Today' &&
+              widget.properties.label == '2030-01-02, 4 occurrences' &&
+              widget.properties.selected == false,
+        );
+        expect(todayMarker, findsOneWidget);
         nav.today();
         await tester.pumpAndSettle();
         expect(find.text('Review interview notes'), findsOneWidget);
@@ -369,13 +383,198 @@ void main() {
     },
   );
 
+  // Verify keyboard activation of a real calendar date and the minimum
+  // hit target at a compact width, without replacing the committed snapshot.
+  testWidgets(
+    'E3-5 calendar dates support keyboard and compact touch targets',
+    (tester) async {
+      final cubit = await _setup(_Storage());
+      final nav = cubit.navigation;
+      final surface = GlobalKey();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      try {
+        await _fonts(tester);
+        await tester.pumpWidget(_host(cubit, surface));
+        await tester.pumpAndSettle();
+        final snapshot = cubit.state;
+        expect(snapshot, isA<CalendarRows>());
+        final third = find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              (widget.properties.label?.startsWith('2030-01-03,') ?? false),
+        );
+        final target = find.descendant(
+          of: third,
+          matching: find.byType(InkWell),
+        );
+        expect(target, findsOneWidget);
+        final element = tester.element(target);
+
+        /// Identifies real focus traversal into the intended date control.
+        bool dateFocused() {
+          final focused = FocusManager.instance.primaryFocus?.context;
+          if (focused == null) return false;
+          if (identical(focused, element)) return true;
+          var found = false;
+          focused.visitAncestorElements((ancestor) {
+            found = identical(ancestor, element);
+            return !found;
+          });
+          return found;
+        }
+
+        for (var i = 0; i < 60 && !dateFocused(); i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+        }
+        expect(dateFocused(), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(nav.selected.coordinate, '2030-01-03');
+        expect(identical(cubit.state, snapshot), isTrue);
+
+        tester.view.physicalSize = const Size(320, 640);
+        await tester.pumpWidget(_host(cubit, surface, scale: 1.8, rtl: true));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Scroll horizontally to see all dates'),
+          findsOneWidget,
+        );
+        final fourth = find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              (widget.properties.label?.startsWith('2030-01-04,') ?? false),
+        );
+        final touch = find.descendant(
+          of: fourth,
+          matching: find.byType(InkWell),
+        );
+        expect(touch, findsOneWidget);
+        expect(tester.getSize(touch).width, greaterThanOrEqualTo(48));
+        expect(tester.getSize(touch).height, greaterThanOrEqualTo(48));
+        await tester.ensureVisible(touch);
+        await tester.pumpAndSettle();
+        await tester.tap(touch.hitTestable());
+        await tester.pumpAndSettle();
+        expect(nav.selected.coordinate, '2030-01-04');
+        expect(identical(cubit.state, snapshot), isTrue);
+        expect(tester.takeException(), isNull);
+        await _capture(tester, surface, 'e3-5-compact-calendar-rtl');
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
+
+  // Capture real editors reached through the calendar, not mock layouts.
+  // Reflow while a move draft or series preview is live, then cancel without
+  // committing. The isolated SQLite fixture never touches a user database.
+  testWidgets('E3-5 editor visual matrix preserves draft and revision', (
+    tester,
+  ) async {
+    final cubit = await _setup(_Storage());
+    final nav = cubit.navigation;
+    final prefs = sl<DisplayPreferences>();
+    final surface = GlobalKey();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    try {
+      await _fonts(tester);
+      await prefs.setMode(DisplayMode.advanced);
+      await tester.pumpWidget(_host(cubit, surface));
+      await tester.pumpAndSettle();
+      // Use the second recurring slot, matching the accepted suffix scenario.
+      nav.select(CivilDate(2030, 1, 4));
+      await tester.pumpAndSettle();
+      final day = nav.day;
+      final row = _briefAt(cubit, day);
+      final before = await _observeBrief(row);
+      await _openBrief(tester, row);
+      await _tapOccurrenceAction(tester, 'Move this occurrence');
+      await _editSeriesField(tester, ScheduleField.date, '2030-01-05');
+      await _capture(tester, surface, 'e3-5-occurrence-desktop-advanced');
+      tester.view.physicalSize = const Size(390, 844);
+      await prefs.setMode(DisplayMode.simple);
+      await tester.pumpAndSettle();
+      final date = find.byKey(const ValueKey(ScheduleField.date));
+      expect(tester.widget<TextField>(date).controller!.text, '2030-01-05');
+      await tester.ensureVisible(date);
+      await tester.pumpAndSettle();
+      await _capture(tester, surface, 'e3-5-occurrence-mobile-simple');
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1280, 900);
+      await prefs.setMode(DisplayMode.advanced);
+      await tester.pumpAndSettle();
+      expect((await _observeBrief(row)).version, before.version);
+
+      final definition = await _seriesDefinition(
+        WorkTarget.task('brief'),
+        'brief',
+      );
+      await _openCalendarSeries(tester, row);
+      await _tapOccurrenceAction(tester, 'Preview changes');
+      expect(
+        find.textContaining('Original slot: ${row.original!.key}'),
+        findsOneWidget,
+      );
+      await _capture(tester, surface, 'e3-5-series-desktop-advanced-preview');
+      tester.view.physicalSize = const Size(390, 844);
+      await prefs.setMode(DisplayMode.simple);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Confirm changes'));
+      await tester.pumpAndSettle();
+      await _capture(tester, surface, 'e3-5-series-mobile-simple-preview');
+      expect(
+        find.textContaining('Original slot: ${row.original!.key}'),
+        findsOneWidget,
+      );
+      // A light RTL route rebuild at larger type must still expose the exact
+      // same pending confirmation and must not perform an implicit write.
+      await tester.pumpWidget(
+        _host(cubit, surface, light: true, scale: 1.3, rtl: true),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm changes'), findsOneWidget);
+      await tester.ensureVisible(find.text('Confirm changes'));
+      await tester.pumpAndSettle();
+      await _capture(tester, surface, 'e3-5-series-mobile-simple-light-rtl');
+      expect(tester.takeException(), isNull);
+      await _tapOccurrenceAction(tester, 'Cancel preview');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(
+        await _seriesDefinition(WorkTarget.task('brief'), 'brief'),
+        definition,
+      );
+      expect(nav.day, day);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _close(tester);
+    }
+  });
+
+  // A failed month must expose recovery before the lazy agenda, at both
+  // ordinary and compact RTL/large-text viewports. The day remains complete.
   testWidgets('Dense month fails explicitly and recovers a complete lazy day', (
     tester,
   ) async {
     final storage = _Storage()..fail = true;
     final cubit = await _setup(storage, dense: true);
+    final surface = GlobalKey();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     try {
-      await tester.pumpWidget(_host(cubit, GlobalKey()));
+      await _fonts(tester);
+      await tester.pumpWidget(_host(cubit, surface));
 
       // Explicitly restart the request so the synchronous
       // loading transition can be verified independently
@@ -399,12 +598,33 @@ void main() {
       );
 
       expect(find.text('Calendar unavailable'), findsOneWidget);
+      expect(find.text('Calendar unavailable').hitTestable(), findsOneWidget);
       expect(find.text('No occurrences'), findsNothing);
+      final failed = cubit.state;
+      final selectedDay = cubit.navigation.day;
+      // Resize without a query change: the error is visible without first
+      // scrolling past the matrix; its recovery action remains reachable.
+      tester.view.physicalSize = const Size(320, 640);
+      await tester.pumpWidget(_host(cubit, surface, scale: 1.8, rtl: true));
+      await tester.pumpAndSettle();
+      expect(identical(cubit.state, failed), isTrue);
+      expect(find.text('Calendar unavailable').hitTestable(), findsOneWidget);
+      await _capture(tester, surface, 'e3-5-compact-recovery-rtl');
+      final compactRecovery = find.text('Load selected day');
+      expect(compactRecovery, findsOneWidget);
+      await tester.ensureVisible(compactRecovery);
+      await tester.pumpAndSettle();
+      expect(compactRecovery.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      tester.view.physicalSize = const Size(800, 600);
+      await tester.pumpWidget(_host(cubit, surface));
+      await tester.pumpAndSettle();
       storage.fail = false;
-      await tester.tap(find.text('Reload calendar preference'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Reload display mode'));
-      await tester.pumpAndSettle();
+      // Preference retries share the same scrolling workspace. Scroll to
+      // the actual controls before tapping instead of assuming their offsets.
+      await _tapOccurrenceAction(tester, 'Reload calendar preference');
+      await _tapOccurrenceAction(tester, 'Reload display mode');
       expect(cubit.navigation.preferenceError, isNull);
       expect(cubit.navigation.preferences!.error, isNull);
 
@@ -442,6 +662,8 @@ void main() {
 
       final rows = (recoveredState as CalendarRows).rows;
 
+      expect(cubit.navigation.day, selectedDay);
+      expect(cubit.navigation.visiblePage, CalendarPage.day);
       expect(rows.length, greaterThan(256));
       expect(rows.map((r) => r.id).toSet().length, rows.length);
       expect(

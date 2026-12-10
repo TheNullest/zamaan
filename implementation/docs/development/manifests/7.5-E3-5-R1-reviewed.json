@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-5",
+  "remediation": "R1",
+  "branch": "feature/presentation-layer",
+  "published_base": "5946dcf442ab28b63084a506ed01145c9d712008",
+  "evidence_kind": "reviewed_uploaded_bytes_and_developer_execution",
+  "acceptance_status": "local_source_automated_widget_visual_accepted_native_manual_pending",
+  "publication_status": "local_unpublished",
+  "independent_sdk_execution": false,
+  "review_archive_sha256": "8dd80071f72d0feabd4cac9c2f5b0b2321286cef89185a305721b1e849bb41d0",
+  "candidate_manifest_sha256": "3d9af8fe310ed31ae4d2978f97a670b195c7022266c88f4f2619aaee2d68b380",
+  "validation_summary_sha256": "d5c80f575962e8d3e1be60b96e6519881fdca00b67d4bd93cdea2a5ac5c51263",
+  "results": [
+    {
+      "name": "01-format",
+      "command": "dart \"format\" \"lib/features/task_center/presentation/calendar/views/calendar_view.dart\" \"test/features/task_center/calendar_workspace_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 47,
+      "stderr_bytes": 0,
+      "stdout_sha256": "496E595F1C6C48775FE87DC8F716B26746DC64A8405F3168AC13BF5D14248B1A",
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "02-format-check",
+      "command": "dart \"format\" \"--output=none\" \"--set-exit-if-changed\" \"lib/features/task_center/presentation/calendar/views/calendar_view.dart\" \"lib/features/task_center/presentation/calendar/views/calendar_cells.dart\" \"lib/features/task_center/presentation/scheduling/series_editor.dart\" \"test/features/task_center/calendar_series_integration_cases.dart\" \"test/features/task_center/calendar_workspace_test.dart\" \"test/features/task_center/series_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 47,
+      "stderr_bytes": 0,
+      "stdout_sha256": "AC9A0090710EF658C447FDDC6E8C3E81E71976BD676EC0777081A5EC6065A98D",
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "03-analyze",
+      "command": "flutter \"analyze\" \"--no-pub\"",
+      "exit_code": 0,
+      "stdout_bytes": 96,
+      "stderr_bytes": 103,
+      "stdout_sha256": "69E060BBDE89163F5C2C8170DF032B9CE8AB6F3CFB8C8F0335DC5D2AD69CB4E2",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "calendar_workspace_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/calendar_workspace_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 1806,
+      "stderr_bytes": 103,
+      "stdout_sha256": "403D5305862AAECE5DFF6C90EC2FFACD3ABCD3B655F4559481EAE2A5CAFF394F",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "series_editor_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/series_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 2728,
+      "stderr_bytes": 103,
+      "stdout_sha256": "615A082241B74815DF5AA044E623E290E7F717347F750365ADFF3080222C2682",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "schedule_editor_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/schedule_editor_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 1130,
+      "stderr_bytes": 103,
+      "stdout_sha256": "BEB0D82F7FDA3A1294EFC9B1ED0ED749B01588A5F20EB34882A7ED7F0AF73D9F",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "series_edit_cubit_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/series_edit_cubit_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 1868,
+      "stderr_bytes": 103,
+      "stdout_sha256": "FA42E19CC7D7492E2A4B1AB79695D3B73B855A5F12EECBFDC74A96D74CB21A5D",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "occurrence_materialization_test",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"test/features/task_center/occurrence_materialization_test.dart\"",
+      "exit_code": 0,
+      "stdout_bytes": 6787,
+      "stderr_bytes": 103,
+      "stdout_sha256": "1C4FED1FCD9AC1D83B302CB3F7A4F8BE5009D4A444DF5FCA3E609A2400BC61B6",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "full-regression",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\"",
+      "exit_code": 0,
+      "stdout_bytes": 55774,
+      "stderr_bytes": 103,
+      "stdout_sha256": "55D12B9B77F6B9886DA9DB8CB3B4DDB5A4FFD80EB786F68C82F0CD5184272D96",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "calendar-visual-capture",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"--dart-define=ZAMAAN_E2_SCREENSHOTS=D:\\OS Folders\\Downloads\\Zamaan-E3-5-R1-validation-20261210-235342-064\\screenshots\" \"test/features/task_center/calendar_workspace_test.dart\" \"--name\" \"Responsive calendar retains selection\"",
+      "exit_code": 0,
+      "stdout_bytes": 226,
+      "stderr_bytes": 103,
+      "stdout_sha256": "54331C7600F90492F2C50CA760D99216FF81B8F84B8E6D9D00D4AED672C9893C",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "editor-and-compact-visual-capture",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"--dart-define=ZAMAAN_E2_SCREENSHOTS=D:\\OS Folders\\Downloads\\Zamaan-E3-5-R1-validation-20261210-235342-064\\screenshots\" \"test/features/task_center/calendar_workspace_test.dart\" \"--name\" \"E3-5 \"",
+      "exit_code": 0,
+      "stdout_bytes": 277,
+      "stderr_bytes": 103,
+      "stdout_sha256": "2CAC810147563100B5B31C8790890EE42EF584E769D24C74173CC7E151371D3D",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    },
+    {
+      "name": "dense-recovery-visual-capture",
+      "command": "flutter \"test\" \"--no-pub\" \"--reporter\" \"expanded\" \"--dart-define=ZAMAAN_E2_SCREENSHOTS=D:\\OS Folders\\Downloads\\Zamaan-E3-5-R1-validation-20261210-235342-064\\screenshots\" \"test/features/task_center/calendar_workspace_test.dart\" \"--name\" \"Dense month fails explicitly\"",
+      "exit_code": 0,
+      "stdout_bytes": 211,
+      "stderr_bytes": 103,
+      "stdout_sha256": "B15B5BE91A99977DDFF7299B3C20AB581BF9B787F7DE9C52FF78C1BAC70BD69B",
+      "stderr_sha256": "643CA00DB20D5D5E516AB56F1A206D4F12359ACD0366A351FC253923A09E2E5A"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-advanced-dark.png",
+      "bytes": 57889,
+      "sha256": "9A0665BC39CA1C5546183DB852EC0D0D5D1F950BAC9216ACEDAA8B6989F95DF2"
+    },
+    {
+      "name": "desktop-advanced-jalali-light.png",
+      "bytes": 57101,
+      "sha256": "39DD93D74F1402DB50285B62DC37BCD1917D4173F542128965DD59D3A3A1319B"
+    },
+    {
+      "name": "desktop-agenda-jalali-light.png",
+      "bytes": 63958,
+      "sha256": "87D430F33118722FDF07E117FE3AB291415743107936796CC3B3B9A1A90BEDBE"
+    },
+    {
+      "name": "desktop-day-jalali-light.png",
+      "bytes": 53649,
+      "sha256": "A4B6712F528F6299D10D270754388C6D30AE7F58905FED5095AF4BEB3F8BC02C"
+    },
+    {
+      "name": "desktop-simple-dark.png",
+      "bytes": 50383,
+      "sha256": "8C96EA6EB216F12DAB96613AFAD9A13660EFB85AAA699BF7840E493559F0D131"
+    },
+    {
+      "name": "desktop-week-jalali-light.png",
+      "bytes": 52733,
+      "sha256": "187BAD3E776691025A6E04F20DEC688D1E84FA7D81F252650BE23BE766A8D262"
+    },
+    {
+      "name": "e3-5-compact-calendar-rtl.png",
+      "bytes": 31013,
+      "sha256": "8E6F16A52F9C7AED37A5E3C087773E8B9FC79DA94245E0FBD50E167B184B5305"
+    },
+    {
+      "name": "e3-5-compact-recovery-rtl.png",
+      "bytes": 33768,
+      "sha256": "6E44405F65C892AABC8DEBFB8384B2E98C8EC58AA97099BF9D5C70A6D33A1FBC"
+    },
+    {
+      "name": "e3-5-occurrence-desktop-advanced.png",
+      "bytes": 48815,
+      "sha256": "18C6DF99CD8E354E229B86E93F8139724C8603A2C56FDD45E4D47A8CA527C873"
+    },
+    {
+      "name": "e3-5-occurrence-mobile-simple.png",
+      "bytes": 33111,
+      "sha256": "BB59F4B204618557C078FFE4AAB31A933DC3FD30F8D7D99F26297E507DFD88D7"
+    },
+    {
+      "name": "e3-5-series-desktop-advanced-preview.png",
+      "bytes": 39916,
+      "sha256": "5914AB49485FC176F47D153D316867E4AE8D5DBD37B188EFFA8D3A8ED581BAE9"
+    },
+    {
+      "name": "e3-5-series-mobile-simple-light-rtl.png",
+      "bytes": 40512,
+      "sha256": "F9B798556F7B2ABA45705EBE37F2B11871FB5418E95D4119C0F9A1C935C075DC"
+    },
+    {
+      "name": "e3-5-series-mobile-simple-preview.png",
+      "bytes": 32422,
+      "sha256": "952B470BA51B03A698CBEF9CA983AD9F20DE9CC4737E8741E48FD1985FF4CBF4"
+    },
+    {
+      "name": "mobile-advanced-dark.png",
+      "bytes": 32805,
+      "sha256": "DB49F26D2EBE42927B8F362694B1B4672D6735F266640B38E4F18DB541150DD8"
+    },
+    {
+      "name": "mobile-simple-dark.png",
+      "bytes": 31801,
+      "sha256": "548D2323EA3D08CEEBD88BA79D1050155C37BFCB0DF4DA3320E035BB2CAE6521"
+    },
+    {
+      "name": "mobile-simple-jalali-light.png",
+      "bytes": 31726,
+      "sha256": "761DD2D68053E1FA47927284FA2022D1B19073F905CA5EF81BC8CB7775EDCA89"
+    },
+    {
+      "name": "tablet-advanced-dark.png",
+      "bytes": 44505,
+      "sha256": "563FDC2881C9186C125AC0163E258FB78F1D20B44E95C555106A76422453DF60"
+    },
+    {
+      "name": "tablet-simple-dark.png",
+      "bytes": 40700,
+      "sha256": "9CF16BDECF04B2C72226C16CA77AE262B855487D579E56BEE30F66B3748AB4EA"
+    }
+  ],
+  "reviewed_candidate_files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "bytes": 23076,
+      "sha256": "41a2381bd398c57c3683a56d611e5b0cf4174ac2c98d83703a3f4cf9272bab35",
+      "r5_sha256": "990f3074970b31c605e0d65e3904cda50ea18ef5f977b98ed7e794d6333115f7",
+      "r1_base_sha256": "1d898800f3c0494b8d63f6d662057ae3c21036ffe223be2fdad3e4eae460b102"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "bytes": 17278,
+      "sha256": "a4fe11ef57464c39494cbbe951bd5a34e759bf79a7f285c28e3e157f8a8dc5af",
+      "r5_sha256": "7a2255d4ee6af29f6407acaa29d1e06325d5086a2095b5a4e963845b881a4558",
+      "r1_base_sha256": "a4fe11ef57464c39494cbbe951bd5a34e759bf79a7f285c28e3e157f8a8dc5af"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "bytes": 41884,
+      "sha256": "83ff6dcf3c80c084bc0be4268a6c96d9bcaefdcbcc88b3ed43f605701d0744af",
+      "r5_sha256": "83ff6dcf3c80c084bc0be4268a6c96d9bcaefdcbcc88b3ed43f605701d0744af",
+      "r1_base_sha256": "83ff6dcf3c80c084bc0be4268a6c96d9bcaefdcbcc88b3ed43f605701d0744af"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+      "bytes": 16442,
+      "sha256": "90f32c06c3aa1625a40278463002660b02105a7096f7d0c9a55dd9b04ed1376e",
+      "r5_sha256": "90f32c06c3aa1625a40278463002660b02105a7096f7d0c9a55dd9b04ed1376e",
+      "r1_base_sha256": "90f32c06c3aa1625a40278463002660b02105a7096f7d0c9a55dd9b04ed1376e"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "bytes": 27064,
+      "sha256": "f1c96647d8b9046051199e6bb00fb08300ad75b3a7630693d11d33862bde132d",
+      "r5_sha256": "eee2e7388fe24b02896e0fc6e10694e20b9a94bf136c44ca1dbb136a5639e847",
+      "r1_base_sha256": "24efe6a31960948d5bed7f3ed0483a3cc1c95b9894759a18bf0dd211a89a9133"
+    },
+    {
+      "path": "implementation/test/features/task_center/series_editor_test.dart",
+      "bytes": 54176,
+      "sha256": "53ea041cc799f5623bcf9fa8e83d24bda3bb1e5d996dd22cc10995b8365d4e8d",
+      "r5_sha256": "53ea041cc799f5623bcf9fa8e83d24bda3bb1e5d996dd22cc10995b8365d4e8d",
+      "r1_base_sha256": "53ea041cc799f5623bcf9fa8e83d24bda3bb1e5d996dd22cc10995b8365d4e8d"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "bytes": 48774,
+      "sha256": "b6547285247bdb5973666b0cec71886623652e18a5afa80d5de13c291addb325",
+      "r5_sha256": "4535882fd78f4c4c6f7e1fc04093794ec7d5fd775409b7270e30db680d14653c",
+      "r1_base_sha256": "04c202778be9f18e96558977b26051f9ae3a91277940382d3c29dcc263e62b02"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "bytes": 18473,
+      "sha256": "54bdf51b4d4201b9a0299427f2f4bcacfafd2c15256996adc42855fec3851b7b",
+      "r5_sha256": "a750ce927df8cb822ded597accc4586074a5287058481d4b1afb40a5f0c2f206",
+      "r1_base_sha256": "b87e06adfcd340aa55dd08535b6d7dabae3189ded1e7c551b1989b9ce84d8636"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "bytes": 35282,
+      "sha256": "41dfce449424883e56b622602fb69aa104d2d56172b18e1cb80fe48254f46ef0",
+      "r5_sha256": "a8c811e9ba492a37d0488bf6655a267396ba3eb1b8ca83b417e1e037f09bd9ca",
+      "r1_base_sha256": "da3d1867235fa7cad4ee76f251a47302cb4493d9553af8560d4db6a6db6c4003"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "bytes": 4821,
+      "sha256": "debab29085b63328cfe07815d8d7dcc167eb8f5715d468a0af125d0dbe9e0258",
+      "r5_sha256": "b6e8f65e5cc4ab75dc5804863d21f99fcea2cac9d16b3f61705dc775836c0449",
+      "r1_base_sha256": "ac9a0dde4807930afd71835122bdfbee87bff4e14fdc46bc29d89e6fbe21a5aa"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "bytes": 3596,
+      "sha256": "fe527d963d04f52e31c983aa4e842c4422dafe13a5d2722bc3a98d17c6763feb",
+      "r5_sha256": "965c2e907b87156bb48dbf6702ece5531102989e12ced62154a10905c2b445a6",
+      "r1_base_sha256": "8abbd248e915a5d0c2e991a03c087576c165edf5805c531ee0a7299879424012"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "bytes": 9638,
+      "sha256": "72eb9cf452c0a4add763613fa500d66f39150d55589b44d706f1a4e3c0d7f44a",
+      "r5_sha256": "83476738328eb4ee68776615b261a448041d94151d597c201f25e915f0720e07",
+      "r1_base_sha256": "ccaf43440684d5c305abf278afe8bde894a2ae7f2d62e25f24b0d419265df9aa"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.5-E3-4.md",
+      "bytes": 7500,
+      "sha256": "e964aebb1a13d81bcdba010995a9c30fe935b8884272e9e231670c13044b16d7",
+      "r5_sha256": "196f2f2af07f00c3f9a5c09ac572f7ae975b83cf82253ca56f7b492a6df94d49",
+      "r1_base_sha256": "e964aebb1a13d81bcdba010995a9c30fe935b8884272e9e231670c13044b16d7"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "bytes": 6134,
+      "sha256": "556fb05c6ede5b7b013103f1a6f9cbc0e7a1c3569acf59fedd98a02988b43783",
+      "r5_sha256": "71e578a6dc63f4b69e801c1167297d4fbe2b7387181d2100f8a7b2319d89dc52",
+      "r1_base_sha256": "bebb8495c6051e7c7cf1b8866d80ceaa4eeb3c3a104afda9cdd31a2175352f86"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.5-E3-4-candidate.json",
+      "bytes": 6018,
+      "sha256": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00",
+      "r5_sha256": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00",
+      "r1_base_sha256": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.5-E3-4-R5-reviewed.json",
+      "bytes": 9425,
+      "sha256": "748d73734f6dcec71db1933fe305dcf5241be54451c9f5747c161c37b128d89c",
+      "r5_sha256": null,
+      "r1_base_sha256": "748d73734f6dcec71db1933fe305dcf5241be54451c9f5747c161c37b128d89c"
+    }
+  ],
+  "closeout_files": [
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "bytes": 49350,
+      "sha256": "03b2cdac197edcfea131b87c17c4a7a5501b1221fff6cf7eba07654ba73d8054",
+      "previous_sha256": "b6547285247bdb5973666b0cec71886623652e18a5afa80d5de13c291addb325"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "bytes": 18530,
+      "sha256": "dde46877e571a20111b5fe3da709ea69079f17d6374f3a9ad46a26720021eb21",
+      "previous_sha256": "54bdf51b4d4201b9a0299427f2f4bcacfafd2c15256996adc42855fec3851b7b"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "bytes": 35390,
+      "sha256": "d11b6de0859fac0d90756ee3ac9c434baaa0d9c1e9d84b11f37084e12f986b82",
+      "previous_sha256": "41dfce449424883e56b622602fb69aa104d2d56172b18e1cb80fe48254f46ef0"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "bytes": 4818,
+      "sha256": "b7986a0ffd9ed24f7fab31a285359f38e1e6289f09cd238bf392225ad96ca955",
+      "previous_sha256": "debab29085b63328cfe07815d8d7dcc167eb8f5715d468a0af125d0dbe9e0258"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "bytes": 3835,
+      "sha256": "0530df3adb25028a875baba4260f342480937d560ddc3dff5fae9d0ab2dc5eab",
+      "previous_sha256": "fe527d963d04f52e31c983aa4e842c4422dafe13a5d2722bc3a98d17c6763feb"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "bytes": 9977,
+      "sha256": "dd3414a4ce65035e635c0e5480fd0ed742130fb5d9cc96146c250de0b26c1030",
+      "previous_sha256": "72eb9cf452c0a4add763613fa500d66f39150d55589b44d706f1a4e3c0d7f44a"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "bytes": 9908,
+      "sha256": "ba14bc018f8b655c92b12cdf31442fae511bac41aecacf196ca680e5e62ce54b",
+      "previous_sha256": "556fb05c6ede5b7b013103f1a6f9cbc0e7a1c3569acf59fedd98a02988b43783"
+    }
+  ],
+  "native_manual": "not_run"
+}

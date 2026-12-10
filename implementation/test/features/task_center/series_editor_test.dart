@@ -375,6 +375,82 @@ final class _Harness {
 
 /// Drives observable route behavior against controlled read/write completions.
 void main() {
+  // A real preview remains the exact same repository plan when only viewport
+  // and display mode change. The panels must reflow without replacing the draft.
+  testWidgets(
+    'E3-4 responsive series retains exact preview across resize and mode',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final h = _Harness(tester);
+      await h.open();
+      await h.edit(h.date, '2030-01-15');
+      await h.tap('Preview changes');
+      final proposal = h.repo.whole.single;
+      final controller = tester.widget<TextField>(h.date).controller;
+      final layout = find.byKey(const ValueKey('series-responsive-layout'));
+      expect(layout, findsOneWidget);
+      final narrow = tester.widget<Wrap>(layout);
+      final narrowForm = narrow.children.first as SizedBox;
+      final narrowReview = narrow.children.last as SizedBox;
+      expect(narrowForm.width, narrowReview.width);
+      tester.view.physicalSize = const Size(1280, 900);
+      await h.prefs.setMode(DisplayMode.advanced);
+      await tester.pumpAndSettle();
+      final wide = tester.widget<Wrap>(layout);
+      final wideForm = wide.children.first as SizedBox;
+      final wideReview = wide.children.last as SizedBox;
+      expect(wideForm.width, greaterThan(wideReview.width!));
+      expect(tester.widget<TextField>(h.date).controller, same(controller));
+      expect(h.raw, '2030-01-15');
+      expect(h.repo.whole, hasLength(1));
+      expect(h.repo.submitted, isEmpty);
+      await h.tap('Confirm changes');
+      expect(h.repo.submitted.single, same(proposal));
+      h.repo.writes.single.complete(Right(h.repo.schedule));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  // Reproduce the suffix panel's Material assertion at mobile and desktop
+  // sizes, then confirm the same repository plan after a presentation change.
+  testWidgets(
+    'E3-4 R5 suffix inheritance remains usable across responsive modes',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final h = _Harness(tester);
+      await h.open(suffix: true);
+      final inheritance = find.byType(SwitchListTile);
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<SwitchListTile>(inheritance).value, isTrue);
+      await h.tap('Inherit remaining ending');
+      expect(tester.widget<SwitchListTile>(inheritance).value, isFalse);
+      await h.tap('Inherit remaining ending');
+      expect(tester.widget<SwitchListTile>(inheritance).value, isTrue);
+      await h.tap('Preview changes');
+      final proposal = h.repo.adjusted;
+      expect(proposal, isNotNull);
+      expect(h.repo.suffixRequests.single.inherit, isTrue);
+      expect(h.repo.submitted, isEmpty);
+      tester.view.physicalSize = const Size(1280, 900);
+      await h.prefs.setMode(DisplayMode.advanced);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<SwitchListTile>(inheritance).value, isTrue);
+      expect(h.repo.suffixRequests, hasLength(1));
+      expect(h.repo.submitted, isEmpty);
+      await h.tap('Confirm changes');
+      expect(h.repo.submitted.single, same(proposal));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   // Invoke actual callbacks from a removed generation, without simulating an
   // IME write to the controller. Inspect both raw storage and visible input.
   for (final boundary in ['reload', 'scope', 'submission']) {

@@ -10,6 +10,36 @@ implements approved S1–S3 and S6.
 
 ## Current handoff (2026-12-10)
 
+### Coordinated 7.5-E3-4/E3-5 local acceptance (widget/source evidence)
+
+The branch was remotely verified at `5946dcf442ab28b63084a506ed01145c9d712008`.
+This supersedes the earlier candidate-publication wording below for FV-AI-01;
+AI remains documented future scope only. The coordinated candidate targets
+calendar action discovery, today/selection distinction, truthful agenda counts,
+and a bounded responsive series editor with separate scope, form and review
+surfaces. Existing revision-aware commands, input guards and persisted query
+streams retain authority. See [E3-4](development/milestones/7.5-E3-4.md)
+and [E3-5](development/milestones/7.5-E3-5.md). E3-4 R5 is accepted locally:
+329 full passes, clean analysis, exact reviewed source/archives, not an
+independent SDK rerun. E3-5 is accepted locally at R1 for compact targets, ink feedback, icon
+rendering and editor/keyboard widget evidence. Native/manual verification
+remains pending. Initial E3-5 validation was clean for formatting
+and analysis; 21/22 calendar tests passed (both new E3-5 cases passed). The
+dense-month budget failure was correctly reported by the Cubit, but its error
+widget was not found. The other focused suites passed (36 series, 10 definition,
+25 series Cubit, 75 materialization); full and visual runs were not reached.
+R1 moves recovery before the date matrix and extends the existing dense-month
+case with visible error and compact RTL/large-text action checks. See the E3-5
+record and [R1 reviewed manifest](development/manifests/7.5-E3-5-R1-reviewed.json)
+for verified archive provenance. R1 developer execution: 331 full, 22 calendar,
+36 series, 10 definition, 25 series Cubit and 75 materialization passes; clean
+analysis and no-write format, 18 widget screenshots independently inspected.
+Local implementation/source/widget visual acceptance is recorded separately from
+native IME, real-device touch/pointer/accessibility, E2 native closeout, durability,
+Android/web and 7.5-G. No independent SDK rerun, publication or remaining release
+gate closure is implied. Next: separate publication authorization after this
+documentation closeout; retain native checks and first-release sequencing.
+
 E3-3A/B/R1 is accepted and published at [published implementation checkpoint](https://github.com/TheNullest/zamaan/commit/38d64f3b64d26943cd100bce027053c88315bf82). The independent R1 acceptance established 284 passing unit/widget tests and clean analysis; publication reconciliation did not rerun them. The 2026-12-09/10 entries below retain the original local-status and developer-report provenance and no longer describe current publication status.
 
 ### 7.5-E3-3C Series Editing Interfaces

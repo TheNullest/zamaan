@@ -180,7 +180,38 @@ Useful legacy domain drafts/use cases remain; first-release services use the typ
 contracts registered in the composition root. Historical Hive files and verified
 backups remain untouched. No importer exists.
 
+## E3-5 compact calendar presentation (R1 locally accepted)
+
+The calendar-only date matrix keeps 48 dp-wide targets by allowing horizontal
+scroll when its usable width is below 336 dp; the surrounding navigation and
+agenda retain vertical scrolling. A local transparent Material surface makes
+occurrence focus/hover/ink feedback visible above the existing decorated panel.
+The picker arrow uses a Material icon. These are presentation-only changes to
+E3-4 R5; the same navigation, committed query snapshot, guarded sibling routes
+and route-owned editor input/proposals remain authoritative. E3-5 R1 places
+failed-query recovery before the date matrix rather than in the lazy agenda
+header. The original refresh and day-narrowing commands remain authoritative;
+no scheduling budget or membership rule changes. R1 source and widget evidence
+are accepted locally; native/manual verification remains pending.
+
 ## Reactive calendar and agenda (7.5-E1/E2)
+
+### E3-4 responsive integration (R5 accepted locally)
+
+The calendar uses a wider bounded desktop workspace and evaluates the split
+against its padded usable width and text scale. Today is distinct from the
+selected civil date; agenda counts are disclosed only for a committed row
+snapshot. Both occurrence details and series actions are labeled in both modes;
+separate stable action keys, captured snapshots and route guards remain intact.
+The series route uses the shared bounded editor width, separate scope, rule and
+review panels, and a single adaptive Wrap so resize does not replace route-owned
+controllers or command state. The original immutable proposal, revision and
+input-authority checks continue to govern preview and confirmation. Responsive
+layout does not add a persistence command or change scheduling semantics.
+The 1440 dp calendar cap and tile-local 520 dp split are candidate layout
+choices, not approved application-wide navigation breakpoints. E3-4 R5 was
+accepted locally on reviewed source and execution evidence; E3-5 has its own
+R1 source/widget acceptance. Formal E2 evidence and native checks remain open.
 
 The existing GoRouter calendar branch creates a route-owned [CalendarCubit](../lib/features/task_center/presentation/calendar/calendar_cubit.dart)
 through GetIt. Its [navigation model](../lib/features/task_center/presentation/calendar/calendar_navigation.dart)
