@@ -22,4 +22,96 @@ Counts below are historical recorded or developer-reported evidence, not reruns.
 
 The [acceptance and remediation record](milestones/7.5-E3-3AB-R1.md) supersedes the earlier lack of an independent run, not the historical results: A/B baseline 283 passed (conditional); corrected A/B 284 passed (accepted locally). Native/manual not run. Focused counts overlap. The earlier table preserves statuses at the time of those reports; publication is now verified in the linked record. Reconciliation ran no new tests.
 
+**E3-3C1 local candidate:** [Shared recurrence fields](milestones/7.5-E3-3C1.md) passed 286 unit/widget tests and clean analysis. The definition editor passed 7 before and 9 after extraction. These are local implementation executions; independent acceptance and publication are pending. Native/manual checks were not run.
+
 D intermediate full totals: 149 (D), 156 (R1), 167 (R2), all blocked before publication; final R3 175. E3-2 local intermediate totals: 230, 235, 242. E3-2D developer reported Windows integration passed, not an exact count; eight manual checks passed. E3-3A initially reported 258 before the final brace correction; the developer reported clean analysis (4.8 s) and 258 passing tests (18 s) after correction and governance installation on 2026-12-09. No independent rerun or native acceptance is claimed. See the linked records for exact distinctions.
+
+### E3-3C1 closeout and E3-3C2 local validation (2026-12-10)
+
+Approved independent C1 report: 286 full, clean analysis, no medium or higher findings.
+The separate [C1 closeout](milestones/7.5-E3-3C1.md) passed 10 definition tests.
+[C2 candidate](milestones/7.5-E3-3C2.md): 10 standalone, 10 definition, 27
+occurrence/calendar, 25 workflow, 75 materialization, 34 recurrence/temporal;
+**297 full-suite passes**, clean analysis and formatting. These focused results
+overlap the full suite. Local executions only; no independent C2, visual or
+native acceptance. Both C1 and C2 remain unpublished.
+
+### 7.5-E3-3C2-R1 — local remediation, 2026-12-10
+
+Independent C2 review (supplied): 297 full passes; conditional verdict, one high
+and two medium findings. This supersedes the earlier pending-review status.
+Three retained-callback scenarios failed on original production (exit 1);
+all three passed after correction. Local corrected runs: 24 standalone,
+10 definition, 27 occurrence/calendar, 25 workflow, 75 materialization,
+34 recurrence/temporal; **311 full**, clean analysis, five SDK-formatted files.
+See [commands, audit and evidence limits](milestones/7.5-E3-3C2-R1.md).
+Independent acceptance of the replacement bytes and publication remain pending.
+
+### 7.5-E3-3C2-R2 — local remediation, 2026-12-10
+
+Independent R1 review (supplied): 311 full tests, 24 standalone, 10 definition,
+clean analysis and six unchanged no-write format checks. All three original
+historical failures reproduced against hash-verified code; all three corrected
+regressions passed. R1 remained conditional on the medium same-frame authority
+and low inactive-route initialization findings.
+
+Local R2: both new regressions failed on exact R1 production (exit 1), then
+passed on R2. Eight focused R2 scenarios and three original retained-control
+scenarios passed. Final counts: 32 standalone, 10 definition, 27
+occurrence/calendar, 25 workflow, 75 materialization, 34 recurrence/temporal;
+**319 full**, clean analysis, and six unchanged no-write format checks.
+Focused counts overlap. See the [R2 record](milestones/7.5-E3-3C2-R2.md)
+for exact commands, provenance and known evidence limits. Independently
+accepting the R2 bytes and publication remain pending.
+
+### 7.5-E3-3C2-R3 - local remediation, 2026-12-10
+
+Independent R2 acceptance was conditional (319 full passes): inactive-route
+initialization was closed, but two input-consistency risks remained. R3 used a
+real Flutter Repeat popup and test text-input client; both targeted tests failed
+on unchanged R2 production and passed after the bounded shared-field fixes.
+Local results: 34 standalone, 10 definition, **321 full**, clean analysis and
+six unchanged no-write format checks. See the [R3 record](milestones/7.5-E3-3C2-R3.md)
+for exact reproduction outcomes, commands and evidence limits. Independent R3
+acceptance and publication remain pending at this local-remediation checkpoint.
+
+### 7.5-E3-3C2-R3 - independent acceptance, 2026-12-10
+
+Independent review of the exact R3 bytes: **321 full, 34 series editor, 10
+definition editor tests passed** (focused counts overlap). Analysis was clean;
+all six candidate Dart files passed no-write formatting and CRLF-aware whitespace
+was clean. The reviewer verified all 14 source entries, the empty index and the
+unchanged 23-path candidate inventory. Both R3 findings were closed, with no
+material defects demonstrated. See the [R3 record](milestones/7.5-E3-3C2-R3.md)
+and [reviewed-source manifest](manifests/7.5-E3-3C2-R3-reviewed.json).
+The documentation-only closeout did not rerun tests. Publication, native
+validation and production calendar integration remain open.
+
+### 7.5-E3-3C3 - candidate preparation, 2026-12-10
+
+Reviewed the uploaded R3 archive (24 paths, six reviewed raw-byte entries)
+and published calendar integration points. The developer's preflight reported
+matching branch/HEAD/upstream/live remote, empty index, 24 milestone paths,
+two unchanged unrelated files and all 14 protected source entries. No new
+Flutter execution is claimed. The [C3 record](milestones/7.5-E3-3C3.md)
+separates candidate preparation from pending installation, formatting, analysis,
+focused and full regression execution and independent acceptance.
+
+### 7.5-E3-3C3 - local validation and archive acceptance, 2026-12-10
+
+The developer ran the C3 validator on the exact candidate. Initial no-write
+formatting reported two of four files changed (exit 1); scoped formatting
+succeeded, then all four passed no-write formatting (exit 0). Analysis was
+clean. Six C3 integration tests, 20 calendar tests and **327 full tests**
+passed (focused counts overlap). The final validator reported matching
+inventory, raw reviewed-source hashes and candidate bytes, clean whitespace
+and an empty index. The reviewer recomputed ten uploaded source hashes and
+lengths, compared the entire 30-path archive with the 24-path R3 archive
+and original package, and inspected the changed production code and tests.
+Six previous documentation paths changed, 18 prior paths were unchanged,
+and six paths were added. The eight published reviewed source entries and
+unrelated files are checked by the local validator, not included in the ZIP.
+Acceptance is based on reviewed local execution evidence, not a separate
+independent Flutter run; no SDK commands were replayed at closeout.
+See [C3 record](milestones/7.5-E3-3C3.md) and [reviewed source manifest](manifests/7.5-E3-3C3-reviewed.json).
+Native/platform, visual and publication gates remain separate.

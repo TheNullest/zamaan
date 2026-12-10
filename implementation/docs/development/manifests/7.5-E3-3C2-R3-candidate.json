@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3C2-R3",
+  "branch": "feature/presentation-layer",
+  "published_base": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "evidence_kind": "local_candidate_working_tree_bytes",
+  "publication_status": "local_unpublished",
+  "supersedes": "7.5-E3-3C2-R2-candidate.json",
+  "validation": "Local R3 candidate; independent acceptance pending.",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/recurrence_fields.dart",
+      "bytes": 14610,
+      "sha256": "87e74034074f8828e10148b2088c5c5e68424f1aa497c0337f04be4f88ed0a58",
+      "previous_bytes": 13865,
+      "previous_sha256": "910e0191f716572fa8844d77fc031b1ee6f9f9bdaa9d9a562bd8c1cff40c3b0c",
+      "previous_manifest": "7.5-E3-3C2-R2-candidate.json",
+      "change": "applicable dropdown results and text authorization before controller mutation"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+      "bytes": 14655,
+      "sha256": "2049b2538e7f35cb4491cc45787f7651151a6596d0d71d0fdb7fda92ca1a420e",
+      "previous_bytes": 14655,
+      "previous_sha256": "2049b2538e7f35cb4491cc45787f7651151a6596d0d71d0fdb7fda92ca1a420e",
+      "previous_manifest": "7.5-E3-3C2-R2-candidate.json",
+      "change": "unchanged"
+    },
+    {
+      "path": "implementation/test/features/task_center/schedule_editor_test.dart",
+      "bytes": 32776,
+      "sha256": "3c9585b92cc6fe774607561aa83fd18d6a224c98287838bd98a1675330a06fca",
+      "previous_bytes": 32776,
+      "previous_sha256": "3c9585b92cc6fe774607561aa83fd18d6a224c98287838bd98a1675330a06fca",
+      "previous_manifest": "7.5-E3-3C2-R2-candidate.json",
+      "change": "unchanged"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "bytes": 32688,
+      "sha256": "391db12ab35217394db985a16591468c910b3f4d9d80205f6d65834ba8254c47",
+      "previous_bytes": 32688,
+      "previous_sha256": "391db12ab35217394db985a16591468c910b3f4d9d80205f6d65834ba8254c47",
+      "previous_manifest": "7.5-E3-3C2-R2-candidate.json",
+      "change": "unchanged"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+      "bytes": 13372,
+      "sha256": "24bfbacec9a834dc84dc3f227f18efb7be9f7bf9792fcd166be1e6ce87f173f7",
+      "previous_bytes": 13372,
+      "previous_sha256": "24bfbacec9a834dc84dc3f227f18efb7be9f7bf9792fcd166be1e6ce87f173f7",
+      "previous_manifest": "7.5-E3-3C2-R2-candidate.json",
+      "change": "unchanged"
+    },
+    {
+      "path": "implementation/test/features/task_center/series_editor_test.dart",
+      "bytes": 50571,
+      "sha256": "f57a58aea8003fc63865f10d3a9cad978b03c7af53e181b8a53caa58515f82c4",
+      "previous_bytes": 47535,
+      "previous_sha256": "69809a85fe9143db225de81b0ffbab6601ded917bb4e6c51e72176beaa5ffe61",
+      "previous_manifest": "7.5-E3-3C2-R2-candidate.json",
+      "change": "real Flutter popup and text-input regressions"
+    }
+  ]
+}

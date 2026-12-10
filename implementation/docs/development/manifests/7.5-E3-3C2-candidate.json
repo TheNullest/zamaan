@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3C2",
+  "branch": "feature/presentation-layer",
+  "published_base": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "evidence_kind": "local_candidate_working_tree_bytes",
+  "publication_status": "local_unpublished",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "bytes": 25040,
+      "sha256": "a20922b2cc9cd14af95293380f9d8b5b0031405918e6967eb272db81a7d89ef7"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+      "bytes": 13372,
+      "sha256": "24bfbacec9a834dc84dc3f227f18efb7be9f7bf9792fcd166be1e6ce87f173f7"
+    },
+    {
+      "path": "implementation/test/features/task_center/series_editor_test.dart",
+      "bytes": 24487,
+      "sha256": "f8642fdb9bfe9ac1854e131c64381f89f88e3d405f1e563f3cb36bb8d3409693"
+    }
+  ]
+}

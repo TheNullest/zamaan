@@ -23,6 +23,7 @@ import 'package:zamaan/features/task_center/presentation/calendar/views/calendar
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/scheduling/occurrence_editor.dart';
 import 'package:zamaan/features/task_center/presentation/scheduling/schedule_draft.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/series_editor.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/main.dart';
@@ -32,6 +33,7 @@ import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 
 part 'calendar_occurrence_integration_cases.dart';
+part 'calendar_series_integration_cases.dart';
 part 'skipped_occurrence_integration_cases.dart';
 
 /// Fresh map per profile fixture; read failures are injectable without OS access.
@@ -251,6 +253,7 @@ Widget _host(
 /// Exercises the actual calendar, editor and worker through public controls.
 void main() {
   _occurrenceIntegrationCases();
+  _seriesIntegrationCases();
   _skippedOccurrenceIntegrationCases();
   testWidgets(
     'Responsive calendar retains selection, labels and committed overlapping rows',

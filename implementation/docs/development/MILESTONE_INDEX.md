@@ -23,6 +23,11 @@ Reconstructed on 2026-12-09 from the published handoff, roadmap, ADRs, GitHub co
 | [7.5-E3-3B Series edit workflow](milestones/7.5-E3-3B.md) | Accepted and published together | `38d64f3` |
 | [7.5-E3-3AB-R1 Suffix confirmation integrity](milestones/7.5-E3-3AB-R1.md) | Accepted and published together | `38d64f3` |
 | [Documentation governance](manifests/git/186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930.json) | Published | `186d552` |
-| 7.5-E3-3C Series Editing Interfaces | Next; not started | [Handoff](../HANDOFF.md#next-implementation-75-e3-3c-series-editing-interfaces) |
+| [7.5-E3-3C1 Shared recurrence fields](milestones/7.5-E3-3C1.md) | Independently accepted locally; low findings closed | Unpublished |
+| [7.5-E3-3C2 Standalone series editor](milestones/7.5-E3-3C2.md) | Accepted locally at [R3](milestones/7.5-E3-3C2-R3.md) | Unpublished |
+| [7.5-E3-3C2-R1 Editing context integrity](milestones/7.5-E3-3C2-R1.md) | Independently reviewed (311 full passes); conditional, see R2 | Unpublished |
+| [7.5-E3-3C2-R2 Input authority and route lifecycle](milestones/7.5-E3-3C2-R2.md) | Independently reviewed (319 full passes); conditional, see R3 | Unpublished |
+| [7.5-E3-3C2-R3 Input consistency](milestones/7.5-E3-3C2-R3.md) | Independently accepted locally (321 full passes); both findings closed | Unpublished |
+| [7.5-E3-3C3 Calendar entry](milestones/7.5-E3-3C3.md) | Accepted on source review and local execution evidence (327 full passes); separate publication pending | Unpublished |
 
 [Complete Git history catalog](manifests/checkpoint-catalog.json) covers all 36 commits reachable through the E3-3A/B/R1 implementation checkpoint. Older bootstrap commits have no invented phase mapping. D/R1/R2 and E3-2A/B/C are not separate published commits.

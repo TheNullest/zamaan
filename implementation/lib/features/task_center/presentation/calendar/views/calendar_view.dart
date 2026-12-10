@@ -12,6 +12,7 @@ import '../../../domain/repositories/schedule_repository.dart';
 import '../../../domain/usecases/schedule/schedule_edits.dart';
 import '../../organization/organization_cubit.dart';
 import '../../scheduling/occurrence_editor.dart';
+import '../../scheduling/series_editor.dart';
 import '../calendar_cubit.dart';
 import '../calendar_navigation.dart';
 import 'skipped_occurrences_view.dart';
@@ -19,7 +20,7 @@ import 'skipped_occurrences_view.dart';
 part 'calendar_cells.dart';
 part 'calendar_filters.dart';
 
-/// Calendar branch owning the E1 worker and opening single-occurrence editors.
+/// Calendar branch owning the E1 worker and opening sibling edit routes.
 /// Persisted placement streams, not route results, determine agenda membership.
 final class CalendarView extends StatefulWidget {
   /// Factories and the composition-owned [edits] and [identity] are injected.
@@ -276,51 +277,141 @@ final class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  /// Opens a structured row from the exact still-authoritative calendar snapshot.
-  /// No lookup silently replaces the current revision captured by the worker.
-  /// The editor separately observes identity and validates tokens in persistence.
-  /// Legacy rows have no reliable structured identity and stay read-only inline.
-  Future<void> _openOccurrence(
+  /// Verifies the captured row and definition against the still-current
+  /// calendar snapshot, profile and visible day. Never substitutes a revision.
+  bool _currentRow(
     CalendarRows snapshot,
     ScheduleOccurrence row,
+    CalendarSource source,
+    ScheduleDefinition definition,
+  ) =>
+      mounted &&
+      identical(cubit.state, snapshot) &&
+      row.original != null &&
+      definition.id == row.scheduleId &&
+      definition.target == source.target &&
+      definition.ownerId == nav.owner &&
+      definition.ownerId == widget.identity.userId &&
+      (nav.visiblePage == CalendarPage.agenda || _covers(row, nav.day));
+
+  /// Resolves only the route's initial scope, not edit eligibility. An exact
+  /// once-only or frozen segment opens whole-only. Unknown context retains
+  /// the original cut so the editor can report its own typed failure.
+  Future<String?> _seriesCut(
+    ScheduleDefinition definition,
+    ScheduleOccurrence row,
   ) async {
-    if (!mounted || _editorOpen || !identical(cubit.state, snapshot)) return;
+    try {
+      final result = await widget.edits.repository.segmentsFor(definition);
+      return result.fold<String?>((_) => row.id, (segments) {
+        final matches = segments
+            .where((segment) => segment.contains(row.original!))
+            .toList();
+        if (matches.length != 1) return row.id;
+        final segment = matches.single;
+        final effective = segment.definition;
+        if (effective.id != definition.id ||
+            effective.ownerId != definition.ownerId ||
+            effective.target != definition.target ||
+            effective.revision > definition.revision ||
+            effective.rule.time.shape == ScheduleShape.legacy) {
+          return row.id;
+        }
+        return segment.historical || effective.rule.frequency == null
+            ? null
+            : row.id;
+      });
+    } catch (_) {
+      // A read failure is not permission to invent a cut or a replacement
+      // revision. Let the existing route perform its own authoritative reads.
+      return row.id;
+    }
+  }
+
+  /// Opens one sibling edit route from the captured structured calendar row.
+  /// Both actions share the same latch, ownership checks and return behavior.
+  /// The editor owns its Cubit; persistence streams alone update the calendar.
+  Future<void> _openRowEditor(
+    CalendarRows snapshot,
+    ScheduleOccurrence row, {
+    required bool series,
+  }) async {
+    if (!mounted || _editorOpen) return;
     final source = snapshot.sources[row.scheduleId];
     final definition = source?.definition;
     if (source == null ||
         definition == null ||
-        row.original == null ||
-        definition.id != row.scheduleId ||
-        definition.target != source.target ||
-        definition.ownerId != nav.owner ||
-        definition.ownerId != widget.identity.userId ||
-        (nav.visiblePage != CalendarPage.agenda && !_covers(row, nav.day))) {
+        !_currentRow(snapshot, row, source, definition) ||
+        (series && definition.rule.time.shape == ScheduleShape.legacy)) {
       return;
     }
 
-    // Set the latch before pushing: two activations of an old tile callback
-    // must not open competing editors, even before the next layout frame.
     final edits = widget.edits;
     final identity = widget.identity;
     final clock = nav.clock;
+    final owner = definition.ownerId;
     _editorOpen = true;
+    // Cover the async scope read and the interval before the editor subscribes.
+    // Even an away-and-back profile transition permanently revokes this push.
+    var revoked = false;
+    StreamSubscription<Object?>? guard;
     try {
+      if (series) {
+        guard = identity.userChanges.listen(
+          (user) {
+            if (user?.id != owner) revoked = true;
+          },
+          onError: (Object _) => revoked = true,
+          onDone: () => revoked = true,
+        );
+      }
+      final cut = series ? await _seriesCut(definition, row) : row.id;
+      if (!mounted ||
+          revoked ||
+          !_currentRow(snapshot, row, source, definition)) {
+        return;
+      }
+      // Cache the first route widget so subsequent route rebuilds do not
+      // replace an already-mounted editor; it owns profile revocation.
+      Widget? seriesPage;
       await Navigator.of(context, rootNavigator: true).push<bool>(
         MaterialPageRoute<bool>(
-          builder: (_) => OccurrenceEditor(
-            edits: edits,
-            schedule: definition,
-            occurrenceId: row.id,
-            title: source.title,
-            identity: identity,
-            clock: clock,
-          ),
+          builder: (_) {
+            if (series) {
+              if (seriesPage case final page?) return page;
+              if (revoked || identity.userId != owner) {
+                return seriesPage = Scaffold(
+                  appBar: AppBar(title: const Text('Edit series')),
+                  body: const Center(
+                    child: Text(
+                      'Profile changed. Close and reopen the editor.',
+                    ),
+                  ),
+                );
+              }
+              return seriesPage = SeriesEditor(
+                edits: edits,
+                schedule: definition,
+                occurrenceId: cut,
+                identity: identity,
+                clock: clock,
+              );
+            }
+            return OccurrenceEditor(
+              edits: edits,
+              schedule: definition,
+              occurrenceId: row.id,
+              title: source.title,
+              identity: identity,
+              clock: clock,
+            );
+          },
         ),
       );
     } finally {
-      // Do not infer success from a pop result or patch rows optimistically.
-      // The existing committed input/placement streams also cover back/exit
-      // after a successful mutation. Civil navigation is intentionally untouched.
+      if (guard != null) unawaited(guard.cancel());
+      // Never infer success from a pop result, refresh explicitly or patch rows
+      // optimistically. The committed streams cover Done and Back alike.
       _editorOpen = false;
     }
   }
@@ -480,14 +571,20 @@ final class _CalendarViewState extends State<CalendarView> {
             final row = rows[index];
             final source = state.sources[row.scheduleId]!;
             return _OccurrenceTile(
-              key: ValueKey(row.id),
+              key: ValueKey(('calendar-row', row.id)),
               row: row,
               source: source,
               nav: nav,
               showDate: all,
               onOpen: source.definition == null || row.original == null
                   ? null
-                  : () => unawaited(_openOccurrence(state, row)),
+                  : () => unawaited(_openRowEditor(state, row, series: false)),
+              onEditSeries:
+                  source.definition == null ||
+                      row.original == null ||
+                      source.definition!.rule.time.shape == ScheduleShape.legacy
+                  ? null
+                  : () => unawaited(_openRowEditor(state, row, series: true)),
             );
           },
         ),

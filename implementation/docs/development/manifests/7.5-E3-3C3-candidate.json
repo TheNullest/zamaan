@@ -1,0 +1,81 @@
+{
+    "schema_version":  1,
+    "phase":  "7.5-E3-3C3",
+    "branch":  "feature/presentation-layer",
+    "published_base":  "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+    "evidence_kind":  "candidate_installed_bytes_not_independently_reviewed",
+    "publication_status":  "local_unpublished",
+    "accepted_r3_manifest":  "7.5-E3-3C2-R3-reviewed.json",
+    "verified_published_source_manifest":  "7.5-E3-3AB-R1-reviewed.json",
+    "package_sha256":  "8887499ee9b1368e6d9fafd9f94ac1ad27f278da517a11115bfc30dce0db2c95",
+    "uploaded_r3_archive_sha256":  "6b84b809ed6afe1e84a03e05f15d6582e5815803a3e5b92da7931af6ee4363b5",
+    "validation":  "Local SDK commands completed successfully; counts and independent acceptance require review of the exported execution evidence.",
+    "files":  [
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+                      "bytes":  21487,
+                      "sha256":  "43df4ea849d490e9ea061a9f80e4caff18fe5314c87bbce01f1df53f7c62f33f",
+                      "previous_bytes":  17888,
+                      "previous_sha256":  "4a4168448dfd70979734d847fa0940eec563c3995013042ff12200ec71c376e6",
+                      "installed_sha256":  "d2647daafb66eae04f325bda10bf13307b4124c9d0580df3c804d65a25122d1c",
+                      "installed_bytes":  21442
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+                      "bytes":  14320,
+                      "sha256":  "70a1702ec1deed6c38f56ce47058434646a2f5eae0e8c68e63c4496db3bc280e",
+                      "previous_bytes":  13227,
+                      "previous_sha256":  "3ab130f70e84cc78de7e2d00d17a7aa9c434e025f5b85039640e79e3ba34d03b",
+                      "installed_sha256":  "70a1702ec1deed6c38f56ce47058434646a2f5eae0e8c68e63c4496db3bc280e",
+                      "installed_bytes":  14320
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/calendar_workspace_test.dart",
+                      "bytes":  17350,
+                      "sha256":  "2652e01289957c19534a3313a778134a5c2a4d0e204ce7118f8765607b7291e0",
+                      "previous_bytes":  17185,
+                      "previous_sha256":  "bdb47a05e6058d5403d6422e4531ccd145408c3e110b13df9e0fe86d308e94fa",
+                      "installed_sha256":  "2652e01289957c19534a3313a778134a5c2a4d0e204ce7118f8765607b7291e0",
+                      "installed_bytes":  17350
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+                      "bytes":  16442,
+                      "sha256":  "60f5e0ec5e2f06893f35a12e4bef7640b2e530c89b38eec010df3faf85b66b72",
+                      "previous_bytes":  null,
+                      "previous_sha256":  null,
+                      "installed_sha256":  "e105658fc506be7ec38636a32a483293afc07a249d6b3ad3ce32eed4e08a97e5",
+                      "installed_bytes":  15840
+                  }
+              ],
+    "local_validation":  [
+                             {
+                                 "command":  "dart format --output=none --set-exit-if-changed lib/features/task_center/presentation/calendar/views/calendar_view.dart lib/features/task_center/presentation/calendar/views/calendar_cells.dart test/features/task_center/calendar_workspace_test.dart test/features/task_center/calendar_series_integration_cases.dart",
+                                 "exit_code":  1
+                             },
+                             {
+                                 "command":  "dart format lib/features/task_center/presentation/calendar/views/calendar_view.dart lib/features/task_center/presentation/calendar/views/calendar_cells.dart test/features/task_center/calendar_workspace_test.dart test/features/task_center/calendar_series_integration_cases.dart",
+                                 "exit_code":  0
+                             },
+                             {
+                                 "command":  "dart format --output=none --set-exit-if-changed lib/features/task_center/presentation/calendar/views/calendar_view.dart lib/features/task_center/presentation/calendar/views/calendar_cells.dart test/features/task_center/calendar_workspace_test.dart test/features/task_center/calendar_series_integration_cases.dart",
+                                 "exit_code":  0
+                             },
+                             {
+                                 "command":  "flutter analyze --no-pub",
+                                 "exit_code":  0
+                             },
+                             {
+                                 "command":  "flutter test --no-pub --reporter expanded test/features/task_center/calendar_workspace_test.dart --name ^E3-3C3 ",
+                                 "exit_code":  0
+                             },
+                             {
+                                 "command":  "flutter test --no-pub --reporter expanded test/features/task_center/calendar_workspace_test.dart",
+                                 "exit_code":  0
+                             },
+                             {
+                                 "command":  "flutter test --no-pub --reporter expanded",
+                                 "exit_code":  0
+                             }
+                         ]
+}

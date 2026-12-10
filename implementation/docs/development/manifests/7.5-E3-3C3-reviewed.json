@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3C3",
+  "branch": "feature/presentation-layer",
+  "published_base": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "evidence_kind": "reviewed_uploaded_working_tree_bytes_and_local_execution_log",
+  "publication_status": "local_unpublished",
+  "reviewed_candidate": "7.5-E3-3C3-candidate.json",
+  "candidate_manifest_sha256": "7119493a50df73da4719dde1d7bc7b1fb5569486e79559f39b7f2b2e3b4c04a0",
+  "review_archive_sha256": "cdb9c8fdd3191d52e20489dae2fa5db5373b303f97cb24118ee369c24531518c",
+  "local_validation_log_sha256": "74f17c8b44d646323e784ad6e8fb54aaa13bc4c912967fa61b00e67b863d6c05",
+  "accepted_r3_manifest": "7.5-E3-3C2-R3-reviewed.json",
+  "verified_published_source_manifest": "7.5-E3-3AB-R1-reviewed.json",
+  "reviewed_local_r3_source_entries": 6,
+  "locally_verified_published_source_entries": 8,
+  "validation": {
+    "full_passed": 327,
+    "calendar_passed": 20,
+    "c3_passed": 6,
+    "clean_analysis": true,
+    "final_format_unchanged": true,
+    "focused_counts_overlap": true,
+    "independent_sdk_execution": false,
+    "reviewer_was_candidate_author": true
+  },
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "bytes": 21487,
+      "sha256": "43df4ea849d490e9ea061a9f80e4caff18fe5314c87bbce01f1df53f7c62f33f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "bytes": 14320,
+      "sha256": "70a1702ec1deed6c38f56ce47058434646a2f5eae0e8c68e63c4496db3bc280e"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "bytes": 17350,
+      "sha256": "2652e01289957c19534a3313a778134a5c2a4d0e204ce7118f8765607b7291e0"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+      "bytes": 16442,
+      "sha256": "60f5e0ec5e2f06893f35a12e4bef7640b2e530c89b38eec010df3faf85b66b72"
+    }
+  ]
+}

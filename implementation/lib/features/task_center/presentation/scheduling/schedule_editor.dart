@@ -5,6 +5,7 @@ import 'package:zamaan/shared/presentation/preferences/display_preferences.dart'
 
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/work_target.dart';
+import 'recurrence_fields.dart';
 import 'schedule_draft.dart';
 import 'schedule_editor_cubit.dart';
 
@@ -101,11 +102,23 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       selected.month,
       selected.day,
     ).coordinate;
-    setState(() {
-      _inputs[ScheduleField.date]!.text = text;
-      _draft.text[ScheduleField.date] = text;
-    });
+    _inputs[ScheduleField.date]!.text = text;
+    if (_draft.text[ScheduleField.date] == text) return;
+    _draft.text[ScheduleField.date] = text;
+    _draftChanged();
   }
+
+  /// The definition route owns one draft until disposal. Reject retained field
+  /// callbacks while its immutable rule is saving or already acknowledged.
+  bool _canMutate() {
+    if (!mounted) return false;
+    final state = context.read<ScheduleEditorCubit>().state;
+    return !state.saving && !state.saved;
+  }
+
+  /// Refreshes validation and the summary after a raw edit. Picker results
+  /// use the same path as control edits; layout and disclosure do not.
+  void _draftChanged() => setState(() {});
 
   /// Renders the same inputs in one column or two based on space and type scale.
   /// The profile preference only changes which advanced controls are disclosed.
@@ -188,10 +201,15 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                                   ),
                                 ],
                                 const SizedBox(height: ZamaanDesign.space),
-                                _essentials(
-                                  errors,
+                                RecurrenceFields.essentials(
+                                  draft: _draft,
+                                  controllers: _inputs,
+                                  errors: errors,
                                   enabled: !status.saving,
-                                  advanced: details,
+                                  advancedVisible: details,
+                                  onPickGregorianDate: _pickDate,
+                                  canMutate: _canMutate,
+                                  onDraftChanged: _draftChanged,
                                 ),
                                 if (!advanced) ...[
                                   const SizedBox(height: 8),
@@ -237,7 +255,14 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                                 ),
                                 if (details) ...[
                                   const SizedBox(height: ZamaanDesign.space),
-                                  _advanced(errors, enabled: !status.saving),
+                                  RecurrenceFields.details(
+                                    draft: _draft,
+                                    controllers: _inputs,
+                                    errors: errors,
+                                    enabled: !status.saving,
+                                    canMutate: _canMutate,
+                                    onDraftChanged: _draftChanged,
+                                  ),
                                 ],
                                 const SizedBox(height: ZamaanDesign.space),
                                 Text(
@@ -304,275 +329,5 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
         ),
       );
     },
-  );
-
-  /// Builds core inputs; a policy choice is visible in Simple when required.
-  Widget _essentials(
-    Map<ScheduleField, String> errors, {
-    required bool enabled,
-    required bool advanced,
-  }) => EditorSection(
-    title: 'Date and timing',
-    child: _fields([
-      _input(
-        ScheduleField.date,
-        errors,
-        enabled: enabled,
-        hint: 'YYYY-MM-DD',
-        helper: '${calendarLabel(_draft.calendar)} calendar',
-        trailing: _draft.calendar == ScheduleCalendar.gregorian
-            ? IconButton(
-                tooltip: 'Choose Gregorian date',
-                onPressed: enabled ? _pickDate : null,
-                icon: const Icon(Icons.calendar_today_outlined),
-              )
-            : null,
-      ),
-      _choice<ScheduleShape>('Schedule type', _draft.shape, const {
-        ScheduleShape.date: 'Date only',
-        ScheduleShape.point: 'Specific time',
-        ScheduleShape.range: 'Time range',
-      }, enabled ? (value) => setState(() => _draft.shape = value) : null),
-      if (_draft.shape != ScheduleShape.date)
-        _input(ScheduleField.start, errors, enabled: enabled, hint: 'HH:MM'),
-      if (_draft.shape == ScheduleShape.range) ...[
-        _input(ScheduleField.end, errors, enabled: enabled, hint: 'HH:MM'),
-        _choice<bool>(
-          'Range ends',
-          _draft.overnight,
-          const {false: 'Same day', true: 'Next day'},
-          enabled ? (value) => setState(() => _draft.overnight = value) : null,
-        ),
-      ],
-      _choice<String>(
-        'Repeat',
-        _draft.frequency?.name ?? 'once',
-        {
-          'once': recurrenceLabel(null),
-          for (final frequency in RecurrenceFrequency.values)
-            if (frequency != RecurrenceFrequency.interval ||
-                advanced ||
-                _draft.frequency == frequency)
-              frequency.name: recurrenceLabel(frequency),
-        },
-        enabled
-            ? (value) => setState(
-                () => _draft.selectFrequency(
-                  value == 'once'
-                      ? null
-                      : RecurrenceFrequency.values.byName(value),
-                ),
-              )
-            : null,
-      ),
-      if (!advanced && _draft.requiresInvalidDatePolicy)
-        _invalidDatePolicy(enabled),
-    ]),
-  );
-
-  /// Builds full calendar, recurrence and zone controls without creating a
-  /// second form or assigning defaults when fields become visible.
-  Widget _advanced(
-    Map<ScheduleField, String> errors, {
-    required bool enabled,
-  }) => EditorSection(
-    title: 'Advanced configuration',
-    child: _fields([
-      _choice<ScheduleCalendar>('Calendar', _draft.calendar, {
-        for (final cal in ScheduleCalendar.values) cal: calendarLabel(cal),
-      }, enabled ? (value) => setState(() => _draft.calendar = value) : null),
-      const Text(
-        'Changing calendars keeps the entered numbers. Enter dates in the selected calendar.',
-      ),
-      if (_draft.frequency != null) ...[
-        _input(
-          ScheduleField.step,
-          errors,
-          enabled: enabled,
-          helper: _draft.frequency == RecurrenceFrequency.interval
-              ? 'Number of selected units'
-              : 'Number of ${switch (_draft.frequency) {
-                  RecurrenceFrequency.daily => 'days',
-                  RecurrenceFrequency.weekly => 'weeks',
-                  RecurrenceFrequency.monthly => 'months',
-                  _ => 'years',
-                }}',
-        ),
-        if (_draft.frequency == RecurrenceFrequency.interval)
-          _choice<RecurrenceStepUnit>('Interval unit', _draft.unit, {
-            for (final unit in RecurrenceStepUnit.values) unit: unit.name,
-          }, enabled ? (value) => setState(() => _draft.unit = value) : null),
-        if (_draft.frequency == RecurrenceFrequency.weekly) _weekdays(enabled),
-        _choice<ScheduleTermination>(
-          'Repeat ends',
-          _draft.termination,
-          const {
-            ScheduleTermination.unlimited: 'No end',
-            ScheduleTermination.count: 'After a count',
-            ScheduleTermination.date: 'On a date',
-          },
-          enabled
-              ? (value) => setState(() => _draft.termination = value)
-              : null,
-        ),
-        if (_draft.termination == ScheduleTermination.count)
-          _input(
-            ScheduleField.count,
-            errors,
-            enabled: enabled,
-            helper: 'Counts valid slots, including manual skips.',
-          ),
-        if (_draft.termination == ScheduleTermination.date)
-          _input(
-            ScheduleField.until,
-            errors,
-            enabled: enabled,
-            hint: 'YYYY-MM-DD',
-            helper: 'Inclusive in the selected calendar',
-          ),
-        _invalidDatePolicy(enabled),
-      ],
-      if (_draft.shape != ScheduleShape.date) ...[
-        _choice<ScheduleZoneMode>('Time zone', _draft.zone, const {
-          ScheduleZoneMode.device: 'Follow device',
-          ScheduleZoneMode.fixed: 'Fixed named zone',
-        }, enabled ? (value) => setState(() => _draft.zone = value) : null),
-        if (_draft.zone == ScheduleZoneMode.fixed)
-          _input(
-            ScheduleField.zone,
-            errors,
-            enabled: enabled,
-            hint: 'Asia/Tehran',
-            helper: 'The name is stored; zone resolution comes later.',
-          ),
-      ],
-    ]),
-  );
-
-  /// Keeps weekday selection wrapping on narrow or large-text layouts.
-  Widget _weekdays(bool enabled) {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Weekdays'),
-        Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          children: [
-            for (var index = 0; index < labels.length; index++)
-              FilterChip(
-                label: Text(labels[index]),
-                selected: _draft.days.contains(index + 1),
-                onSelected: enabled
-                    ? (selected) => setState(() {
-                        if (selected) {
-                          _draft.days.add(index + 1);
-                        } else {
-                          _draft.days.remove(index + 1);
-                        }
-                      })
-                    : null,
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// Uses an explicit choice when rules could produce invalid month days.
-  Widget _invalidDatePolicy(bool enabled) => _choice<String>(
-    'Missing dates',
-    _draft.invalidDates?.name ?? 'unset',
-    {
-      if (_draft.invalidDates == null) 'unset': 'Choose a policy',
-      InvalidDatePolicy.skip.name: 'Skip invalid dates',
-      InvalidDatePolicy.clamp.name: 'Use last valid date',
-    },
-    enabled
-        ? (value) => setState(() {
-            _draft.invalidDates = value == 'unset'
-                ? null
-                : InvalidDatePolicy.values.byName(value);
-          })
-        : null,
-  );
-
-  /// Draws a text field from a retained controller, updating raw draft text.
-  Widget _input(
-    ScheduleField field,
-    Map<ScheduleField, String> errors, {
-    required bool enabled,
-    String? hint,
-    String? helper,
-    Widget? trailing,
-  }) => TextField(
-    key: ValueKey(field),
-    controller: _inputs[field],
-    enabled: enabled,
-    textDirection: TextDirection.ltr,
-    keyboardType: switch (field) {
-      ScheduleField.step || ScheduleField.count => TextInputType.number,
-      ScheduleField.date ||
-      ScheduleField.until ||
-      ScheduleField.start ||
-      ScheduleField.end => TextInputType.datetime,
-      ScheduleField.zone => TextInputType.text,
-    },
-    decoration: InputDecoration(
-      labelText: field.label,
-      hintText: hint,
-      helperText: helper,
-      helperMaxLines: 3,
-      errorText: errors[field],
-      errorMaxLines: 3,
-      suffixIcon: trailing,
-      border: const OutlineInputBorder(),
-    ),
-    onChanged: (value) => setState(() => _draft.text[field] = value),
-  );
-
-  /// Full-width controlled choice. A changed disclosure or selected value
-  /// cannot leave an obsolete internal FormField selection.
-  Widget _choice<T extends Object>(
-    String label,
-    T value,
-    Map<T, String> options,
-    ValueChanged<T>? change,
-  ) => InputDecorator(
-    decoration: InputDecoration(
-      labelText: label,
-      border: const OutlineInputBorder(),
-      enabled: change != null,
-    ),
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<T>(
-        value: value,
-        isExpanded: true,
-        items: [
-          for (final entry in options.entries)
-            DropdownMenuItem(
-              value: entry.key,
-              child: Text(entry.value, overflow: TextOverflow.ellipsis),
-            ),
-        ],
-        onChanged: change == null
-            ? null
-            : (next) {
-                if (next != null) change(next);
-              },
-      ),
-    ),
-  );
-
-  /// Applies the shared spacing token between already constructed controls.
-  Widget _fields(List<Widget> children) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (index, child) in children.indexed) ...[
-        if (index != 0) const SizedBox(height: ZamaanDesign.space),
-        child,
-      ],
-    ],
   );
 }

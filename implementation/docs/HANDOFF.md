@@ -12,9 +12,30 @@ implements approved S1–S3 and S6.
 
 E3-3A/B/R1 is accepted and published at [published implementation checkpoint](https://github.com/TheNullest/zamaan/commit/38d64f3b64d26943cd100bce027053c88315bf82). The independent R1 acceptance established 284 passing unit/widget tests and clean analysis; publication reconciliation did not rerun them. The 2026-12-09/10 entries below retain the original local-status and developer-report provenance and no longer describe current publication status.
 
-### Next implementation: 7.5-E3-3C Series Editing Interfaces
+### 7.5-E3-3C Series Editing Interfaces
 
-Not started; requires separate implementation authorization. Use one route-owned
+[C1](development/milestones/7.5-E3-3C1.md) is independently accepted locally;
+both low findings are closed. [C2](development/milestones/7.5-E3-3C2.md) is
+accepted locally at R3. Its earlier independent 297-test review was conditional
+(one high and two medium findings). Independent review of the [R1 correction](development/milestones/7.5-E3-3C2-R1.md)
+confirmed the three historical failures and their corrections (311 full passes).
+R1 remained conditional: one medium same-frame input-authority gap and one low
+inactive-but-mounted seed lifecycle gap. [R2](development/milestones/7.5-E3-3C2-R2.md)
+reproduced both on the R1 source and corrected them locally. Independent R2
+review verified 319 full passes and closed inactive-route initialization, but
+remained conditional on an obsolete dropdown choice and a late text event
+diverging from the draft. Independent [R3 acceptance](development/milestones/7.5-E3-3C2-R3.md)
+closed both findings on the reviewed bytes (321 full, 34 series editor, 10
+definition editor passes; clean analysis, formatting and whitespace). All C
+increments remain unpublished. [C3](development/milestones/7.5-E3-3C3.md)
+is accepted on source review and local execution evidence: 327 full, six C3
+and 20 calendar tests passed; clean analysis and final formatting. The
+review verified the exact uploaded bytes and prior evidence; the author
+reviewed the archive, not a separate independent SDK execution. See the
+[C3 reviewed-source manifest](development/manifests/7.5-E3-3C3-reviewed.json).
+E3-3C is ready for separately authorized publication. The original R3
+source bytes and prior evidence are protected.
+The C2 design uses one route-owned
 `SeriesEditCubit` with immutable suffix and whole-series proposals. Keep raw draft
 input in the route across Simple/Advanced and responsive layout changes. Require
 explicit preview and confirmation of the exact proposal, invalidating it whenever
@@ -27,7 +48,13 @@ retains authority over writes, revision checks and historical protection.
 
 E3-4 responsive integration and E3-5 final acceptance remain separate. E2 visual
 and final native evidence, native durability, Android/web validation and the
-7.5-G timezone horizon remain open.
+7.5-G timezone horizon remain open. Native IME behavior is unverified. The
+FV-AI-01 documentation assignment remains pending and was not executed.
+After verified E3-3C publication, reconcile and execute the full approved
+FV-AI-01 specification as documentation only. Prefer larger cohesive,
+user-facing development assignments thereafter; coordinate E3-4/E3-5
+without merging their acceptance gates or weakening mandatory evidence,
+source-integrity, documentation, or Git authorization standards.
 
 ## Historical handoff (2026-12-09)
 

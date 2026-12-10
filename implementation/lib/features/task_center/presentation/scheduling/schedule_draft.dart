@@ -179,7 +179,10 @@ final class ScheduleDraft {
 
   /// Builds rule intent through the domain constructors, never generating an
   /// occurrence. UI checks give field-specific messages for incomplete input.
-  ScheduleValidation validate() {
+  /// When [inheritTermination] is true, the repository supplies the suffix
+  /// ending. Neither replacement-ending input is parsed, changed or forwarded.
+  /// Definition edits keep the original active-ending behavior by default.
+  ScheduleValidation validate({bool inheritTermination = false}) {
     final fields = <ScheduleField, String>{};
 
     /// Parses one applicable field and retains its contextual failure.
@@ -209,10 +212,11 @@ final class ScheduleDraft {
           })
         : null;
     final step = frequency == null ? null : read(ScheduleField.step, _positive);
-    final count = frequency != null && termination == ScheduleTermination.count
+    final activeEnding = frequency != null && !inheritTermination;
+    final count = activeEnding && termination == ScheduleTermination.count
         ? read(ScheduleField.count, _positive)
         : null;
-    final until = frequency != null && termination == ScheduleTermination.date
+    final until = activeEnding && termination == ScheduleTermination.date
         ? read(ScheduleField.until, _date)
         : null;
     if (anchor != null && until != null && until.compareTo(anchor) < 0) {

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3C1",
+  "branch": "feature/presentation-layer",
+  "published_base": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "evidence_kind": "local_candidate_working_tree_bytes",
+  "publication_status": "local_unpublished",
+  "validation": "Local implementation validation only; independent acceptance pending.",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/recurrence_fields.dart",
+      "sha256": "5d7e19e3794037a3a4ea6a00fcf34306bd8f02b5bab6455a584688974337114e",
+      "bytes": 12865
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+      "sha256": "e339d54631c369961a6c7706daefbe70257902b9d25bd4826878efa95dc64355",
+      "bytes": 13888
+    },
+    {
+      "path": "implementation/test/features/task_center/schedule_editor_test.dart",
+      "sha256": "04b421cbc854d9a16a9255b8ebbe1b7e05f061258462e2713d14283cceaf5b6b",
+      "bytes": 30362
+    }
+  ]
+}

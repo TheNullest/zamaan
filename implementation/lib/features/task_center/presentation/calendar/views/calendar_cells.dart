@@ -253,10 +253,11 @@ class _DayProfile extends StatelessWidget {
   }
 }
 
-/// One stable agenda row per occurrence, with optional details-route activation.
+/// One stable agenda row with independent occurrence and series activation.
 class _OccurrenceTile extends StatelessWidget {
   /// [showDate] includes the civil start in a multi-day list. [onOpen] is
   /// absent for opaque legacy records, whose stored details remain visible.
+  /// [onEditSeries] opens a separate route only for structured series context.
   const _OccurrenceTile({
     super.key,
     required this.row,
@@ -264,6 +265,7 @@ class _OccurrenceTile extends StatelessWidget {
     required this.nav,
     required this.showDate,
     required this.onOpen,
+    required this.onEditSeries,
   });
 
   /// Persisted execution state and effective boundaries.
@@ -280,6 +282,9 @@ class _OccurrenceTile extends StatelessWidget {
 
   /// Opens the structured occurrence details; never mutates persistence itself.
   final VoidCallback? onOpen;
+
+  /// Opens series editing without triggering the occurrence action.
+  final VoidCallback? onEditSeries;
 
   /// Use Gregorian explicitly if a carry-in endpoint exceeds Jalali coverage.
   String _date(int day) =>
@@ -326,26 +331,46 @@ class _OccurrenceTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: EditorSection(
-        child: onOpen == null
-            ? _content(context, details)
-            : Tooltip(
-                message: 'Open occurrence details',
-                child: InkWell(
-                  onTap: onOpen,
-                  child: Row(
-                    children: [
-                      Expanded(child: _content(context, details)),
-                      Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left
-                            : Icons.chevron_right,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: Row(
+          children: [
+            Expanded(
+              // Keep the occurrence activation surface independent of the
+              // secondary button, including its stable test and focus identity.
+              child: KeyedSubtree(
+                key: ValueKey(row.id),
+                child: onOpen == null
+                    ? _content(context, details)
+                    : Tooltip(
+                        message: 'Open occurrence details',
+                        child: InkWell(
+                          onTap: onOpen,
+                          child: Row(
+                            children: [
+                              Expanded(child: _content(context, details)),
+                              Icon(
+                                Directionality.of(context) == TextDirection.rtl
+                                    ? Icons.chevron_left
+                                    : Icons.chevron_right,
+                                size: 20,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
-                ),
               ),
+            ),
+            if (onEditSeries != null)
+              IconButton(
+                key: ValueKey(('series', row.id)),
+                tooltip: 'Edit series…',
+                onPressed: onEditSeries,
+                icon: const Icon(Icons.edit_calendar),
+              ),
+          ],
+        ),
       ),
     );
   }

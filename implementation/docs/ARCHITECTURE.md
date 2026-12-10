@@ -292,6 +292,63 @@ schema or dependencies change. Developer-reported clean analysis and 283 passing
 
 The repository's v2 suffix fingerprint includes the same canonical replacement definition used by whole-series confirmation, after suffix termination is adjusted to its stored anchor. It also includes the cut's original slot key, the applicable day and live zone, and affected rows and actions. Two rules need not produce different cached rows to require separate confirmations. A mismatch fails as stale before the write transaction; owner, revision and historical protections still apply independently. Tokens are transient optimistic checks, not credentials. The whole-series encoding is unchanged. See [acceptance evidence](development/milestones/7.5-E3-3AB-R1.md).
 
+### Shared recurrence fields (E3-3C1 accepted locally)
+
+The definition editor composes the essentials and details of
+[RecurrenceFields](../lib/features/task_center/presentation/scheduling/recurrence_fields.dart)
+around one route-owned draft and controller map. A field edit notifies the host
+after updating raw input, including incomplete text. Disclosure, layout and
+focus changes do not notify. The host owns picker navigation and reports
+accepted picker edits through the same change handler. The existing draft
+still validates and converts the rule, and the definition command Cubit still
+owns saving. These controls own no series workflow.
+
+### Series editor (E3-3C2-R3 independently accepted locally)
+
+[SeriesEditor](../lib/features/task_center/presentation/scheduling/series_editor.dart)
+pins its opening owner, target, series revision and optional original cut. Its
+one route-owned Cubit owns read, preview, confirm and committed states. An
+owner change revokes the route permanently. Whole and suffix controllers have
+separate lifetimes from the displayed fields: neither switching scope nor
+changing disclosure normalizes unsaved input. A suffix seed brackets the
+effective-segment lookup with two observations of the persisted cut. It uses
+original-slot membership, never a moved placement or the latest definition as
+a substitute. Inherited ending validation ignores inactive raw ending values.
+Only the repository computes remaining and adjusted counts.
+
+The two reads are a consistency check, not an atomic snapshot. Retained
+forms distinguish effective rule source, observation at initialization and
+current observation. Reload never replaces a retained draft.
+Rendered controls ask the host for synchronous permission before applying any
+raw mutation and only then notify it. Shared recurrence text checks authority
+in Flutter's formatter before the retained controller changes, and checks it
+again before updating the draft. Rejection keeps the previous editing value
+without a controller writeback. Dropdown results must still be in the rebuilt
+button's options; an older popup can outlive a change in those options.
+The standalone host binds inputs to the
+render, live owner, opening route, scope, form, editing epoch and observed
+definition. A change to applicable input branches, including Details or display
+mode, retires the rendered input token synchronously. Ordinary text edits
+leave that token live until rebuild; disclosure alone does not discard the
+proposal or invalidate an already-open picker. Seed continuations require the
+opening route to be active before another observation or controller allocation.
+A route covered by a modal is still active; an outgoing route can still be
+mounted. These checks do not cancel already-issued reads or writes.
+Edits discard pending and completed previews. Inline confirmation uses the
+exact returned proposal; typed failure requires reload, preview and consent.
+C3 adds a secondary calendar-row action alongside the existing
+occurrence entry. Both use a shared navigation latch, the captured current
+snapshot, owner, target and persisted row identity. A read-only effective
+segment lookup selects whole-only routing for a known once-only or frozen
+segment; unavailable/ambiguous context retains the original cut for the
+editor's authoritative reads. The lookup does not authorize an edit or rebase a
+revision. Profile revocation and stale calendar context suppress the pending
+launch. The route receives the existing service and civil clock; its own Cubit
+and drafts remain unchanged. Returning to the calendar never patches rows or
+requests an extra refresh: committed streams remain authoritative. No new task
+or subtask form launcher. C3 local integration validation passed; see the
+[milestone record](development/milestones/7.5-E3-3C3.md) for evidence limits.
+
 ## Future capability integration boundaries (not implemented)
 
 The approved long-term vision adds focus sessions, measurements, performance

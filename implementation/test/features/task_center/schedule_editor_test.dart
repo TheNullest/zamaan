@@ -20,6 +20,7 @@ import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/recurrence_fields.dart';
 import 'package:zamaan/features/task_center/presentation/scheduling/schedule_draft.dart';
 import 'package:zamaan/features/task_center/presentation/scheduling/schedule_editor.dart';
 import 'package:zamaan/features/task_center/presentation/scheduling/schedule_editor_cubit.dart';
@@ -181,6 +182,160 @@ Future<void> _capture(WidgetTester tester, GlobalKey key, String name) async {
 /// Runs isolated rule, preference and UI behavior scenarios; persistence uses
 /// a fresh in-memory SQLite connection per scenario, not the live database.
 void main() {
+  testWidgets('reselecting Weekly only notifies when it seeds a weekday', (
+    tester,
+  ) async {
+    // Isolate an incomplete weekly selection with a valid Monday anchor.
+    final draft = ScheduleDraft(DateTime(2030, 3, 4))
+      ..frequency = RecurrenceFrequency.weekly;
+    final controllers = {
+      for (final entry in draft.text.entries)
+        entry.key: TextEditingController(text: entry.value),
+    };
+    for (final controller in controllers.values) {
+      addTearDown(controller.dispose);
+    }
+    var editable = false;
+    final notifications = <Set<int>>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RecurrenceFields.essentials(
+            draft: draft,
+            controllers: controllers,
+            errors: const {},
+            enabled: true,
+            canMutate: () => editable,
+            onDraftChanged: () => notifications.add({...draft.days}),
+            advancedVisible: false,
+            onPickGregorianDate: null,
+          ),
+        ),
+      ),
+    );
+    final weekly = recurrenceLabel(RecurrenceFrequency.weekly);
+    // A denied weekly reselection must not even seed the default day.
+    await _choose(tester, weekly, weekly);
+    expect(notifications, isEmpty);
+    expect(draft.days, isEmpty);
+    editable = true;
+    await _choose(tester, weekly, weekly);
+    expect(notifications, [
+      {1},
+    ]);
+    await _choose(tester, weekly, weekly);
+    expect(notifications, [
+      {1},
+    ]);
+  });
+
+  testWidgets(
+    'shared controls report raw edits but not disclosure or focus changes',
+    (tester) async {
+      // Supply real route-style controllers but no repository or Cubit.
+      final draft = ScheduleDraft(_today);
+      final controllers = {
+        for (final entry in draft.text.entries)
+          entry.key: TextEditingController(text: entry.value),
+      };
+      final details = ValueNotifier(false);
+      addTearDown(details.dispose);
+      for (final controller in controllers.values) {
+        addTearDown(controller.dispose);
+      }
+      final observedDates = <String?>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<bool>(
+              valueListenable: details,
+              builder: (context, visible, _) => StatefulBuilder(
+                builder: (context, rebuild) {
+                  // Observe the draft inside the callback: it must already
+                  // contain the new raw input, even when it cannot validate.
+                  void onEdited() => rebuild(() {
+                    observedDates.add(draft.text[ScheduleField.date]);
+                  });
+
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        RecurrenceFields.essentials(
+                          draft: draft,
+                          controllers: controllers,
+                          errors: const {},
+                          enabled: true,
+                          advancedVisible: visible,
+                          canMutate: () => true,
+                          onDraftChanged: onEdited,
+                          onPickGregorianDate: null,
+                        ),
+                        if (visible)
+                          RecurrenceFields.details(
+                            draft: draft,
+                            controllers: controllers,
+                            errors: const {},
+                            enabled: true,
+                            canMutate: () => true,
+                            onDraftChanged: onEdited,
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      final date = find.byKey(const ValueKey(ScheduleField.date));
+      await tester.tap(date);
+      await tester.pump();
+      expect(observedDates, isEmpty);
+      await tester.enterText(date, '2030-');
+      expect(observedDates, hasLength(1));
+      expect(observedDates.single, '2030-');
+      await _choose(
+        tester,
+        recurrenceLabel(null),
+        recurrenceLabel(RecurrenceFrequency.weekly),
+      );
+      expect(draft.days, isEmpty); // An invalid anchor must not seed a weekday.
+      expect(observedDates, hasLength(2));
+      details.value = true;
+      await tester.pumpAndSettle();
+      expect(observedDates, hasLength(2));
+
+      final monday = find.widgetWithText(FilterChip, 'Mon');
+      await tester.ensureVisible(monday);
+      await tester.tap(monday);
+      await tester.pumpAndSettle();
+      expect(draft.days, {1});
+      await _choose(tester, 'No end', 'After a count');
+      final count = find.byKey(const ValueKey(ScheduleField.count));
+      await tester.ensureVisible(count);
+      await tester.enterText(count, 'bad');
+      expect(observedDates, hasLength(5));
+      await _choose(tester, 'After a count', 'On a date');
+      expect(count, findsNothing);
+      await _choose(tester, 'On a date', 'After a count');
+      details.value = false;
+      await tester.pumpAndSettle();
+      details.value = true;
+      await tester.pumpAndSettle();
+      expect(observedDates, hasLength(7));
+      expect(
+        tester.widget<TextField>(count).controller,
+        same(controllers[ScheduleField.count]),
+      );
+      expect(tester.widget<TextField>(count).controller!.text, 'bad');
+      expect(draft.text[ScheduleField.date], '2030-');
+      expect(draft.days, {1});
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(observedDates, hasLength(7));
+    },
+  );
+
   test(
     'validates civil timing, explicit overnight and counted Jalali rules',
     () {
@@ -350,6 +505,50 @@ void main() {
     );
 
     testWidgets(
+      'Gregorian picker updates the draft, while cancel leaves SQLite untouched',
+      (tester) async {
+        final target = WorkTarget.task('task');
+        await tester.pumpWidget(
+          _host(
+            preferences,
+            Scaffold(
+              body: ScheduleSection(repository: repository, target: target),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Add schedule'));
+        await tester.pumpAndSettle();
+        final date = find.byKey(const ValueKey(ScheduleField.date));
+        await tester.enterText(date, '2030-03-05');
+        await tester.tap(find.byTooltip('Choose Gregorian date'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(DatePickerDialog),
+            matching: find.text('6'),
+          ),
+        );
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(date).controller!.text, '2030-03-06');
+        expect(find.textContaining('2030-03-06'), findsWidgets);
+
+        // Cancel the host route after a semantic picker edit, not just the
+        // picker. Its definition command must never reach the test database.
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ScheduleEditor), findsNothing);
+        expect(
+          (await repository.forTarget(target)).getOrElse(() => []),
+          isEmpty,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+      },
+    );
+
+    testWidgets(
       'Simple preserves hidden settings; switching preserves partial input',
       (tester) async {
         final target = WorkTarget.task('task');
@@ -379,6 +578,9 @@ void main() {
         expect(find.byKey(const ValueKey(ScheduleField.count)), findsNothing);
         await _mode(tester, DisplayMode.simple, DisplayMode.advanced);
         expect(tester.widget<TextField>(count).controller!.text, 'bad');
+        expect((await repository.forTarget(target)).getOrElse(() => []), [
+          original,
+        ]);
         await tester.ensureVisible(count);
         await tester.enterText(count, '12');
         await _mode(tester, DisplayMode.advanced, DisplayMode.simple);

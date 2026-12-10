@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "phase": "7.5-E3-3C2-R3",
+  "branch": "feature/presentation-layer",
+  "published_base": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "evidence_kind": "independently_reviewed_working_tree_bytes",
+  "publication_status": "local_unpublished",
+  "reviewed_candidate": "7.5-E3-3C2-R3-candidate.json",
+  "verified_published_source_manifest": "7.5-E3-3AB-R1-reviewed.json",
+  "verified_published_source_entries": 8,
+  "validation": "Independent acceptance: 321 full, 34 series editor and 10 definition editor passes; clean analysis, no-write format and CRLF-aware whitespace. Both R3 findings closed. No source changes or Flutter reruns at documentation closeout.",
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/recurrence_fields.dart",
+      "bytes": 14610,
+      "sha256": "87e74034074f8828e10148b2088c5c5e68424f1aa497c0337f04be4f88ed0a58"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+      "bytes": 14655,
+      "sha256": "2049b2538e7f35cb4491cc45787f7651151a6596d0d71d0fdb7fda92ca1a420e"
+    },
+    {
+      "path": "implementation/test/features/task_center/schedule_editor_test.dart",
+      "bytes": 32776,
+      "sha256": "3c9585b92cc6fe774607561aa83fd18d6a224c98287838bd98a1675330a06fca"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "bytes": 32688,
+      "sha256": "391db12ab35217394db985a16591468c910b3f4d9d80205f6d65834ba8254c47"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+      "bytes": 13372,
+      "sha256": "24bfbacec9a834dc84dc3f227f18efb7be9f7bf9792fcd166be1e6ce87f173f7"
+    },
+    {
+      "path": "implementation/test/features/task_center/series_editor_test.dart",
+      "bytes": 50571,
+      "sha256": "f57a58aea8003fc63865f10d3a9cad978b03c7af53e181b8a53caa58515f82c4"
+    }
+  ]
+}
