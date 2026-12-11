@@ -530,3 +530,33 @@ R1 is independently accepted locally: 377 full and 143 focused passes, clean
 analysis and no-write format. Exact tested source recovered without SDK rerun.
 See [7.6-A evidence](development/milestones/7.6-A.md). Publication is pending;
 UI and platform gates remain open.
+
+
+## 7.6-B candidate — calendar-selected activity
+
+The candidate introduces a route-owned explicit occurrence selection and uses the existing timer, time-history and goal Cubits. The selection rechecks the observed slot before new activity; ownership and eligibility remain repository-validated. Timer switch identity includes target and occurrence. History and quantity use the selected stable ID, with original correction associations retained. The candidate does not change schema v7, the recurrence engine or S8 binding storage. Global history labels retain stable IDs; the selected calendar surface supplies the placement label. Direct target-screen pickers and full historical target reconciliation are not included. Validation and independent review remain pending.
+
+
+### 7.6-B-R3/R4 diagnostic evidence and R5 candidate (2026-12-11)
+
+R5 proposes bounded equal-width navigation destinations, preserving accessible labels and exact router identities. The production integration test separately interleaves real event-loop work with simulated widget-clock frames until dependency disposal finishes. No persistence or production Cubit shutdown contract changes. See the 7.6-B milestone and validation history for evidence; local validation is pending.
+
+
+### 7.6-B-R6 — navigation assertion identity remediation (2026-12-11)
+
+R6 adds a route-path-based widget key at the existing home navigation composition boundary. The compact navigation regression locates the actual destination and independently checks its visible label, enabled tap surface, bounding rectangle and hit testing. No router path, display layout policy, persistence or Cubit ownership changes relative to R5. The test-only cleanup from R5 is unchanged.
+
+
+## 7.6-B-R7 — consolidated activity workflow completion (2026-12-11)
+
+R6 is independently reviewed on archived execution and exact payload evidence (383 full, 80 focused and 1 targeted pass). R7 proposes target-first discovery shared by the task list, saved task/subtask timer controls, target/global history and target goals. The picker uses explicit Gregorian/Jalali civil input, independent device-local midnight bounds, existing bounded materialization, stable series/slot identity and a route-owned profile revocation guard. It never implicitly selects by date or time overlap. Search limits are 16 series and 2,000 returned rows; denser requests fail visibly and direct the user to Calendar. No activity binding is created by discovery.
+
+`OccurrenceActivityAuthority` is a pure contract; its Drift adapter shares the existing `SqlStore` and schedule repository. Each explicitly selected new timer start/switch, manual record or quantity append is enclosed by a transaction that rechecks current owner, series revision, exact placement, original identity, execution state and durable exception version. Existing repository write operations run inside that transaction. A rejected nested result or revoked route escapes as a failure and rolls back the enclosing transaction. No schema, generated code, migration fixture or accepted S8 repository implementation changes. Corrections and resume/pause/stop keep the original association; they do not rebind. A read-only owner/target/occurrence reference lookup supplies stored civil coordinates, UTC boundaries, zone, nominal identity and move evidence to history and retained timer displays; unavailable/legacy data are explicit. Native platform durability and broader responsive/RTL checks remain separate evidence gates. R7 has not yet been executed.
+
+## 7.6-B-R10 — final local acceptance (2026-12-12)
+
+This section supersedes earlier pending candidate and validation status; preceding entries retain historical evidence.
+
+Explicit target/occurrence selection is available from Calendar, task and subtask controls, target/global history and target goals. The selected owner, target, series revision, original identity, placement, execution state and durable exception version are checked within the enclosing transaction for new activity. Timer identity includes the occurrence; manual records retain their independent actual interval; quantity records use the retained revision and exact minor units. Corrections and timer transitions preserve the original association. Owner-scoped retained reference labels show stored placement and move evidence, with explicit unavailable states. Task-only and standalone paths remain supported; activity or attainment never implies completion. No schema v7, generated Drift, recurrence engine or existing S8 binding repository changes.
+
+Developer-executed R10 evidence was independently reviewed: 392 full unit/widget passes (25 s), 89 focused passes (18 s), six targeted passes across four serial commands, one native Windows integration pass, zero analyzer issues, and no-write formatting of all 26 Dart files (zero changes). All 13 commands exited zero; 26 command-log hashes, seven native exit records and 37 formatted payload hashes matched. Targeted and focused counts overlap the full suite. No independent SDK rerun is claimed. Accepted locally after independently reviewed execution and guarded installation/recovery. Final documentation closeout prepared; publication remains separately authorized. Published branch `feature/presentation-layer` still points to `4a813e8f0a93f042255e91db9c63864b42839b34`. Phase 7.6-C remains deferred until publication and separate approval; its scope includes occurrence goal creation/revision management, attainment and explicit retained-target reconciliation, not inferred historical attribution.

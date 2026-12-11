@@ -10,6 +10,8 @@ import '../time_history_cubit.dart';
 import '../time_entry_editor.dart';
 import '../../tasks/bloc/timer_cubit.dart';
 import '../../tasks/views/timer_controls.dart';
+import '../../activity/occurrence_activity_label.dart';
+import '../../activity/occurrence_activity_picker.dart';
 
 /// Shows original segments, effective intervals and every correction. Displays overlap
 /// warnings without choosing an aggregate overlap total.
@@ -26,6 +28,8 @@ class HistoryView extends StatelessWidget {
     required this.loadTargets,
     this.embedded = false,
     this.timer,
+    this.openOccurrence,
+    this.readReference,
   });
 
   /// Factory for a view-owned workflow disposed by its provider.
@@ -40,6 +44,12 @@ class HistoryView extends StatelessWidget {
   /// Shared timer workflow; the history view does not own its disposal.
   final TimerCubit? timer;
 
+  /// Shared explicit picker for target-specific or global history.
+  final OpenOccurrenceActivity? openOccurrence;
+
+  /// Resolves historical labels for exact saved associations.
+  final OccurrenceReferenceReader? readReference;
+
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
@@ -49,6 +59,8 @@ class HistoryView extends StatelessWidget {
       loadTargets: loadTargets,
       embedded: embedded,
       timer: timer,
+      openOccurrence: openOccurrence,
+      readReference: readReference,
     ),
   );
 }
@@ -64,6 +76,8 @@ class _HistoryContent extends StatefulWidget {
     required this.loadTargets,
     required this.embedded,
     this.timer,
+    this.openOccurrence,
+    this.readReference,
   });
 
   /// Loader of display choices; writes revalidate owner integrity.
@@ -74,6 +88,12 @@ class _HistoryContent extends StatefulWidget {
 
   /// Application-owned timer shown for this history target, if provided.
   final TimerCubit? timer;
+
+  /// Opens the picker without changing the existing history association.
+  final OpenOccurrenceActivity? openOccurrence;
+
+  /// Read-only label source for already persisted occurrences.
+  final OccurrenceReferenceReader? readReference;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -97,17 +117,37 @@ class _HistoryContentState extends State<_HistoryContent> {
           ? await widget.loadTargets()
           : <TimeTargetOption>[];
       if (!mounted || cubit.isClosed) return;
+      final selection = cubit.selection;
+      if (selection?.current == false) return;
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => BlocProvider.value(
-          value: cubit,
-          child: TimeEntryEditor(
-            options: options,
-            fixedTarget: cubit.target,
-            correcting: entry,
-          ),
-        ),
+        builder: (dialog) {
+          final editor = BlocProvider.value(
+            value: cubit,
+            child: TimeEntryEditor(
+              options: options,
+              fixedTarget: cubit.target,
+              correcting: entry,
+            ),
+          );
+          if (selection == null) return editor;
+          return ListenableBuilder(
+            listenable: selection,
+            builder: (_, child) => selection.current
+                ? child!
+                : AlertDialog(
+                    content: const Text('Profile changed. Close this editor.'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialog),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+            child: editor,
+          );
+        },
       );
     } on Object {
       if (mounted) {
@@ -132,12 +172,21 @@ class _HistoryContentState extends State<_HistoryContent> {
     body: BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
       builder: (context, state) {
         final result = state.lastResult;
+        final selection = context.read<TimeHistoryCubit>().selection;
         return Column(
           children: [
+            if (selection != null)
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text('Selected occurrence: ${selection.label}'),
+              ),
             if (widget.timer != null)
               TimerOverview(
                 timer: widget.timer!,
                 target: context.read<TimeHistoryCubit>().target,
+                occurrenceId: selection?.occurrence.id,
+                canAct: selection == null ? null : () => selection.current,
+                readReference: widget.readReference,
               ),
             Padding(
               padding: const EdgeInsets.all(12),
@@ -145,7 +194,11 @@ class _HistoryContentState extends State<_HistoryContent> {
                 children: [
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: state.loading || state.saving || _opening
+                      onPressed:
+                          state.loading ||
+                              state.saving ||
+                              _opening ||
+                              selection?.allowNew == false
                           ? null
                           : () => _edit(),
                       icon: const Icon(Icons.add),
@@ -162,6 +215,18 @@ class _HistoryContentState extends State<_HistoryContent> {
                 ],
               ),
             ),
+            if (selection == null && widget.openOccurrence != null)
+              TextButton.icon(
+                key: const ValueKey('history-select-occurrence'),
+                onPressed: state.saving || _opening
+                    ? null
+                    : () => widget.openOccurrence!(
+                        context,
+                        context.read<TimeHistoryCubit>().target,
+                      ),
+                icon: const Icon(Icons.event_available),
+                label: const Text('Select occurrence activity'),
+              ),
             if (result != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -199,8 +264,23 @@ class _HistoryContentState extends State<_HistoryContent> {
                             child: ExpansionTile(
                               key: ValueKey('time-record-${entry.original.id}'),
                               title: Text(entry.targetLabel),
-                              subtitle: Text(
-                                '${entry.source.name} | ${entry.duration == null ? "Running" : "${entry.duration!.inSeconds} seconds"}\n${_instant(entry.startsAt)}',
+                              subtitle: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${entry.source.name} | ${entry.duration == null ? "Running" : "${entry.duration!.inSeconds} seconds"}\n${_instant(entry.startsAt)}',
+                                  ),
+                                  if (entry.occurrenceId case final id?)
+                                    if (selection != null)
+                                      Text('Occurrence: ${selection.label}')
+                                    else if (entry.target != null)
+                                      OccurrenceActivityLabel(
+                                        target: entry.target!,
+                                        occurrenceId: id,
+                                        readReference: widget.readReference,
+                                      ),
+                                ],
                               ),
                               childrenPadding: const EdgeInsets.all(12),
                               expandedCrossAxisAlignment:
@@ -209,10 +289,13 @@ class _HistoryContentState extends State<_HistoryContent> {
                                 Text(
                                   'Effective: ${_instant(entry.startsAt)} to ${entry.endsAt == null ? "Running" : _instant(entry.endsAt!)}',
                                 ),
-                                if (entry.occurrenceId != null)
-                                  const Text(
-                                    'Associated with a scheduled occurrence.',
-                                  ),
+                                Text(
+                                  entry.occurrenceId != null
+                                      ? 'Association: selected occurrence (retained)'
+                                      : entry.target == null
+                                      ? 'Standalone entry'
+                                      : 'Task only',
+                                ),
                                 Text(
                                   'Original: ${entry.original.startsAt.toIso8601String()} to ${entry.original.endsAt?.toIso8601String() ?? "Open"}',
                                 ),

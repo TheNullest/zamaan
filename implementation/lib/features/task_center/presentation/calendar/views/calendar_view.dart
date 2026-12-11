@@ -8,9 +8,12 @@ import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 
 import '../../../domain/entities/schedule/recurrence_rule.dart';
 import '../../../domain/entities/schedule/schedule_definition.dart';
+import '../../../domain/entities/schedule/schedule_edit.dart';
+import '../../../domain/repositories/occurrence_activity_authority.dart';
 import '../../../domain/repositories/schedule_repository.dart';
 import '../../../domain/usecases/schedule/schedule_edits.dart';
 import '../../organization/organization_cubit.dart';
+import '../../activity/occurrence_activity_selection.dart';
 import '../../scheduling/occurrence_editor.dart';
 import '../../scheduling/series_editor.dart';
 import '../calendar_cubit.dart';
@@ -32,7 +35,9 @@ final class CalendarView extends StatefulWidget {
     required this.createOrganizations,
     required this.edits,
     required this.identity,
-  });
+    this.activityBuilder,
+    this.activityAuthority,
+  }) : assert(activityBuilder == null || activityAuthority != null);
 
   /// Creates the owned calendar workflow.
   final CalendarCubit Function() createCubit;
@@ -45,6 +50,13 @@ final class CalendarView extends StatefulWidget {
 
   /// Live profile identity used to guard route entry and revoke old-owner editors.
   final CurrentUserProvider identity;
+
+  /// Optional activity route factory supplied only at the composition boundary.
+  /// Existing independently constructed calendars can omit activity integration.
+  final Widget Function(OccurrenceActivitySelection)? activityBuilder;
+
+  /// Transaction authority required for all production occurrence activity routes.
+  final OccurrenceActivityAuthority? activityAuthority;
 
   /// Creates the branch lifecycle owner.
   @override
@@ -431,6 +443,108 @@ final class _CalendarViewState extends State<CalendarView> {
     }
   }
 
+  /// Opens the selected activity context without reusing the editing command.
+  /// A captured row cannot silently turn into another occurrence or profile.
+  Future<void> _openActivity(
+    CalendarRows snapshot,
+    ScheduleOccurrence row,
+  ) async {
+    final source = snapshot.sources[row.scheduleId];
+    final definition = source?.definition;
+    final builder = widget.activityBuilder;
+    final authority = widget.activityAuthority;
+    if (_editorOpen ||
+        builder == null ||
+        authority == null ||
+        source == null ||
+        definition == null ||
+        !_currentRow(snapshot, row, source, definition)) {
+      return;
+    }
+    final start = row.startsAt?.toLocal();
+    final end = row.placement.endsAt?.toLocal();
+    final day = start == null ? row.placement.civilDay! : _ordinal(start);
+    final displayCalendar =
+        day < nav.calendar.firstDayNumber || day > nav.calendar.lastDayNumber
+        ? ScheduleCalendar.gregorian
+        : nav.calendar;
+    final date = displayCalendar.dateFromDayNumber(day).coordinate;
+    // Render the exclusive end in the same display calendar without changing
+    // either UTC boundary or interpreting floating ordinals as instants.
+    String endLabel(DateTime instant) {
+      final ordinal = _ordinal(instant);
+      final calendar =
+          ordinal < nav.calendar.firstDayNumber ||
+              ordinal > nav.calendar.lastDayNumber
+          ? ScheduleCalendar.gregorian
+          : nav.calendar;
+      return '${calendar.dateFromDayNumber(ordinal).coordinate} (${calendar.name}) ${TimeOfDay.fromDateTime(instant).format(context)}';
+    }
+
+    final timing = start == null
+        ? 'All day'
+        : '${TimeOfDay.fromDateTime(start).format(context)}${end == null || end == start ? '' : ' – ${endLabel(end)}'}';
+    _editorOpen = true;
+    OccurrenceActivitySelection? selection;
+    var revoked = false;
+    final guard = widget.identity.userChanges.listen(
+      (user) {
+        if (user?.id != definition.ownerId) revoked = true;
+      },
+      onError: (Object _) {
+        revoked = true;
+      },
+      onDone: () {
+        revoked = true;
+      },
+    );
+    try {
+      // Capture the durable exception version at route entry. A moved or
+      // restored slot cannot acquire a newer token from an old open page.
+      final result = await widget.edits.repository.occurrenceForEdit(
+        definition,
+        row.id,
+      );
+      if (!mounted ||
+          revoked ||
+          !_currentRow(snapshot, row, source, definition)) {
+        return;
+      }
+      final observed = result.fold<OccurrenceEditState?>(
+        (_) => null,
+        (value) => value,
+      );
+      if (observed == null ||
+          observed.occurrence != row ||
+          observed.occurrence.moved != row.moved ||
+          (observed.exception != null &&
+              observed.exception!.destination == null)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Occurrence changed. Select it again.')),
+        );
+        return;
+      }
+      final captured = OccurrenceActivitySelection(
+        repository: widget.edits.repository,
+        authority: authority,
+        identity: widget.identity,
+        observed: observed,
+        label:
+            '${source.title} · $date (${displayCalendar.name}) · $timing · ${row.state.name}${row.moved ? ' · Moved' : ''}',
+      );
+      selection = captured;
+      if (!captured.current) return;
+      await Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push<void>(MaterialPageRoute<void>(builder: (_) => builder(captured)));
+    } finally {
+      unawaited(guard.cancel());
+      selection?.dispose();
+      _editorOpen = false;
+    }
+  }
+
   /// Opens a separate recovery query even if normal materialization failed.
   /// Capture selected day and effective filters, not the wider calendar window.
   Future<void> _openSkipped() async {
@@ -605,7 +719,7 @@ final class _CalendarViewState extends State<CalendarView> {
           itemBuilder: (context, index) {
             final row = rows[index];
             final source = state.sources[row.scheduleId]!;
-            return _OccurrenceTile(
+            final tile = _OccurrenceTile(
               key: ValueKey(('calendar-row', row.id)),
               row: row,
               source: source,
@@ -620,6 +734,26 @@ final class _CalendarViewState extends State<CalendarView> {
                       source.definition!.rule.time.shape == ScheduleShape.legacy
                   ? null
                   : () => unawaited(_openRowEditor(state, row, series: true)),
+            );
+            if (widget.activityBuilder == null ||
+                source.definition == null ||
+                row.original == null) {
+              return tile;
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                tile,
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    key: ValueKey(('occurrence-activity', row.id)),
+                    onPressed: () => unawaited(_openActivity(state, row)),
+                    icon: const Icon(Icons.timer_outlined),
+                    label: const Text('Occurrence activity'),
+                  ),
+                ),
+              ],
             );
           },
         ),

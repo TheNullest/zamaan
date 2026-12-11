@@ -168,3 +168,28 @@ The approved S8 behavior is implemented at repository and persistence level in
 See [7.6-A](development/milestones/7.6-A.md). This status does not amend S8 or
 finalize other S5, unit, scope, overlap or historical reassociation policies.
 Occurrence selection and attainment presentation remain separate 7.6-B/C work.
+
+
+## 7.6-B candidate evidence
+
+The published A-R1 foundation was verified at `4a813e8f0a93f042255e91db9c63864b42839b34`. The B candidate wires explicit calendar occurrence IDs to activity commands and retains S8 authority. This is implementation evidence pending local validation, not a change to any approved policy. No goal-management scope, historical reassociation or new attainment behavior is authorized.
+
+
+### 7.6-B-R3/R4 diagnostic evidence and R5 candidate (2026-12-11)
+
+R5 preserves the accepted requirements and S8 policies. The shared compact navigation must keep all five destinations accessible without a horizontal overflow; R5 adds a production-route regression for this requirement. No new business policy or capability is introduced.
+
+
+## 7.6-B-R7 — consolidated activity workflow completion (2026-12-11)
+
+R7 proposes the remaining approved S8 workflow interfaces, without changing any policy: explicit target-first occurrence choice, task-only/standalone activity remains available, persisted placement labels are read-only, and new scoped writes compare the selected token inside their enclosing transaction. Protected historical associations, retained revisions, corrections and independent occurrence completion remain unchanged. Discovery is explicitly bounded; it never binds goals. R7 execution evidence is pending.
+
+## 7.6-B-R10 — final local acceptance (2026-12-12)
+
+This section supersedes earlier pending candidate and validation status; preceding entries retain historical evidence.
+
+Explicit target/occurrence selection is available from Calendar, task and subtask controls, target/global history and target goals. The selected owner, target, series revision, original identity, placement, execution state and durable exception version are checked within the enclosing transaction for new activity. Timer identity includes the occurrence; manual records retain their independent actual interval; quantity records use the retained revision and exact minor units. Corrections and timer transitions preserve the original association. Owner-scoped retained reference labels show stored placement and move evidence, with explicit unavailable states. Task-only and standalone paths remain supported; activity or attainment never implies completion. No schema v7, generated Drift, recurrence engine or existing S8 binding repository changes.
+
+Developer-executed R10 evidence was independently reviewed: 392 full unit/widget passes (25 s), 89 focused passes (18 s), six targeted passes across four serial commands, one native Windows integration pass, zero analyzer issues, and no-write formatting of all 26 Dart files (zero changes). All 13 commands exited zero; 26 command-log hashes, seven native exit records and 37 formatted payload hashes matched. Targeted and focused counts overlap the full suite. No independent SDK rerun is claimed.
+
+This records implementation evidence against S8; it does not change S8 policy, approved requirements or future scope. Full goal management, attainment and historical reconciliation UI remain C.

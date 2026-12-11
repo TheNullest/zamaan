@@ -220,121 +220,130 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
-        builder: (context, state) => PopScope(
-          canPop: !state.saving,
-          child: AlertDialog(
-            title: Text(
-              widget.correcting == null
-                  ? 'Manual time entry'
-                  : 'Correct time record',
-            ),
-            content: SizedBox(
-              width: 440,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Gregorian dates in the device timezone. Review UTC offsets below; saved instants use UTC.',
-                    ),
-                    if (widget.correcting == null && widget.fixedTarget == null)
-                      DropdownButton<WorkTarget>(
-                        key: const ValueKey('time-target'),
-                        isExpanded: true,
-                        value: _target,
-                        hint: const Text('Standalone (no task)'),
-                        items: [
-                          const DropdownMenuItem<WorkTarget>(
-                            value: null,
-                            child: Text('Standalone (no task)'),
-                          ),
-                          for (final option in widget.options)
-                            DropdownMenuItem(
-                              value: option.target,
-                              child: Text(option.label),
-                            ),
-                        ],
-                        onChanged: state.saving
-                            ? null
-                            : (target) => setState(() => _target = target),
-                      )
-                    else
-                      Text(
-                        widget.correcting?.targetLabel ??
-                            widget.options
-                                .where((o) => o.target == _target)
-                                .firstOrNull
-                                ?.label ??
-                            'Selected task/subtask',
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
+    builder: (context, state) => PopScope(
+      canPop: !state.saving,
+      child: AlertDialog(
+        title: Text(
+          widget.correcting == null
+              ? 'Manual time entry'
+              : 'Correct time record',
+        ),
+        content: SizedBox(
+          width: 440,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Gregorian dates in the device timezone. Review UTC offsets below; saved instants use UTC.',
+                ),
+                if (widget.correcting == null && widget.fixedTarget == null)
+                  DropdownButton<WorkTarget>(
+                    key: const ValueKey('time-target'),
+                    isExpanded: true,
+                    value: _target,
+                    hint: const Text('Standalone (no task)'),
+                    items: [
+                      const DropdownMenuItem<WorkTarget>(
+                        value: null,
+                        child: Text('Standalone (no task)'),
                       ),
-                    _dateRow('Start', _from, true, state.saving),
-                    _dateRow('End', _until, false, state.saving),
-                    Text(
-                      'Elapsed: ${_until.difference(_from).inSeconds} seconds',
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            key: const ValueKey('time-duration'),
-                            controller: _minutes,
-                            enabled: !state.saving,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Duration (whole minutes)',
-                            ),
-                          ),
+                      for (final option in widget.options)
+                        DropdownMenuItem(
+                          value: option.target,
+                          child: Text(option.label),
                         ),
-                        TextButton(
-                          onPressed: state.saving ? null : _applyDuration,
-                          child: const Text('Apply duration'),
-                        ),
-                      ],
-                    ),
-                    if (widget.correcting != null) ...[
-                      const Text(
-                        'Original times and previous corrections will be retained. The task association is unchanged.',
-                      ),
-                      TextField(
-                        key: const ValueKey('correction-reason'),
-                        controller: _reason,
-                        enabled: !state.saving,
-                        decoration: const InputDecoration(
-                          labelText: 'Correction reason',
-                        ),
-                      ),
                     ],
-                    const Text(
-                      'Overlaps are allowed. A warning appears after saving if another recorded interval overlaps.',
-                    ),
-                    if (_error != null || (_submitted && state.error != null))
-                      Text(
-                        _error ?? state.error!,
-                        key: const ValueKey('time-entry-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                    onChanged: state.saving
+                        ? null
+                        : (target) => setState(() => _target = target),
+                  )
+                else
+                  Text(
+                    widget.correcting?.targetLabel ??
+                        widget.options
+                            .where((o) => o.target == _target)
+                            .firstOrNull
+                            ?.label ??
+                        'Selected task/subtask',
+                  ),
+                if (context.read<TimeHistoryCubit>().selection
+                    case final selection?)
+                  Text('Occurrence: ${selection.label}'),
+                if (widget.correcting?.occurrenceId case final occurrenceId?)
+                  Text('Original occurrence: $occurrenceId'),
+                if (widget.correcting == null &&
+                    context.read<TimeHistoryCubit>().selection == null)
+                  const Text(
+                    'This entry is task-only or standalone. For linked activity, use Select occurrence activity before adding time.',
+                  ),
+                _dateRow('Start', _from, true, state.saving),
+                _dateRow('End', _until, false, state.saving),
+                Text('Elapsed: ${_until.difference(_from).inSeconds} seconds'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const ValueKey('time-duration'),
+                        controller: _minutes,
+                        enabled: !state.saving,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Duration (whole minutes)',
                         ),
                       ),
+                    ),
+                    TextButton(
+                      onPressed: state.saving ? null : _applyDuration,
+                      child: const Text('Apply duration'),
+                    ),
                   ],
                 ),
-              ),
+                if (widget.correcting != null) ...[
+                  const Text(
+                    'Original times and previous corrections will be retained. Task and occurrence associations are unchanged.',
+                  ),
+                  TextField(
+                    key: const ValueKey('correction-reason'),
+                    controller: _reason,
+                    enabled: !state.saving,
+                    decoration: const InputDecoration(
+                      labelText: 'Correction reason',
+                    ),
+                  ),
+                ],
+                const Text(
+                  'Overlaps are allowed. A warning appears after saving if another recorded interval overlaps.',
+                ),
+                if (_error != null || (_submitted && state.error != null))
+                  Text(
+                    _error ?? state.error!,
+                    key: const ValueKey('time-entry-error'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+              ],
             ),
-            actions: [
-              TextButton(
-                onPressed: state.saving ? null : () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: state.saving ? null : _save,
-                child: Text(state.saving ? 'Saving...' : 'Save time'),
-              ),
-            ],
           ),
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: state.saving ? null : () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: state.saving ? null : _save,
+            child: Text(state.saving ? 'Saving...' : 'Save time'),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// Renders localized date/time controls, offset and selected UTC instant.
   Widget _dateRow(String label, DateTime value, bool start, bool saving) {

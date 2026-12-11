@@ -12,6 +12,8 @@ import 'package:zamaan/features/task_center/domain/repositories/task/task_editor
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 
 import 'timer_controls.dart';
+import '../../activity/occurrence_activity_picker.dart';
+import '../../activity/occurrence_activity_label.dart';
 
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
@@ -23,7 +25,13 @@ class TasksView extends StatefulWidget {
   /// Creates TasksView from its explicit dependencies and values.
   ///
   /// [key]: Optional Flutter widget identity.
-  const TasksView({super.key});
+  const TasksView({super.key, this.openOccurrence, this.readReference});
+
+  /// Opens a picker constrained to the exact task in the committed list.
+  final OpenOccurrenceActivity? openOccurrence;
+
+  /// Retained occurrence metadata reader shared with history and timer views.
+  final OccurrenceReferenceReader? readReference;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -48,7 +56,7 @@ class _TasksViewState extends State<TasksView> {
       bloc: _timer,
       builder: (context, timer) => Column(
         children: [
-          TimerOverview(timer: _timer),
+          TimerOverview(timer: _timer, readReference: widget.readReference),
           Expanded(
             child: StreamBuilder<List<TaskEntity>>(
               stream: _tasks,
@@ -73,7 +81,13 @@ class _TasksViewState extends State<TasksView> {
                     final task = snapshot.data![index];
                     final target = WorkTarget.task(task.id);
                     final matches = timer.timers
-                        .where((s) => s.session.target == target)
+                        // The row's ordinary timer controls are task-only.
+                        // Linked timers remain reachable in the retained overview.
+                        .where(
+                          (s) =>
+                              s.session.target == target &&
+                              s.session.occurrenceId == null,
+                        )
                         .toList();
                     final current =
                         matches
@@ -110,6 +124,19 @@ class _TasksViewState extends State<TasksView> {
                                       target,
                                     ),
                               icon: const Icon(Icons.play_arrow),
+                            ),
+                          if (widget.openOccurrence != null)
+                            IconButton(
+                              key: ValueKey((
+                                'task-occurrence-activity',
+                                task.id,
+                              )),
+                              tooltip: 'Select occurrence activity',
+                              onPressed: timer.busy
+                                  ? null
+                                  : () =>
+                                        widget.openOccurrence!(context, target),
+                              icon: const Icon(Icons.event_available),
                             ),
                           const Icon(Icons.chevron_right),
                         ],

@@ -14,6 +14,8 @@ import 'package:zamaan/features/task_center/presentation/organization/task_assig
 
 import '../bloc/timer_cubit.dart';
 import 'timer_controls.dart';
+import '../../activity/occurrence_activity_picker.dart';
+import '../../activity/occurrence_activity_label.dart';
 
 /// Binds task drafts to their Cubit and separate reactive organization choices.
 /// Goals, history and schedules require saved record identities.
@@ -36,6 +38,8 @@ class TaskFormView extends StatelessWidget {
     this.openHistory,
     this.schedules,
     this.timer,
+    this.openOccurrence,
+    this.readReference,
   });
 
   /// Stable task/parent identity; one subtask has one parent.
@@ -59,6 +63,12 @@ class TaskFormView extends StatelessWidget {
   /// Composition-owned timer shared with list/history views; null for hosts
   /// that do not render timer controls. This form must not close it.
   final TimerCubit? timer;
+
+  /// Opens exact saved task/subtask occurrence activity without saving drafts.
+  final OpenOccurrenceActivity? openOccurrence;
+
+  /// Owner-scoped reference lookup for already linked retained timers.
+  final OccurrenceReferenceReader? readReference;
 
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
@@ -113,6 +123,8 @@ class TaskFormView extends StatelessWidget {
                 TargetTimerControls(
                   timer: timer!,
                   target: WorkTarget.task(s.task.id),
+                  openOccurrence: s.isSaving ? null : openOccurrence,
+                  readReference: readReference,
                 ),
               if (!s.task.isNew && openHistory != null)
                 TextButton.icon(
@@ -165,9 +177,12 @@ class TaskFormView extends StatelessWidget {
                               context: context,
                               builder: (dialog) => AlertDialog(
                                 title: Text(s.subtasks[i].title),
+                                scrollable: true,
                                 content: TargetTimerControls(
                                   timer: timer!,
                                   target: WorkTarget.subtask(s.subtasks[i].id),
+                                  openOccurrence: openOccurrence,
+                                  readReference: readReference,
                                 ),
                                 actions: [
                                   TextButton(

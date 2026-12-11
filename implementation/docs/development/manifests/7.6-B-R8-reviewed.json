@@ -1,0 +1,831 @@
+{
+  "milestone": "7.6-B-R8",
+  "status": "independently reviewed candidate execution evidence; not final feature acceptance, installation or publication authorization",
+  "reviewDate": "2026-12-11",
+  "repository": "TheNullest/zamaan",
+  "branch": "feature/presentation-layer",
+  "publishedBaseline": "4a813e8f0a93f042255e91db9c63864b42839b34",
+  "remoteBranchVerifiedIdentical": true,
+  "remoteTreeBlobCount": 587,
+  "remoteHistoricalManifestCount": 73,
+  "reviewedA_R1ManifestGitBlob": "3e66cd6ae597de39edd4a14c147c6f5d8d8f377e",
+  "evidenceArchive": {
+    "filename": "Zamaan-7.6-B-R8-Evidence-20261211-232450.zip",
+    "sha256": "bd9811ba88d5bfbb595041998da9d454494b15b58f219fc92585b32ad52977da"
+  },
+  "candidatePackage": {
+    "filename": "Zamaan-7.6-B-R8.zip",
+    "sha256": "57b2cb2769dbfa0d7f96b7ed040c73919d7214db9753af67785bf2a2563e94ac",
+    "planSha256": "5011dfd0a085046b915fe9d587fd69ffcdf3f74bf7859c1f7d7844dd77bd92b7"
+  },
+  "validationReportSha256": "0a7dddc191bddeeeddcf35059750f8c35c62839ada50684ebdf3fdeb32c09696",
+  "results": {
+    "targeted-onboarding": {
+      "passes": 1,
+      "reportedSeconds": 2,
+      "driftWarnings": 0,
+      "nativeExitSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "targeted": {
+      "passes": 1,
+      "reportedSeconds": 1,
+      "driftWarnings": 0,
+      "nativeExitSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "targeted-picker": {
+      "passes": 1,
+      "reportedSeconds": 2,
+      "driftWarnings": 0,
+      "nativeExitSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "focused": {
+      "passes": 86,
+      "reportedSeconds": 15,
+      "driftWarnings": 3,
+      "nativeExitSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "full": {
+      "passes": 389,
+      "reportedSeconds": 23,
+      "driftWarnings": 3,
+      "nativeExitSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    }
+  },
+  "commands": [
+    {
+      "name": "flutter-version",
+      "program": "flutter",
+      "arguments": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "df9744da672510b9672a7b0a84d5a57bebe4a1650fde0e4220e451b4e3cfe8a5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "dart-version",
+      "program": "dart",
+      "arguments": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "129f4cc8cd2176c89010f604d941ac651b3216ec78b46d31d27326baf53d3f86",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "pub-offline",
+      "program": "flutter",
+      "arguments": [
+        "pub",
+        "get",
+        "--offline"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "b195fc0ff1ab9a7165d3aecc48602cc842874f73d8c66a164602a672deff01bf",
+      "stderrSha256": "bf59bc473a7ecb674652bbad26d0316004b5d01ae869962b75d59150990fd117"
+    },
+    {
+      "name": "format",
+      "program": "dart",
+      "arguments": [
+        "format",
+        "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+        "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_selection.dart",
+        "lib/features/task_center/presentation/history/time_history_cubit.dart",
+        "lib/features/task_center/presentation/history/time_entry_editor.dart",
+        "lib/features/task_center/presentation/history/views/history_view.dart",
+        "lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+        "lib/features/task_center/presentation/goals/task_goals_view.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+        "lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+        "lib/shared/presentation/navigation/tab_config.dart",
+        "test/features/task_center/occurrence_activity_workflows_test.dart",
+        "test/features/task_center/calendar_occurrence_integration_cases.dart",
+        "lib/shared/presentation/home/screens/home_screen.dart",
+        "lib/shared/presentation/home/widgets/nav_bar_item.dart",
+        "lib/shared/presentation/navigation/router.dart",
+        "lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+        "lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+        "lib/features/task_center/data/repositories/drift_occurrence_activity_authority.dart",
+        "lib/features/task_center/domain/repositories/occurrence_activity_authority.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_label.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+        "lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+        "test/widget_test.dart"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "2d16d417bf74cb8b4474397fad6c994f90a976a1b14bc5f5b9da1a0a28f006ce",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format-check",
+      "program": "dart",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+        "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_selection.dart",
+        "lib/features/task_center/presentation/history/time_history_cubit.dart",
+        "lib/features/task_center/presentation/history/time_entry_editor.dart",
+        "lib/features/task_center/presentation/history/views/history_view.dart",
+        "lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+        "lib/features/task_center/presentation/goals/task_goals_view.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+        "lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+        "lib/shared/presentation/navigation/tab_config.dart",
+        "test/features/task_center/occurrence_activity_workflows_test.dart",
+        "test/features/task_center/calendar_occurrence_integration_cases.dart",
+        "lib/shared/presentation/home/screens/home_screen.dart",
+        "lib/shared/presentation/home/widgets/nav_bar_item.dart",
+        "lib/shared/presentation/navigation/router.dart",
+        "lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+        "lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+        "lib/features/task_center/data/repositories/drift_occurrence_activity_authority.dart",
+        "lib/features/task_center/domain/repositories/occurrence_activity_authority.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_label.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+        "lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+        "test/widget_test.dart"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "4a5da2ac13cb0ac03bde39b4a1d770f81b903b594d23140db175af8bd2c731f5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "analyze",
+      "program": "flutter",
+      "arguments": [
+        "analyze",
+        "--no-pub",
+        "--fatal-infos",
+        "--fatal-warnings"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "2d1616d51367eca5c94d7a530cd1d14dd753ed27212d7662b0a2d46753f4620b",
+      "stderrSha256": "bf59bc473a7ecb674652bbad26d0316004b5d01ae869962b75d59150990fd117"
+    },
+    {
+      "name": "targeted-onboarding",
+      "program": "flutter",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--concurrency=1",
+        "--plain-name",
+        "local onboarding and task editing persist through Drift",
+        "test/widget_test.dart"
+      ],
+      "exitCode": 0,
+      "timeout": false,
+      "wallLimitSeconds": 90,
+      "stdoutSha256": "4aa3ba1f88bdf7c02d072126c0f179ec4c66a3eb13a45f0dc82ea4f0e3b6ecaf",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "targeted",
+      "program": "flutter",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--concurrency=1",
+        "--plain-name",
+        "7.6-B production calendar opens exact scoped activity on wide and compact layouts",
+        "test/features/task_center/calendar_workspace_test.dart"
+      ],
+      "exitCode": 0,
+      "timeout": false,
+      "wallLimitSeconds": 90,
+      "stdoutSha256": "73c1544054de2c4c6dbb15f9ce0ebe156b812accac224a4fbaf4871b06b007bb",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "targeted-picker",
+      "program": "flutter",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--concurrency=1",
+        "--plain-name",
+        "7.6-B R7 target-first picker preserves exact association and global history label",
+        "test/features/task_center/calendar_workspace_test.dart"
+      ],
+      "exitCode": 0,
+      "timeout": false,
+      "wallLimitSeconds": 90,
+      "stdoutSha256": "8c793ca095fd20a38ca0ff34e8e8380a210a2314938ce731d16c39a79f4e75bb",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "focused",
+      "program": "flutter",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "test/features/task_center/occurrence_activity_workflows_test.dart",
+        "test/features/task_center/occurrence_goal_attribution_test.dart",
+        "test/features/task_center/timer_workflow_test.dart",
+        "test/features/task_center/timer_widgets_test.dart",
+        "test/features/task_center/time_history_test.dart",
+        "test/features/task_center/time_history_widgets_test.dart",
+        "test/features/task_center/task_goals_workflow_test.dart",
+        "test/features/task_center/calendar_workspace_test.dart",
+        "test/core/data/database/migration_test.dart"
+      ],
+      "exitCode": 0,
+      "timeout": false,
+      "wallLimitSeconds": 600,
+      "stdoutSha256": "06f8037b3f558a7a0340a136d3074b5bb22ad324905251adb03f662a9fdb42a1",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "full",
+      "program": "flutter",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "exitCode": 0,
+      "timeout": false,
+      "wallLimitSeconds": 1200,
+      "stdoutSha256": "6ce16c5431076c41cf3cc1b77e95b01406a21e44021f8776c1bde1b3fe7d1f5d",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    }
+  ],
+  "formatNoWrite": {
+    "files": 24,
+    "changed": 0
+  },
+  "analysis": {
+    "issues": 0,
+    "fatalInfos": true,
+    "fatalWarnings": true
+  },
+  "payloads": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+      "sha256": "52f3e194dc9d820cf813a5ccf0bd68ea6bac1d51142cf7a329fa1ef60ace4c0f",
+      "bytes": 16391
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "sha256": "5438956cd5b47f4172fd91b5732f0601e9e1ceeb7c06ab804ef1c60007d7a91a",
+      "bytes": 15638
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_selection.dart",
+      "sha256": "3f109235605cd8fb3ddf094b3e3bd7a4429ab2638859781050409b9b585728c8",
+      "bytes": 5424
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/time_history_cubit.dart",
+      "sha256": "5a0ca7175bf00eb74547512d6e0606d37ab2e6c43175ce733f6693ac0236278f",
+      "bytes": 8567
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/time_entry_editor.dart",
+      "sha256": "e085cc41362032799aa9f88c3ae1268e16cc1d75bbb2181c8f7bd714d8f4f822",
+      "bytes": 14140
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "sha256": "affedf8c379b8943a763a07528a8e35a085676e47b06cef03ff542d99271b743",
+      "bytes": 14459
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+      "sha256": "0243e5ed997f9b3f7fd2058c69084f430439e1d2e677f482f7227c81fe9d8961",
+      "bytes": 13761
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+      "sha256": "c8c55490eb662658f318623bb53cf882f6ec28113346e46931262ca8db74580e",
+      "bytes": 13188
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+      "sha256": "30228f3a942ef888970de93956a209ad3f32ffc353189788535222dedd654a37",
+      "bytes": 17129
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "sha256": "b7ae0dea6be84de06f7d3cefffd8847742f16b1c6065e7862fda64a18574f5cb",
+      "bytes": 28279
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/tab_config.dart",
+      "sha256": "b170cf77e02b99fd12dd76da11b141d8e2e82b2b648af8eb53b68feac72bb916",
+      "bytes": 4743
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_activity_workflows_test.dart",
+      "sha256": "afee1428d14171e26a0e1b73ee40b6587f19000572445cc637ec90d9d6516005",
+      "bytes": 17955
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "sha256": "6c2060c02652fa59d10830afcceafb0991eff881a5b1ae97aa2460a110cf79e8",
+      "bytes": 27385
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+      "sha256": "226c138d9f641738834f88c55134c4d75bd4aedad2cd6711be1b1719ac753690",
+      "bytes": 6122
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/widgets/nav_bar_item.dart",
+      "sha256": "bb3d4e16e94ee4530c581751d25ea053ff5251ff371c37b5726e14198bf1cc23",
+      "bytes": 5067
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "12e3b9dd86d3b2a015473b3b30c9d249231f6b1fdb3ee9bf938714d206b48ad5",
+      "bytes": 43295
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "fa42cc6e9bb531bf548b0e62b40ea18b7ead585c43ae8c09eeff695be5d1a075",
+      "bytes": 68917
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "78689dc286b8839c30e8e631fed580d2b68bc73a4731ae7c40e4a8d6bfca51b6",
+      "bytes": 24797
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "sha256": "134362f4925e5b293d4c8ec55b3cc32eda65bd229297bc9bdb1065a22fc2deb0",
+      "bytes": 21481
+    },
+    {
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "f19eb4b9b7a651b33e81e84cc291aaf5075924a3ec99c7997cf76bf3fc282b00",
+      "bytes": 20831
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "4e5987e5149dd90cdb1f5317f8c07011dbc56609cc4673968c3260227bec9a84",
+      "bytes": 9977
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "6c0bddaf57e4df07d9580005229c1dc9cf7303390e5daef68596aaacf5beb62e",
+      "bytes": 26728
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "5773baf99762821b2dec4789faa111ebe22c2215700a6fa77fbdc119ea44df6e",
+      "bytes": 11809
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.6-B.md",
+      "sha256": "01ac4212590857a23f88686f85bbb4fe173bfe11c48b87e95c29effcb86cf2be",
+      "bytes": 11838
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/router.dart",
+      "sha256": "8cb591d812efb0b07ba4ac02333c705062f10ab51821897cf74bad16c21ede7e",
+      "bytes": 5868
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+      "sha256": "018cd5690fd93306fc5c15008e76665b23eb747478c33637175144ce32ffa450",
+      "bytes": 11350
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+      "sha256": "23714dc4bf3d3ee6ce37e582258f678c268206c2b113cd5dd5c78a0d76f15cbf",
+      "bytes": 6804
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.6-B-R6-reviewed.json",
+      "sha256": "203522a445c721caba3a0acfb61db82619dacaefe3d694bb4eeb876dd9eca84b",
+      "bytes": 18043
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_activity_authority.dart",
+      "sha256": "1bfef2095bce0b98b153afad4fb888a1be2a403ff6f9ab30f01f3267ec7fdccd",
+      "bytes": 5471
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/occurrence_activity_authority.dart",
+      "sha256": "5c8c181b45b6a42ac8bc5af5983ae4693dea5449e32f315343d179410d754917",
+      "bytes": 3648
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_label.dart",
+      "sha256": "31b483d383c164ad7e31dc96187baeeff493c26ad4c6392ef77d12a3371bffa3",
+      "bytes": 5319
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+      "sha256": "ac8bcd9e61fc3aa3c47da5afca1cbd35ac0cae2f61886cea5382ad2b64ae46ac",
+      "bytes": 18875
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+      "sha256": "5402a7e41a0e090043651c9db133f2ee3081c26735f430a81230c52d0061d70b",
+      "bytes": 3066
+    },
+    {
+      "path": "implementation/test/widget_test.dart",
+      "sha256": "50c5d001b20ca0356dfc263959152949d54e9aa629bc689a70a9bbbed9d2d465",
+      "bytes": 7026
+    }
+  ],
+  "protectionEvidence": {
+    "preflightPostflightByteIdentical": true,
+    "records": {
+      "preflight.json": "b58bd0625ef72ca01065e71d0b1e65a3c8542518c1763d86d872c6877bb1aee9",
+      "postflight.json": "b58bd0625ef72ca01065e71d0b1e65a3c8542518c1763d86d872c6877bb1aee9",
+      "baseline-protection.json": "99483193fd493cd629dd0a11b0beca854a15486de8993aa2c6562e43d173858f",
+      "isolated-protection.json": "65b7879e922065cd30fab93952e0574f03da677b74a8c004709e07de94293a54"
+    },
+    "reportedLiveIdentities": 589,
+    "reportedIsolatedProtectedIdentities": 563,
+    "liveBaselineRecordsIdenticalToR6": true,
+    "commonIsolatedProtectedRecordsIdenticalToR6": true,
+    "historicalManifestRecordedIdentities": [
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-2-reviewed.json",
+        "recordedRawSha256": "dc096cd0fa2f6055754076fea8058e044fa5aa00113b28be99df7069dad1f7ca"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3AB-R1-reviewed.json",
+        "recordedRawSha256": "12ce82a410307073ee891fb3141b40d5729d7e7976248095969e46480c2c4478"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3A-reviewed.json",
+        "recordedRawSha256": "77ffdf302e34ca4fb241e840b351aa03e063fb682702bd3f6060ca6e22391a9a"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3B-candidate.json",
+        "recordedRawSha256": "39924d4c3df71c16bf6fcb14604958a77dbedbf49cca547d7866a8d514bd0c55"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3B-reviewed.json",
+        "recordedRawSha256": "3863429e9af2173327850ac470c980b96e8c901e25469047010a15e5c0f36dd5"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C1-candidate.json",
+        "recordedRawSha256": "4ba9cf790802be4371f1ba092b1a965de1cf3f94c0d315836d3e5720e878f1cc"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C1-reviewed.json",
+        "recordedRawSha256": "89f21134ed06f2865cd79c20536daa09ba037f38a040724cd5b5acbcc25c34cd"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C2-candidate.json",
+        "recordedRawSha256": "927c2299800175d4e90739eb4eff5bba026d05bfe132c91f4f2014635bec5fb4"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C2-R1-candidate.json",
+        "recordedRawSha256": "6fcaed09b0d61ca453606e8c27496cfe1a206581e2d44e0b667bf7383b3ba626"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C2-R2-candidate.json",
+        "recordedRawSha256": "ae75b62074fe4b05fdd3b42438de3fca30a47c7a4523be29e5341d6b184135b6"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C2-R3-candidate.json",
+        "recordedRawSha256": "d10875693324fe56cae3597c6aa6f2c5038d3ffa002b4740e91dac0674c3a576"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C2-R3-reviewed.json",
+        "recordedRawSha256": "bb16803f68db808bbad999505a158cb4d13f92af9d266778038f43fcdbe19650"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C3-candidate.json",
+        "recordedRawSha256": "7119493a50df73da4719dde1d7bc7b1fb5569486e79559f39b7f2b2e3b4c04a0"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-3C3-reviewed.json",
+        "recordedRawSha256": "e21f9184a0c308054ae68e9f023766c8a7e19da5fc1d9277715797a540c38690"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-4-candidate.json",
+        "recordedRawSha256": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-4-R5-reviewed.json",
+        "recordedRawSha256": "748d73734f6dcec71db1933fe305dcf5241be54451c9f5747c161c37b128d89c"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-5-candidate.json",
+        "recordedRawSha256": "3d9af8fe310ed31ae4d2978f97a670b195c7022266c88f4f2619aaee2d68b380"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-E3-5-R1-reviewed.json",
+        "recordedRawSha256": "81698f8c6c7d59ef5e5a5da22941e08c2d10e6bc668812fb07cbb7cd7bb2a1f6"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-F-audit-entry-candidate.json",
+        "recordedRawSha256": "0b0e71b59f345f8bb6c8b1586628b2e375eca6d9bf367dc26ec09ff99dd60560"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-F-R1-candidate.json",
+        "recordedRawSha256": "33baa6129d5f03777499b7d5cf36c028206461a688a9e6f61ea7948ce49ad43b"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-F-R1-reviewed.json",
+        "recordedRawSha256": "5e945027a3f53a9c91aa507c097a5b2e6d1d73c8efa50c457d2c4180b976d52b"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-F-R2-candidate.json",
+        "recordedRawSha256": "ad3514272e442372b8ea9d891ef385cb5dc408b7221e31cf7a24a75f933f99ea"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-F-R2-reviewed.json",
+        "recordedRawSha256": "b441ba599042b47adaaa6ef106955040b66b7b8d618394e4e60cd737d6bddedc"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-G-candidate.json",
+        "recordedRawSha256": "0b3e4200bfacc5ee522c3a0700cbe3c1fd8039ed7ac5343d64dcc6cdbb529630"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-G-R1-superseded.json",
+        "recordedRawSha256": "3e444d3ff68217396130dc3325b1841b4475e1247605b91e3e1dab9dcf8fd13a"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-G-R2-reviewed.json",
+        "recordedRawSha256": "eb39966c355d1555b2ff135a3ffaf06ca0b462c8f1bc56ec9b1293199ea00a2f"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.5-G-timezone-data.json",
+        "recordedRawSha256": "6071a2bca48f5ea221842e59e824e3162af7ab1a9a039af034c7fe57c885af7d"
+      },
+      {
+        "path": "implementation/docs/development/manifests/7.6-A-R1-reviewed.json",
+        "recordedRawSha256": "c975616f8accefb0568517acb9eecc93545f9820dbc1a07471ab39ca75ea45ec"
+      },
+      {
+        "path": "implementation/docs/development/manifests/checkpoint-catalog.json",
+        "recordedRawSha256": "0b72368cbcb95c15ef0393a1312f466f38c3fa58c429c65e2948f218f0b49f4a"
+      },
+      {
+        "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-F-base.json",
+        "recordedRawSha256": "a7cb2fe7bfafa5b71a913ae200cee929d6feeed116eb9eef8b7c3d817712502b"
+      },
+      {
+        "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-G-base.json",
+        "recordedRawSha256": "616693c080247164a313864fd52f48de5a4637574ecacf31cb6a85425156df87"
+      },
+      {
+        "path": "implementation/docs/development/manifests/FV-AI-01-documentation-candidate.json",
+        "recordedRawSha256": "22077bb244c04d199faedb0cebbeea76022f9af976c5576aa6c3bc9cb4759014"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/02b911d2a5ca01a73e44214ecf87bb10b91c9c7a.json",
+        "recordedRawSha256": "82c45cae73e9bdcad1fb6ed2f6e138a9756fb330b51c6b7c5237049154fbbe95"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/0494cee4400ce1b362f4a2f0d94fad136244a25b.json",
+        "recordedRawSha256": "21febb01a54200899251ec4c2f650d1ee11589a586e31830edf916b97893d50d"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08.json",
+        "recordedRawSha256": "3ee9e0b0c9abb568da329a6acb96a3e5c4513aada94c6992f556eff1956e68a9"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/114c0f8baecde84f699570a179a7082065fe3626.json",
+        "recordedRawSha256": "08462805266cb95499a49174a95ec3957626d25f251c50e03ffab12a3a322484"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/115be58e7f2545022c65a3891e38ebcc416c71d1.json",
+        "recordedRawSha256": "7dcfa236378c4649b296a199b92bb6093046d0a23ff523680b985d6a5b835047"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/11601190ae00c330cb326e961c5ea85b7d25ea70.json",
+        "recordedRawSha256": "484845dc3b59d2a055e2585a5d1016d7d9a61370b4c4b8b7ca2a7fb45f7c80de"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930.json",
+        "recordedRawSha256": "5d9df84e7e55b9010a8f66c16332d6a22be900179d626da50093a8cb93a65bf0"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/1d61f23dfaf102314fef97e59abac672e5994a1a.json",
+        "recordedRawSha256": "64c7bf55f74a3e0b2b6fa2035ed991b57ade6e8bea8f6d7041e6a82b67ec3df2"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/242714b50bb8046a84ff6a54c6f8f0e86b792188.json",
+        "recordedRawSha256": "a19e4592bc83fded3eb81e36232e3dde556cb2e810dd94217808e247c6a0ba96"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/245dceba2973dc32551314a834c90942caf84751.json",
+        "recordedRawSha256": "c180fa7ecd678f8034a63112bf819ee5c64444eab254ca84d37201377fd48547"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/2a9d555f3d7064bd336e3785658d544a6b24564c.json",
+        "recordedRawSha256": "9cfbe188008221ad0f0e7f3c9f23df481dd220d9f09870a77c846663dbe1dad2"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/32688d16b4539e67bdb87e7c9e68abb23d65841f.json",
+        "recordedRawSha256": "2e2a07559da4f25790f84107c8889a5e5277405999456ac2a55b09b1d8729573"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/35ea8ce2226367eed5429a9bc7810c7b0447c632.json",
+        "recordedRawSha256": "bd9b7e863818eae0f8b6de7e67ac55638c49eeb6ecb65409e56f734e67b9a532"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/38d64f3b64d26943cd100bce027053c88315bf82.json",
+        "recordedRawSha256": "2dd945a845995f2ad4cc1420e59b4dff7d3773d7bf161d120f8eadedb79c2907"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/46d04679aca51ebf9e7086c0be8d7594bcedf85b.json",
+        "recordedRawSha256": "b4eeb4e0ee9a691b2a0e957fb854216fdeeb063dd959c356349164dd9411aca3"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/4cc240bdb2e45f758d0e132e0b44cd9cc96ea495.json",
+        "recordedRawSha256": "007b88fafb1146f64aaf3af795f84fafc26439fee80214dd705675583a5ac66b"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/50aba9ec00ca7ab929d6cdf2309464d228be4f74.json",
+        "recordedRawSha256": "81d4008da8119b7a9ae52f359f54950a2fb7560f8aad2d9116d80aa65f6005e6"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/50c841ffe4010b606680da3a09a9df6a8b9623c3.json",
+        "recordedRawSha256": "84546b8ebd71bdf6b6a07e0ebea04e90fe8c9f48c8485cee4ac5e3ebf7ad6375"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/5946dcf442ab28b63084a506ed01145c9d712008.json",
+        "recordedRawSha256": "94be843012fb8f4007a0a7d1d117b38f49cf2d38ea721bd65942b300eb8aca4f"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/74c59085e19e1e95fdfe26bbb1c279d3b3cac684.json",
+        "recordedRawSha256": "70ebdff8d40c35e165898f58d63d873a812ac0a77ba5fe0917e8f4af1039effd"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/781d20bb458e940b18a5744942434fd7c2d4a802.json",
+        "recordedRawSha256": "b9ff80f94885eb28e59f09931bea9bae1c18dd935c54208d4e7da9e1fa2413cb"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/8b4084908f27a117e65f873211128701fd3486cc.json",
+        "recordedRawSha256": "afbad1b01f2d98c3cd2be7e1610093565ec96ce03f893567a312aef56a25454e"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/8e8ecfb3e4ed874cc9289b2cfe2f64480d120152.json",
+        "recordedRawSha256": "3cbfc55dbaf57c8b3c45e85d36ac15b034d9e988be5ec1c092699008acf35a31"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/90db885549170c30c83878e3aa0fe994df382581.json",
+        "recordedRawSha256": "dfc4bcd59b3d5f6c07e56cc43900b0e9a201150f9bd6aa8ce0ae7dc1bf1b87b6"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/9a6a436fb344cd56582fbc8f27c0fb15a650bd57.json",
+        "recordedRawSha256": "1c516e6c8b19a2361c436150b9349f20c4c6cf68c331e3fc5d4b5cf62c8c0f5f"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/a7b95065e6dd701fe4e002ef7be8b2bd7b35f431.json",
+        "recordedRawSha256": "1e65baa7252e7d8487f337a52fa55065bcd8e1555fc00fade9315ccab57c31a6"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/ab95f9bbed3b38c283cfbad090b7350c37a1f226.json",
+        "recordedRawSha256": "4c608e6f3b95a271bf5308ff1b655cddc1ae6d90ddee697c328d812237b6d779"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/ad66057aa2e80c3a33a30f6363d4a9ce39d25a71.json",
+        "recordedRawSha256": "325495c6d56c12a80e8364a9001c318d3df033bda499e0cb9f39a70bb607aaa3"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/b50bd05e72f66aa1e753df4d47684c1a130966ee.json",
+        "recordedRawSha256": "a801a69b48eb7a3f2e723b1fe48ab1ac7c6e5474be5b269649b34a59fb71efa2"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/b910a7e1c6adeff5471ecf5bc89cab146a250236.json",
+        "recordedRawSha256": "adb251db0e892131ce363955d60ad91836677c69aafe10f8bf1ec0b7e371df45"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/bc818ce62e88bb034fd2992dd67f036c55df29dd.json",
+        "recordedRawSha256": "0887bc3f9f261ccd84fbd51e7aefbf66d4efdf4383203645d04debb1b82fa19c"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/bccad374d93eb469622514ccfc797725eb23023e.json",
+        "recordedRawSha256": "b3b33ec5d49575fa358d8875d4a77b5fb1cc606683f0af26925a7b99fd30e43d"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/c03fd47f87e9abc174baea89ae7bf36fe1bed225.json",
+        "recordedRawSha256": "516de98e263a13ca58b96ed18ed3ea7aba07d6ee085acfb0b876a79368f345f9"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/c0bc63644e978e21cd0b13c30fd49199b4066ad0.json",
+        "recordedRawSha256": "273f793148cd48c2812b8ab7f518bcce801e2df751460628e0f1e3041fc92050"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/c215f68e834a08bb977b1b6dfc304d554f3c5a53.json",
+        "recordedRawSha256": "4b179ab8d5d04ef5029b9e494cec505086cf5b5c67cf821d1f74820fd84b564e"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f.json",
+        "recordedRawSha256": "278710df7552cb12dd4e7034fca8d96258d274061ce17dff4a88b40ef08baa31"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/d702a728c8fae7b11a2ebb3d1bea1b278d21988b.json",
+        "recordedRawSha256": "c7409d09515bbeff3de58b3a74b80fc5bad6a1f9783aa9fe4741f43eaab276e3"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/e240eea169c55b0710c14f0afae707c6f58925f0.json",
+        "recordedRawSha256": "b75ae9a6a14bf817063b56fdefc5963ef222035985f9dd6d6e0ee5cdc845ace3"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/e4827fe3e76f189fee1d7a597bbee807fd8eef76.json",
+        "recordedRawSha256": "f2e142aa929a79164cab81167254b36fbcb15b5b50b4f7b364b21fa2a6bbb7ca"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json",
+        "recordedRawSha256": "d031f6909a5ebc3e546c84fa6f5c92184fc1a64e4962e5d843c72b6bb8f78c5c"
+      },
+      {
+        "path": "implementation/docs/development/manifests/git/ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a.json",
+        "recordedRawSha256": "d73b5fb5fb464fee31ccbe6d9027759338386d4bca0895f0c518356972cc563f"
+      }
+    ],
+    "protectedA_R1ReviewedHashes": [
+      {
+        "path": "implementation/lib/features/task_center/domain/entities/occurrence_goal_attribution.dart",
+        "sha256": "04505cac817392231fd96ce3a3e45600169e150bd2ec67e6786f8597e0e13e62"
+      },
+      {
+        "path": "implementation/lib/features/task_center/data/repositories/occurrence_goal_binding_store.dart",
+        "sha256": "09e9e5796bba7a39d33b08ddf1fecee29e4a3a527dc6b6a4f3107cc353f5da67"
+      },
+      {
+        "path": "implementation/lib/core/data/database/schema.drift",
+        "sha256": "bc05d9baa015ec66fe38a886d803c75488a6de783dcf5e4d946d774b1b71fc3d"
+      },
+      {
+        "path": "implementation/lib/core/data/database/zamaan_database.dart",
+        "sha256": "6efa7bb2afb6edbf05becf57530b7ba6837e487baa9511e4c6f19b11b66dceec"
+      },
+      {
+        "path": "implementation/lib/features/task_center/data/repositories/work_record_access.dart",
+        "sha256": "5b6095924b6c389e3eb3ff582a6e9c793ad3f4a56c0dd7b8180f7202513d2d43"
+      },
+      {
+        "path": "implementation/lib/features/task_center/domain/repositories/task_goal_repository.dart",
+        "sha256": "6696ccff00f38a1f79adf9f6e083ee552d75be0527525bab90e4930a6f3b0943"
+      },
+      {
+        "path": "implementation/lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+        "sha256": "28fb59ad6340102b8ec16ab196cada54dbf1123d6e4975a373afc1a057aea8b5"
+      },
+      {
+        "path": "implementation/lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+        "sha256": "fcb4774885b14746ca3a881dc7c638c921d57233c0474b5156806a8d224df07a"
+      },
+      {
+        "path": "implementation/lib/core/di/init_dependencies.dart",
+        "sha256": "317ae36950b9608fb0b1e48840414217dc822bd1780aa0afafe985d3905b7c3d"
+      },
+      {
+        "path": "implementation/test/fixtures/schema_v6.sql",
+        "sha256": "cd57944ef91695ee22baa72658ba42a295c16a5d49fa3044508af66f2a4e6c9d"
+      },
+      {
+        "path": "implementation/test/core/data/database/migration_test.dart",
+        "sha256": "f9a534634906206e23d358ed9fadf641431988497f50a6b902cf85cb952b89f5"
+      },
+      {
+        "path": "implementation/test/features/task_center/occurrence_goal_attribution_test.dart",
+        "sha256": "238d6f5a8619aba69d8668799991cb8e1c7a8a5834f7e18fcd660c01a7d29078"
+      },
+      {
+        "path": "implementation/lib/core/data/database/zamaan_database.g.dart",
+        "sha256": "926d30d97d48b6d20258ec0d419ffc5597bb76383a9cde276ff963ea10b3d9fb"
+      }
+    ],
+    "unrelatedLocalRecordedIdentities": [
+      {
+        "path": "Implementation/.vscode/launch.json",
+        "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+      },
+      {
+        "path": "pubspec.yaml",
+        "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+      }
+    ],
+    "liveToIsolatedRawHashDifferences": 52,
+    "frozenR6Manifest": {
+      "path": "implementation/docs/development/manifests/7.6-B-R6-reviewed.json",
+      "sha256": "203522a445c721caba3a0acfb61db82619dacaefe3d694bb4eeb876dd9eca84b"
+    }
+  },
+  "limitations": [
+    "Local Windows execution is developer-supplied; archived logs, native exit files and candidate bytes were independently checked, not rerun here.",
+    "Protected baseline files were not included as raw bytes; protection evidence consists of validator-recorded hashes, consistent with earlier R6 records and independently confirmed remote inventory counts. The 52 cross-copy raw hash differences already occur in the R6 protection records; no normalization or cause is asserted.",
+    "Three existing Drift multi-database warnings in each of the focused and full logs remain unsuppressed.",
+    "Explicit production subtask and occurrence quantity goal interaction, broader RTL/large-text and native platform acceptance coverage, guarded installation/recovery, final documentation and separately authorized publication remain outstanding.",
+    "No Flutter execution, live repository modification, staging, commit, push or merge performed during this review. Phase 7.6-C remains deferred."
+  ]
+}

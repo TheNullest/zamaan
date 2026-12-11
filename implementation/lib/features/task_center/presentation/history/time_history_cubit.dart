@@ -6,9 +6,12 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:zamaan/core/error/exceptions/failure.dart';
 import 'package:zamaan/core/utils/uuid.dart';
+import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
+
+import '../activity/occurrence_activity_selection.dart';
 
 /// Immutable observed audit rows and manual/correction command outcome; overlap warnings
 /// belong to the last committed result.
@@ -70,7 +73,8 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
   /// [repository]: Injected persistence contract; workflows do not resolve it globally.
   /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
   /// record.
-  TimeHistoryCubit({required this.repository, this.target})
+  /// [selection]: Optional explicit slot; the route owns its lifetime.
+  TimeHistoryCubit({required this.repository, this.target, this.selection})
     : super(TimeHistoryState()) {
     load();
   }
@@ -80,6 +84,9 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
 
   /// Associated task/subtask; where nullable, null denotes a standalone manual record.
   final WorkTarget? target;
+
+  /// Fixed occurrence context for selected-slot history and new manual writes.
+  final OccurrenceActivitySelection? selection;
 
   /// Owned observation cancelled on retry/disposal to prevent late emissions.
   StreamSubscription<List<TimeHistoryEntry>>? _subscription;
@@ -91,7 +98,7 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
   int _generation = 0;
 
   /// Whether this workflow can still emit state before disposal starts.
-  bool get _active => !_closing && !isClosed;
+  bool get _active => !_closing && !isClosed && selection?.current != false;
 
   /// Reloads persisted/observed data; lifecycle/generation guards below prevent stale
   /// asynchronous results.
@@ -107,7 +114,20 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
           .listen(
             (entries) {
               if (_active && generation == _generation) {
-                emit(state.copyWith(entries: entries, loading: false));
+                emit(
+                  state.copyWith(
+                    entries: selection == null
+                        ? entries
+                        : entries
+                              .where(
+                                (entry) =>
+                                    entry.occurrenceId ==
+                                    selection!.occurrence.id,
+                              )
+                              .toList(),
+                    loading: false,
+                  ),
+                );
               }
             },
             onError: (Object error) {
@@ -137,7 +157,8 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
 
   /// Serializes manual/correction persistence, converts instants to UTC and checks the
   /// observed revision. Returns false on failure/disposal; overlaps publish only after
-  /// commit.
+  /// commit. A selected new record uses the atomic observed-slot gate;
+  /// existing corrections retain their recorded association.
   Future<bool> save({
     required DateTime from,
     required DateTime until,
@@ -148,13 +169,30 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
     if (!_active || state.saving || state.loading) return false;
     emit(state.copyWith(saving: true, clearError: true));
     try {
+      final selected = selection;
+      if (selected != null) {
+        if (this.target != selected.target ||
+            (correcting != null &&
+                (correcting.target != selected.target ||
+                    correcting.occurrenceId != selected.occurrence.id))) {
+          throw ArgumentError('The record does not belong to this selection.');
+        }
+        if (correcting == null && !await selected.confirm()) {
+          throw ArgumentError('Occurrence unavailable. Select it again.');
+        }
+        if (!_active) return false;
+      }
+
+      /// Persists the draft without updating UI state inside the transaction.
+      EResultFuture<ManualTimeResult> record() => repository.recordManual(
+        sessionId: uuidGenerator,
+        target: this.target ?? target,
+        from: from.toUtc(),
+        until: until.toUtc(),
+        occurrenceId: selected?.occurrence.id,
+      );
       final result = correcting == null
-          ? await repository.recordManual(
-              sessionId: uuidGenerator,
-              target: this.target ?? target,
-              from: from.toUtc(),
-              until: until.toUtc(),
-            )
+          ? (selected == null ? await record() : await selected.commit(record))
           : await repository.correct(
               segmentId: correcting.original.id,
               from: from.toUtc(),

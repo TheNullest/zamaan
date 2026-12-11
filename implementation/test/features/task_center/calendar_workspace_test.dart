@@ -6,7 +6,8 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:zamaan/core/data/database/zamaan_database.dart'
+    hide QuantityUnit;
 import 'package:zamaan/core/di/init_dependencies.dart';
 import 'package:zamaan/core/services/flutter/secure_storage.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
@@ -16,6 +17,8 @@ import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_de
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_edit.dart';
 import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/calendar_navigation.dart';

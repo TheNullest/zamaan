@@ -46,4 +46,66 @@ Earlier unpublished rows are historical, not current status.
 
 | Record | Status | Baseline |
 |---|---|---|
-| [7.6-A historical goal attribution](milestones/7.6-A.md) | R1 independently accepted locally: 377 full, 143 focused, clean analysis/format; exact recovery verified; publication pending | `959c28a58ec119de4b4f4da83ecdcb952b4aca2b` |
+| [7.6-A historical goal attribution](milestones/7.6-A.md) | R1 accepted and published: 377 full, 143 focused, clean analysis/format; recovery verified | `4a813e8f0a93f042255e91db9c63864b42839b34` |
+
+
+## 7.6-B candidate supplement
+
+A-R1 publication observed at `4a813e8f0a93f042255e91db9c63864b42839b34`. [7.6-B](milestones/7.6-B.md) candidate: validation and independent acceptance pending; no new publication.
+
+
+### 7.6-B-R1
+
+[7.6-B record](milestones/7.6-B.md): initial candidate failed analysis; analyzer-only R1 candidate pending isolated verification, full B completion and independent acceptance. No new publication.
+
+
+### 7.6-B-R2 test synchronization supplement
+
+[7.6-B record](milestones/7.6-B.md): R1 reported clean analysis and focused execution at +61; final outcome unverified. R2 test-only synchronization candidate pending isolated validation and full B completion.
+
+
+### 7.6-B-R3/R4 diagnostic evidence and R5 candidate (2026-12-11)
+
+7.6-B-R5: partial candidate, pending targeted validation and full B completion. R3/R4 diagnostics are failed probes, not accepted regression passes. See `milestones/7.6-B.md` and `VALIDATION_HISTORY.md`.
+
+
+### 7.6-B-R6 — navigation assertion identity remediation (2026-12-11)
+
+7.6-B-R6: R5 targeted regression failed (exit 1, no timeout). Stable destination identity remediation proposed. See `milestones/7.6-B.md` and `VALIDATION_HISTORY.md`. No accepted pass or publication.
+
+
+## 7.6-B-R7 — consolidated activity workflow completion (2026-12-11)
+
+[7.6-B record](milestones/7.6-B.md): R6 independently reviewed partial candidate, 383 full, 80 focused and 1 targeted pass; exact [R6 evidence manifest](manifests/7.6-B-R6-reviewed.json). R7 consolidated completion candidate extends direct entry, history references and atomic selection checks. R7 validation/independent acceptance and publication pending.
+
+
+### 7.6-B-R8 — onboarding regression remediation (2026-12-11)
+
+R7 run `Zamaan-7.6-B-R7-Validation-20261211-231148-797`: nine of ten commands reported exit 0, including 23-file format/no-write format, fatal-info analysis, both targeted production integrations and the focused suite. Independently reviewed focused stdout: 86 passes (17 seconds). Full stdout: 388 passes, one failure (26 seconds); `widget_test.dart:131:18`, `ensureVisible(find.text('Task goals'))`, `StateError: Bad state: No element`. Full stderr contains the configured Flutter asset mirror notice. All three supplied log hashes and the R7 package plan match the report. Three Drift multi-database warnings remain in the focused/full logs; no suppression. Other command logs and formatted R7 candidate bytes were not supplied; no R7 accepted payload inventory.
+
+R8 changes only the existing onboarding test relative to R7's Dart source plan. The added activity controls can place goals beyond the lazy viewport; bounded scrolling locates the actual button, and existence/hit-testing are asserted before the existing cumulative-goal navigation and persistence checks. This is a proposed test navigation repair, not a confirmed application persistence fix. No existing test or downstream assertion is removed. Add a serial, 90-second bounded onboarding gate before the R6/R7 targeted integrations and focused/full suites. The 34-path candidate (24 Dart, 9 Markdown, 1 frozen R6 JSON) preserves all R7 production payloads/transforms, the exact R6 manifest and A-R1 protections. R8 execution and acceptance remain pending, as do explicit subtask/goal interaction, broader RTL/large-text/native checks, and separate installation/recovery/publication approval. No schema, generated source, live repository, Codex or Phase 7.6-C changes.
+
+
+### 7.6-B-R9 — final activity workflow acceptance audit (2026-12-11)
+
+R8 independently reviewed: 389 full (23 s), 86 focused (15 s), three serial targeted passes, clean fatal-info analysis, no-write formatting of 24 Dart files. All 22 command log identities and 34 validated payload identities matched. The frozen R6 manifest is unchanged. The R8 reviewed evidence is preserved verbatim as `docs/development/manifests/7.6-B-R8-reviewed.json`. The published baseline is `4a813e8f0a93f042255e91db9c63864b42839b34`; remote `feature/presentation-layer` independently confirmed identical before this audit. R8's recorded live inventory (589), protected isolated inventory (563), 73 historical manifests and 13 reviewed A-R1 raw identities remain the preflight reference. The two unrelated local paths and the 52 stable raw differences between live and isolated copies are recorded, not silently normalized. Three existing Drift multi-database warnings in each R8 suite remain documented and unsuppressed.
+
+R9 proposes a test-only acceptance supplement. All 21 R8 production Dart files are frozen by raw SHA-256; no production, schema, generated Drift, fixture, dependency or platform runner edits are authorized. Existing R8 integration assertions remain; the calendar test library adds goal contract imports and the integration part adds three independent production-route cases: subtask timer start/pause/resume/stop with exact persisted identity and independent completion; subtask goals entry, decimal quantity, revision retention, signed correction to zero and subsequent entry with parent isolation; global history target selection, Gregorian/Jalali civil equivalence, RTL/1.5x text, compact/expanded resize and return without activity writes. A separate Windows integration test uses a newly created temporary SQLite file, real native background connection and isolated preference adapter to verify nested rollback, first binding, revision retention, graph reopen and exact historical reference. It is an optional explicit `-RunWindowsNative` gate; omission is recorded as deferred, not passed. Android, physical-device UX, Persian localization and all-platform durability are not established by these checks.
+
+The R9 candidate has 37 paths (26 Dart, 9 Markdown, 2 frozen JSON manifests). Only the integration test part, its library imports, the new native test, active evidence documentation and the frozen R8 manifest are new to the R8 reviewed candidate. All other R8 payloads are copied exactly and checked before/after validation. Formatting writes only the three audit Dart files; no-write format checks all 26. The validator retains prior gates, adds the three-case targeted audit, and then runs focused/full suites. Expected counts (not executed) are 392 full and 89 focused. Native execution, if selected, uses an isolated build and 1200-second hard limit. Source/guard inspection is not SDK execution. R9 remains unvalidated; any observed defect blocks acceptance rather than reducing assertions. No live installation, recovery, Git mutation, Codex, or Phase 7.6-C work performed.
+
+## 7.6-B-R10 — R9 audit import remediation
+
+The R9 local validation on 2026-12-12 completed SDK checks, offline dependency resolution, scoped formatting and no-write format verification. Static analysis exited 1 with four errors: an ambiguous `QuantityUnit` import and consequential invocation error in each of the calendar integration part (line 788) and native audit test (line 105). The uploaded analyzer stdout/stderr hashes match the R9 validation report. No targeted, focused, full or native test gate was reached; no validated payloads were emitted.
+
+R10 hides the generated Drift `QuantityUnit` from the database imports in `calendar_workspace_test.dart` (the containing Dart library) and `integration_test/occurrence_activity_native_test.dart`. The domain `QuantityUnit` remains the intended type. No test body or assertion changes, production changes, schema changes, or generated changes are included. Preserve all 21 R8 production Dart identities, 27 unchanged R8 payloads, both frozen reviewed manifests, 13 protected A-R1 payloads, and the original acceptance gates. Expected counts remain 392 full, 89 focused, three existing targeted tests and three audit widget cases; optional Windows native test remains unexecuted. R10 validation is pending. No live installation, recovery, Git mutation, Codex or Phase C work performed.
+
+## 7.6-B-R10 — final local acceptance (2026-12-12)
+
+This section supersedes earlier pending candidate and validation status; preceding entries retain historical evidence.
+
+| Milestone | Current status | Baseline |
+|---|---|---|
+| [7.6-B occurrence activity](milestones/7.6-B.md) | R10 locally accepted; 392 full, 89 focused, six targeted, one native Windows pass; guarded recovery verified; publication pending | `4a813e8f0a93f042255e91db9c63864b42839b34` |
+
+See [frozen R10 execution review](manifests/7.6-B-R10-validated.json) and [final reviewed closeout](manifests/7.6-B-R10-reviewed.json). Earlier candidate and pending records above are historical; this entry supersedes their current-status statements.

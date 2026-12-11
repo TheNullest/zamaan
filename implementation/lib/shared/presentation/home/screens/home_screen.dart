@@ -57,12 +57,14 @@ class _HomeScreenState extends State<HomeScreen>
     // TODO: Open creation flow based on current tab
   }
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Renders the persistent shell with bounded navigation slots. Preserve
+  /// full destinations and accommodate larger accessibility text without
+  /// allowing intrinsic label widths to overflow the compact navigation row.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final extraLabelHeight = MediaQuery.textScalerOf(context).scale(11) - 11;
 
     return Scaffold(
       extendBody: true, // allows bottom bar to overlap content
@@ -121,16 +123,29 @@ class _HomeScreenState extends State<HomeScreen>
               notchMargin: 8,
               color: Colors.transparent,
               elevation: 0,
+              // Retain the original height at ordinary text sizes. Add room
+              // for a scaled single-line label instead of clipping it vertically.
+              height:
+                  80.0 + (extraLabelHeight > 0 ? extraLabelHeight * 1.5 : 0.0),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: TabConfig.mainTabs.asMap().entries.map((entry) {
                   final index = entry.key;
                   final destination = entry.value.details;
-                  return NavBarItem(
-                    destination: destination,
-                    isSelected: widget.navigationShell.currentIndex == index,
-                    onTap: () => widget.navigationShell.goBranch(index),
+                  // Every destination receives a bounded equal-width slot.
+                  // Center preserves compact intrinsic highlights on wide screens.
+                  return Expanded(
+                    child: Center(
+                      child: NavBarItem(
+                        // Route identity remains stable when display labels change.
+                        key: ValueKey(('home-nav', entry.value.path)),
+                        destination: destination,
+                        isSelected:
+                            widget.navigationShell.currentIndex == index,
+                        onTap: () => widget.navigationShell.goBranch(index),
+                      ),
+                    ),
                   );
                 }).toList(),
               ),

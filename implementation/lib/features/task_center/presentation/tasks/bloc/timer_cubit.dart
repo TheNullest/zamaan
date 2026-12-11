@@ -10,6 +10,8 @@ import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 
+import '../../activity/occurrence_activity_selection.dart';
+
 /// Shared persisted timer snapshot and transient command/display state.
 final class TimerState extends Equatable {
   /// Copies [timers] defensively. [elapsed] is a live display for the running
@@ -295,20 +297,45 @@ class TimerCubit extends Cubit<TimerState> {
   }
 
   /// Starts a target, or switches only from the active session explicitly shown
-  /// in confirmation. Starting the same already-running target is harmless.
-  Future<bool> start(WorkTarget target, {String? switchFromSessionId}) async {
+  /// in confirmation. [occurrenceId] is the explicitly selected stable slot,
+  /// or null for task-only activity. Only the exact association is idempotent;
+  /// switching between two slots of one target requires confirmation too.
+  /// [selection] carries the observed durable token for the UI's new write.
+  Future<bool> start(
+    WorkTarget target, {
+    String? occurrenceId,
+    String? switchFromSessionId,
+    OccurrenceActivitySelection? selection,
+  }) async {
     if (!_alive || !state.ready || _commandInFlight) return false;
+    if (selection != null &&
+        (!selection.allowNew ||
+            selection.target != target ||
+            selection.occurrence.id != occurrenceId)) {
+      return false;
+    }
     final active = state.active;
-    if (active?.target == target) return true;
+    if (active?.target == target && active?.occurrenceId == occurrenceId) {
+      return switchFromSessionId == null || _confirm(switchFromSessionId);
+    }
     if (!_confirm(switchFromSessionId)) return false;
     return _run(() async {
-      final result = active == null
-          ? await repository.start(sessionId: const Uuid().v4(), target: target)
+      /// Executes the exact start or switch without observing uncommitted state.
+      EResultFuture<TimeSession> command() async => active == null
+          ? await repository.start(
+              sessionId: const Uuid().v4(),
+              target: target,
+              occurrenceId: occurrenceId,
+            )
           : await repository.switchTo(
               currentSessionId: active.id,
               newSessionId: const Uuid().v4(),
               target: target,
+              occurrenceId: occurrenceId,
             );
+      final result = selection == null
+          ? await command()
+          : await selection.commit(command);
       return result.map((_) {});
     });
   }
@@ -347,13 +374,16 @@ class TimerCubit extends Cubit<TimerState> {
       );
       return false;
     }
+    // A profile transition invalidates both the command response and its
+    // subsequent snapshot, even if the original profile is selected again.
+    final generation = _generation;
     _commandInFlight = true;
     final done = Completer<void>();
     _commandDone = done;
     emit(state.copyWith(busy: true, clearError: true));
     try {
       final result = await command();
-      if (!_alive) return false;
+      if (!_alive || generation != _generation) return false;
       final failure = result.fold<String?>(
         (failure) => failure.message,
         (_) => null,
@@ -365,7 +395,7 @@ class TimerCubit extends Cubit<TimerState> {
       // A one-shot query makes the persisted outcome immediately actionable
       // without replacing the long-lived observation on each transition.
       final recovered = await repository.timers();
-      if (!_alive) return false;
+      if (!_alive || generation != _generation) return false;
       return recovered.fold<bool>(
         (failure) {
           emit(
@@ -382,7 +412,7 @@ class TimerCubit extends Cubit<TimerState> {
         },
       );
     } on Object {
-      if (_alive) {
+      if (_alive && generation == _generation) {
         emit(
           state.copyWith(
             ready: false,

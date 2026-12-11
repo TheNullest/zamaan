@@ -318,3 +318,24 @@ foundation is independently accepted locally on reviewed source and automated
 evidence. Publication remains pending. Activity selection and goal
 presentation remain 7.6-B/C. No change to future capability families, release
 allocation or platform acceptance is implied.
+
+
+### 7.6 published foundation supplement
+
+A-R1 historical attribution is published and remotely verified at `4a813e8f0a93f042255e91db9c63864b42839b34`. B activity integration is an unvalidated candidate. No future capability family or release allocation changes.
+
+
+### 7.6-B-R3/R4 diagnostic evidence and R5 candidate (2026-12-11)
+
+No product vision changes or future capability implementation. R5 is a partial 7.6-B responsive-interface and validation remediation; the roadmap remains authoritative for sequencing.
+
+
+## 7.6-B-R7 — consolidated activity workflow completion (2026-12-11)
+
+R6 independently reviewed as a validated partial B candidate. R7 proposes the remaining approved activity interfaces and transaction coordination; no first-release policy, future capability family or release allocation changes. 7.6-C and all future capabilities remain deferred.
+
+## 7.6-B-R10 — final local acceptance (2026-12-12)
+
+This section supersedes earlier pending candidate and validation status; preceding entries retain historical evidence.
+
+7.6-B-R10 is locally accepted and installed on reviewed execution/recovery evidence. The occurrence activity interfaces implement approved first-release scheduling/time/quantity behavior; no product policy, release allocation or future capability family changes. FV-AI-01 and all other future capability families remain deferred. Publication and Phase 7.6-C require separate authorization.

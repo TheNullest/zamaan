@@ -128,9 +128,20 @@ void main() {
     expect((await sl<TaskRepository>().get()).getOrElse(() => []).length, 1);
     await tester.tap(find.text('Read 40 pages'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Task goals'));
+    // The occurrence activity controls can move the goals action beyond the
+    // lazily built viewport. Scroll the form until it exists, then require
+    // an actual hit-testable control before checking the existing goal route.
+    final taskGoals = find.text('Task goals');
+    await tester.scrollUntilVisible(
+      taskGoals,
+      120,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 20,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Task goals'));
+    expect(taskGoals, findsOneWidget);
+    expect(taskGoals.hitTestable(), findsOneWidget);
+    await tester.tap(taskGoals.hitTestable());
     await tester.pumpAndSettle();
     expect(find.text('Cumulative goals'), findsOneWidget);
     await tester.pageBack();

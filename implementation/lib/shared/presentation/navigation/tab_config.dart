@@ -2,6 +2,9 @@
 //
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
+
+import 'occurrence_activity_composition.dart';
+
 import 'package:zamaan/features/task_center/presentation/calendar/calendar_cubit.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
@@ -45,7 +48,10 @@ class TabConfig {
     TabConfig(
       path: RoutePaths.tasks,
       details: TabDetails(icon: Icons.check_circle_outline, label: 'Tasks'),
-      viewBuilder: _builder(TasksView.new),
+      viewBuilder: (_) => const TasksView(
+        openOccurrence: openOccurrenceActivity,
+        readReference: readOccurrenceActivityReference,
+      ),
     ),
     TabConfig(
       path: RoutePaths.projects,
@@ -68,6 +74,9 @@ class TabConfig {
         createOrganizations: () => sl<OrganizationCubit>(),
         edits: sl<ScheduleEdits>(),
         identity: sl<CurrentUserProvider>(),
+        // Both calendar and target-first entry points share one command authority.
+        activityAuthority: createOccurrenceActivityAuthority(),
+        activityBuilder: buildOccurrenceActivity,
       ),
     ),
     TabConfig(
@@ -77,6 +86,8 @@ class TabConfig {
         timer: sl<TimerCubit>(),
         createCubit: () => sl<TimeHistoryCubit>(),
         loadTargets: loadTimeTargets,
+        openOccurrence: openOccurrenceActivity,
+        readReference: readOccurrenceActivityReference,
         embedded: true,
       ),
     ),

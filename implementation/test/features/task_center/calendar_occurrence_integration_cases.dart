@@ -11,8 +11,10 @@ void _wideOccurrenceViewport(WidgetTester tester) {
 
 /// Returns a committed future floating row by its schedule and effective day.
 /// The test never constructs an occurrence or assigns CalendarCubit state.
-ScheduleOccurrence _briefAt(CalendarCubit cubit, int day) => (cubit.state as CalendarRows).rows
-    .singleWhere((row) => row.scheduleId == 'brief' && row.placement.civilDay == day);
+ScheduleOccurrence _briefAt(CalendarCubit cubit, int day) =>
+    (cubit.state as CalendarRows).rows.singleWhere(
+      (row) => row.scheduleId == 'brief' && row.placement.civilDay == day,
+    );
 
 /// Reads the real repository's optimistic token for an existing row.
 Future<OccurrenceEditState> _observeBrief(ScheduleOccurrence row) async {
@@ -51,11 +53,141 @@ Future<void> _openBrief(WidgetTester tester, ScheduleOccurrence row) async {
   expect(editor.schedule.ownerId, sl<CurrentUserProvider>().userId);
 }
 
+/// Unmounts the production activity graph and waits for actual GetIt disposal.
+/// Drift cancellation can involve real event-loop work while widget observers
+/// resume on the simulated clock. Yield to both clocks instead of awaiting
+/// a pending cross-zone future without advancing either side. The bounded
+/// loop fails the test if cleanup cannot finish; it never waives disposal.
+Future<void> _closeOccurrenceActivityFixture(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pumpAndSettle();
+  var finished = false;
+  Object? failure;
+  StackTrace? failureStack;
+  // Observe both outcomes immediately, avoiding an unhandled reset error.
+  final reset = sl.reset().then<void>(
+    (_) {
+      finished = true;
+    },
+    onError: (Object error, StackTrace stack) {
+      failure = error;
+      failureStack = stack;
+      finished = true;
+    },
+  );
+  for (var turn = 0; turn < 300 && !finished; turn++) {
+    // runAsync permits a real event-loop turn. Pump then delivers callbacks
+    // queued in the widget test's simulated zone. Neither alone is sufficient
+    // for the pending cancellations observed in R4.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  if (!finished) {
+    throw StateError('Occurrence activity fixture disposal did not complete.');
+  }
+  await reset;
+  if (failure case final error?) {
+    Error.throwWithStackTrace(error, failureStack ?? StackTrace.current);
+  }
+  await tester.pump(Duration.zero);
+}
+
+/// Reveals an actual control, including lazily built list children, and checks
+/// its hit surface. A missing or obstructed control is a regression, not a
+/// reason to invoke its callback directly.
+Future<void> _r9Reveal(WidgetTester tester, Finder control) async {
+  if (control.evaluate().isEmpty) {
+    final scroll = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      control,
+      100,
+      scrollable: scroll,
+      maxScrolls: 30,
+    );
+  }
+  expect(control, findsOneWidget);
+  await tester.ensureVisible(control);
+  await tester.pumpAndSettle();
+  expect(control.hitTestable(), findsOneWidget);
+}
+
+/// Activates a visible production control and verifies the resulting frame.
+Future<void> _r9Tap(WidgetTester tester, Finder control) async {
+  await _r9Reveal(tester, control);
+  await tester.tap(control.hitTestable());
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+}
+
+/// Creates a floating child slot independent of the existing timed fixture.
+/// Both slots retain distinct identities even on the same civil day.
+Future<void> _r9SeedChildSlot() async {
+  final result = await sl<ScheduleRepository>().create(
+    id: 'r9-child',
+    target: WorkTarget.subtask('notes'),
+    rule: RecurrenceRule.once(
+      calendar: ScheduleCalendar.gregorian,
+      anchor: CivilDate(2030, 1, 2),
+      time: const ScheduleTime.date(),
+    ),
+  );
+  expect(result.isRight(), isTrue);
+}
+
+/// Selects an exact committed slot from the picker, not from its title or
+/// overlapping placement. [setDate] is false after a verified Jalali switch.
+Future<String> _r9PickSlot(
+  WidgetTester tester,
+  String seriesId, {
+  bool setDate = true,
+}) async {
+  expect(find.text('Select occurrence'), findsOneWidget);
+  if (setDate) {
+    final date = find.byKey(const ValueKey('activity-picker-date'));
+    await _r9Reveal(tester, date);
+    await tester.enterText(date, '2030-01-02');
+  }
+  await _r9Tap(tester, find.text('Find occurrences'));
+  final day = CivilDate(2030, 1, 2).dayNumber(ScheduleCalendar.gregorian);
+  final rows = await sl<ZamaanDatabase>()
+      .customSelect(
+        'SELECT id,schedule_id,civil_day FROM scheduled_occurrences WHERE retired=0',
+      )
+      .get();
+  final id = rows
+      .singleWhere(
+        (row) =>
+            row.read<String>('schedule_id') == seriesId &&
+            row.readNullable<int>('civil_day') == day,
+      )
+      .read<String>('id');
+  await _r9Tap(tester, find.byKey(ValueKey(('activity-picker-slot', id))));
+  expect(find.widgetWithText(AppBar, 'Occurrence activity'), findsOneWidget);
+  expect(find.textContaining('Series $seriesId'), findsOneWidget);
+  return id;
+}
+
+/// Returns through exactly one production route and checks layout exceptions.
+Future<void> _r9Back(WidgetTester tester) async {
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+}
+
 /// Registers bounded integration cases using the production SQLite repository,
 /// recurrence engine, calendar worker and exact E3-2A editor. No fake mutation
 /// or manual calendar state replacement can make these assertions pass.
 void _occurrenceIntegrationCases() {
-  testWidgets('E3-2B move and restore update committed calendar membership', (tester) async {
+  testWidgets('E3-2B move and restore update committed calendar membership', (
+    tester,
+  ) async {
     _wideOccurrenceViewport(tester);
     final cubit = await _setup(_Storage());
     try {
@@ -70,7 +202,9 @@ void _occurrenceIntegrationCases() {
       final before = await _observeBrief(row);
       final beforeCount = (cubit.state as CalendarRows).rows.length;
       await _openBrief(tester, row);
-      final editor = tester.widget<OccurrenceEditor>(find.byType(OccurrenceEditor));
+      final editor = tester.widget<OccurrenceEditor>(
+        find.byType(OccurrenceEditor),
+      );
       expect(editor.schedule, before.schedule);
       expect(identical(editor.clock, nav.clock), isTrue);
       await _tapOccurrenceAction(tester, 'Move this occurrence');
@@ -121,181 +255,843 @@ void _occurrenceIntegrationCases() {
     }
   });
 
-  testWidgets('E3-2B cancel is read-only and skip disappears only after commit', (tester) async {
-    _wideOccurrenceViewport(tester);
-    final cubit = await _setup(_Storage());
-    try {
-      final nav = cubit.navigation;
-      await tester.pumpWidget(_host(cubit, GlobalKey()));
-      await tester.pumpAndSettle();
-      nav.select(CivilDate(2030, 1, 4));
-      await tester.pumpAndSettle();
-      final day = nav.day;
-      final row = _briefAt(cubit, day);
-      final before = await _observeBrief(row);
-      final count = (cubit.state as CalendarRows).rows.length;
-      await _openBrief(tester, row);
-      await _tapOccurrenceAction(tester, 'Skip this occurrence');
-      await _tapOccurrenceAction(tester, 'Cancel change');
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(nav.day, day);
-      expect(find.byKey(ValueKey(row.id)), findsOneWidget);
-      expect((await _observeBrief(row)).version, before.version);
-      await _openBrief(tester, row);
-      await _tapOccurrenceAction(tester, 'Skip this occurrence');
-      await _tapOccurrenceAction(tester, 'Confirm change');
-      // Dismiss by back, not Done. The persisted stream must still remove it.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(nav.day, day);
-      expect(nav.advanced, isFalse);
-      expect(find.byKey(ValueKey(row.id)), findsNothing);
-      expect((cubit.state as CalendarRows).rows.length, count - 1);
-      final skipped = await _observeBrief(row);
-      expect(skipped.exception, isNotNull);
-      expect(skipped.exception!.destination, isNull);
-      expect(skipped.version, before.version + 1);
-      expect(skipped.occurrence.nominalKey, row.nominalKey);
-      expect(skipped.occurrence.state, before.occurrence.state);
-      expect(tester.takeException(), isNull);
-    } finally {
-      await _close(tester);
-    }
-  });
+  testWidgets(
+    'E3-2B cancel is read-only and skip disappears only after commit',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      final cubit = await _setup(_Storage());
+      try {
+        final nav = cubit.navigation;
+        await tester.pumpWidget(_host(cubit, GlobalKey()));
+        await tester.pumpAndSettle();
+        nav.select(CivilDate(2030, 1, 4));
+        await tester.pumpAndSettle();
+        final day = nav.day;
+        final row = _briefAt(cubit, day);
+        final before = await _observeBrief(row);
+        final count = (cubit.state as CalendarRows).rows.length;
+        await _openBrief(tester, row);
+        await _tapOccurrenceAction(tester, 'Skip this occurrence');
+        await _tapOccurrenceAction(tester, 'Cancel change');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(nav.day, day);
+        expect(find.byKey(ValueKey(row.id)), findsOneWidget);
+        expect((await _observeBrief(row)).version, before.version);
+        await _openBrief(tester, row);
+        await _tapOccurrenceAction(tester, 'Skip this occurrence');
+        await _tapOccurrenceAction(tester, 'Confirm change');
+        // Dismiss by back, not Done. The persisted stream must still remove it.
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(nav.day, day);
+        expect(nav.advanced, isFalse);
+        expect(find.byKey(ValueKey(row.id)), findsNothing);
+        expect((cubit.state as CalendarRows).rows.length, count - 1);
+        final skipped = await _observeBrief(row);
+        expect(skipped.exception, isNotNull);
+        expect(skipped.exception!.destination, isNull);
+        expect(skipped.version, before.version + 1);
+        expect(skipped.occurrence.nominalKey, row.nominalKey);
+        expect(skipped.occurrence.state, before.occurrence.state);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
 
-  testWidgets('E3-2B completed occurrence opens details without edit controls', (tester) async {
-    _wideOccurrenceViewport(tester);
-    final cubit = await _setup(_Storage());
-    try {
-      await tester.pumpWidget(_host(cubit, GlobalKey()));
-      await tester.pumpAndSettle();
-      cubit.navigation.select(CivilDate(2030, 1, 4));
-      await tester.pumpAndSettle();
-      final row = _briefAt(cubit, cubit.navigation.day);
-      (await sl<ScheduleRepository>().completeOccurrence(row.id))
-          .fold((failure) => throw failure, (_) {});
-      await tester.pumpAndSettle();
-      final historical = _briefAt(cubit, cubit.navigation.day);
-      expect(historical.state, ScheduledOccurrenceState.completed);
-      await _openBrief(tester, historical);
-      expect(find.textContaining('read-only.'), findsOneWidget);
-      expect(find.text('Move this occurrence'), findsNothing);
-      expect(find.text('Skip this occurrence'), findsNothing);
-      expect(find.text('Restore occurrence'), findsNothing);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      final observed = await _observeBrief(historical);
-      expect(observed.exception, isNull);
-      expect(observed.occurrence.state, ScheduledOccurrenceState.completed);
-      expect(tester.takeException(), isNull);
-    } finally {
-      await _close(tester);
-    }
-  });
+  testWidgets(
+    'E3-2B completed occurrence opens details without edit controls',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      final cubit = await _setup(_Storage());
+      try {
+        await tester.pumpWidget(_host(cubit, GlobalKey()));
+        await tester.pumpAndSettle();
+        cubit.navigation.select(CivilDate(2030, 1, 4));
+        await tester.pumpAndSettle();
+        final row = _briefAt(cubit, cubit.navigation.day);
+        (await sl<ScheduleRepository>().completeOccurrence(row.id))
+            .fold((failure) => throw failure, (_) {});
+        await tester.pumpAndSettle();
+        final historical = _briefAt(cubit, cubit.navigation.day);
+        expect(historical.state, ScheduledOccurrenceState.completed);
+        await _openBrief(tester, historical);
+        expect(find.textContaining('read-only.'), findsOneWidget);
+        expect(find.text('Move this occurrence'), findsNothing);
+        expect(find.text('Skip this occurrence'), findsNothing);
+        expect(find.text('Restore occurrence'), findsNothing);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        final observed = await _observeBrief(historical);
+        expect(observed.exception, isNull);
+        expect(observed.occurrence.state, ScheduledOccurrenceState.completed);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
 
-  testWidgets('E3-2B stale tile activation and profile revocation are isolated', (tester) async {
-    _wideOccurrenceViewport(tester);
-    final cubit = await _setup(_Storage());
-    try {
-      await tester.pumpWidget(_host(cubit, GlobalKey()));
-      await tester.pumpAndSettle();
-      final nav = cubit.navigation;
-      nav.select(CivilDate(2030, 1, 4));
-      await tester.pumpAndSettle();
-      final row = _briefAt(cubit, nav.day);
-      final action = find.descendant(
-        of: find.byKey(ValueKey(row.id)),
-        matching: find.byType(InkWell),
-      );
-      final activate = tester.widget<InkWell>(action).onTap!;
-      // The calendar retains a month snapshot while switching selected day.
-      // Even if the old callback is retained, it may not open the old day.
-      nav.navigate(1);
-      activate();
-      await tester.pumpAndSettle();
-      expect(find.byType(OccurrenceEditor), findsNothing);
-      nav.navigate(-1);
-      await tester.pumpAndSettle();
-      await _openBrief(tester, row);
-      // A second activation must not stack a second editor route.
-      activate();
-      await tester.pumpAndSettle();
-      expect(find.byType(OccurrenceEditor, skipOffstage: false), findsOneWidget);
-      await _tapOccurrenceAction(tester, 'Skip this occurrence');
-      final confirm = tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Confirm change'))
-          .onPressed!;
-      final identity = sl<CurrentUserProvider>();
-      final owner = identity.currentUser!;
-      await identity.setCurrentUser(null);
-      confirm(); // Previously captured callback must not write after revocation.
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Profile changed.'), findsOneWidget);
-      expect(find.text('Plan the research brief'), findsNothing);
-      expect(find.text('Confirm change'), findsNothing);
-      await identity.setCurrentUser(owner);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Profile changed.'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect((await _observeBrief(row)).exception, isNull);
-      expect((await _observeBrief(row)).version, 0);
-      expect(tester.takeException(), isNull);
-    } finally {
-      await _close(tester);
-    }
-  });
+  testWidgets(
+    'E3-2B stale tile activation and profile revocation are isolated',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      final cubit = await _setup(_Storage());
+      try {
+        await tester.pumpWidget(_host(cubit, GlobalKey()));
+        await tester.pumpAndSettle();
+        final nav = cubit.navigation;
+        nav.select(CivilDate(2030, 1, 4));
+        await tester.pumpAndSettle();
+        final row = _briefAt(cubit, nav.day);
+        final action = find.descendant(
+          of: find.byKey(ValueKey(row.id)),
+          matching: find.byType(InkWell),
+        );
+        final activate = tester.widget<InkWell>(action).onTap!;
+        // The calendar retains a month snapshot while switching selected day.
+        // Even if the old callback is retained, it may not open the old day.
+        nav.navigate(1);
+        activate();
+        await tester.pumpAndSettle();
+        expect(find.byType(OccurrenceEditor), findsNothing);
+        nav.navigate(-1);
+        await tester.pumpAndSettle();
+        await _openBrief(tester, row);
+        // A second activation must not stack a second editor route.
+        activate();
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(OccurrenceEditor, skipOffstage: false),
+          findsOneWidget,
+        );
+        await _tapOccurrenceAction(tester, 'Skip this occurrence');
+        final confirm = tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Confirm change'),
+            )
+            .onPressed!;
+        final identity = sl<CurrentUserProvider>();
+        final owner = identity.currentUser!;
+        await identity.setCurrentUser(null);
+        confirm(); // Previously captured callback must not write after revocation.
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Profile changed.'), findsOneWidget);
+        expect(find.text('Plan the research brief'), findsNothing);
+        expect(find.text('Confirm change'), findsNothing);
+        await identity.setCurrentUser(owner);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Profile changed.'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect((await _observeBrief(row)).exception, isNull);
+        expect((await _observeBrief(row)).version, 0);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
 
-  testWidgets('E3-2B production router composes the editor and returns to calendar', (
+  // Exercise the new production route without changing earlier E3 assertions.
+  testWidgets(
+    '7.6-B production calendar opens exact scoped activity on wide and compact layouts',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      await _seedCalendar(_Storage());
+      try {
+        sl<GoRouter>().go(RoutePaths.calendar);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        final day = CivilDate(2030, 1, 2).dayNumber(ScheduleCalendar.gregorian);
+        // The production calendar has already materialized the visible slot.
+        // A finite SQLite read avoids awaiting a newly subscribed observation
+        // stream while the widget test's simulated clock is not advancing.
+        final selected = await sl<ZamaanDatabase>()
+            .customSelect(
+              "SELECT id FROM scheduled_occurrences WHERE schedule_id='brief' "
+              "AND civil_day=$day AND shape='date' AND retired=0 AND status='planned'",
+            )
+            .getSingle();
+        final occurrenceId = selected.read<String>('id');
+        final action = find.byKey(
+          ValueKey(('occurrence-activity', occurrenceId)),
+        );
+        expect(action, findsOneWidget);
+        await tester.ensureVisible(action);
+        await tester.tap(action.hitTestable());
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Plan the research brief · 2030-01-02'),
+          findsOneWidget,
+        );
+        // Compact layout retains the same explicit identity and scrollable actions.
+        tester.view.physicalSize = const Size(390, 844);
+        await tester.pumpAndSettle();
+        final history = find.byKey(const ValueKey('occurrence-time-history'));
+        await tester.ensureVisible(history);
+        await tester.tap(history.hitTestable());
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Selected occurrence: Plan the research brief'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Add manual entry'));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Occurrence: Plan the research brief'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Save time'));
+        await tester.pumpAndSettle();
+        final records = await sl<ZamaanDatabase>()
+            .customSelect(
+              'SELECT occurrence_id, task_id, subtask_id, source FROM time_sessions',
+            )
+            .get();
+        final saved = records.single;
+        expect(saved.read<String>('occurrence_id'), occurrenceId);
+        expect(saved.read<String>('task_id'), 'brief');
+        expect(saved.readNullable<String>('subtask_id'), isNull);
+        expect(saved.read<String>('source'), 'manual');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        final quantity = find.byKey(
+          const ValueKey('occurrence-quantity-activity'),
+        );
+        await tester.ensureVisible(quantity);
+        await tester.tap(quantity.hitTestable());
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'No existing occurrence quantity goal for this task or subtask.',
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        // Return through the production shell at the actual compact viewport.
+        // The old fixture stopped before exercising the shared navigation bar.
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(
+          find.widgetWithText(AppBar, 'Occurrence activity'),
+          findsOneWidget,
+        );
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.byType(CalendarView), findsOneWidget);
+        final bar = find.byType(BottomAppBar);
+        expect(bar, findsOneWidget);
+        // Report a layout exception independently of the destination finder.
+        expect(tester.takeException(), isNull, reason: 'Compact home shell');
+        final barBounds = tester.getRect(bar);
+        // A tooltip finder depends on widget implementation details. Use the
+        // production route key, then verify the visible label and actual tap
+        // surface separately. Neither translation nor ellipsis changes identity.
+        for (final (path, label) in [
+          (RoutePaths.tasks, 'Tasks'),
+          (RoutePaths.projects, 'Organize'),
+          (RoutePaths.calendar, 'Calendar'),
+          (RoutePaths.history, 'History'),
+          (RoutePaths.reports, 'Reports'),
+        ]) {
+          final destination = find.byKey(ValueKey(('home-nav', path)));
+          expect(destination, findsOneWidget, reason: 'Destination $path');
+          expect(
+            find.ancestor(of: destination, matching: bar),
+            findsOneWidget,
+            reason: '$path belongs to the compact bottom bar',
+          );
+          expect(
+            find.descendant(of: destination, matching: find.text(label)),
+            findsOneWidget,
+            reason: 'Label for $path',
+          );
+          final tapTarget = find.descendant(
+            of: destination,
+            matching: find.byType(InkWell),
+          );
+          expect(tapTarget, findsOneWidget, reason: 'Tap surface for $path');
+          expect(
+            tester.widget<InkWell>(tapTarget).onTap,
+            isNotNull,
+            reason: 'Enabled navigation for $path',
+          );
+          final bounds = tester.getRect(destination);
+          expect(
+            bounds.left,
+            greaterThanOrEqualTo(barBounds.left),
+            reason: '$path left edge',
+          );
+          expect(
+            bounds.right,
+            lessThanOrEqualTo(barBounds.right),
+            reason: '$path right edge',
+          );
+          expect(
+            bounds.top,
+            greaterThanOrEqualTo(barBounds.top),
+            reason: '$path top edge',
+          );
+          expect(
+            bounds.bottom,
+            lessThanOrEqualTo(barBounds.bottom),
+            reason: '$path bottom edge',
+          );
+          expect(
+            tapTarget.hitTestable(),
+            findsOneWidget,
+            reason: '$path is reachable',
+          );
+        }
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _closeOccurrenceActivityFixture(tester);
+      }
+    },
+  );
+
+  // Direct task entry must work without visiting Calendar. Two overlapping
+  // series are deliberately identical in placement but distinct in identity.
+  testWidgets(
+    '7.6-B R7 target-first picker preserves exact association and global history label',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      tester.view.physicalSize = const Size(390, 844);
+      await _seedCalendar(_Storage());
+      try {
+        final repo = sl<ScheduleRepository>();
+        (await repo.create(
+          id: 'brief-other',
+          target: WorkTarget.task('brief'),
+          rule: RecurrenceRule.once(
+            calendar: ScheduleCalendar.gregorian,
+            anchor: CivilDate(2030, 1, 2),
+            time: const ScheduleTime.date(),
+          ),
+        )).fold((failure) => throw failure, (_) {});
+        final router = sl<GoRouter>();
+        router.go(RoutePaths.tasks);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        final entry = find.byKey(
+          const ValueKey(('task-occurrence-activity', 'brief')),
+        );
+        expect(entry, findsOneWidget);
+        await tester.ensureVisible(entry);
+        await tester.tap(entry.hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.text('Select occurrence'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('activity-picker-target')),
+          findsNothing,
+        );
+        final date = find.byKey(const ValueKey('activity-picker-date'));
+        await tester.enterText(date, '2030-02-30');
+        await tester.ensureVisible(find.text('Find occurrences'));
+        await tester.tap(find.text('Find occurrences').hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.text('Invalid Gregorian date.'), findsOneWidget);
+        await tester.ensureVisible(date);
+        await tester.enterText(date, '2030-01-02');
+        await tester.ensureVisible(find.text('Find occurrences'));
+        await tester.tap(find.text('Find occurrences').hitTestable());
+        await tester.pumpAndSettle();
+        final day = CivilDate(2030, 1, 2).dayNumber(ScheduleCalendar.gregorian);
+        final committed = await sl<ZamaanDatabase>()
+            .customSelect(
+              "SELECT id,schedule_id FROM scheduled_occurrences WHERE schedule_id IN ('brief','brief-other') AND civil_day=$day AND retired=0",
+            )
+            .get();
+        expect(committed, hasLength(2));
+        final chosen = committed
+            .singleWhere(
+              (row) => row.read<String>('schedule_id') == 'brief-other',
+            )
+            .read<String>('id');
+        final other = committed
+            .singleWhere((row) => row.read<String>('schedule_id') == 'brief')
+            .read<String>('id');
+        final choice = find.byKey(ValueKey(('activity-picker-slot', chosen)));
+        final alternate = find.byKey(ValueKey(('activity-picker-slot', other)));
+        final scroll = find
+            .descendant(
+              of: find.byKey(const ValueKey('activity-picker-list')),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        // Both independently persisted identities must be offered; the list is lazy.
+        await tester.scrollUntilVisible(alternate, 80, scrollable: scroll);
+        expect(alternate, findsOneWidget);
+        // Return to the top so the chosen row can precede or follow the first.
+        await tester.drag(scroll, const Offset(0, 1000));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(choice, 80, scrollable: scroll);
+        expect(choice, findsOneWidget);
+        await tester.ensureVisible(choice);
+        await tester.tap(choice.hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Series brief-other'), findsOneWidget);
+        final history = find.byKey(const ValueKey('occurrence-time-history'));
+        await tester.ensureVisible(history);
+        await tester.tap(history.hitTestable());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Add manual entry'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save time'));
+        await tester.pumpAndSettle();
+        final saved = await sl<ZamaanDatabase>()
+            .customSelect(
+              'SELECT occurrence_id,task_id,subtask_id FROM time_sessions',
+            )
+            .getSingle();
+        expect(saved.read<String>('occurrence_id'), chosen);
+        expect(saved.read<String>('task_id'), 'brief');
+        expect(saved.readNullable<String>('subtask_id'), isNull);
+        // Explicit route return keeps the test's composition disposal bounded.
+        for (var depth = 0; depth < 3; depth++) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+        router.go(RoutePaths.history);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Occurrence: 2030-01-02 (Gregorian)'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Series brief-other'), findsOneWidget);
+        final global = find.byKey(const ValueKey('history-select-occurrence'));
+        await tester.ensureVisible(global);
+        await tester.tap(global.hitTestable());
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('activity-picker-target')),
+          findsOneWidget,
+        );
+        final search = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Find occurrences'),
+        );
+        expect(
+          search.onPressed,
+          isNull,
+          reason: 'No global target is inferred',
+        );
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _closeOccurrenceActivityFixture(tester);
+      }
+    },
+  );
+
+  // Exercise the real saved-child timer dialog and its direct occurrence entry.
+  // A sibling/parent or task-only association must never substitute for the
+  // selected child slot, even through pause/resume and the return to its form.
+  testWidgets('7.6-B R9 subtask timer retains exact selected occurrence', (
     tester,
   ) async {
     _wideOccurrenceViewport(tester);
-
-    // Seed persistence without creating a redundant worker.
-    // The production router owns the calendar worker's lifecycle.
     await _seedCalendar(_Storage());
-
     try {
-      expect(
-        sl.isRegistered<ZamaanDatabase>(),
-        isTrue,
-        reason: 'Database initialization must complete.',
-      );
-
-      expect(
-        sl.isRegistered<CurrentUserProvider>(),
-        isTrue,
-        reason: 'Local identity must be registered.',
-      );
-
-      expect(
-        sl.isRegistered<GoRouter>(),
-        isTrue,
-        reason: 'Production router initialization must complete.',
-      );
-      final router = sl<GoRouter>();
-      router.go(RoutePaths.calendar);
+      await _r9SeedChildSlot();
+      sl<GoRouter>().go(RoutePaths.tasks);
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
-      final title = find.text('Plan the research brief');
-      expect(title, findsOneWidget);
-      await tester.ensureVisible(title);
-      await tester.tap(title.hitTestable());
-      await tester.pumpAndSettle();
-      final editor = tester.widget<OccurrenceEditor>(find.byType(OccurrenceEditor));
-      expect(editor.schedule.id, 'brief');
-      expect(identical(editor.identity, sl<CurrentUserProvider>()), isTrue);
-      expect(identical(editor.edits, sl<ScheduleEdits>()), isTrue);
-      expect(editor.clock(), DateTime(2030, 1, 2));
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byType(OccurrenceEditor), findsNothing);
-      expect(find.text('Plan the research brief'), findsOneWidget);
-      expect(find.text('2030-01-02'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      await _r9Tap(tester, find.text('Design review'));
+      await _r9Tap(tester, find.byTooltip('Subtask timer'));
+      final dialog = find.byType(AlertDialog);
+      expect(dialog, findsOneWidget);
+      await _r9Tap(
+        tester,
+        find.descendant(
+          of: dialog,
+          matching: find.text('Select occurrence activity'),
+        ),
+      );
+      expect(
+        find.byKey(const ValueKey('activity-picker-target')),
+        findsNothing,
+      );
+      final id = await _r9PickSlot(tester, 'r9-child');
+      await _r9Tap(tester, find.byKey(const ValueKey('start-subtask-notes')));
+      final db = sl<ZamaanDatabase>();
+      final saved = await db
+          .customSelect(
+            'SELECT id,occurrence_id,task_id,subtask_id,state FROM time_sessions',
+          )
+          .getSingle();
+      expect(saved.read<String>('occurrence_id'), id);
+      expect(saved.readNullable<String>('task_id'), isNull);
+      expect(saved.read<String>('subtask_id'), 'notes');
+      expect(saved.read<String>('state'), 'running');
+      final sessionId = saved.read<String>('id');
+      await _r9Tap(tester, find.byKey(ValueKey('pause-$sessionId')));
+      final paused = await db
+          .customSelect('SELECT state,occurrence_id FROM time_sessions')
+          .getSingle();
+      expect(paused.read<String>('state'), 'paused');
+      expect(paused.read<String>('occurrence_id'), id);
+      await _r9Tap(tester, find.byKey(ValueKey('resume-$sessionId')));
+      await _r9Tap(tester, find.byKey(ValueKey('stop-$sessionId')));
+      final stopped = await db
+          .customSelect(
+            'SELECT id,state,occurrence_id,subtask_id FROM time_sessions',
+          )
+          .getSingle();
+      expect(stopped.read<String>('id'), sessionId);
+      expect(stopped.read<String>('state'), 'stopped');
+      expect(stopped.read<String>('occurrence_id'), id);
+      expect(stopped.read<String>('subtask_id'), 'notes');
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status FROM scheduled_occurrences WHERE schedule_id='r9-child'",
+                )
+                .getSingle())
+            .read<String>('status'),
+        'planned',
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status_code FROM subtasks WHERE id='notes'",
+                )
+                .getSingle())
+            .read<String>('status_code'),
+        'pending',
+      );
+      await _r9Back(tester); // activity -> picker
+      await _r9Back(tester); // picker -> timer dialog
+      await _r9Tap(tester, find.widgetWithText(TextButton, 'Close'));
+      expect(find.text('Edit task'), findsOneWidget);
+      await _r9Back(tester);
+      expect(find.byType(BottomAppBar), findsOneWidget);
     } finally {
-      await _close(tester);
+      await _closeOccurrenceActivityFixture(tester);
     }
   });
+
+  // Goal definition management remains a later milestone. Seed the existing
+  // repository contract, then exercise the user-facing quantity workflow and
+  // check exact signed minor units, retained revisions and child isolation.
+  testWidgets('7.6-B R9 subtask goals record and correct retained quantity', (
+    tester,
+  ) async {
+    _wideOccurrenceViewport(tester);
+    await _seedCalendar(_Storage());
+    try {
+      await _r9SeedChildSlot();
+      final goals = sl<TaskGoalRepository>();
+      final unit = QuantityUnit(
+        id: 'r9-pages',
+        label: 'R9 pages',
+        decimalPlaces: 2,
+      );
+      expect((await goals.createUnit(unit)).isRight(), isTrue);
+      final child = (await goals.create(
+        id: 'r9-child-goal',
+        target: WorkTarget.subtask('notes'),
+        scope: TaskGoalScope.occurrence,
+        value: QuantityGoalTarget(minorUnits: 100, unitId: unit.id),
+      )).fold((failure) => throw failure, (value) => value);
+      final parent = (await goals.create(
+        id: 'r9-parent-goal',
+        target: WorkTarget.task('review'),
+        scope: TaskGoalScope.occurrence,
+        value: QuantityGoalTarget(minorUnits: 900, unitId: unit.id),
+      )).fold((failure) => throw failure, (value) => value);
+      sl<GoRouter>().go(RoutePaths.tasks);
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      await _r9Tap(tester, find.text('Design review'));
+      await _r9Tap(tester, find.byTooltip('Subtask goals'));
+      expect(find.text('Quantity target: 1.00 R9 pages'), findsOneWidget);
+      expect(find.text('Quantity target: 9.00 R9 pages'), findsNothing);
+      await _r9Tap(
+        tester,
+        find.byKey(const ValueKey('goals-select-occurrence')),
+      );
+      final id = await _r9PickSlot(tester, 'r9-child');
+      await _r9Tap(
+        tester,
+        find.byKey(const ValueKey('occurrence-quantity-activity')),
+      );
+      final amount = find.byKey(const ValueKey('occurrence-quantity-amount'));
+      await _r9Reveal(tester, amount);
+      expect(find.text('Preview target revision 1'), findsOneWidget);
+      await tester.enterText(amount, '1.25');
+      await _r9Tap(tester, find.text('Record occurrence quantity'));
+      final occurrenceGoals = sl<OccurrenceGoalRepository>();
+      var snapshot = (await occurrenceGoals.occurrenceProgress(
+        child.id,
+        id,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(snapshot.target!.revision, 1);
+      expect((snapshot.progress as QuantityProgress).minorUnits, 125);
+      final first = (await goals.history(child.id))
+          .fold((failure) => throw failure, (value) => value.single);
+      expect(first.occurrenceId, id);
+      expect(first.goalRevision, 1);
+      expect(first.delta, 125);
+      // Revision two is current but the occurrence's first binding is immutable.
+      expect(
+        (await goals.revise(
+          child,
+          QuantityGoalTarget(minorUnits: 300, unitId: unit.id),
+        )).isRight(),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Retained target revision 1'), findsOneWidget);
+      await _r9Reveal(tester, amount);
+      await tester.enterText(amount, '1.25');
+      await _r9Tap(tester, find.text('Subtract correction amount'));
+      snapshot = (await occurrenceGoals.occurrenceProgress(
+        child.id,
+        id,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(snapshot.target!.revision, 1);
+      expect((snapshot.progress as QuantityProgress).minorUnits, 0);
+      await _r9Reveal(tester, amount);
+      await tester.enterText(amount, '0.75');
+      await _r9Tap(tester, find.text('Record occurrence quantity'));
+      final records = (await goals.history(child.id))
+          .fold((failure) => throw failure, (value) => value);
+      expect(records, hasLength(3));
+      expect(
+        records.every((row) => row.occurrenceId == id && row.goalRevision == 1),
+        isTrue,
+      );
+      final correction = records.singleWhere((row) => row.correctionOf != null);
+      expect(correction.correctionOf, first.id);
+      expect(correction.delta, -125);
+      expect(
+        records
+            .where((row) => row.correctionOf == null)
+            .map((row) => row.delta),
+        unorderedEquals([125, 75]),
+      );
+      snapshot = (await occurrenceGoals.occurrenceProgress(
+        child.id,
+        id,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(snapshot.target!.revision, 1);
+      expect((snapshot.progress as QuantityProgress).minorUnits, 75);
+      expect(
+        (await goals.history(parent.id))
+            .fold((failure) => throw failure, (value) => value),
+        isEmpty,
+      );
+      final db = sl<ZamaanDatabase>();
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status FROM scheduled_occurrences WHERE schedule_id='r9-child'",
+                )
+                .getSingle())
+            .read<String>('status'),
+        'planned',
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status_code FROM subtasks WHERE id='notes'",
+                )
+                .getSingle())
+            .read<String>('status_code'),
+        'pending',
+      );
+      expect(
+        await db.customSelect('SELECT id FROM time_sessions').get(),
+        isEmpty,
+      );
+      await _r9Back(tester); // quantity -> activity
+      await _r9Back(tester); // activity -> picker
+      await _r9Back(tester); // picker -> goals
+      await _r9Reveal(tester, find.text('Quantity target: 3.00 R9 pages'));
+      await _r9Back(tester); // goals -> form
+      await _r9Back(tester); // form -> tasks
+    } finally {
+      await _closeOccurrenceActivityFixture(tester);
+    }
+  });
+
+  // Use the real production router and its activity factories. The host
+  // injects RTL/large text only; this does not assert Persian localization.
+  // A global picker must require a target, retain the civil day on calendar
+  // switch and preserve the chosen association across responsive resizing.
+  testWidgets('7.6-B R9 global picker RTL large text and Jalali date', (
+    tester,
+  ) async {
+    _wideOccurrenceViewport(tester);
+    tester.view.physicalSize = const Size(390, 844);
+    await _seedCalendar(_Storage());
+    try {
+      final router = sl<GoRouter>();
+      router.go(RoutePaths.history);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: ZamaanDesign.light,
+          builder: (context, child) => DisplayModeScope(
+            preferences: sl<DisplayPreferences>(),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(1.5)),
+                child: child!,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final bar = find.byType(BottomAppBar);
+      final bounds = tester.getRect(bar);
+      for (final path in [
+        RoutePaths.tasks,
+        RoutePaths.projects,
+        RoutePaths.calendar,
+        RoutePaths.history,
+        RoutePaths.reports,
+      ]) {
+        final nav = find.byKey(ValueKey(('home-nav', path)));
+        expect(nav, findsOneWidget);
+        final rect = tester.getRect(nav);
+        expect(rect.left, greaterThanOrEqualTo(bounds.left));
+        expect(rect.right, lessThanOrEqualTo(bounds.right));
+        expect(rect.top, greaterThanOrEqualTo(bounds.top));
+        expect(rect.bottom, lessThanOrEqualTo(bounds.bottom));
+        expect(
+          find
+              .descendant(of: nav, matching: find.byType(InkWell))
+              .hitTestable(),
+          findsOneWidget,
+        );
+      }
+      await _r9Tap(
+        tester,
+        find.byKey(const ValueKey('history-select-occurrence')),
+      );
+      final search = find.widgetWithText(FilledButton, 'Find occurrences');
+      expect(search, findsOneWidget);
+      expect(tester.widget<FilledButton>(search).onPressed, isNull);
+      final target = find.byKey(const ValueKey('activity-picker-target'));
+      await _r9Reveal(tester, target);
+      expect(Directionality.of(tester.element(target)), TextDirection.rtl);
+      expect(MediaQuery.textScalerOf(tester.element(target)).scale(10), 15);
+      await _r9Tap(tester, target);
+      await _r9Tap(tester, find.text('Plan the research brief').last);
+      final date = find.byKey(const ValueKey('activity-picker-date'));
+      await _r9Reveal(tester, date);
+      await tester.enterText(date, '2030-01-02');
+      await _r9Tap(
+        tester,
+        find.byKey(const ValueKey('activity-picker-calendar')),
+      );
+      await _r9Tap(tester, find.text('Jalali').last);
+      final day = CivilDate(2030, 1, 2).dayNumber(ScheduleCalendar.gregorian);
+      final jalali = ScheduleCalendar.jalali.dateFromDayNumber(day).coordinate;
+      expect(tester.widget<TextField>(date).controller!.text, jalali);
+      final selected = await _r9PickSlot(tester, 'brief', setDate: false);
+      expect(find.textContaining('$jalali (Jalali)'), findsOneWidget);
+      // Resizing an open route must not reconstruct or replace its selection.
+      tester.view.physicalSize = const Size(1280, 1000);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Series brief'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('$jalali (Jalali)'), findsOneWidget);
+      await _r9Tap(
+        tester,
+        find.byKey(const ValueKey('occurrence-time-history')),
+      );
+      expect(find.textContaining('Selected occurrence:'), findsOneWidget);
+      await _r9Back(tester);
+      await _r9Back(tester);
+      await _r9Back(tester);
+      final db = sl<ZamaanDatabase>();
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT id FROM scheduled_occurrences WHERE schedule_id='brief' AND retired=0",
+                )
+                .get())
+            .any((row) => row.read<String>('id') == selected),
+        isTrue,
+      );
+      expect(
+        await db.customSelect('SELECT id FROM time_sessions').get(),
+        isEmpty,
+      );
+      expect(
+        await db.customSelect('SELECT id FROM goal_progress').get(),
+        isEmpty,
+      );
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _closeOccurrenceActivityFixture(tester);
+    }
+  });
+
+  testWidgets(
+    'E3-2B production router composes the editor and returns to calendar',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+
+      // Seed persistence without creating a redundant worker.
+      // The production router owns the calendar worker's lifecycle.
+      await _seedCalendar(_Storage());
+
+      try {
+        expect(
+          sl.isRegistered<ZamaanDatabase>(),
+          isTrue,
+          reason: 'Database initialization must complete.',
+        );
+
+        expect(
+          sl.isRegistered<CurrentUserProvider>(),
+          isTrue,
+          reason: 'Local identity must be registered.',
+        );
+
+        expect(
+          sl.isRegistered<GoRouter>(),
+          isTrue,
+          reason: 'Production router initialization must complete.',
+        );
+        final router = sl<GoRouter>();
+        router.go(RoutePaths.calendar);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        final title = find.text('Plan the research brief');
+        expect(title, findsOneWidget);
+        await tester.ensureVisible(title);
+        await tester.tap(title.hitTestable());
+        await tester.pumpAndSettle();
+        final editor = tester.widget<OccurrenceEditor>(
+          find.byType(OccurrenceEditor),
+        );
+        expect(editor.schedule.id, 'brief');
+        expect(identical(editor.identity, sl<CurrentUserProvider>()), isTrue);
+        expect(identical(editor.edits, sl<ScheduleEdits>()), isTrue);
+        expect(editor.clock(), DateTime(2030, 1, 2));
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.byType(OccurrenceEditor), findsNothing);
+        expect(find.text('Plan the research brief'), findsOneWidget);
+        expect(find.text('2030-01-02'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
 }

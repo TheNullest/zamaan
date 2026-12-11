@@ -25,6 +25,8 @@ import 'package:zamaan/features/task_center/presentation/history/views/history_v
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
 
+import 'occurrence_activity_composition.dart';
+
 /// Router registered at the composition root; requires successful initialization.
 GoRouter get appRouter => sl<GoRouter>();
 
@@ -65,6 +67,8 @@ GoRouter createAppRouter(
           ),
         ),
         loadTargets: loadTimeTargets,
+        openOccurrence: openOccurrenceActivity,
+        readReference: readOccurrenceActivityReference,
       ),
     ),
     GoRoute(
@@ -81,6 +85,7 @@ GoRouter createAppRouter(
           ? null
           : RoutePaths.home,
       builder: (_, state) => TaskGoalsView(
+        openOccurrence: openOccurrenceActivity,
         createCubit: () => sl<TaskGoalsCubit>(
           param1: WorkTarget(
             WorkTargetKind.values.byName(state.pathParameters['kind']!),
@@ -117,6 +122,8 @@ GoRouter createAppRouter(
         final taskId = state.uri.queryParameters['id'];
         return TaskFormView(
           timer: sl<TimerCubit>(),
+          openOccurrence: openOccurrenceActivity,
+          readReference: readOccurrenceActivityReference,
           taskId: taskId,
           schedules: sl<ScheduleRepository>(),
           createCubit: (id) => sl<TaskFormCubit>(param1: id),

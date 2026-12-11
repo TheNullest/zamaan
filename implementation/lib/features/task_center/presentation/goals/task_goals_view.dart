@@ -7,6 +7,7 @@ import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 
 import 'quantity_input.dart';
 import 'task_goals_cubit.dart';
+import '../activity/occurrence_activity_picker.dart';
 
 /// Edits cumulative goals and quantity drafts. Duration progress is derived; attaining a
 /// goal never completes a task.
@@ -15,22 +16,34 @@ class TaskGoalsView extends StatelessWidget {
   ///
   /// [key]: Optional Flutter widget identity.
   /// [createCubit]: Factory for a view-owned workflow disposed by its provider.
-  const TaskGoalsView({super.key, required this.createCubit});
+  const TaskGoalsView({
+    super.key,
+    required this.createCubit,
+    this.openOccurrence,
+  });
 
   /// Factory for a view-owned workflow disposed by its provider.
   final TaskGoalsCubit Function() createCubit;
 
+  /// Opens the shared picker for existing per-occurrence activity.
+  final OpenOccurrenceActivity? openOccurrence;
+
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => createCubit(), child: const _GoalsForm());
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => createCubit(),
+    child: _GoalsForm(openOccurrence: openOccurrence),
+  );
 }
 
 /// Internal goals form view lifecycle/draft state; resources are released on disposal.
 class _GoalsForm extends StatefulWidget {
   /// Creates _GoalsForm from its explicit dependencies and values.
-  const _GoalsForm();
+  const _GoalsForm({this.openOccurrence});
+
+  /// Target-locked activity navigation; goal management remains separate.
+  final OpenOccurrenceActivity? openOccurrence;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -95,6 +108,15 @@ class _GoalsFormState extends State<_GoalsForm> {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  if (widget.openOccurrence != null)
+                    FilledButton.tonalIcon(
+                      key: const ValueKey('goals-select-occurrence'),
+                      onPressed: state.saving
+                          ? null
+                          : () => widget.openOccurrence!(context, cubit.target),
+                      icon: const Icon(Icons.event_available),
+                      label: const Text('Select occurrence activity'),
+                    ),
                   const Text(
                     'Cumulative goals',
                     style: TextStyle(fontSize: 20),
@@ -250,7 +272,7 @@ class _GoalsFormState extends State<_GoalsForm> {
             Text(label),
             if (goal.scope == TaskGoalScope.occurrence)
               const Text(
-                'Per-occurrence goal. Occurrence entry is not available on this screen.',
+                'Per-occurrence goal. Select a scheduled occurrence to record quantity or view its activity.',
               )
             else ...[
               Text(switch (value) {

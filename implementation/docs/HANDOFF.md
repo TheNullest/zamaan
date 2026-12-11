@@ -850,3 +850,73 @@ publication of the exact 25-path inventory. No runtime, generated output, tests,
 fixtures or prior manifest changes during closeout. No 7.6-B/C work authorized.
 Native/manual, E2, Android/web, production durability and remaining policy gates
 are still open. No stage, commit, push or merge authorized.
+
+
+## Current handoff — 7.6-B candidate
+
+7.6-A-R1 publication was independently observed at [4a813e8f](https://github.com/TheNullest/zamaan/commit/4a813e8f0a93f042255e91db9c63864b42839b34) on feature/presentation-layer. Inherited acceptance: 377 full and 143 focused tests, zero analyzer issues, no-write format. The B candidate adds calendar-selected activity routes and scoped commands. No new SDK execution or acceptance is claimed. Direct selectors from task-only forms, meaningful occurrence date resolution in global history, transactional selection-token hardening and expanded widget/native acceptance remain open. See [7.6-B candidate](development/milestones/7.6-B.md). No stage, commit, push, merge or C work authorized.
+
+
+## Current handoff — 7.6-B-R1
+
+The initial isolated candidate failed analysis with five missing-brace infos (zero reported errors/warnings); five preceding commands exited zero. Two analyzer log hashes were independently matched to the supplied failed validation record. No focused/full tests or installation occurred. R1 is analyzer-only bracing in two presentation files, with no change to behavior, test inventory, schema or attribution. Revalidate in isolation before reviewing the remaining B workflow scope. See [7.6-B evidence](development/milestones/7.6-B.md). No acceptance, publication or C work authorized.
+
+
+### 7.6-B-R2 test synchronization supplement
+
+R1 was reported to reach focused tests after clean analysis; its output stopped advancing at +61 during the new calendar activity integration case. R2 replaces the new test's direct stream-first await with a finite SQLite read of the already materialized fixture occurrence and verifies the exact saved target/source. No production source changes. The reported stall location is not independently proven. Fresh isolated validation remains required; no acceptance or installation.
+
+
+### 7.6-B-R3/R4 diagnostic evidence and R5 candidate (2026-12-11)
+
+R4 pinpointed a shared bottom navigation overflow and pending asynchronous fixture disposal. R5 is the current partial candidate, not installed or accepted. Run the exact targeted production activity test first; only on success run focused and full regressions. See the milestone record for remaining B scope and the validation history for diagnostic evidence.
+
+
+### 7.6-B-R6 — navigation assertion identity remediation (2026-12-11)
+
+R5 reported successful SDK, offline dependency, format, no-write format and fatal-info analysis gates. The targeted test exited 1 without timing out at the tooltip-based finder (line 412); both supplied targeted log hashes were matched to the failed validation report. R6 is a partial candidate with stable route-derived navigation widget keys and stronger geometry/tap assertions. Run the exact targeted gate before focused/full regressions. No installation or acceptance; remaining B scope unchanged.
+
+
+## 7.6-B-R7 — consolidated activity workflow completion (2026-12-11)
+
+R6 supersedes the failed R1–R5 validation state: independent review verified 383 full, 80 focused and 1 targeted pass, no issues, no-write format, 18 command log hashes, 24 payload hashes, and the reported guarded protection records. Preserve `development/manifests/7.6-B-R6-reviewed.json` and the external evidence ZIP. R6 is a validated partial candidate, not installed or published. Published baseline remains `4a813e8f0a93f042255e91db9c63864b42839b34` on `feature/presentation-layer`.
+
+R7 integrates direct target-first activity selection, historical display references and an observed-token transaction gate with the exact R6 source. Validate the R6 production integration and new R7 target-first production case before focused/full regressions. Independently review nested rollback, exact associations, date input, history labels, profile guards, no-write formatting and protected bytes. Remaining verification includes explicit production subtask/goal picker interaction, wider RTL/text-scale and platform checks; do not claim final B acceptance before review. No installation or publication is authorized by this candidate. 7.6-C remains deferred.
+
+
+### 7.6-B-R8 — onboarding regression remediation (2026-12-11)
+
+R7 run `Zamaan-7.6-B-R7-Validation-20261211-231148-797`: nine of ten commands reported exit 0, including 23-file format/no-write format, fatal-info analysis, both targeted production integrations and the focused suite. Independently reviewed focused stdout: 86 passes (17 seconds). Full stdout: 388 passes, one failure (26 seconds); `widget_test.dart:131:18`, `ensureVisible(find.text('Task goals'))`, `StateError: Bad state: No element`. Full stderr contains the configured Flutter asset mirror notice. All three supplied log hashes and the R7 package plan match the report. Three Drift multi-database warnings remain in the focused/full logs; no suppression. Other command logs and formatted R7 candidate bytes were not supplied; no R7 accepted payload inventory.
+
+R8 changes only the existing onboarding test relative to R7's Dart source plan. The added activity controls can place goals beyond the lazy viewport; bounded scrolling locates the actual button, and existence/hit-testing are asserted before the existing cumulative-goal navigation and persistence checks. This is a proposed test navigation repair, not a confirmed application persistence fix. No existing test or downstream assertion is removed. Add a serial, 90-second bounded onboarding gate before the R6/R7 targeted integrations and focused/full suites. The 34-path candidate (24 Dart, 9 Markdown, 1 frozen R6 JSON) preserves all R7 production payloads/transforms, the exact R6 manifest and A-R1 protections. R8 execution and acceptance remain pending, as do explicit subtask/goal interaction, broader RTL/large-text/native checks, and separate installation/recovery/publication approval. No schema, generated source, live repository, Codex or Phase 7.6-C changes.
+
+
+### 7.6-B-R9 — final activity workflow acceptance audit (2026-12-11)
+
+R8 independently reviewed: 389 full (23 s), 86 focused (15 s), three serial targeted passes, clean fatal-info analysis, no-write formatting of 24 Dart files. All 22 command log identities and 34 validated payload identities matched. The frozen R6 manifest is unchanged. The R8 reviewed evidence is preserved verbatim as `docs/development/manifests/7.6-B-R8-reviewed.json`. The published baseline is `4a813e8f0a93f042255e91db9c63864b42839b34`; remote `feature/presentation-layer` independently confirmed identical before this audit. R8's recorded live inventory (589), protected isolated inventory (563), 73 historical manifests and 13 reviewed A-R1 raw identities remain the preflight reference. The two unrelated local paths and the 52 stable raw differences between live and isolated copies are recorded, not silently normalized. Three existing Drift multi-database warnings in each R8 suite remain documented and unsuppressed.
+
+R9 proposes a test-only acceptance supplement. All 21 R8 production Dart files are frozen by raw SHA-256; no production, schema, generated Drift, fixture, dependency or platform runner edits are authorized. Existing R8 integration assertions remain; the calendar test library adds goal contract imports and the integration part adds three independent production-route cases: subtask timer start/pause/resume/stop with exact persisted identity and independent completion; subtask goals entry, decimal quantity, revision retention, signed correction to zero and subsequent entry with parent isolation; global history target selection, Gregorian/Jalali civil equivalence, RTL/1.5x text, compact/expanded resize and return without activity writes. A separate Windows integration test uses a newly created temporary SQLite file, real native background connection and isolated preference adapter to verify nested rollback, first binding, revision retention, graph reopen and exact historical reference. It is an optional explicit `-RunWindowsNative` gate; omission is recorded as deferred, not passed. Android, physical-device UX, Persian localization and all-platform durability are not established by these checks.
+
+The R9 candidate has 37 paths (26 Dart, 9 Markdown, 2 frozen JSON manifests). Only the integration test part, its library imports, the new native test, active evidence documentation and the frozen R8 manifest are new to the R8 reviewed candidate. All other R8 payloads are copied exactly and checked before/after validation. Formatting writes only the three audit Dart files; no-write format checks all 26. The validator retains prior gates, adds the three-case targeted audit, and then runs focused/full suites. Expected counts (not executed) are 392 full and 89 focused. Native execution, if selected, uses an isolated build and 1200-second hard limit. Source/guard inspection is not SDK execution. R9 remains unvalidated; any observed defect blocks acceptance rather than reducing assertions. No live installation, recovery, Git mutation, Codex, or Phase 7.6-C work performed.
+
+## 7.6-B-R10 — R9 audit import remediation
+
+The R9 local validation on 2026-12-12 completed SDK checks, offline dependency resolution, scoped formatting and no-write format verification. Static analysis exited 1 with four errors: an ambiguous `QuantityUnit` import and consequential invocation error in each of the calendar integration part (line 788) and native audit test (line 105). The uploaded analyzer stdout/stderr hashes match the R9 validation report. No targeted, focused, full or native test gate was reached; no validated payloads were emitted.
+
+R10 hides the generated Drift `QuantityUnit` from the database imports in `calendar_workspace_test.dart` (the containing Dart library) and `integration_test/occurrence_activity_native_test.dart`. The domain `QuantityUnit` remains the intended type. No test body or assertion changes, production changes, schema changes, or generated changes are included. Preserve all 21 R8 production Dart identities, 27 unchanged R8 payloads, both frozen reviewed manifests, 13 protected A-R1 payloads, and the original acceptance gates. Expected counts remain 392 full, 89 focused, three existing targeted tests and three audit widget cases; optional Windows native test remains unexecuted. R10 validation is pending. No live installation, recovery, Git mutation, Codex or Phase C work performed.
+
+## 7.6-B-R10 — final local acceptance (2026-12-12)
+
+This section supersedes earlier pending candidate and validation status; preceding entries retain historical evidence.
+
+Accepted locally after independently reviewed execution and guarded installation/recovery. Final documentation closeout prepared; publication remains separately authorized. Published branch `feature/presentation-layer` still points to `4a813e8f0a93f042255e91db9c63864b42839b34`. Phase 7.6-C remains deferred until publication and separate approval; its scope includes occurrence goal creation/revision management, attainment and explicit retained-target reconciliation, not inferred historical attribution.
+
+Explicit target/occurrence selection is available from Calendar, task and subtask controls, target/global history and target goals. The selected owner, target, series revision, original identity, placement, execution state and durable exception version are checked within the enclosing transaction for new activity. Timer identity includes the occurrence; manual records retain their independent actual interval; quantity records use the retained revision and exact minor units. Corrections and timer transitions preserve the original association. Owner-scoped retained reference labels show stored placement and move evidence, with explicit unavailable states. Task-only and standalone paths remain supported; activity or attainment never implies completion. No schema v7, generated Drift, recurrence engine or existing S8 binding repository changes.
+
+Developer-executed R10 evidence was independently reviewed: 392 full unit/widget passes (25 s), 89 focused passes (18 s), six targeted passes across four serial commands, one native Windows integration pass, zero analyzer issues, and no-write formatting of all 26 Dart files (zero changes). All 13 commands exited zero; 26 command-log hashes, seven native exit records and 37 formatted payload hashes matched. Targeted and focused counts overlap the full suite. No independent SDK rerun is claimed.
+
+The first installation guard stopped after approved new untracked paths were reported with the physical Windows `Implementation/` prefix. The corrected guard reconciles only approved aliases, without changing source bytes or weakening unrelated-path checks. The corrected local run passed disposable partial-write rehearsal, first installation, actual recovery of all 589 original identities (25 existing candidates restored, 12 new files removed), and final reinstallation of all 37 validated payloads. The 601 final live identities include 564 protected unchanged paths. All five index checkpoints match; the 73 published historical manifests, 13 A-R1 reviewed raw payloads, frozen R6/R8 manifests and both unrelated local files are preserved. Independent review matched the supplied journal and inventories; live bytes are evidenced by the local guard, not direct remote filesystem access.
+
+Three existing Drift multi-database warnings in each focused/full log remain unsuppressed. The 52 recorded raw-hash differences between live and isolated copies are unchanged; no cause or byte-domain equivalence is inferred. Windows native evidence covers the temporary SQLite background connection, nested rollback, binding retention, reopening and retained reference, not all platform plugins. Android, physical-device UX, complete Persian localization, broader native/manual scheduling and production durability remain separate release gates. The 16-series/2,000-row one-day picker limits fail explicitly rather than truncate.
+
+Next: apply the documentation-only closeout, verify its exact publication inventory, obtain explicit publication authorization, and independently verify the new remote checkpoint before planning C. No source or SDK changes are required.

@@ -11,6 +11,8 @@ import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 
+import '../../domain/entities/occurrence_goal_attribution.dart';
+import '../activity/occurrence_activity_selection.dart';
 import 'quantity_input.dart';
 
 /// Immutable presentation snapshot of definitions, units and observed progress with
@@ -264,6 +266,88 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
           ),
         );
       });
+
+  /// Records a positive exact quantity from the observed S8 snapshot. A bound
+  /// revision may be older than the current definition. Unresolved history has
+  /// no authority for a new quantity entry; the repository rechecks atomically.
+  Future<bool> recordOccurrence(
+    OccurrenceActivitySelection selection,
+    OccurrenceGoalSnapshot snapshot,
+    String amount,
+    QuantityUnit unit,
+  ) => _save(() async {
+    final goal = snapshot.target;
+    if (!selection.current ||
+        selection.target != target ||
+        snapshot.occurrenceId != selection.occurrence.id ||
+        snapshot.attribution == OccurrenceGoalAttribution.unresolved ||
+        goal == null ||
+        goal.target != target ||
+        goal.ownerId != selection.schedule.ownerId ||
+        goal.scope != TaskGoalScope.occurrence ||
+        !state.goals.any((current) => current.id == goal.id) ||
+        goal.value is! QuantityGoalTarget ||
+        (goal.value as QuantityGoalTarget).unitId != unit.id) {
+      throw ArgumentError('Reload the selected occurrence and goal.');
+    }
+    final delta = parseQuantity(amount, unit.decimalPlaces);
+    if (!await selection.confirm() ||
+        !selection.current ||
+        isClosed ||
+        _closing) {
+      throw ArgumentError('Occurrence unavailable. Select it again.');
+    }
+    // The observed revision remains authoritative inside the existing goal
+    // repository; the outer transaction independently protects the slot token.
+    return selection.commit(
+      () => repository.record(
+        GoalProgressRecord(
+          id: uuidGenerator,
+          goalId: goal.id,
+          goalRevision: goal.revision,
+          occurrenceId: snapshot.occurrenceId,
+          delta: delta,
+          recordedAt: DateTime.now().toUtc(),
+        ),
+      ),
+    );
+  });
+
+  /// Appends a correction to an existing quantity record. The original slot
+  /// and revision are copied verbatim; neither target nor scope is reassigned.
+  /// The repository validates the original identity and aggregate constraint.
+  Future<bool> correctOccurrence(
+    OccurrenceActivitySelection selection,
+    GoalProgressRecord original,
+    String amount,
+    QuantityUnit unit, {
+    required bool subtract,
+  }) => _save(() async {
+    final goal = state.goals.where((g) => g.id == original.goalId).firstOrNull;
+    if (!selection.current ||
+        selection.target != target ||
+        original.occurrenceId != selection.occurrence.id ||
+        goal == null ||
+        goal.target != target ||
+        goal.ownerId != selection.schedule.ownerId ||
+        goal.scope != TaskGoalScope.occurrence ||
+        goal.value is! QuantityGoalTarget ||
+        (goal.value as QuantityGoalTarget).unitId != unit.id) {
+      throw ArgumentError('The correction does not belong to this occurrence.');
+    }
+    final delta = parseQuantity(amount, unit.decimalPlaces);
+    return repository.record(
+      GoalProgressRecord(
+        id: uuidGenerator,
+        goalId: original.goalId,
+        goalRevision: original.goalRevision,
+        occurrenceId: original.occurrenceId,
+        delta: subtract ? -delta : delta,
+        correctionOf: original.id,
+        recordedAt: DateTime.now().toUtc(),
+      ),
+    );
+  });
 
   /// Cancels obsolete goal-progress subscriptions.
   Future<void> _cancelProgress() async {

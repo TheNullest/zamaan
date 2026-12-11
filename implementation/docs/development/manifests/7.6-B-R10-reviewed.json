@@ -1,0 +1,368 @@
+{
+  "milestone": "7.6-B-R10",
+  "status": "accepted locally on independently reviewed developer-executed validation and guarded installation/recovery; publication pending",
+  "reviewDate": "2026-12-12",
+  "repository": "TheNullest/zamaan",
+  "branch": "feature/presentation-layer",
+  "publishedBaseline": "4a813e8f0a93f042255e91db9c63864b42839b34",
+  "validationReview": {
+    "path": "implementation/docs/development/manifests/7.6-B-R10-validated.json",
+    "sha256": "0e138ed4c8b189f7a5cc9fa875d30e08f3b3532028ed0b4f5ee565db6361b4a4",
+    "validationReportSha256": "c59912093a70bd296426948d7d4b112dad5fa5fd16ce1716ab87d83436a9605f",
+    "candidatePlanSha256": "23a6dd0614d7c379590a9ed4292def260fb3587b407f8f8fba816e57180bcf53",
+    "results": {
+      "full": 392,
+      "focused": 89,
+      "targeted": 6,
+      "nativeWindows": 1,
+      "analyzerIssues": 0,
+      "formatChanged": 0
+    },
+    "commandsPassed": 13,
+    "logHashesMatched": 26,
+    "nativeExitRecords": 7,
+    "formatFiles": 26
+  },
+  "installationReview": {
+    "recordSha256": {
+      "recovery-verification.json": "859f10e25a6e86eafe17935221e6f5e9ae842859b7e792d0a9f62042f20d6f4c",
+      "rehearsal-verification.json": "c49a725c2a6e1ee4f8b441546b8818e684496620976ba72cb53a4303fc60b47d",
+      "index-guard.json": "fccf17d00e7c49a38bcf79c4a154f13c785e3088717468e9fdcfae561d84caf2",
+      "final-installation-journal.json": "ecea1cd6d1d8151155e59348820702d89d4459545cb48766bdcf9ecceaa6732d",
+      "installation-verification.json": "957a5b15cbe1914c52e25b5f7c72291afdf34892e1ce64480b1b48915dc742c6"
+    },
+    "status": "passed",
+    "rehearsal": "passed",
+    "firstInstallation": "passed",
+    "recovery": "passed",
+    "finalReinstallation": "passed",
+    "restoredIdentities": 589,
+    "protectedLive": 564,
+    "protectedIsolated": 562,
+    "finalInstalledIdentities": 601,
+    "indexSha256": "f53adb67fa9cf30a280c0b220b5a4489fbd6a150d2727779579cbfe69227e662",
+    "historicalManifests": 73,
+    "protectedA_R1Payloads": 13,
+    "newFileAliases": 12,
+    "limitations": "Local execution records independently compared; live raw bytes not directly accessible. Recovery concerns file contents, not timestamps or directory topology."
+  },
+  "validatedCandidate": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+      "sha256": "52f3e194dc9d820cf813a5ccf0bd68ea6bac1d51142cf7a329fa1ef60ace4c0f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "sha256": "5438956cd5b47f4172fd91b5732f0601e9e1ceeb7c06ab804ef1c60007d7a91a"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_selection.dart",
+      "sha256": "3f109235605cd8fb3ddf094b3e3bd7a4429ab2638859781050409b9b585728c8"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/time_history_cubit.dart",
+      "sha256": "5a0ca7175bf00eb74547512d6e0606d37ab2e6c43175ce733f6693ac0236278f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/time_entry_editor.dart",
+      "sha256": "e085cc41362032799aa9f88c3ae1268e16cc1d75bbb2181c8f7bd714d8f4f822"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "sha256": "affedf8c379b8943a763a07528a8e35a085676e47b06cef03ff542d99271b743"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+      "sha256": "0243e5ed997f9b3f7fd2058c69084f430439e1d2e677f482f7227c81fe9d8961"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+      "sha256": "c8c55490eb662658f318623bb53cf882f6ec28113346e46931262ca8db74580e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+      "sha256": "30228f3a942ef888970de93956a209ad3f32ffc353189788535222dedd654a37"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "sha256": "b7ae0dea6be84de06f7d3cefffd8847742f16b1c6065e7862fda64a18574f5cb"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/tab_config.dart",
+      "sha256": "b170cf77e02b99fd12dd76da11b141d8e2e82b2b648af8eb53b68feac72bb916"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_activity_workflows_test.dart",
+      "sha256": "afee1428d14171e26a0e1b73ee40b6587f19000572445cc637ec90d9d6516005"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "sha256": "1ad35e1eda7e47aff2972c508c104aff73a8e784dbc7f07ec62c257ec2d66b1b"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+      "sha256": "226c138d9f641738834f88c55134c4d75bd4aedad2cd6711be1b1719ac753690"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/widgets/nav_bar_item.dart",
+      "sha256": "bb3d4e16e94ee4530c581751d25ea053ff5251ff371c37b5726e14198bf1cc23"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "12e3b9dd86d3b2a015473b3b30c9d249231f6b1fdb3ee9bf938714d206b48ad5"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "d50615b2ca945140a18fe68123671b9dffc9df4337fbfce581016f2bd933c5b0"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "7e39a6c03435146ce55b1bda64e3c66df0f257a10b9fbb47e513b25654b75743"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "sha256": "134362f4925e5b293d4c8ec55b3cc32eda65bd229297bc9bdb1065a22fc2deb0"
+    },
+    {
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "f19eb4b9b7a651b33e81e84cc291aaf5075924a3ec99c7997cf76bf3fc282b00"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "323cc317d0182fec0283293e064d7c4af2109762c1f7728a90d76d1e03056810"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "3473e9aca7d846a4e081eb7a519a45a983a0fb62943488fbf515b9f0649fc919"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "b84a36393b613733700e3a569d3b71c48b044ba2d5664401c1423d07f65b70ce"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.6-B.md",
+      "sha256": "a0cf5b74fdd5122ef371a5c8cb09ce93b9cffb534b627795c300a01710590547"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/router.dart",
+      "sha256": "8cb591d812efb0b07ba4ac02333c705062f10ab51821897cf74bad16c21ede7e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+      "sha256": "018cd5690fd93306fc5c15008e76665b23eb747478c33637175144ce32ffa450"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+      "sha256": "23714dc4bf3d3ee6ce37e582258f678c268206c2b113cd5dd5c78a0d76f15cbf"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.6-B-R6-reviewed.json",
+      "sha256": "203522a445c721caba3a0acfb61db82619dacaefe3d694bb4eeb876dd9eca84b"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_activity_authority.dart",
+      "sha256": "1bfef2095bce0b98b153afad4fb888a1be2a403ff6f9ab30f01f3267ec7fdccd"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/occurrence_activity_authority.dart",
+      "sha256": "5c8c181b45b6a42ac8bc5af5983ae4693dea5449e32f315343d179410d754917"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_label.dart",
+      "sha256": "31b483d383c164ad7e31dc96187baeeff493c26ad4c6392ef77d12a3371bffa3"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+      "sha256": "ac8bcd9e61fc3aa3c47da5afca1cbd35ac0cae2f61886cea5382ad2b64ae46ac"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+      "sha256": "5402a7e41a0e090043651c9db133f2ee3081c26735f430a81230c52d0061d70b"
+    },
+    {
+      "path": "implementation/test/widget_test.dart",
+      "sha256": "50c5d001b20ca0356dfc263959152949d54e9aa629bc689a70a9bbbed9d2d465"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "sha256": "48c3e06b4647eb7b9a1d44f431128fb3d3e9cc7db0cc88b3d02cd2823c1db5e8"
+    },
+    {
+      "path": "implementation/integration_test/occurrence_activity_native_test.dart",
+      "sha256": "8ea2573987541914e24b17a457c8ebcf0d3571d1ea8a403c7eba484cf53bceee"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.6-B-R8-reviewed.json",
+      "sha256": "ef30df626b342c2f59cea4ccaf9ee8a8ec24b9564ecac1e2971d030bc8e30207"
+    }
+  ],
+  "finalPayloadsExcludingThisManifest": [
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "fa9b50bc374d1740d607495deb78c83dffc7ec148869b0d4570142af33faa176"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "1870d849dc127e052d00d4a627abf5b35a5bc92dd7b3f3cc08dc0751197d4ef4"
+    },
+    {
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "49d7dcd9e6c4665fe210a3b69d6a22a15463684a162f671218ca69a9fc106387"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "sha256": "f47525ed59a84719eeb4f7d796d4627c08afbcbe6d6d70b7bfc58bb12c2dcef9"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "7cd6915a3102560799916a8aacd9edca7522abfd036c8960a86bc9b9928f31b9"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "1901a3b77a2366292efee2e8829d9dc63a425a510c43539c07efe2b9577bd90f"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "2a8688aa385f0b19847b32f83291f8e0691e089ebfebb079e66f0ca9d9d7aff4"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "24579808070f123dd447a36c72e4b5910dd9f2ca3a1b162651fcc9dfbe8c857e"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.6-B-R10-validated.json",
+      "sha256": "0e138ed4c8b189f7a5cc9fa875d30e08f3b3532028ed0b4f5ee565db6361b4a4"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.6-B-R6-reviewed.json",
+      "sha256": "203522a445c721caba3a0acfb61db82619dacaefe3d694bb4eeb876dd9eca84b"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.6-B-R8-reviewed.json",
+      "sha256": "ef30df626b342c2f59cea4ccaf9ee8a8ec24b9564ecac1e2971d030bc8e30207"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.6-B.md",
+      "sha256": "d21839bf931fa1c7b0b23cdf6baee5c935fc3f0385a9ae0d3891997b550208fa"
+    },
+    {
+      "path": "implementation/integration_test/occurrence_activity_native_test.dart",
+      "sha256": "8ea2573987541914e24b17a457c8ebcf0d3571d1ea8a403c7eba484cf53bceee"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_activity_authority.dart",
+      "sha256": "1bfef2095bce0b98b153afad4fb888a1be2a403ff6f9ab30f01f3267ec7fdccd"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/occurrence_activity_authority.dart",
+      "sha256": "5c8c181b45b6a42ac8bc5af5983ae4693dea5449e32f315343d179410d754917"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_label.dart",
+      "sha256": "31b483d383c164ad7e31dc96187baeeff493c26ad4c6392ef77d12a3371bffa3"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+      "sha256": "30228f3a942ef888970de93956a209ad3f32ffc353189788535222dedd654a37"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+      "sha256": "ac8bcd9e61fc3aa3c47da5afca1cbd35ac0cae2f61886cea5382ad2b64ae46ac"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_selection.dart",
+      "sha256": "3f109235605cd8fb3ddf094b3e3bd7a4429ab2638859781050409b9b585728c8"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "sha256": "b7ae0dea6be84de06f7d3cefffd8847742f16b1c6065e7862fda64a18574f5cb"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+      "sha256": "0243e5ed997f9b3f7fd2058c69084f430439e1d2e677f482f7227c81fe9d8961"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+      "sha256": "c8c55490eb662658f318623bb53cf882f6ec28113346e46931262ca8db74580e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/time_entry_editor.dart",
+      "sha256": "e085cc41362032799aa9f88c3ae1268e16cc1d75bbb2181c8f7bd714d8f4f822"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/time_history_cubit.dart",
+      "sha256": "5a0ca7175bf00eb74547512d6e0606d37ab2e6c43175ce733f6693ac0236278f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "sha256": "affedf8c379b8943a763a07528a8e35a085676e47b06cef03ff542d99271b743"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+      "sha256": "52f3e194dc9d820cf813a5ccf0bd68ea6bac1d51142cf7a329fa1ef60ace4c0f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+      "sha256": "018cd5690fd93306fc5c15008e76665b23eb747478c33637175144ce32ffa450"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "sha256": "5438956cd5b47f4172fd91b5732f0601e9e1ceeb7c06ab804ef1c60007d7a91a"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+      "sha256": "23714dc4bf3d3ee6ce37e582258f678c268206c2b113cd5dd5c78a0d76f15cbf"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+      "sha256": "226c138d9f641738834f88c55134c4d75bd4aedad2cd6711be1b1719ac753690"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/widgets/nav_bar_item.dart",
+      "sha256": "bb3d4e16e94ee4530c581751d25ea053ff5251ff371c37b5726e14198bf1cc23"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+      "sha256": "5402a7e41a0e090043651c9db133f2ee3081c26735f430a81230c52d0061d70b"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/router.dart",
+      "sha256": "8cb591d812efb0b07ba4ac02333c705062f10ab51821897cf74bad16c21ede7e"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/tab_config.dart",
+      "sha256": "b170cf77e02b99fd12dd76da11b141d8e2e82b2b648af8eb53b68feac72bb916"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "sha256": "1ad35e1eda7e47aff2972c508c104aff73a8e784dbc7f07ec62c257ec2d66b1b"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "sha256": "48c3e06b4647eb7b9a1d44f431128fb3d3e9cc7db0cc88b3d02cd2823c1db5e8"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_activity_workflows_test.dart",
+      "sha256": "afee1428d14171e26a0e1b73ee40b6587f19000572445cc637ec90d9d6516005"
+    },
+    {
+      "path": "implementation/test/widget_test.dart",
+      "sha256": "50c5d001b20ca0356dfc263959152949d54e9aa629bc689a70a9bbbed9d2d465"
+    }
+  ],
+  "publicationScope": {
+    "totalPaths": 39,
+    "existingModified": 25,
+    "new": 14,
+    "deleted": 0,
+    "dart": 26,
+    "markdown": 9,
+    "json": 4,
+    "selfManifestPath": "implementation/docs/development/manifests/7.6-B-R10-reviewed.json",
+    "selfHash": "external publication inventory only"
+  },
+  "limitations": [
+    "Three existing Drift multi-database warnings in each focused/full log remain unsuppressed. The 52 recorded raw-hash differences between live and isolated copies are unchanged; no cause or byte-domain equivalence is inferred. Windows native evidence covers the temporary SQLite background connection, nested rollback, binding retention, reopening and retained reference, not all platform plugins. Android, physical-device UX, complete Persian localization, broader native/manual scheduling and production durability remain separate release gates. The 16-series/2,000-row one-day picker limits fail explicitly rather than truncate.",
+    "No SDK rerun in closeout. No publication or Phase C authorization."
+  ]
+}
