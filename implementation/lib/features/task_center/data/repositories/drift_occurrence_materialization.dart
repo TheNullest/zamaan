@@ -21,8 +21,8 @@ typedef _ProjectionSource = ({
 /// A precomputed projection and its existing row, if any. Replacement intent
 /// never changes the original identity or the source revision of a moved row.
 /// `retired` distinguishes reactivation from an update to a visible row;
-/// `refresh` identifies an existing device-zone placement subject to the
-/// commit-time check against moving into the past.
+/// `refresh` identifies an existing timed placement subject to the
+/// commit-time check against moving into the past, including data updates.
 typedef _Projection = ({
   ScheduleOccurrence item,
   ScheduleOccurrence? previous,
@@ -97,12 +97,17 @@ final class _OccurrenceMaterialization {
           .where(
             (candidate) =>
                 _wasVisible(candidate) ||
-                _couldIntersect(candidate.slot, candidate.rule, candidate.frozenZone),
+                _couldIntersect(
+                  candidate.slot,
+                  candidate.rule,
+                  candidate.frozenZone,
+                ),
           )
           .toList();
       final device = work.any(
         (source) =>
-            source.rule.time.zoneMode == ScheduleZoneMode.device && source.frozenZone == null,
+            source.rule.time.zoneMode == ScheduleZoneMode.device &&
+            source.frozenZone == null,
       );
       final zone = device ? await _captureZone() : null;
       final projections = _project(work, zone);
@@ -125,11 +130,15 @@ final class _OccurrenceMaterialization {
         final visible = await _visibleRows();
         _checkRowLimit(visible.length);
         _checkOwner();
-        return List<ScheduleOccurrence>.unmodifiable(visible.map(repository._occurrence));
+        return List<ScheduleOccurrence>.unmodifiable(
+          visible.map(repository._occurrence),
+        );
       });
       if (committed != null) return committed;
     }
-    throw StateError('Schedule placements or the device timezone changed. Retry the window.');
+    throw StateError(
+      'Schedule placements or the device timezone changed. Retry the window.',
+    );
   }
 
   /// Refuses to publish into a profile that ceased being the active owner.
@@ -182,13 +191,19 @@ final class _OccurrenceMaterialization {
       final definition = segment.definition;
       final rule = definition.rule;
       final floating = rule.time.shape == ScheduleShape.date;
-      final bounds = floating ? (from: window.civilFrom, until: window.civilUntil) : _timedDays;
+      final bounds = floating
+          ? (from: window.civilFrom, until: window.civilUntil)
+          : _timedDays;
       // Use cut days to avoid scanning superseded dates. The exact coordinate
       // comparison below distinguishes different minutes on a cut day.
       final lower = segment.lowerSlot;
       final upper = segment.upperSlot;
-      final firstDay = lower == null ? axis.firstDayNumber : _cutDay(lower, rule.calendar);
-      final lastDay = upper == null ? axis.lastDayNumber : _cutDay(upper, rule.calendar);
+      final firstDay = lower == null
+          ? axis.firstDayNumber
+          : _cutDay(lower, rule.calendar);
+      final lastDay = upper == null
+          ? axis.lastDayNumber
+          : _cutDay(upper, rule.calendar);
       final from = bounds.from.clamp(firstDay, axis.lastDayNumber + 1);
       final until = bounds.until.clamp(axis.firstDayNumber, lastDay + 1);
       if (from >= until) continue;
@@ -197,7 +212,9 @@ final class _OccurrenceMaterialization {
       do {
         final remaining = _candidateLimit - examined;
         if (remaining == 0) {
-          throw StateError('Materialization candidate budget exceeded. Narrow the window.');
+          throw StateError(
+            'Materialization candidate budget exceeded. Narrow the window.',
+          );
         }
         final page = RecurrenceEngine.generate(
           rule: rule,
@@ -213,7 +230,9 @@ final class _OccurrenceMaterialization {
         cursor = page.next;
         for (final slot in page.slots.where(segment.contains)) {
           if (nominal.containsKey(slot.key)) {
-            throw StateError('Two effective segments claim the same original slot.');
+            throw StateError(
+              'Two effective segments claim the same original slot.',
+            );
           }
           nominal[slot.key] = (slot: slot, segment: segment);
         }
@@ -223,8 +242,9 @@ final class _OccurrenceMaterialization {
   }
 
   /// Clips scanning at a stored original coordinate while retaining its full cut.
-  int _cutDay(String coordinate, ScheduleCalendar calendar) =>
-      repository._date(coordinate.split('/').first).dayNumber(calendar, clamp: true);
+  int _cutDay(String coordinate, ScheduleCalendar calendar) => repository
+      ._date(coordinate.split('/').first)
+      .dayNumber(calendar, clamp: true);
 
   /// Scope shared by all materialization reads; IDs alone are not authorization.
   static const _where =
@@ -258,10 +278,18 @@ final class _OccurrenceMaterialization {
     final destinations = <String>[];
     final dates = <Object>[];
     for (final calendar in ScheduleCalendar.values) {
-      final first = bounds.from.clamp(calendar.firstDayNumber, calendar.lastDayNumber + 1);
-      final last = (bounds.until - 1).clamp(calendar.firstDayNumber - 1, calendar.lastDayNumber);
+      final first = bounds.from.clamp(
+        calendar.firstDayNumber,
+        calendar.lastDayNumber + 1,
+      );
+      final last = (bounds.until - 1).clamp(
+        calendar.firstDayNumber - 1,
+        calendar.lastDayNumber,
+      );
       if (first > last) continue;
-      destinations.add('(e.replacement_calendar=? AND e.replacement_date BETWEEN ? AND ?)');
+      destinations.add(
+        '(e.replacement_calendar=? AND e.replacement_date BETWEEN ? AND ?)',
+      );
       dates.addAll([
         calendar.name,
         calendar.dateFromDayNumber(first).coordinate,
@@ -277,7 +305,9 @@ final class _OccurrenceMaterialization {
           [owner, schedule.id, ..._windowArgs, ...dates, _rowLimit + 1],
         )
         .get();
-    final rows = {for (final row in relevant) row.read<String>('nominal_key'): row};
+    final rows = {
+      for (final row in relevant) row.read<String>('nominal_key'): row,
+    };
     // The extra row is a sentinel, never a successful truncated result.
     _checkRowLimit(rows.length);
     final outstanding = keys.where((key) => !rows.containsKey(key)).toList();
@@ -299,7 +329,9 @@ final class _OccurrenceMaterialization {
   /// Fails before reporting a truncated result or publishing oversized work.
   void _checkRowLimit(int count) {
     if (count > _rowLimit) {
-      throw StateError('Materialization row budget exceeded. Narrow the window.');
+      throw StateError(
+        'Materialization row budget exceeded. Narrow the window.',
+      );
     }
   }
 
@@ -325,7 +357,9 @@ final class _OccurrenceMaterialization {
       if (kind == 'move') {
         if (row!.readNullable<String>('timezone_mode') != 'device') continue;
         final rule = RecurrenceRule.once(
-          calendar: ScheduleCalendar.values.byName(row.read<String>('replacement_calendar')),
+          calendar: ScheduleCalendar.values.byName(
+            row.read<String>('replacement_calendar'),
+          ),
           anchor: repository._date(row.read<String>('replacement_date')),
           time: repository._time(row),
         );
@@ -369,11 +403,18 @@ final class _OccurrenceMaterialization {
   Future<String> _captureZone() async {
     final provider = repository._deviceZone;
     if (provider == null) {
-      throw const ScheduleTimezoneException(null, 'Device timezone discovery is unavailable.');
+      throw const ScheduleTimezoneException(
+        null,
+        'Device timezone discovery is unavailable.',
+      );
     }
     final name = await provider.capture();
-    if (!isNamedScheduleZone(name) || repository._timezones.lookup(name) == null) {
-      throw ScheduleTimezoneException(name, 'Unknown or unsupported device timezone.');
+    if (!isNamedScheduleZone(name) ||
+        repository._timezones.lookup(name) == null) {
+      throw ScheduleTimezoneException(
+        name,
+        'Unknown or unsupported device timezone.',
+      );
     }
     return name;
   }
@@ -381,7 +422,9 @@ final class _OccurrenceMaterialization {
   /// An old visible placement may need to leave this window on refresh, even
   /// when the new nominal or destination cannot land inside it.
   bool _wasVisible(_ProjectionSource source) =>
-      !source.retired && source.previous != null && window.includes(source.previous!.placement);
+      !source.retired &&
+      source.previous != null &&
+      window.includes(source.previous!.placement);
 
   /// Resolves only potentially relevant placements; a gap-adjusted start and
   /// the end are still filtered using actual effective interval membership.
@@ -394,16 +437,19 @@ final class _OccurrenceMaterialization {
       final refresh =
           previous != null &&
           !candidate.retired &&
-          candidate.rule.time.zoneMode == ScheduleZoneMode.device;
-      if (refresh &&
-          previous.placement.resolvedTimezone == zone &&
-          previous.scheduleRevision == candidate.revision) {
+          candidate.rule.time.zoneMode != null;
+      // An application update can change offsets without changing the zone
+      // name or schedule revision. Resolve eligible candidates again; the
+      // equality check below still keeps unchanged replay write-free.
+      if (!wasVisible &&
+          !_couldIntersect(candidate.slot, candidate.rule, projectionZone)) {
         continue;
       }
-      if (!wasVisible && !_couldIntersect(candidate.slot, candidate.rule, projectionZone)) {
-        continue;
-      }
-      final placement = repository._resolveEdit(candidate.slot, candidate.rule, projectionZone);
+      final placement = repository._resolveEdit(
+        candidate.slot,
+        candidate.rule,
+        projectionZone,
+      );
       if (!wasVisible && !window.includes(placement)) continue;
       if (!candidate.retired &&
           previous?.placement == placement &&
@@ -440,7 +486,11 @@ final class _OccurrenceMaterialization {
   /// Rejects padded candidates whose possible UTC endpoints cannot intersect.
   /// A gap uses one of the same offsets, so this check cannot discard a valid
   /// shifted placement. Coverage checks still belong to the temporal resolver.
-  bool _couldIntersect(OriginalScheduleSlot slot, RecurrenceRule rule, String? device) {
+  bool _couldIntersect(
+    OriginalScheduleSlot slot,
+    RecurrenceRule rule,
+    String? device,
+  ) {
     final day = slot.date.dayNumber(
       slot.calendar,
       clamp: rule.invalidDatePolicy == InvalidDatePolicy.clamp,
@@ -450,12 +500,17 @@ final class _OccurrenceMaterialization {
       return day >= window.civilFrom && day < window.civilUntil;
     }
     final time = rule.time;
-    final id = time.zoneMode == ScheduleZoneMode.fixed ? time.timezoneId : device;
+    final id = time.zoneMode == ScheduleZoneMode.fixed
+        ? time.timezoneId
+        : device;
     final rules = id == null ? null : repository._timezones.lookup(id);
     final min = rules?.minOffsetMillis ?? -_offsetLimit;
     final max = rules?.maxOffsetMillis ?? _offsetLimit;
     if (min < -_offsetLimit || max > _offsetLimit) {
-      throw ScheduleTimezoneException(id, 'Offset outside the supported IANA scheduling envelope.');
+      throw ScheduleTimezoneException(
+        id,
+        'Offset outside the supported IANA scheduling envelope.',
+      );
     }
     const minuteMillis = Duration.millisecondsPerMinute;
     final start = day * _day + minute * minuteMillis;
@@ -463,7 +518,8 @@ final class _OccurrenceMaterialization {
     final end = time.endMinute;
     final from = window.from.millisecondsSinceEpoch;
     if (end == null) return start - min >= from;
-    final endWall = (day + (time.endsNextDay! ? 1 : 0)) * _day + end * minuteMillis;
+    final endWall =
+        (day + (time.endsNextDay! ? 1 : 0)) * _day + end * minuteMillis;
     return endWall - min > from;
   }
 
@@ -492,12 +548,16 @@ final class _OccurrenceMaterialization {
               item.original!.coordinate,
               ...placement,
             ],
-            const [TableUpdate('scheduled_occurrences', kind: UpdateKind.insert)],
+            const [
+              TableUpdate('scheduled_occurrences', kind: UpdateKind.insert),
+            ],
           );
         } else {
           // Recheck the clock at commit. Never move an already-started
-          // placement or rebase a future slot into the past on travel.
-          if ((!projection.retired && _timedStartReached(previous.placement, now)) ||
+          // placement or rebase a future slot into the past after travel or a
+          // timezone-data update, including ordinary fixed-zone intent.
+          if ((!projection.retired &&
+                  _timedStartReached(previous.placement, now)) ||
               (projection.refresh && _timedStartReached(item.placement, now))) {
             continue;
           }
@@ -507,7 +567,9 @@ final class _OccurrenceMaterialization {
             '''UPDATE scheduled_occurrences SET schedule_revision=?,shape=?,civil_day=?,
               start_ms=?,end_ms=?,resolved_timezone=?,retired=0 WHERE id=? AND owner_id=?''',
             [item.scheduleRevision, ...placement, item.id, owner],
-            const [TableUpdate('scheduled_occurrences', kind: UpdateKind.update)],
+            const [
+              TableUpdate('scheduled_occurrences', kind: UpdateKind.update),
+            ],
           );
         }
       }

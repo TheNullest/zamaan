@@ -1,0 +1,15 @@
+{
+  "end_seconds_exclusive": 16725225600,
+  "generated_sha256": "44e61ab1bd087cd0872c3b1ebd8eed4b75e57024ed38bacdee89f129a1ce281b",
+  "generator_python": "3.13.17",
+  "iana_version": "2026e",
+  "names": 598,
+  "offset_changes": 25988,
+  "source": {
+    "url": "https://pypi.org/project/tzdata/2026.5/",
+    "wheel_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac"
+  },
+  "start_seconds": 2114380800,
+  "status": "generated_not_accepted",
+  "unique_series": 63
+}

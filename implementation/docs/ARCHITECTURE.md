@@ -180,7 +180,7 @@ Useful legacy domain drafts/use cases remain; first-release services use the typ
 contracts registered in the composition root. Historical Hive files and verified
 backups remain untouched. No importer exists.
 
-## E3-5 compact calendar presentation (R1 locally accepted)
+## E3-5 compact calendar presentation (R1 published; native/manual pending)
 
 The calendar-only date matrix keeps 48 dp-wide targets by allowing horizontal
 scroll when its usable width is below 336 dp; the surrounding navigation and
@@ -192,11 +192,11 @@ and route-owned editor input/proposals remain authoritative. E3-5 R1 places
 failed-query recovery before the date matrix rather than in the lazy agenda
 header. The original refresh and day-narrowing commands remain authoritative;
 no scheduling budget or membership rule changes. R1 source and widget evidence
-are accepted locally; native/manual verification remains pending.
+are accepted and published at [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f); native/manual verification remains pending.
 
 ## Reactive calendar and agenda (7.5-E1/E2)
 
-### E3-4 responsive integration (R5 accepted locally)
+### E3-4 responsive integration (R5 published)
 
 The calendar uses a wider bounded desktop workspace and evaluates the split
 against its padded usable width and text scale. Today is distinct from the
@@ -210,8 +210,7 @@ input-authority checks continue to govern preview and confirmation. Responsive
 layout does not add a persistence command or change scheduling semantics.
 The 1440 dp calendar cap and tile-local 520 dp split are candidate layout
 choices, not approved application-wide navigation breakpoints. E3-4 R5 was
-accepted locally on reviewed source and execution evidence; E3-5 has its own
-R1 source/widget acceptance. Formal E2 evidence and native checks remain open.
+accepted on reviewed source and execution evidence and published at [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f); E3-5 has its own R1 source/widget acceptance. Formal E2 evidence and native checks remain open.
 
 The existing GoRouter calendar branch creates a route-owned [CalendarCubit](../lib/features/task_center/presentation/calendar/calendar_cubit.dart)
 through GetIt. Its [navigation model](../lib/features/task_center/presentation/calendar/calendar_navigation.dart)
@@ -483,8 +482,9 @@ conceptual, not a technology stack or implementation sequence. Do not add
 speculative adapters, agents, background services, vector stores or persistence.
 
 ## Outstanding product/platform gates
-Phase 7.5-G is a production release gate: replace the variable-offset cutoff
-at 2038-01-01 UTC with verified, extended offline IANA coverage. The provider
+Phase 7.5-G R2 is accepted locally at source and unit/widget evidence level; publication remains pending. It replaces the
+2038 variable-offset cutoff with generated, version-matched offline coverage
+through 2499 UTC. Native/platform release gates remain open. The provider
 must use versioned rules, interpret TZif POSIX footers or supply an equivalent
 long-term solution, and reject unsupported projections. Updating its data
 must not rewrite historical occurrence identities or placements. Complete this
@@ -498,3 +498,8 @@ interactive timeline and application-wide adaptive navigation are future 7.11
 presentation work. Android SDK 36 is missing on this machine. Production
 storage code compiles for web, but browser durability/multi-tab behavior is not
 runtime-verified. These limits must not be described as completed functionality.
+
+
+## Phase 7.5-G architecture (R2 locally accepted)
+
+The existing `IanaScheduleTimezones` adapter retains the pinned `timezone` 0.11.2 full bundle before 2038. A generated immutable IANA 2026e offset table supplies future periods through 2499 UTC. The 2037 overlap year is independently verified at every boundary; unsupported names and horizons fail rather than extrapolate. Proven constant-offset names retain their existing calendar coverage. The domain resolver and recurrence engine are unchanged. Explicit materialization recalculates eligible timed placements even when name/revision match, compares results for write-free replay, and guards both fixed and device refreshes against moving into the past. Historical, protected and fixed-move authority remains unchanged. See [AD-24](adr/024-scheduling-temporal-model.md) and [generation workflow](development/timezone-data.md).

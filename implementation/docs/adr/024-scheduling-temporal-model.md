@@ -175,7 +175,7 @@ Android reports the platform zone ID. Web, iOS, macOS and Linux explicitly lack
 discovery in this increment. The offline provider still enforces the 2038
 variable-offset cutoff; discovery is not extended projection coverage.
 
-### Phase 7.5-G extended timezone coverage (planned)
+### Phase 7.5-G extended timezone coverage (R2 locally accepted)
 
 Complete this release-blocking milestone before the Phase 7.5-F temporal
 correctness audit. The data adapter must use offline, versioned IANA rules and
@@ -465,3 +465,9 @@ produce an invalid date, the editor asks for an explicit policy rather than
 choosing a default for that behavior. The editor does not expose occurrence
 commands, series splitting or projection previews: their UI needs real slots
 and the applicable unresolved policies.
+
+## 7.5-G decision — reproducible future offset tables
+
+Retain the 7.5-B package data for pre-2038 UTC to avoid historical drift. Generate a deduplicated future extension from the hash-pinned Python tzdata 2026.5 wheel (IANA 2026e, zic-compiled TZif) using CPython 3.13 at development time. TZif explicit transition instants and parsed POSIX footer transition rules enumerate boundaries; public C ZoneInfo checks UTC offsets. This avoids a runtime parser, OS dependency or new Dart package. The private CPython parsing interface is limited to the pinned build toolchain and must be reviewed on update. Missing/invalid footers fail generation. The 2037 overlap year verifies the join, and the extension has an explicit exclusive 2500 UTC horizon. Fixed-offset names proven constant across both sources retain existing limits. Offset bounds include both datasets. No schema change or automatic online data update.
+
+Apply new immutable data only with an application release. Eligible future timed projections are resolved again on explicit materialization, even with the same name/revision; unchanged placements cause no write. Preserve original keys, opaque IDs, authoritative fixed moves, protected/elapsed rows, durable skips and history. The commit-time past-placement guard applies to both fixed and device refreshes. Historical pre-2038 behavior is retained; no policy for retroactively rewriting history is introduced. Generation, seam, full regression and real isolated SQLite reopen are accepted on R2 reviewed bytes and developer-executed evidence (339 full passes). Publication, the final temporal audit and native/platform release gates remain separate. See [timezone data workflow](../development/timezone-data.md).

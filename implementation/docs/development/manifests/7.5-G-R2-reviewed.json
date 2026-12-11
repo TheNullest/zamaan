@@ -1,0 +1,532 @@
+{
+  "acceptance_status": "local_source_offline_data_unit_widget_accepted",
+  "branch": "feature/presentation-layer",
+  "candidate_manifest_sha256": "0b3e4200bfacc5ee522c3a0700cbe3c1fd8039ed7ac5343d64dcc6cdbb529630",
+  "closeout_files": [
+    {
+      "bytes": 36609,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "reviewed_candidate_sha256": "d50b79efa09395251a4700bd21fab2769f6bc1e187e22d5cdf0ed325618d1e07",
+      "sha256": "d6f01342a0484722fe135523f198dc2506320663f3233f267b922e5348694a41"
+    },
+    {
+      "bytes": 52160,
+      "path": "implementation/docs/HANDOFF.md",
+      "reviewed_candidate_sha256": "ec80905b5ea8faf759be6ca0c98212ae3b06ae5f947bc3351bb0c6730d5ac66b",
+      "sha256": "6aaa6f22193d3ea5e29fb92dbf27b55ad5a6b139d5d1437906f611fc0e57d5d5"
+    },
+    {
+      "bytes": 19268,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "reviewed_candidate_sha256": "b706c7ec328bcf8f5234c64f88690deb4c790247cf8206cfef9150bf5c55ce30",
+      "sha256": "f2d084ed16e85fe072acf8e27db0777b6b2d9823e83792c3d0f37b5e37213b65"
+    },
+    {
+      "bytes": 18508,
+      "path": "implementation/docs/ROADMAP.md",
+      "reviewed_candidate_sha256": "a524fa3399f7dda3473de8f2e89426d9d69a9727a6dd2ad3a4be4fc132a5cd02",
+      "sha256": "01c2514ffc19e41c78036f953be188d77d5440155b941b64ff6bf6838086a0fe"
+    },
+    {
+      "bytes": 35716,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "reviewed_candidate_sha256": "a050379fea169abc15bd776c148ddd952abdb45df68aa88cad6fc103b5ee440f",
+      "sha256": "178f83e885ee0e25e9c2d3c361f722e3a978a2b4a46c27bf73019dce4310de05"
+    },
+    {
+      "bytes": 4137,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "reviewed_candidate_sha256": "95d9e4cadbae6c124c6c9cb6eb4854d2861344b19b9f6a5ff5a49cd64e0e2935",
+      "sha256": "4ccf5637bdf08bc06b3ad81cc62bd0910ed83e58f297260145d3af68f67a92dc"
+    },
+    {
+      "bytes": 5271,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "reviewed_candidate_sha256": "4f952e20bea3e28a5eddad307221a1e1cb8001232ae8b39c93c0717a6c3ff380",
+      "sha256": "49d3d4824018cde9be156c406927ad4d3ba0530f11b3bc08e3852117868008e1"
+    },
+    {
+      "bytes": 11926,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "reviewed_candidate_sha256": "0052f76d4b6bab3116bb29c1d4420a8230b3a21ea859e3567cbcb533e27eef53",
+      "sha256": "f27d50078530618360b245e220f3ccdc340a88ac54b49f2b442e677aa3441289"
+    },
+    {
+      "bytes": 8701,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "reviewed_candidate_sha256": "6f1fc7d8cdf31c2595581c7cfa820f1b045c4631e0cc9e66774289f69d832928",
+      "sha256": "93e9735ecfe16896a28e6f5cfcf1662e0f5e59f30f114f0f10e8ffc1dbcb8e1c"
+    },
+    {
+      "bytes": 8748,
+      "path": "implementation/docs/development/timezone-data.md",
+      "reviewed_candidate_sha256": "125b6f7c0be6d78e144321372b5d320eb1ddb102d52161ef6d327c936e46c9de",
+      "sha256": "bcbc982de99c9ff558effdf0335761de6718c2e66583afb090119e6e028815da"
+    }
+  ],
+  "evidence_kind": "reviewed_archive_bytes_and_developer_execution",
+  "focused_passes": 159,
+  "full_passes": 339,
+  "generated_data": {
+    "end_seconds_exclusive": 16725225600,
+    "generated_sha256": "44e61ab1bd087cd0872c3b1ebd8eed4b75e57024ed38bacdee89f129a1ce281b",
+    "generator_python": "3.13.17",
+    "iana_version": "2026e",
+    "names": 598,
+    "offset_changes": 25988,
+    "source": {
+      "url": "https://pypi.org/project/tzdata/2026.5/",
+      "wheel_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac"
+    },
+    "start_seconds": 2114380800,
+    "status": "generated_not_accepted",
+    "unique_series": 63
+  },
+  "independent_sdk_execution": false,
+  "native_manual_platform_gates": "pending; no production durability, compiled footprint or native runtime performance established",
+  "phase": "7.5-G",
+  "publication_status": "local_unpublished",
+  "published_base": "32688d16b4539e67bdb87e7c9e68abb23d65841f",
+  "reference_vectors": {
+    "method": "CPython public ZoneInfo.from_file",
+    "vectors": [
+      {
+        "actual_seconds": 3600,
+        "expected_seconds": 3600,
+        "name": "Africa/Casablanca",
+        "utc": "2026-09-20T00:59:59+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/Casablanca",
+        "utc": "2026-09-20T01:00:00+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/Casablanca",
+        "utc": "2040-09-02T01:59:59+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/Casablanca",
+        "utc": "2040-09-02T02:00:00+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/Casablanca",
+        "utc": "2040-10-14T02:00:00+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/Casablanca",
+        "utc": "2499-12-31T00:00:00+00:00"
+      },
+      {
+        "actual_seconds": 3600,
+        "expected_seconds": 3600,
+        "name": "Africa/El_Aaiun",
+        "utc": "2026-09-20T00:59:59+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/El_Aaiun",
+        "utc": "2026-09-20T01:00:00+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/El_Aaiun",
+        "utc": "2040-09-02T01:59:59+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/El_Aaiun",
+        "utc": "2040-09-02T02:00:00+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/El_Aaiun",
+        "utc": "2040-10-14T02:00:00+00:00"
+      },
+      {
+        "actual_seconds": 0,
+        "expected_seconds": 0,
+        "name": "Africa/El_Aaiun",
+        "utc": "2499-12-31T00:00:00+00:00"
+      }
+    ],
+    "wheel_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac"
+  },
+  "reference_vectors_sha256": "6d8d76fc729fabfb0c0093ce16f5036d1faa3a6233501d18f8a6328a074d1c94",
+  "remediation": "R2",
+  "results": [
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "--version"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:49:21.944370+00:00",
+      "name": "01-dart-version",
+      "started_utc": "2026-12-10T22:49:21.367891+00:00",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 84,
+      "stdout_sha256": "b966b77e465b54571b62be329e680e01a8d2cc15dd2947c20e890a549ad328f5"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "--version"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:49:22.928045+00:00",
+      "name": "02-flutter-version",
+      "started_utc": "2026-12-10T22:49:21.944577+00:00",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 319,
+      "stdout_sha256": "60db6e67ab4011c8ed538d711cbe533fd5948a59d4f04c26661d8a236d8a3ee8"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\data\\repositories\\drift_occurrence_materialization.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\data\\timezone\\iana_schedule_timezones.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\domain\\schedule_temporal_resolver_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\domain\\schedule_timezone_extension_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\occurrence_materialization_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\timezone_update_integrity_test.dart"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:49:23.757947+00:00",
+      "name": "03-format-check",
+      "started_utc": "2026-12-10T22:49:22.928527+00:00",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 47,
+      "stdout_sha256": "e7ef019decd411c978bd04811872b0dc34136161a3c7f441020b882f9e7526d7"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:49:28.752014+00:00",
+      "name": "04-analyze",
+      "started_utc": "2026-12-10T22:49:23.758153+00:00",
+      "stderr_bytes": 103,
+      "stderr_sha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+      "stdout_bytes": 96,
+      "stdout_sha256": "6a610cf770b5fc55bec9f60ccbcab0840c6ef0ba982f479afd06d69866566b4a"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "test/features/task_center/domain/schedule_timezone_extension_test.dart",
+        "test/features/task_center/domain/schedule_temporal_resolver_test.dart",
+        "test/features/task_center/timezone_update_integrity_test.dart",
+        "test/features/task_center/occurrence_materialization_test.dart",
+        "test/architecture/domain_isolation_test.dart",
+        "test/features/task_center/calendar_workspace_test.dart",
+        "test/features/task_center/series_editor_test.dart"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:49:52.649321+00:00",
+      "name": "05-focused-tests",
+      "started_utc": "2026-12-10T22:49:28.752461+00:00",
+      "stderr_bytes": 103,
+      "stderr_sha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+      "stdout_bytes": 27884,
+      "stdout_sha256": "59ec0ac2f8aa22ef82c57aa488684a489df7dee8f27643c47bc894d26a6869de"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:50:21.790071+00:00",
+      "name": "06-full-tests",
+      "started_utc": "2026-12-10T22:49:52.649658+00:00",
+      "stderr_bytes": 103,
+      "stderr_sha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+      "stdout_bytes": 57056,
+      "stdout_sha256": "a83c57ba4b347412663603198b24aad033a40008b7b8870aec578441e53c3472"
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "E:\\Flutter.Dart\\Zamaan",
+        "diff",
+        "--check"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:50:21.855968+00:00",
+      "name": "07-git-whitespace",
+      "started_utc": "2026-12-10T22:50:21.790590+00:00",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\Moien M.Janlou\\AppData\\Local\\Python\\pythoncore-3.13-64\\python.exe",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\tool\\generate_schedule_timezone_extension.py",
+        "--wheel",
+        "D:\\OS Folders\\Downloads\\tzdata-2026.5-py2.py3-none-any.whl",
+        "--output",
+        "D:\\OS Folders\\Downloads\\Zamaan-7.5-G-R2-Validation-20261210-224904-741\\regenerated-extension.dart",
+        "--metadata",
+        "D:\\OS Folders\\Downloads\\Zamaan-7.5-G-R2-Validation-20261210-224904-741\\regenerated-metadata.json"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:50:23.050118+00:00",
+      "name": "08-data-reproduction",
+      "started_utc": "2026-12-10T22:50:21.856209+00:00",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 503,
+      "stdout_sha256": "652a38031e972fe35fc77e0aaae877b5d74a0eafb8767d44a0ff668c2b9b0576"
+    }
+  ],
+  "review_archive_sha256": "44a6075441cccfadf021697d3995d647c72d95d6797e4adc9dedf6a6821ad90f",
+  "reviewed_candidate_files": [
+    {
+      "baseline_git_blob": "52d3a4171865a6a40e2fe9b03d7744c1f90b8603",
+      "baseline_raw_sha256": "d11b6de0859fac0d90756ee3ac9c434baaa0d9c1e9d84b11f37084e12f986b82",
+      "bytes": 36565,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "d50b79efa09395251a4700bd21fab2769f6bc1e187e22d5cdf0ed325618d1e07"
+    },
+    {
+      "baseline_git_blob": "1dcb00de8671d9a243a97b4ae1f500f3e9c655d5",
+      "baseline_raw_sha256": "03b2cdac197edcfea131b87c17c4a7a5501b1221fff6cf7eba07654ba73d8054",
+      "bytes": 51063,
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "ec80905b5ea8faf759be6ca0c98212ae3b06ae5f947bc3351bb0c6730d5ac66b"
+    },
+    {
+      "baseline_git_blob": "71f6f77ad3a29df4d44536e8e802dbdc4396e9e8",
+      "baseline_raw_sha256": "93b86ae89d56d8a888da3ca5757e847408436370c3a560f6785b50c2fa1266be",
+      "bytes": 19230,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "b706c7ec328bcf8f5234c64f88690deb4c790247cf8206cfef9150bf5c55ce30"
+    },
+    {
+      "baseline_git_blob": "a49f5a8c599ee79f6dd7f0178e2f9ba6f65d1102",
+      "baseline_raw_sha256": "dde46877e571a20111b5fe3da709ea69079f17d6374f3a9ad46a26720021eb21",
+      "bytes": 18422,
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "a524fa3399f7dda3473de8f2e89426d9d69a9727a6dd2ad3a4be4fc132a5cd02"
+    },
+    {
+      "baseline_git_blob": "66d26706bff8c885fd993d41b23b183f00f588a5",
+      "baseline_raw_sha256": "02dab23cd023766c2a48943c3193daee787c0eecd2d5fd000595c4e757c82928",
+      "bytes": 35608,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "sha256": "a050379fea169abc15bd776c148ddd952abdb45df68aa88cad6fc103b5ee440f"
+    },
+    {
+      "baseline_git_blob": "0e62a5fa4a7b4f201a3feb012704f823fd4d504e",
+      "baseline_raw_sha256": "0530df3adb25028a875baba4260f342480937d560ddc3dff5fae9d0ab2dc5eab",
+      "bytes": 4097,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "95d9e4cadbae6c124c6c9cb6eb4854d2861344b19b9f6a5ff5a49cd64e0e2935"
+    },
+    {
+      "baseline_git_blob": "2c1a9f20fd2e7ed14253e626ea63b14a4d3c44b4",
+      "baseline_raw_sha256": "b7986a0ffd9ed24f7fab31a285359f38e1e6289f09cd238bf392225ad96ca955",
+      "bytes": 5260,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "4f952e20bea3e28a5eddad307221a1e1cb8001232ae8b39c93c0717a6c3ff380"
+    },
+    {
+      "baseline_git_blob": "173347727618df18c7c73b742681f50e503d5b8c",
+      "baseline_raw_sha256": "1e6cf0bd32bd18da3628ae22dac8e427153031d97e93ae50267dc2ab86fffdb9",
+      "bytes": 4506,
+      "path": "implementation/docs/development/README.md",
+      "sha256": "7ca9915214cc810651eb0f4015ab3358c9e161699dcb6b3d7d1221305a66f11f"
+    },
+    {
+      "baseline_git_blob": "75d93281ebdfa4eb728e8724e22f38d51e87a59c",
+      "baseline_raw_sha256": "dd3414a4ce65035e635c0e5480fd0ed742130fb5d9cc96146c250de0b26c1030",
+      "bytes": 11161,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "0052f76d4b6bab3116bb29c1d4420a8230b3a21ea859e3567cbcb533e27eef53"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 19586,
+      "path": "implementation/docs/development/manifests/7.5-G-R1-superseded.json",
+      "sha256": "3e444d3ff68217396130dc3325b1841b4475e1247605b91e3e1dab9dcf8fd13a"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 488,
+      "path": "implementation/docs/development/manifests/7.5-G-timezone-data.json",
+      "sha256": "6071a2bca48f5ea221842e59e824e3162af7ab1a9a039af034c7fe57c885af7d"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 1614,
+      "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-G-base.json",
+      "sha256": "616693c080247164a313864fd52f48de5a4637574ecacf31cb6a85425156df87"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 9614,
+      "path": "implementation/docs/development/manifests/git/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08.json",
+      "sha256": "3ee9e0b0c9abb568da329a6acb96a3e5c4513aada94c6992f556eff1956e68a9"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 6017,
+      "path": "implementation/docs/development/manifests/git/32688d16b4539e67bdb87e7c9e68abb23d65841f.json",
+      "sha256": "2e2a07559da4f25790f84107c8889a5e5277405999456ac2a55b09b1d8729573"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 3843,
+      "path": "implementation/docs/development/manifests/git/5946dcf442ab28b63084a506ed01145c9d712008.json",
+      "sha256": "94be843012fb8f4007a0a7d1d117b38f49cf2d38ea721bd65942b300eb8aca4f"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 4552,
+      "path": "implementation/docs/development/manifests/git/bc818ce62e88bb034fd2992dd67f036c55df29dd.json",
+      "sha256": "0887bc3f9f261ccd84fbd51e7aefbf66d4efdf4383203645d04debb1b82fa19c"
+    },
+    {
+      "baseline_git_blob": "57464bfa71aef7a1ab04e2e5bbb55a248f5a1362",
+      "baseline_raw_sha256": "e964aebb1a13d81bcdba010995a9c30fe935b8884272e9e231670c13044b16d7",
+      "bytes": 8081,
+      "path": "implementation/docs/development/milestones/7.5-E3-4.md",
+      "sha256": "f46b1e9b0d2e32db94ee91973508641fa62e5024a56440fa1746acf41cbf3220"
+    },
+    {
+      "baseline_git_blob": "bffce9a0c6c4b32d454a159ca29c3fe72653ac99",
+      "baseline_raw_sha256": "ba14bc018f8b655c92b12cdf31442fae511bac41aecacf196ca680e5e62ce54b",
+      "bytes": 10488,
+      "path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "sha256": "2bc1bd3e03c806f71cff7a69af51d903ea3f31d3663b3f79529153eee497f245"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 6264,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "sha256": "6f1fc7d8cdf31c2595581c7cfa820f1b045c4631e0cc9e66774289f69d832928"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 12082,
+      "path": "implementation/docs/development/timezone-data-LICENSE.txt",
+      "sha256": "a213344002a1230db13acf1e052f6a1f2186343da0a5bfe5b7799690d8f78602"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 7895,
+      "path": "implementation/docs/development/timezone-data.md",
+      "sha256": "125b6f7c0be6d78e144321372b5d320eb1ddb102d52161ef6d327c936e46c9de"
+    },
+    {
+      "baseline_git_blob": "c1b2cbaf109a8ab8c3ef2801047d599ddb7d9351",
+      "baseline_raw_sha256": "0c0e48dd42c293285016388d7f34f191ad3defaf0edf6f415695bc864374ebbc",
+      "bytes": 23540,
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+      "sha256": "e9e9932c80574d07b0e92dfa27661f30c2da8668e80c8d3d1560e5b6541b6cc4"
+    },
+    {
+      "baseline_git_blob": "15d7d5b50343eda5a900acad56a7ba677181289d",
+      "baseline_raw_sha256": "d6d37480256c82a7580b37832aa8ea56cf6e7c342d6a0759d1104f38b302dc11",
+      "bytes": 5846,
+      "path": "implementation/lib/features/task_center/data/timezone/iana_schedule_timezones.dart",
+      "sha256": "e2d326e9baa0873cc4005db5b27cbfd0c17ed00c38d4cea4fc66f59fe3e14b23"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 543326,
+      "path": "implementation/lib/features/task_center/data/timezone/schedule_timezone_extension.g.dart",
+      "sha256": "44e61ab1bd087cd0872c3b1ebd8eed4b75e57024ed38bacdee89f129a1ce281b"
+    },
+    {
+      "baseline_git_blob": "c8e83b05d3f69425c5f2005bef67a2d490112803",
+      "baseline_raw_sha256": "25924e9a27ccb72e731d89554fdcdf6122d9ac3183593568f1aec8efa6d04f06",
+      "bytes": 14811,
+      "path": "implementation/test/features/task_center/domain/schedule_temporal_resolver_test.dart",
+      "sha256": "0e8c4aee25131182637623da926aee8161d29dec97b83f127fad928fbbb7d1bd"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 9381,
+      "path": "implementation/test/features/task_center/domain/schedule_timezone_extension_test.dart",
+      "sha256": "3208d12bcb0b3d03016274f9b38d9314d097edc4567e3b949109081aa4a3f413"
+    },
+    {
+      "baseline_git_blob": "2deb7ab420ef8f0f5f1faece6314dc6f5d7ed580",
+      "baseline_raw_sha256": "0c5db4ca643b5f1691408fafd9d8e4c8f7a40efd2eb89a78a51e1eb03de8f391",
+      "bytes": 114765,
+      "path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "sha256": "90321a9c094d5136e33171209fe26d8377ed876b4ef5f12bd361fb274a8fd03b"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 13438,
+      "path": "implementation/test/features/task_center/timezone_update_integrity_test.dart",
+      "sha256": "8a19087d6d87dd59e9ec2281cc229773f908e49e33db07f514d7e69eca67b425"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 8204,
+      "path": "implementation/tool/generate_schedule_timezone_extension.py",
+      "sha256": "8e35d288061e87a4cbf528fc962330ef5af593b9b621e40de6a5328d1e16e144"
+    }
+  ],
+  "schema_version": 1,
+  "superseded_r1_manifest_sha256": "3e444d3ff68217396130dc3325b1841b4475e1247605b91e3e1dab9dcf8fd13a",
+  "validation_summary_sha256": "43b7564f7acac67363d7193f7e39531038e4ff12f57dd5ac5ec4301cc6bb8120"
+}

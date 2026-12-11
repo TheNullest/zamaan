@@ -2,87 +2,155 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../domain/services/schedule_timezone.dart';
+import 'schedule_timezone_extension.g.dart';
 
-/// Offline IANA adapter for the package's full bundled variant, including
-/// linked names. The domain owns transition policy and never imports this package.
+/// Offline IANA adapter retaining the full pinned historical package and
+/// supplementing its dated transitions with independently generated TZif rules.
+/// The domain still owns wall-time resolution and gap/overlap policy.
 final class IanaScheduleTimezones implements ScheduleTimezoneDatabase {
-  /// Uses the embedded bundle on first lookup, not at application startup.
-  /// The adapter never requires files, network access or OS zone lookup.
+  /// Uses immutable embedded data, without runtime files, network or OS lookup.
   const IanaScheduleTimezones();
 
-  /// Takes a private name snapshot so later changes to package globals cannot
-  /// alter which named rules this adapter uses.
+  /// IANA release shared by the historical package and the generated extension.
+  static const dataVersion = '2026e';
+
+  /// Private name snapshot prevents later global package initialization from
+  /// changing the adapter's named locations.
   static final Map<String, tz.Location> _bundledLocations = _load();
 
-  /// Reuses immutable offset bounds across candidate filtering and resolution.
-  /// Keys are restricted to exact names from the bundle.
+  /// Cached immutable rules and offset bounds for exact packaged names.
   static final _rules = <String, _IanaScheduleRules>{};
 
-  /// Initializes the package only from the pinned offline data, then captures
-  /// its named locations. Initialization errors propagate rather than falling
-  /// back to the package's default local or UTC location.
+  /// Rejects a mismatched generated release before exposing named rules.
   static Map<String, tz.Location> _load() {
+    if (scheduleExtensionVersion != dataVersion) {
+      throw const ScheduleTimezoneException(
+        null,
+        'Mismatched timezone data version.',
+      );
+    }
     tzdata.initializeTimeZones();
     return Map.unmodifiable(tz.timeZoneDatabase.locations);
   }
 
-  /// Returns rules for [id] only if exactly present in the packaged database.
+  /// Returns rules only for exact names recognized by the historical bundle.
+  /// A missing future extension does not erase existing historical coverage.
   @override
   ScheduleTimezoneRules? lookup(String id) {
     final location = _bundledLocations[id];
-    return location == null
-        ? null
-        : _rules.putIfAbsent(id, () => _IanaScheduleRules(location));
+    if (location == null) return null;
+    return _rules.putIfAbsent(id, () {
+      final index = scheduleExtensionNames[id];
+      return _IanaScheduleRules(
+        location,
+        id,
+        index == null ? null : scheduleExtensionPeriods[index],
+      );
+    });
   }
 }
 
-/// Exposes period offsets from one packaged IANA location in UTC milliseconds.
+/// UTC offset periods from one historical location and its future extension.
 final class _IanaScheduleRules implements ScheduleTimezoneRules {
-  /// Uses [_location]'s recorded offset types to bound wall-to-UTC inversion.
-  _IanaScheduleRules(this._location) {
-    final offsets = _location.zones.map((zone) => zone.offset.inMilliseconds);
+  /// Includes both historical and future offset types in the wall inversion
+  /// envelope. The generated list is immutable and shared across aliases.
+  _IanaScheduleRules(this._location, this._id, this._future) {
+    final future = _future;
+    final offsets = <int>[
+      for (final zone in _location.zones) zone.offset.inMilliseconds,
+      if (future != null)
+        for (var i = 0; i < future.length; i += 2) future[i] * 1000,
+    ];
     minOffsetMillis = offsets.reduce((a, b) => a < b ? a : b);
     maxOffsetMillis = offsets.reduce((a, b) => a > b ? a : b);
+    // Reject a disagreement at the join instead of bridging with a guessed
+    // offset. The full overlap year is also checked in the validation suite.
+    if (_future != null &&
+        _futurePeriod(_seam - 1).offsetMillis !=
+            _location
+                .lookupTimeZone(_seam - 1)
+                .timeZone
+                .offset
+                .inMilliseconds) {
+      throw ScheduleTimezoneException(
+        _id,
+        'Incompatible timezone data at coverage seam.',
+      );
+    }
   }
 
-  /// A pinned location, including its initial period and dated transitions.
+  /// Pinned historical transition source, retaining previous pre-2038 behavior.
   final tz.Location _location;
 
-  /// First UTC instant outside the bundled complete year horizon for variable
-  /// offsets. The library stores transitions but does not expand POSIX tails;
-  /// do not accept its silent final-offset extrapolation beyond 2037.
-  static final int _variableOffsetEnd = DateTime.utc(2038)
-      .millisecondsSinceEpoch;
+  /// Exact requested alias used in explicit errors.
+  final String _id;
 
-  /// Minimum historical offset for this location in milliseconds.
+  /// Initial offset seconds followed by transition UTC seconds/new offsets.
+  /// Null means future coverage is unavailable for this exact name.
+  final List<int>? _future;
+
+  /// UTC join: first instant the historical package did not promise coverage.
+  static final int _seam = DateTime.utc(2038).millisecondsSinceEpoch;
+
+  /// Smallest supported offset across both immutable data sources.
   @override
   late final int minOffsetMillis;
 
-  /// Maximum historical offset for this location in milliseconds.
+  /// Largest supported offset across both immutable data sources.
   @override
   late final int maxOffsetMillis;
 
-  /// Reads the half-open period containing [utcMillis]. A constant-offset name
-  /// has no transition horizon; a variable name fails outside the supported
-  /// future window even if its most recent offset has not changed in years.
+  /// Finds the last transition at or before [utcMillis]. The search compares
+  /// exact UTC milliseconds, including the first millisecond of a new period.
+  /// The final period is clipped at the verified exclusive coverage end.
+  ({int offsetMillis, int? untilMillis}) _futurePeriod(int utcMillis) {
+    final data = _future!;
+    var low = 0;
+    var high = data.length ~/ 2;
+    while (low < high) {
+      final mid = (low + high + 1) ~/ 2;
+      if (data[mid * 2 - 1] * 1000 <= utcMillis) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return (
+      offsetMillis: data[low * 2] * 1000,
+      untilMillis: low * 2 + 1 < data.length
+          ? data[low * 2 + 1] * 1000
+          : scheduleExtensionEnd * 1000,
+    );
+  }
+
+  /// Returns the half-open UTC period containing the input. Truly constant
+  /// named rules remain available over the existing calendar domain, but a
+  /// historically variable zone with a constant tail remains horizon-bounded.
+  /// Missing future data never freezes a last known offset.
   @override
   ({int offsetMillis, int? untilMillis}) periodAt(int utcMillis) {
-    final limit = minOffsetMillis == maxOffsetMillis
-        ? tz.maxTime
-        : _variableOffsetEnd;
-    if (utcMillis >= limit) {
-      throw ScheduleTimezoneException(
-        _location.name,
-        'The instant is outside bundled transition coverage (through 2037 UTC).',
+    if (utcMillis < _seam) {
+      final period = _location.lookupTimeZone(utcMillis);
+      return (
+        offsetMillis: period.timeZone.offset.inMilliseconds,
+        untilMillis: period.end < _seam ? period.end : _seam,
       );
     }
-    final period = _location.lookupTimeZone(utcMillis);
-    // Clip the last period as well as direct lookups: the resolver may otherwise
-    // accept a candidate beyond the cutoff while scanning from an earlier instant.
-    final end = period.end < limit ? period.end : limit;
-    return (
-      offsetMillis: period.timeZone.offset.inMilliseconds,
-      untilMillis: end == tz.maxTime ? null : end,
-    );
+    if (_future == null) {
+      throw ScheduleTimezoneException(
+        _id,
+        'No verified future timezone coverage.',
+      );
+    }
+    if (minOffsetMillis == maxOffsetMillis && utcMillis < tz.maxTime) {
+      return (offsetMillis: minOffsetMillis, untilMillis: null);
+    }
+    if (utcMillis >= scheduleExtensionEnd * 1000) {
+      throw ScheduleTimezoneException(
+        _id,
+        'The instant is outside bundled transition coverage (through 2499 UTC).',
+      );
+    }
+    return _futurePeriod(utcMillis);
   }
 }

@@ -20,3 +20,7 @@ Review metadata for sensitive or private paths before staging. Do not copy secre
 ## Installer integrity checks
 
 Check the pinned commit and expected Git object IDs separately from working-file content. For audited UTF-8 Markdown, compare the actual committed blob and working text using ordinal CRLF-to-LF normalization only; keep BOM, whitespace and final newlines significant. Preserve existing line endings on patching. Reviewed raw-byte source SHA-256 values must still match exactly. Report expected/actual object IDs and real working-content differences separately; do not bypass guards or change global Git settings.
+
+## 7.5-G baseline publication supplement
+
+The [7.5-G baseline catalog](manifests/checkpoint-catalog-7.5-G-base.json) appends Git-object evidence for the commits reachable from the verified `32688d1` checkpoint but outside the original audited head. Original catalog and reviewed manifests remain frozen; no new execution or acceptance is inferred.

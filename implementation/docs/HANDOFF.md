@@ -10,7 +10,7 @@ implements approved S1–S3 and S6.
 
 ## Current handoff (2026-12-10)
 
-### Coordinated 7.5-E3-4/E3-5 local acceptance (widget/source evidence)
+### Coordinated 7.5-E3-4/E3-5 publication (widget/source evidence)
 
 The branch was remotely verified at `5946dcf442ab28b63084a506ed01145c9d712008`.
 This supersedes the earlier candidate-publication wording below for FV-AI-01;
@@ -36,9 +36,9 @@ for verified archive provenance. R1 developer execution: 331 full, 22 calendar,
 analysis and no-write format, 18 widget screenshots independently inspected.
 Local implementation/source/widget visual acceptance is recorded separately from
 native IME, real-device touch/pointer/accessibility, E2 native closeout, durability,
-Android/web and 7.5-G. No independent SDK rerun, publication or remaining release
-gate closure is implied. Next: separate publication authorization after this
-documentation closeout; retain native checks and first-release sequencing.
+Android/web and 7.5-G. No independent SDK rerun or remaining release gate closure is implied.
+E3-4 R5 and E3-5 R1 are published together at [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f). Inherited evidence: 331 full unit/widget passes, clean analysis, 18 reviewed widget captures, six reviewed Dart files and an exact 18-path commit inventory. No independent SDK rerun is implied.
+Next: 7.5-G R2 is accepted locally; separate publication authorization remains required. Retain native checks and first-release sequencing.
 
 E3-3A/B/R1 is accepted and published at [published implementation checkpoint](https://github.com/TheNullest/zamaan/commit/38d64f3b64d26943cd100bce027053c88315bf82). The independent R1 acceptance established 284 passing unit/widget tests and clean analysis; publication reconciliation did not rerun them. The 2026-12-09/10 entries below retain the original local-status and developer-report provenance and no longer describe current publication status.
 
@@ -719,8 +719,8 @@ interpretation or an equivalent reliable solution, and a documented update
 strategy. Close the release blocker with verified extended future coverage,
 explicit rejection when rules are unavailable, and preservation of historical
 IDs, nominal keys, and placements after a data update. Complete 7.5-G before
-the final temporal correctness audit (7.5-F); this checkpoint implements none
-of 7.5-G.
+the final temporal correctness audit (7.5-F). The local 7.5-G candidate
+is prepared for validation; see the current handoff below.
 
 The per-occurrence goal query can compute a bucket but does not choose the
 historical target revision for the caller (S8).
@@ -733,3 +733,17 @@ unresolved. Reminders, localization/Jalali entry and richer goal revision UI rem
 Android SDK 36/device and browser durability prerequisites remain unverified;
 Windows results do not establish those platform guarantees. Preserve Hive files,
 verified backups, mirrors and unrelated Git changes. No auth/sync/collaboration added.
+
+## Phase 7.5-G — original candidate preparation (historical)
+
+E3-4 R5 and E3-5 R1 are published together at [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f). Inherited evidence: 331 full unit/widget passes, clean analysis, 18 reviewed widget captures, six reviewed Dart files and an exact 18-path commit inventory. No independent SDK rerun is implied.
+
+The candidate extends offline variable-offset coverage through 2499 UTC with a version-matched TZif extension, preserves the existing domain resolver, and reevaluates eligible same-name future placements. The exact data artifact is generated from the pinned wheel during installation. See [7.5-G](development/milestones/7.5-G.md) and [timezone data workflow](development/timezone-data.md). No Flutter results are claimed by candidate preparation. All native/manual, platform, unresolved-policy and production release gates remain open; 7.5-F is blocked.
+
+## 7.5-G-R2 local remediation
+
+The original candidate was installed and the developer reported 338/339 full tests. One outdated Casablanca test vector, one unused import and candidate-added Markdown whitespace require remediation. The R2 candidate retains production code and dataset bytes. See [7.5-G](development/milestones/7.5-G.md) for evidence and pending checks. 7.5-F and all outstanding platform/release gates remain blocked.
+
+## Current 7.5-G-R2 acceptance and publication handoff
+
+R2 is locally accepted at the source, offline data, and unit/widget evidence level. The remote branch was independently rechecked at `32688d16b4539e67bdb87e7c9e68abb23d65841f`. The reviewed archive establishes developer-executed 339 full passes, 159 focused passes, clean analysis, no-write formatting, clean tracked whitespace and exact generated-data reproduction. All 29 payloads and the candidate manifest, 16 log streams, the superseded R1 manifest, and twelve reference vectors were inspected. No independent Flutter SDK rerun is claimed. See [7.5-G](development/milestones/7.5-G.md) and its [reviewed manifest](development/manifests/7.5-G-R2-reviewed.json). This supersedes earlier pending candidate wording. No production source changes in closeout. The next step is separately authorized publication and remote verification; only then begin 7.5-F. E2 native closeout, native/manual scheduling UX, Android/web, production durability and unresolved product policies remain open.

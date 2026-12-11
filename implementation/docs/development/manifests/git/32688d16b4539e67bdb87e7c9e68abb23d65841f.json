@@ -1,0 +1,163 @@
+{
+  "changed_path_count": 18,
+  "changes": [
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "new_mode": "100644",
+      "new_object_id": "52d3a4171865a6a40e2fe9b03d7744c1f90b8603",
+      "old_mode": "100644",
+      "old_object_id": "87c91512ccbd8023f459a5ab49fd5986cbec78ee",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "new_mode": "100644",
+      "new_object_id": "1dcb00de8671d9a243a97b4ae1f500f3e9c655d5",
+      "old_mode": "100644",
+      "old_object_id": "930961a27258881e21c50fe348f1f4dd174036d7",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "new_mode": "100644",
+      "new_object_id": "a49f5a8c599ee79f6dd7f0178e2f9ba6f65d1102",
+      "old_mode": "100644",
+      "old_object_id": "a4b9e22ad5612180c1951061497d22b4ba238116",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "new_mode": "100644",
+      "new_object_id": "0e62a5fa4a7b4f201a3feb012704f823fd4d504e",
+      "old_mode": "100644",
+      "old_object_id": "30af866ca493c7409a206edfa1e9f18ce54f2cab",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "new_mode": "100644",
+      "new_object_id": "2c1a9f20fd2e7ed14253e626ea63b14a4d3c44b4",
+      "old_mode": "100644",
+      "old_object_id": "6819ba13b337b645f5bef3feb87c11aad12b0ed1",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "new_mode": "100644",
+      "new_object_id": "75d93281ebdfa4eb728e8724e22f38d51e87a59c",
+      "old_mode": "100644",
+      "old_object_id": "1f272fdb9d250bd375cc17951e7248583afe6ef7",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-4-R5-reviewed.json",
+      "new_mode": "100644",
+      "new_object_id": "59c90131e4499fc383011217c6eac04f2b78cb8e",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-4-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "4f3b9ad65f9aea978969d1d0257acf3f0a018630",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-5-R1-reviewed.json",
+      "new_mode": "100644",
+      "new_object_id": "2fd92d3552dba01756fbe4c4b326c7ca55030fe1",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-5-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "202c8f2ce3bd1a2f08aafaf16e6eaea6680c2b6d",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-4.md",
+      "new_mode": "100644",
+      "new_object_id": "57464bfa71aef7a1ab04e2e5bbb55a248f5a1362",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "new_mode": "100644",
+      "new_object_id": "bffce9a0c6c4b32d454a159ca29c3fe72653ac99",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "new_mode": "100644",
+      "new_object_id": "f0eb03117f9c7c0d73d21ace2da6b784895123ad",
+      "old_mode": "100644",
+      "old_object_id": "87eb6b8afb1a73f1e0bf724dbbca5f36976556c3",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "new_mode": "100644",
+      "new_object_id": "fffa5cd113761158379b49485b7608fc0a4eec36",
+      "old_mode": "100644",
+      "old_object_id": "a0b2aeb5336a46e98d2beebc3f8f60f9957f4a21",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "new_mode": "100644",
+      "new_object_id": "bf3aae8a1e76c6a737183ab1e619daf907533bed",
+      "old_mode": "100644",
+      "old_object_id": "87e40379b2c239996e278ec203eb8b5dbd7d6315",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+      "new_mode": "100644",
+      "new_object_id": "a8f6e916bb66df04a4e1e48063a20700e98462aa",
+      "old_mode": "100644",
+      "old_object_id": "628f4fd56fdcd31962526082f8258cfd2f0452e2",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "9f6f7f76193b74359a4e1703661747a16e083b65",
+      "old_mode": "100644",
+      "old_object_id": "7281f89477d69e580fb5db0c863381491e7aa02f",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/series_editor_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "093045d451c6cb2275a0dc7917f529c481801fd9",
+      "old_mode": "100644",
+      "old_object_id": "74bf806d59c7756fb137c555dec1f815606454ae",
+      "status": "M"
+    }
+  ],
+  "commit": "32688d16b4539e67bdb87e7c9e68abb23d65841f",
+  "comparison_parent": "5946dcf442ab28b63084a506ed01145c9d712008",
+  "comparison_policy": "first parent; rename detection disabled",
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "object_format": "sha1",
+  "parents": [
+    "5946dcf442ab28b63084a506ed01145c9d712008"
+  ],
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "repository": "TheNullest/zamaan",
+  "schema_version": 1,
+  "scope": "complete committed path metadata; no file bodies or test execution evidence",
+  "subject": "feat(scheduling): complete responsive calendar and editing interfaces",
+  "tree": "324c25597441421187b351ed2a43f4aa0fbc9212"
+}

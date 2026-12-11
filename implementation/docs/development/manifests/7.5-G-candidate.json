@@ -1,0 +1,293 @@
+{
+  "base": "32688d16b4539e67bdb87e7c9e68abb23d65841f",
+  "branch": "feature/presentation-layer",
+  "files": [
+    {
+      "baseline_git_blob": "52d3a4171865a6a40e2fe9b03d7744c1f90b8603",
+      "baseline_raw_sha256": "d11b6de0859fac0d90756ee3ac9c434baaa0d9c1e9d84b11f37084e12f986b82",
+      "bytes": 36565,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "d50b79efa09395251a4700bd21fab2769f6bc1e187e22d5cdf0ed325618d1e07"
+    },
+    {
+      "baseline_git_blob": "1dcb00de8671d9a243a97b4ae1f500f3e9c655d5",
+      "baseline_raw_sha256": "03b2cdac197edcfea131b87c17c4a7a5501b1221fff6cf7eba07654ba73d8054",
+      "bytes": 51063,
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "ec80905b5ea8faf759be6ca0c98212ae3b06ae5f947bc3351bb0c6730d5ac66b"
+    },
+    {
+      "baseline_git_blob": "71f6f77ad3a29df4d44536e8e802dbdc4396e9e8",
+      "baseline_raw_sha256": "93b86ae89d56d8a888da3ca5757e847408436370c3a560f6785b50c2fa1266be",
+      "bytes": 19230,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "b706c7ec328bcf8f5234c64f88690deb4c790247cf8206cfef9150bf5c55ce30"
+    },
+    {
+      "baseline_git_blob": "a49f5a8c599ee79f6dd7f0178e2f9ba6f65d1102",
+      "baseline_raw_sha256": "dde46877e571a20111b5fe3da709ea69079f17d6374f3a9ad46a26720021eb21",
+      "bytes": 18422,
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "a524fa3399f7dda3473de8f2e89426d9d69a9727a6dd2ad3a4be4fc132a5cd02"
+    },
+    {
+      "baseline_git_blob": "66d26706bff8c885fd993d41b23b183f00f588a5",
+      "baseline_raw_sha256": "02dab23cd023766c2a48943c3193daee787c0eecd2d5fd000595c4e757c82928",
+      "bytes": 35608,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "sha256": "a050379fea169abc15bd776c148ddd952abdb45df68aa88cad6fc103b5ee440f"
+    },
+    {
+      "baseline_git_blob": "0e62a5fa4a7b4f201a3feb012704f823fd4d504e",
+      "baseline_raw_sha256": "0530df3adb25028a875baba4260f342480937d560ddc3dff5fae9d0ab2dc5eab",
+      "bytes": 4097,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "95d9e4cadbae6c124c6c9cb6eb4854d2861344b19b9f6a5ff5a49cd64e0e2935"
+    },
+    {
+      "baseline_git_blob": "2c1a9f20fd2e7ed14253e626ea63b14a4d3c44b4",
+      "baseline_raw_sha256": "b7986a0ffd9ed24f7fab31a285359f38e1e6289f09cd238bf392225ad96ca955",
+      "bytes": 5260,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "4f952e20bea3e28a5eddad307221a1e1cb8001232ae8b39c93c0717a6c3ff380"
+    },
+    {
+      "baseline_git_blob": "173347727618df18c7c73b742681f50e503d5b8c",
+      "baseline_raw_sha256": "1e6cf0bd32bd18da3628ae22dac8e427153031d97e93ae50267dc2ab86fffdb9",
+      "bytes": 4506,
+      "path": "implementation/docs/development/README.md",
+      "sha256": "7ca9915214cc810651eb0f4015ab3358c9e161699dcb6b3d7d1221305a66f11f"
+    },
+    {
+      "baseline_git_blob": "75d93281ebdfa4eb728e8724e22f38d51e87a59c",
+      "baseline_raw_sha256": "dd3414a4ce65035e635c0e5480fd0ed742130fb5d9cc96146c250de0b26c1030",
+      "bytes": 11161,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "0052f76d4b6bab3116bb29c1d4420a8230b3a21ea859e3567cbcb533e27eef53"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 19586,
+      "path": "implementation/docs/development/manifests/7.5-G-R1-superseded.json",
+      "sha256": "3e444d3ff68217396130dc3325b1841b4475e1247605b91e3e1dab9dcf8fd13a"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 488,
+      "path": "implementation/docs/development/manifests/7.5-G-timezone-data.json",
+      "sha256": "6071a2bca48f5ea221842e59e824e3162af7ab1a9a039af034c7fe57c885af7d"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 1614,
+      "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-G-base.json",
+      "sha256": "616693c080247164a313864fd52f48de5a4637574ecacf31cb6a85425156df87"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 9614,
+      "path": "implementation/docs/development/manifests/git/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08.json",
+      "sha256": "3ee9e0b0c9abb568da329a6acb96a3e5c4513aada94c6992f556eff1956e68a9"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 6017,
+      "path": "implementation/docs/development/manifests/git/32688d16b4539e67bdb87e7c9e68abb23d65841f.json",
+      "sha256": "2e2a07559da4f25790f84107c8889a5e5277405999456ac2a55b09b1d8729573"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 3843,
+      "path": "implementation/docs/development/manifests/git/5946dcf442ab28b63084a506ed01145c9d712008.json",
+      "sha256": "94be843012fb8f4007a0a7d1d117b38f49cf2d38ea721bd65942b300eb8aca4f"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 4552,
+      "path": "implementation/docs/development/manifests/git/bc818ce62e88bb034fd2992dd67f036c55df29dd.json",
+      "sha256": "0887bc3f9f261ccd84fbd51e7aefbf66d4efdf4383203645d04debb1b82fa19c"
+    },
+    {
+      "baseline_git_blob": "57464bfa71aef7a1ab04e2e5bbb55a248f5a1362",
+      "baseline_raw_sha256": "e964aebb1a13d81bcdba010995a9c30fe935b8884272e9e231670c13044b16d7",
+      "bytes": 8081,
+      "path": "implementation/docs/development/milestones/7.5-E3-4.md",
+      "sha256": "f46b1e9b0d2e32db94ee91973508641fa62e5024a56440fa1746acf41cbf3220"
+    },
+    {
+      "baseline_git_blob": "bffce9a0c6c4b32d454a159ca29c3fe72653ac99",
+      "baseline_raw_sha256": "ba14bc018f8b655c92b12cdf31442fae511bac41aecacf196ca680e5e62ce54b",
+      "bytes": 10488,
+      "path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "sha256": "2bc1bd3e03c806f71cff7a69af51d903ea3f31d3663b3f79529153eee497f245"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 6264,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "sha256": "6f1fc7d8cdf31c2595581c7cfa820f1b045c4631e0cc9e66774289f69d832928"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 12082,
+      "path": "implementation/docs/development/timezone-data-LICENSE.txt",
+      "sha256": "a213344002a1230db13acf1e052f6a1f2186343da0a5bfe5b7799690d8f78602"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 7895,
+      "path": "implementation/docs/development/timezone-data.md",
+      "sha256": "125b6f7c0be6d78e144321372b5d320eb1ddb102d52161ef6d327c936e46c9de"
+    },
+    {
+      "baseline_git_blob": "c1b2cbaf109a8ab8c3ef2801047d599ddb7d9351",
+      "baseline_raw_sha256": "0c0e48dd42c293285016388d7f34f191ad3defaf0edf6f415695bc864374ebbc",
+      "bytes": 23540,
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+      "sha256": "e9e9932c80574d07b0e92dfa27661f30c2da8668e80c8d3d1560e5b6541b6cc4"
+    },
+    {
+      "baseline_git_blob": "15d7d5b50343eda5a900acad56a7ba677181289d",
+      "baseline_raw_sha256": "d6d37480256c82a7580b37832aa8ea56cf6e7c342d6a0759d1104f38b302dc11",
+      "bytes": 5846,
+      "path": "implementation/lib/features/task_center/data/timezone/iana_schedule_timezones.dart",
+      "sha256": "e2d326e9baa0873cc4005db5b27cbfd0c17ed00c38d4cea4fc66f59fe3e14b23"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 543326,
+      "path": "implementation/lib/features/task_center/data/timezone/schedule_timezone_extension.g.dart",
+      "sha256": "44e61ab1bd087cd0872c3b1ebd8eed4b75e57024ed38bacdee89f129a1ce281b"
+    },
+    {
+      "baseline_git_blob": "c8e83b05d3f69425c5f2005bef67a2d490112803",
+      "baseline_raw_sha256": "25924e9a27ccb72e731d89554fdcdf6122d9ac3183593568f1aec8efa6d04f06",
+      "bytes": 14811,
+      "path": "implementation/test/features/task_center/domain/schedule_temporal_resolver_test.dart",
+      "sha256": "0e8c4aee25131182637623da926aee8161d29dec97b83f127fad928fbbb7d1bd"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 9381,
+      "path": "implementation/test/features/task_center/domain/schedule_timezone_extension_test.dart",
+      "sha256": "3208d12bcb0b3d03016274f9b38d9314d097edc4567e3b949109081aa4a3f413"
+    },
+    {
+      "baseline_git_blob": "2deb7ab420ef8f0f5f1faece6314dc6f5d7ed580",
+      "baseline_raw_sha256": "0c5db4ca643b5f1691408fafd9d8e4c8f7a40efd2eb89a78a51e1eb03de8f391",
+      "bytes": 114765,
+      "path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "sha256": "90321a9c094d5136e33171209fe26d8377ed876b4ef5f12bd361fb274a8fd03b"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 13438,
+      "path": "implementation/test/features/task_center/timezone_update_integrity_test.dart",
+      "sha256": "8a19087d6d87dd59e9ec2281cc229773f908e49e33db07f514d7e69eca67b425"
+    },
+    {
+      "baseline_git_blob": null,
+      "baseline_raw_sha256": null,
+      "bytes": 8204,
+      "path": "implementation/tool/generate_schedule_timezone_extension.py",
+      "sha256": "8e35d288061e87a4cbf528fc962330ef5af593b9b621e40de6a5328d1e16e144"
+    }
+  ],
+  "index_sha256": "1e08aa5e08a991e04c1678f3e5e1aec1627e85a1523df4042f629b24518df88c",
+  "phase": "7.5-G",
+  "protected_raw_sha256": {
+    "implementation/docs/development/manifests/7.5-E3-2-reviewed.json": "dc096cd0fa2f6055754076fea8058e044fa5aa00113b28be99df7069dad1f7ca",
+    "implementation/docs/development/manifests/7.5-E3-3A-reviewed.json": "77ffdf302e34ca4fb241e840b351aa03e063fb682702bd3f6060ca6e22391a9a",
+    "implementation/docs/development/manifests/7.5-E3-3AB-R1-reviewed.json": "12ce82a410307073ee891fb3141b40d5729d7e7976248095969e46480c2c4478",
+    "implementation/docs/development/manifests/7.5-E3-3B-candidate.json": "39924d4c3df71c16bf6fcb14604958a77dbedbf49cca547d7866a8d514bd0c55",
+    "implementation/docs/development/manifests/7.5-E3-3B-reviewed.json": "3863429e9af2173327850ac470c980b96e8c901e25469047010a15e5c0f36dd5",
+    "implementation/docs/development/manifests/7.5-E3-3C1-candidate.json": "4ba9cf790802be4371f1ba092b1a965de1cf3f94c0d315836d3e5720e878f1cc",
+    "implementation/docs/development/manifests/7.5-E3-3C1-reviewed.json": "89f21134ed06f2865cd79c20536daa09ba037f38a040724cd5b5acbcc25c34cd",
+    "implementation/docs/development/manifests/7.5-E3-3C2-R1-candidate.json": "6fcaed09b0d61ca453606e8c27496cfe1a206581e2d44e0b667bf7383b3ba626",
+    "implementation/docs/development/manifests/7.5-E3-3C2-R2-candidate.json": "ae75b62074fe4b05fdd3b42438de3fca30a47c7a4523be29e5341d6b184135b6",
+    "implementation/docs/development/manifests/7.5-E3-3C2-R3-candidate.json": "d10875693324fe56cae3597c6aa6f2c5038d3ffa002b4740e91dac0674c3a576",
+    "implementation/docs/development/manifests/7.5-E3-3C2-R3-reviewed.json": "bb16803f68db808bbad999505a158cb4d13f92af9d266778038f43fcdbe19650",
+    "implementation/docs/development/manifests/7.5-E3-3C2-candidate.json": "927c2299800175d4e90739eb4eff5bba026d05bfe132c91f4f2014635bec5fb4",
+    "implementation/docs/development/manifests/7.5-E3-3C3-candidate.json": "7119493a50df73da4719dde1d7bc7b1fb5569486e79559f39b7f2b2e3b4c04a0",
+    "implementation/docs/development/manifests/7.5-E3-3C3-reviewed.json": "e21f9184a0c308054ae68e9f023766c8a7e19da5fc1d9277715797a540c38690",
+    "implementation/docs/development/manifests/7.5-E3-4-R5-reviewed.json": "748d73734f6dcec71db1933fe305dcf5241be54451c9f5747c161c37b128d89c",
+    "implementation/docs/development/manifests/7.5-E3-4-candidate.json": "e5a2972e1533f2d5593e25222d52d042de9b756e9853a6e6eadbf0b2fb09af00",
+    "implementation/docs/development/manifests/7.5-E3-5-R1-reviewed.json": "81698f8c6c7d59ef5e5a5da22941e08c2d10e6bc668812fb07cbb7cd7bb2a1f6",
+    "implementation/docs/development/manifests/7.5-E3-5-candidate.json": "3d9af8fe310ed31ae4d2978f97a670b195c7022266c88f4f2619aaee2d68b380",
+    "implementation/docs/development/manifests/FV-AI-01-documentation-candidate.json": "22077bb244c04d199faedb0cebbeea76022f9af976c5576aa6c3bc9cb4759014",
+    "implementation/docs/development/manifests/checkpoint-catalog.json": "0b72368cbcb95c15ef0393a1312f466f38c3fa58c429c65e2948f218f0b49f4a",
+    "implementation/docs/development/manifests/git/02b911d2a5ca01a73e44214ecf87bb10b91c9c7a.json": "82c45cae73e9bdcad1fb6ed2f6e138a9756fb330b51c6b7c5237049154fbbe95",
+    "implementation/docs/development/manifests/git/0494cee4400ce1b362f4a2f0d94fad136244a25b.json": "21febb01a54200899251ec4c2f650d1ee11589a586e31830edf916b97893d50d",
+    "implementation/docs/development/manifests/git/114c0f8baecde84f699570a179a7082065fe3626.json": "08462805266cb95499a49174a95ec3957626d25f251c50e03ffab12a3a322484",
+    "implementation/docs/development/manifests/git/115be58e7f2545022c65a3891e38ebcc416c71d1.json": "7dcfa236378c4649b296a199b92bb6093046d0a23ff523680b985d6a5b835047",
+    "implementation/docs/development/manifests/git/11601190ae00c330cb326e961c5ea85b7d25ea70.json": "484845dc3b59d2a055e2585a5d1016d7d9a61370b4c4b8b7ca2a7fb45f7c80de",
+    "implementation/docs/development/manifests/git/186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930.json": "5d9df84e7e55b9010a8f66c16332d6a22be900179d626da50093a8cb93a65bf0",
+    "implementation/docs/development/manifests/git/1d61f23dfaf102314fef97e59abac672e5994a1a.json": "64c7bf55f74a3e0b2b6fa2035ed991b57ade6e8bea8f6d7041e6a82b67ec3df2",
+    "implementation/docs/development/manifests/git/242714b50bb8046a84ff6a54c6f8f0e86b792188.json": "a19e4592bc83fded3eb81e36232e3dde556cb2e810dd94217808e247c6a0ba96",
+    "implementation/docs/development/manifests/git/245dceba2973dc32551314a834c90942caf84751.json": "c180fa7ecd678f8034a63112bf819ee5c64444eab254ca84d37201377fd48547",
+    "implementation/docs/development/manifests/git/2a9d555f3d7064bd336e3785658d544a6b24564c.json": "9cfbe188008221ad0f0e7f3c9f23df481dd220d9f09870a77c846663dbe1dad2",
+    "implementation/docs/development/manifests/git/35ea8ce2226367eed5429a9bc7810c7b0447c632.json": "bd9b7e863818eae0f8b6de7e67ac55638c49eeb6ecb65409e56f734e67b9a532",
+    "implementation/docs/development/manifests/git/38d64f3b64d26943cd100bce027053c88315bf82.json": "2dd945a845995f2ad4cc1420e59b4dff7d3773d7bf161d120f8eadedb79c2907",
+    "implementation/docs/development/manifests/git/46d04679aca51ebf9e7086c0be8d7594bcedf85b.json": "b4eeb4e0ee9a691b2a0e957fb854216fdeeb063dd959c356349164dd9411aca3",
+    "implementation/docs/development/manifests/git/4cc240bdb2e45f758d0e132e0b44cd9cc96ea495.json": "007b88fafb1146f64aaf3af795f84fafc26439fee80214dd705675583a5ac66b",
+    "implementation/docs/development/manifests/git/50aba9ec00ca7ab929d6cdf2309464d228be4f74.json": "81d4008da8119b7a9ae52f359f54950a2fb7560f8aad2d9116d80aa65f6005e6",
+    "implementation/docs/development/manifests/git/50c841ffe4010b606680da3a09a9df6a8b9623c3.json": "84546b8ebd71bdf6b6a07e0ebea04e90fe8c9f48c8485cee4ac5e3ebf7ad6375",
+    "implementation/docs/development/manifests/git/74c59085e19e1e95fdfe26bbb1c279d3b3cac684.json": "70ebdff8d40c35e165898f58d63d873a812ac0a77ba5fe0917e8f4af1039effd",
+    "implementation/docs/development/manifests/git/781d20bb458e940b18a5744942434fd7c2d4a802.json": "b9ff80f94885eb28e59f09931bea9bae1c18dd935c54208d4e7da9e1fa2413cb",
+    "implementation/docs/development/manifests/git/8b4084908f27a117e65f873211128701fd3486cc.json": "afbad1b01f2d98c3cd2be7e1610093565ec96ce03f893567a312aef56a25454e",
+    "implementation/docs/development/manifests/git/8e8ecfb3e4ed874cc9289b2cfe2f64480d120152.json": "3cbfc55dbaf57c8b3c45e85d36ac15b034d9e988be5ec1c092699008acf35a31",
+    "implementation/docs/development/manifests/git/90db885549170c30c83878e3aa0fe994df382581.json": "dfc4bcd59b3d5f6c07e56cc43900b0e9a201150f9bd6aa8ce0ae7dc1bf1b87b6",
+    "implementation/docs/development/manifests/git/9a6a436fb344cd56582fbc8f27c0fb15a650bd57.json": "1c516e6c8b19a2361c436150b9349f20c4c6cf68c331e3fc5d4b5cf62c8c0f5f",
+    "implementation/docs/development/manifests/git/a7b95065e6dd701fe4e002ef7be8b2bd7b35f431.json": "1e65baa7252e7d8487f337a52fa55065bcd8e1555fc00fade9315ccab57c31a6",
+    "implementation/docs/development/manifests/git/ab95f9bbed3b38c283cfbad090b7350c37a1f226.json": "4c608e6f3b95a271bf5308ff1b655cddc1ae6d90ddee697c328d812237b6d779",
+    "implementation/docs/development/manifests/git/ad66057aa2e80c3a33a30f6363d4a9ce39d25a71.json": "325495c6d56c12a80e8364a9001c318d3df033bda499e0cb9f39a70bb607aaa3",
+    "implementation/docs/development/manifests/git/b50bd05e72f66aa1e753df4d47684c1a130966ee.json": "a801a69b48eb7a3f2e723b1fe48ab1ac7c6e5474be5b269649b34a59fb71efa2",
+    "implementation/docs/development/manifests/git/b910a7e1c6adeff5471ecf5bc89cab146a250236.json": "adb251db0e892131ce363955d60ad91836677c69aafe10f8bf1ec0b7e371df45",
+    "implementation/docs/development/manifests/git/bccad374d93eb469622514ccfc797725eb23023e.json": "b3b33ec5d49575fa358d8875d4a77b5fb1cc606683f0af26925a7b99fd30e43d",
+    "implementation/docs/development/manifests/git/c03fd47f87e9abc174baea89ae7bf36fe1bed225.json": "516de98e263a13ca58b96ed18ed3ea7aba07d6ee085acfb0b876a79368f345f9",
+    "implementation/docs/development/manifests/git/c0bc63644e978e21cd0b13c30fd49199b4066ad0.json": "273f793148cd48c2812b8ab7f518bcce801e2df751460628e0f1e3041fc92050",
+    "implementation/docs/development/manifests/git/c215f68e834a08bb977b1b6dfc304d554f3c5a53.json": "4b179ab8d5d04ef5029b9e494cec505086cf5b5c67cf821d1f74820fd84b564e",
+    "implementation/docs/development/manifests/git/d094c5cfeef8aa2c01e3893b1ffc0535ca7cf68f.json": "278710df7552cb12dd4e7034fca8d96258d274061ce17dff4a88b40ef08baa31",
+    "implementation/docs/development/manifests/git/d702a728c8fae7b11a2ebb3d1bea1b278d21988b.json": "c7409d09515bbeff3de58b3a74b80fc5bad6a1f9783aa9fe4741f43eaab276e3",
+    "implementation/docs/development/manifests/git/e240eea169c55b0710c14f0afae707c6f58925f0.json": "b75ae9a6a14bf817063b56fdefc5963ef222035985f9dd6d6e0ee5cdc845ace3",
+    "implementation/docs/development/manifests/git/e4827fe3e76f189fee1d7a597bbee807fd8eef76.json": "f2e142aa929a79164cab81167254b36fbcb15b5b50b4f7b364b21fa2a6bbb7ca",
+    "implementation/docs/development/manifests/git/ff5fd55daf5f5a1a64b48bd306f209922d5f2f2a.json": "d73b5fb5fb464fee31ccbe6d9027759338386d4bca0895f0c518356972cc563f",
+    "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart": "a4fe11ef57464c39494cbbe951bd5a34e759bf79a7f285c28e3e157f8a8dc5af",
+    "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart": "41a2381bd398c57c3683a56d611e5b0cf4174ac2c98d83703a3f4cf9272bab35",
+    "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart": "83ff6dcf3c80c084bc0be4268a6c96d9bcaefdcbcc88b3ed43f605701d0744af",
+    "implementation/test/features/task_center/calendar_series_integration_cases.dart": "90f32c06c3aa1625a40278463002660b02105a7096f7d0c9a55dd9b04ed1376e",
+    "implementation/test/features/task_center/calendar_workspace_test.dart": "f1c96647d8b9046051199e6bb00fb08300ad75b3a7630693d11d33862bde132d",
+    "implementation/test/features/task_center/series_editor_test.dart": "53ea041cc799f5623bcf9fa8e83d24bda3bb1e5d996dd22cc10995b8365d4e8d"
+  },
+  "remediation": "R2",
+  "schema_version": 1,
+  "status": "candidate_not_accepted",
+  "supersedes_candidate_sha256": "3e444d3ff68217396130dc3325b1841b4475e1247605b91e3e1dab9dcf8fd13a",
+  "unrelated": {
+    "Implementation/.vscode/launch.json": {
+      "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+      "status": "??"
+    },
+    "implementation/.vscode/launch.json": {
+      "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+      "status": "preserved"
+    },
+    "pubspec.yaml": {
+      "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec",
+      "status": "??"
+    }
+  }
+}

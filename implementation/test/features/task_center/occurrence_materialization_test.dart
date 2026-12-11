@@ -1061,11 +1061,11 @@ void main() {
         'unsupported',
         RecurrenceRule.once(
           calendar: _calendar,
-          anchor: CivilDate(2038, 1, 2),
+          anchor: CivilDate(2500, 1, 2),
           time: ScheduleTime.point(540, ScheduleZoneMode.device),
         ),
       );
-      open(year: 2038);
+      open(year: 2500);
       try {
         final result = await calendar.stream.firstWhere(
           (s) => s is! CalendarLoading,
@@ -2508,7 +2508,7 @@ void main() {
         await edits.move(
           state,
           ScheduleDestination(
-            date: CivilDate(2038, 2, 1),
+            date: CivilDate(2500, 2, 1),
             calendar: _calendar,
             time: _point(540, 'America/New_York'),
           ),
@@ -2534,7 +2534,7 @@ void main() {
       expect(collapsed.reason, ScheduleEditError.invalid);
       final invalidRule = RecurrenceRule.once(
         calendar: _calendar,
-        anchor: CivilDate(2038, 2, 1),
+        anchor: CivilDate(2500, 2, 1),
         time: _point(540, 'America/New_York'),
       );
       expect(
@@ -2930,12 +2930,43 @@ void main() {
     },
   );
 
-  test('unsupported 2038 projection rolls back the entire refresh', () async {
+  test('post-2038 named recurrence materializes and edits without changing identity', () async {
+    final series = await create(
+      'extended-horizon',
+      RecurrenceRule.once(
+        calendar: _calendar,
+        anchor: CivilDate(2040, 3, 11),
+        time: _point(150, 'America/New_York'),
+      ),
+    );
+    final horizon = _window(
+      DateTime.utc(2040, 3, 11),
+      DateTime.utc(2040, 3, 12),
+    );
+    final original = (await generate(series, horizon)).single;
+    expect(original.startsAt, DateTime.utc(2040, 3, 11, 7, 30));
+    final moved = _right(
+      await edits.move(
+        _right(await edits.observe(series, original.id)),
+        ScheduleDestination(
+          date: CivilDate(2040, 11, 4),
+          calendar: _calendar,
+          time: _point(90, 'America/New_York'),
+        ),
+      ),
+    );
+    expect(moved.occurrence.id, original.id);
+    expect(moved.occurrence.nominalKey, original.nominalKey);
+    expect(moved.occurrence.startsAt, DateTime.utc(2040, 11, 4, 5, 30));
+    expect(await generate(series, horizon), isEmpty);
+  });
+
+  test('unsupported 2500 projection rolls back the entire refresh', () async {
     final series = await create(
       'horizon',
       RecurrenceRule(
         calendar: _calendar,
-        anchor: CivilDate(2037, 12, 31),
+        anchor: CivilDate(2499, 12, 31),
         time: ScheduleTime.point(540, ScheduleZoneMode.device),
         frequency: RecurrenceFrequency.daily,
         interval: 1,
@@ -2944,8 +2975,8 @@ void main() {
       ),
     );
     final window = _window(
-      DateTime.utc(2037, 12, 31),
-      DateTime.utc(2038, 1, 2),
+      DateTime.utc(2499, 12, 31),
+      DateTime.utc(2500, 1, 2),
     );
     final before = await generate(series, window);
     device.name = 'America/New_York';

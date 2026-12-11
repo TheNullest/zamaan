@@ -4,8 +4,9 @@ Reconstructed on 2026-12-09 from the published handoff, roadmap, ADRs, GitHub co
 
 | Record | Status | Checkpoint(s) |
 |---|---|---|
-| [7.5-E3-4 responsive integration](milestones/7.5-E3-4.md) | R5 accepted locally on reviewed bytes and execution evidence; 329 full passes; unpublished | Base `5946dcf` |
-| [7.5-E3-5 final acceptance](milestones/7.5-E3-5.md) | R1 accepted locally for source/widget evidence: 331 full passes; 18 reviewed captures; native/manual pending; unpublished | E3-4 R5; base `5946dcf` |
+| [7.5-E3-4 responsive integration](milestones/7.5-E3-4.md) | R5 accepted locally on reviewed bytes and execution evidence; 329 full passes; published | [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f) |
+| [7.5-E3-5 final acceptance](milestones/7.5-E3-5.md) | R1 accepted locally for source/widget evidence: 331 full passes; 18 reviewed captures; native/manual pending; published | [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f) |
+| [7.5-G extended timezone coverage](milestones/7.5-G.md) | R2 accepted locally on reviewed source and developer-executed evidence (339 full, 159 focused passes; clean analysis); publication pending | Base [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f) |
 | [Early foundation and phases 5–7.2](milestones/early-foundation.md) | Published foundation; individual early phase mapping incomplete | `9a6a436`, `0494cee`, `8b40849`, `8e8ecfb` |
 | [Source documentation standard (7.2 follow-up)](milestones/documentation-standard.md) | Published | `02b911d` |
 | [7.3 Persistent timer workflows](milestones/7.3.md) | Accepted and published | `b50bd05` |

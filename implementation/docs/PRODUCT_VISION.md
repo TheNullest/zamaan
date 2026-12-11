@@ -305,9 +305,7 @@ entries/corrections, cumulative goals with named quantity units, recurrence,
 temporal resolution, revision-aware edit services and reactive calendar views.
 E2 is published with formal visual/native acceptance evidence outstanding.
 Occurrence/series-editing UI through E3-3C is published at [verified checkpoint](https://github.com/TheNullest/zamaan/commit/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08);
-E3-4 responsive integration and E3-5 final acceptance, extended timezone coverage,
-temporal audit, occurrence-goal integration and other first-release increments
-remain pending. Native/visual/platform gates are not closed by publication.
+E3-4 responsive integration and E3-5 source/widget acceptance are published at [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f). Extended timezone coverage (7.5-G R2) is accepted locally with publication pending; temporal audit, occurrence-goal integration and other first-release increments remain pending acceptance or implementation. Native/visual/platform gates are not closed by publication.
 Named quantity units provide partial support for custom measurement; they do
 not establish a general measurement engine. The other future capability families
 above are not implemented or scheduled for delivery by this document.

@@ -131,3 +131,16 @@ remain open. FV-AI-01 is documentation only, not implemented. No SDK tests
 were replayed. See the [documentation record](milestones/FV-AI-01-documentation.md)
 and local documentation manifest for scoped validation; no AI test execution
 or new product acceptance is claimed.
+
+## 7.5-G candidate preparation and prior publication reconciliation
+
+E3-4 R5 and E3-5 R1 are published together at [32688d1](https://github.com/TheNullest/zamaan/commit/32688d16b4539e67bdb87e7c9e68abb23d65841f). Inherited evidence: 331 full unit/widget passes, clean analysis, 18 reviewed widget captures, six reviewed Dart files and an exact 18-path commit inventory. No independent SDK rerun is implied.
+Candidate generation was exercised against the available IANA 2026b fixture only in the assistant environment (598 names, 64 unique offset series, 26,092 offset changes). Ten representative zones matched glibc zdump exactly through 2499 on that fixture. No Dart/Flutter/Windows execution here. Production 2026e generation and all Flutter validation must be recorded from the local runner; no new passing test count is claimed.
+
+## 7.5-G initial local validation (developer-reported)
+
+R1 installation and six-file format passed. Analysis: one warning. Focused 158/159; full 338/339; timezone-only rerun 5/6. Whitespace failed. Production dataset reproduced. See [7.5-G remediation](milestones/7.5-G.md) for evidence limitations and rationale. No R2 Flutter results are claimed.
+
+## 7.5-G-R2 local validation and review (2026-12-10 UTC)
+
+Developer-executed on Dart 3.14.0, Flutter 3.50.1, CPython 3.13.17: six handwritten Dart paths unchanged by no-write format, analysis clean, 159 focused and 339 full unit/widget passes; tracked Git whitespace clean, data reproduction passed. Eight commands exited zero; all 16 archived output streams and 29 payloads plus the candidate manifest were independently byte-verified. Twelve Casablanca/El Aaiun vectors matched the recorded public ZoneInfo reference. Generated data has 598 names, 63 distinct series and 25,988 offset changes. See [reviewed manifest](manifests/7.5-G-R2-reviewed.json) for exact identities and commands. No independent SDK rerun, native/manual closure or publication is claimed.

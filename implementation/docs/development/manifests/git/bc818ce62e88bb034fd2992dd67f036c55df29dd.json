@@ -1,0 +1,123 @@
+{
+  "changed_path_count": 13,
+  "changes": [
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "new_mode": "100644",
+      "new_object_id": "7b24e456ab5ff29cdec5901bd1fe7a5e4c9a61cb",
+      "old_mode": "100644",
+      "old_object_id": "87158f912d0d884bfdc84589fefb996c8688b5b8",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "new_mode": "100644",
+      "new_object_id": "571dd2a42a8c0952b6e419e771d31787cb67052c",
+      "old_mode": "100644",
+      "old_object_id": "aa804a553fa8eb29d8d0931029cbd64ef289245c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "new_mode": "100644",
+      "new_object_id": "7754aa09049c4cf016d591ba25f7e356500d29dd",
+      "old_mode": "100644",
+      "old_object_id": "3992310598270b0d5325921ba660306739e96f9a",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "new_mode": "100644",
+      "new_object_id": "cabfca4b1b051a83c97acd4ccbbeb335e1167f5c",
+      "old_mode": "100644",
+      "old_object_id": "250438b7691cc700dd8e6f1d91ff9830f3f32960",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "new_mode": "100644",
+      "new_object_id": "936a8de7df98a723db7d952204cacd98348b553c",
+      "old_mode": "100644",
+      "old_object_id": "90fe0a34e969a1f3b8691979e89d1e780968eac2",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/README.md",
+      "new_mode": "100644",
+      "new_object_id": "173347727618df18c7c73b742681f50e503d5b8c",
+      "old_mode": "100644",
+      "old_object_id": "96cba6c476c035fb1da4ea5215c148aac79eb633",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "new_mode": "100644",
+      "new_object_id": "316bb9fd44163363cbd1f026813725901fd0c8e7",
+      "old_mode": "100644",
+      "old_object_id": "bd5819df6c83914de7669fe7e2cbf82864761352",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/checkpoint-catalog.json",
+      "new_mode": "100644",
+      "new_object_id": "6d828f561a97dc4b1e7665345fce29fa3f82ae39",
+      "old_mode": "100644",
+      "old_object_id": "0b5b38c4f11432eefafb659275cf57ecbf7b384b",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/186d552ba03be7ae0f6aa5f6eaa9b1d1ddb0a930.json",
+      "new_mode": "100644",
+      "new_object_id": "bc41f51da93ec5838de978277c13299b4cd81758",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/38d64f3b64d26943cd100bce027053c88315bf82.json",
+      "new_mode": "100644",
+      "new_object_id": "d04579f705d55b74a8138e224c1ac5053ceaa4e7",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3A.md",
+      "new_mode": "100644",
+      "new_object_id": "46dc805fc4301819dfa5badbe5ee2b40fa24056b",
+      "old_mode": "100644",
+      "old_object_id": "422e708b7d0f7249660990d504c3dd3a412eee01",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3AB-R1.md",
+      "new_mode": "100644",
+      "new_object_id": "32d76e9e9e311de44ac3b618b794a3f46a5384fe",
+      "old_mode": "100644",
+      "old_object_id": "e8c0069cd18641c7a61c92d15ce22626fc4e8e70",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3B.md",
+      "new_mode": "100644",
+      "new_object_id": "5706db975c740793c14bae700dbfaa1ef2cc56db",
+      "old_mode": "100644",
+      "old_object_id": "acc85b9850c820a332f6c099c58318bf8040ba01",
+      "status": "M"
+    }
+  ],
+  "commit": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "comparison_parent": "38d64f3b64d26943cd100bce027053c88315bf82",
+  "comparison_policy": "first parent; rename detection disabled",
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "object_format": "sha1",
+  "parents": [
+    "38d64f3b64d26943cd100bce027053c88315bf82"
+  ],
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "repository": "TheNullest/zamaan",
+  "schema_version": 1,
+  "scope": "complete committed path metadata; no file bodies or test execution evidence",
+  "subject": "docs(scheduling): record verified series editing checkpoint",
+  "tree": "33d64879e613c0bd2fe4ab60282955412a1a4bef"
+}

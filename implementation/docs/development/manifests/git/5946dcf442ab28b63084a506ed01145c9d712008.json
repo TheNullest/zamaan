@@ -1,0 +1,107 @@
+{
+  "changed_path_count": 11,
+  "changes": [
+    {
+      "git_path": "implementation/AGENTS.md",
+      "new_mode": "100644",
+      "new_object_id": "30492f5dc99823ed45995e6df01bccb59fe27558",
+      "old_mode": "100644",
+      "old_object_id": "0b430837a8a70e61e7051e53cfb0927716ee175b",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "new_mode": "100644",
+      "new_object_id": "87c91512ccbd8023f459a5ab49fd5986cbec78ee",
+      "old_mode": "100644",
+      "old_object_id": "afd1a452d1ed5260ba4c0ff0e5be491e346cee94",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "new_mode": "100644",
+      "new_object_id": "930961a27258881e21c50fe348f1f4dd174036d7",
+      "old_mode": "100644",
+      "old_object_id": "424f6c823fbb1b4b2c52b6af4d14a28fc8430e73",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/PRODUCT_VISION.md",
+      "new_mode": "100644",
+      "new_object_id": "71f6f77ad3a29df4d44536e8e802dbdc4396e9e8",
+      "old_mode": "100644",
+      "old_object_id": "59eb2cf98c9c86a6c612b2c8c169cbc2d9219d8c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/REQUIREMENTS.md",
+      "new_mode": "100644",
+      "new_object_id": "81ebb4548dc4cc981dd5e39514b4e4f82c6c9eab",
+      "old_mode": "100644",
+      "old_object_id": "4c30d9851c946e1731e58871c2a2b60c31bae069",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "new_mode": "100644",
+      "new_object_id": "a4b9e22ad5612180c1951061497d22b4ba238116",
+      "old_mode": "100644",
+      "old_object_id": "80aca52a9ec7faead464d33e22aa1c7c7a721da2",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "new_mode": "100644",
+      "new_object_id": "30af866ca493c7409a206edfa1e9f18ce54f2cab",
+      "old_mode": "100644",
+      "old_object_id": "8863ea79f21c1d074ec54c55a13e955dd876746c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "new_mode": "100644",
+      "new_object_id": "6819ba13b337b645f5bef3feb87c11aad12b0ed1",
+      "old_mode": "100644",
+      "old_object_id": "e6378c92e64cc40c508f3f702f0417163c87ff84",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "new_mode": "100644",
+      "new_object_id": "1f272fdb9d250bd375cc17951e7248583afe6ef7",
+      "old_mode": "100644",
+      "old_object_id": "310cf38ff778b81afbe528d571c4f99bd1057af4",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/FV-AI-01-documentation-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "040bb2f6c28b61661a87088be273e29506d3e353",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/FV-AI-01-documentation.md",
+      "new_mode": "100644",
+      "new_object_id": "c16930c3a7b9957c6b64afcd38f0003100cc248f",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    }
+  ],
+  "commit": "5946dcf442ab28b63084a506ed01145c9d712008",
+  "comparison_parent": "0a1ddc16ac9f104cc15026867595fb0ebfa0ee08",
+  "comparison_policy": "first parent; rename detection disabled",
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "object_format": "sha1",
+  "parents": [
+    "0a1ddc16ac9f104cc15026867595fb0ebfa0ee08"
+  ],
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "repository": "TheNullest/zamaan",
+  "schema_version": 1,
+  "scope": "complete committed path metadata; no file bodies or test execution evidence",
+  "subject": "docs(product): record offline-first AI planning vision",
+  "tree": "cdfe7d35e99125df25eda2cc2362b3cdf3d4f66a"
+}

@@ -1,0 +1,267 @@
+{
+  "changed_path_count": 31,
+  "changes": [
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "new_mode": "100644",
+      "new_object_id": "afd1a452d1ed5260ba4c0ff0e5be491e346cee94",
+      "old_mode": "100644",
+      "old_object_id": "7b24e456ab5ff29cdec5901bd1fe7a5e4c9a61cb",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "new_mode": "100644",
+      "new_object_id": "424f6c823fbb1b4b2c52b6af4d14a28fc8430e73",
+      "old_mode": "100644",
+      "old_object_id": "571dd2a42a8c0952b6e419e771d31787cb67052c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "new_mode": "100644",
+      "new_object_id": "80aca52a9ec7faead464d33e22aa1c7c7a721da2",
+      "old_mode": "100644",
+      "old_object_id": "7754aa09049c4cf016d591ba25f7e356500d29dd",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "new_mode": "100644",
+      "new_object_id": "8863ea79f21c1d074ec54c55a13e955dd876746c",
+      "old_mode": "100644",
+      "old_object_id": "cabfca4b1b051a83c97acd4ccbbeb335e1167f5c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "new_mode": "100644",
+      "new_object_id": "e6378c92e64cc40c508f3f702f0417163c87ff84",
+      "old_mode": "100644",
+      "old_object_id": "936a8de7df98a723db7d952204cacd98348b553c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "new_mode": "100644",
+      "new_object_id": "310cf38ff778b81afbe528d571c4f99bd1057af4",
+      "old_mode": "100644",
+      "old_object_id": "316bb9fd44163363cbd1f026813725901fd0c8e7",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C1-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "372706912fc157adb0b9c228a25e0ea399da1236",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C1-reviewed.json",
+      "new_mode": "100644",
+      "new_object_id": "6862df03e64759dfaae18c6e731f43a364b13b0b",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C2-R1-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "95e19db9fd402c799e721a8be3b046253b806422",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C2-R2-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "9cdd261c5e7e4ed643c0ba8f5172c19b33a06743",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C2-R3-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "cac4dc4607d63d536807f66b43dc23c7c48c5c95",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C2-R3-reviewed.json",
+      "new_mode": "100644",
+      "new_object_id": "eb7745d6e3f5174b8af5bf0104289789ffdbe194",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C2-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "5a5f97c09c17c1281eaf1cbf0329ab175f73d80d",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C3-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "00898b82a4e0a1c0dcedad350036131b771bc222",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-E3-3C3-reviewed.json",
+      "new_mode": "100644",
+      "new_object_id": "9e238e7ac6995e1d53f1738e5e76eb3569bd2b82",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3C1.md",
+      "new_mode": "100644",
+      "new_object_id": "f060b825b50503070d1d23516c3d0a82e94e25c0",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3C2-R1.md",
+      "new_mode": "100644",
+      "new_object_id": "10b838325268c593db9a8b8f8cdcc82d88926d17",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3C2-R2.md",
+      "new_mode": "100644",
+      "new_object_id": "8377a6fc44ae3eba12153d1e16e6728a2b4896ea",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3C2-R3.md",
+      "new_mode": "100644",
+      "new_object_id": "e1e18c05967cf1e349b2670bf5e75f1730228552",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3C2.md",
+      "new_mode": "100644",
+      "new_object_id": "3f51b86e3fc45294f3ed39a381ccb0671fc92516",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-3C3.md",
+      "new_mode": "100644",
+      "new_object_id": "dfe396db63bb24a80bb3ce992802fba0989b3e58",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "new_mode": "100644",
+      "new_object_id": "87eb6b8afb1a73f1e0bf724dbbca5f36976556c3",
+      "old_mode": "100644",
+      "old_object_id": "3cda4be701d7ffe8ebaccb9f94ddf4de0ef77fae",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "new_mode": "100644",
+      "new_object_id": "a0b2aeb5336a46e98d2beebc3f8f60f9957f4a21",
+      "old_mode": "100644",
+      "old_object_id": "90f73fa77b6b42bc18816d405292a51b3a81f007",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/scheduling/recurrence_fields.dart",
+      "new_mode": "100644",
+      "new_object_id": "83946a7433c92755fcfec67ec249d23953c47a73",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+      "new_mode": "100644",
+      "new_object_id": "2c83965ad671dad08800418c5b0c451c3fd146d5",
+      "old_mode": "100644",
+      "old_object_id": "8d4b22efee4e7578d98f113e4ff4cda179f539ea",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+      "new_mode": "100644",
+      "new_object_id": "a9fbcb8dbf7f706d3992ef0a637b7f1119dfd1a2",
+      "old_mode": "100644",
+      "old_object_id": "f6e3231b9f7a8478f1a9f89bbe19429914295b25",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "new_mode": "100644",
+      "new_object_id": "87e40379b2c239996e278ec203eb8b5dbd7d6315",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+      "new_mode": "100644",
+      "new_object_id": "628f4fd56fdcd31962526082f8258cfd2f0452e2",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "7281f89477d69e580fb5db0c863381491e7aa02f",
+      "old_mode": "100644",
+      "old_object_id": "c0e08e1f64db5a44d9c573d35890ee1971157963",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/schedule_editor_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "c235a7b2dc3451296b1444eb2ae6ac5e60b42985",
+      "old_mode": "100644",
+      "old_object_id": "dc7c24a0fb903942018e5729059b1720205a3fff",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/series_editor_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "74bf806d59c7756fb137c555dec1f815606454ae",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    }
+  ],
+  "commit": "0a1ddc16ac9f104cc15026867595fb0ebfa0ee08",
+  "comparison_parent": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+  "comparison_policy": "first parent; rename detection disabled",
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "object_format": "sha1",
+  "parents": [
+    "bc818ce62e88bb034fd2992dd67f036c55df29dd"
+  ],
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "repository": "TheNullest/zamaan",
+  "schema_version": 1,
+  "scope": "complete committed path metadata; no file bodies or test execution evidence",
+  "subject": "feat(scheduling): integrate revision-aware series editing into calendar",
+  "tree": "abfd91c4757eb843a4a56721476a166af623979b"
+}

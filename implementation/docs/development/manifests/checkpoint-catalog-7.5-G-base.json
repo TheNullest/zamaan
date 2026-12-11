@@ -1,0 +1,43 @@
+{
+  "audited_head": "32688d16b4539e67bdb87e7c9e68abb23d65841f",
+  "branch": "feature/presentation-layer",
+  "commits": [
+    {
+      "commit": "32688d16b4539e67bdb87e7c9e68abb23d65841f",
+      "parents": [
+        "5946dcf442ab28b63084a506ed01145c9d712008"
+      ],
+      "subject": "feat(scheduling): complete responsive calendar and editing interfaces",
+      "tree": "324c25597441421187b351ed2a43f4aa0fbc9212"
+    },
+    {
+      "commit": "5946dcf442ab28b63084a506ed01145c9d712008",
+      "parents": [
+        "0a1ddc16ac9f104cc15026867595fb0ebfa0ee08"
+      ],
+      "subject": "docs(product): record offline-first AI planning vision",
+      "tree": "cdfe7d35e99125df25eda2cc2362b3cdf3d4f66a"
+    },
+    {
+      "commit": "0a1ddc16ac9f104cc15026867595fb0ebfa0ee08",
+      "parents": [
+        "bc818ce62e88bb034fd2992dd67f036c55df29dd"
+      ],
+      "subject": "feat(scheduling): integrate revision-aware series editing into calendar",
+      "tree": "abfd91c4757eb843a4a56721476a166af623979b"
+    },
+    {
+      "commit": "bc818ce62e88bb034fd2992dd67f036c55df29dd",
+      "parents": [
+        "38d64f3b64d26943cd100bce027053c88315bf82"
+      ],
+      "subject": "docs(scheduling): record verified series editing checkpoint",
+      "tree": "33d64879e613c0bd2fe4ab60282955412a1a4bef"
+    }
+  ],
+  "evidence_kind": "remote_head_verified_and_local_git_objects_reconstructed",
+  "inventory_scope": "commits reachable from new head but not original catalog audited head",
+  "repository": "TheNullest/zamaan",
+  "schema_version": 1,
+  "supersedes_for_current_head_only": "38d64f3b64d26943cd100bce027053c88315bf82"
+}
