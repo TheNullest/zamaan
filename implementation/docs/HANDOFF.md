@@ -1,6 +1,6 @@
 # Zamaan implementation handoff
 
-Updated: 2026-12-10. Canonical application: [Implementation](..).
+Updated: 2026-12-11. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md),
 [product vision](PRODUCT_VISION.md).
@@ -8,7 +8,35 @@ Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
 
-## Current handoff (2026-12-10)
+## Current handoff (2026-12-11)
+
+Phase 7.5-G R2 was published at [e7974478](https://github.com/TheNullest/zamaan/commit/e7974478cf06c5ac4ce853720ed7b117f63b0195) on `feature/presentation-layer`.
+The live GitHub ref, exact 31-path change inventory and all 31 new Git blob
+identities were independently checked against the publication record. Local
+publication evidence reports preservation of 62 protected historical identities.
+Inherited validation: 339 full, 159 focused passes, clean analysis and formatting,
+12 checked recorded reference vectors, IANA 2026e, 598 names/aliases, 63 distinct
+offset tables, 25,988 changes, variable-offset coverage through 2499 UTC.
+No independent SDK rerun, native/manual or production-release acceptance implied.
+See [7.5-G](development/milestones/7.5-G.md) and [Git inventory](development/manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json).
+
+Phase 7.5-F is independently accepted locally; see [final audit](development/milestones/7.5-F.md).
+F-01: the initial six developer-executed diagnostics were reviewed; the UTC range
+projection and narrow-query omission were reproduced, and five correctness cases
+passed. The user approved preserving nominal wall duration for minute/hour ranges.
+[7.5-F-R1](development/milestones/7.5-F-R1.md) corrects the domain endpoint,
+resolver, overlap bounds and move seed; independently accepted locally with
+354 full and 255 focused passes, clean analysis and no-write format. F-01 is
+closed within that scope; the two-day move-destination limitation remains.
+[7.5-F-R2](development/milestones/7.5-F-R2.md) is independently accepted locally:
+364 full, 265 focused passes, clean analysis and no-write format; ten named
+serial cases separately reported passed. See the [reviewed manifest](development/manifests/7.5-F-R2-reviewed.json).
+Next: guarded documentation closeout and separately authorized consolidated
+publication. No 7.6 implementation authorized; resolve applicable S8 policy first.
+Native/manual scheduling UX, E2 closeout, Android/web, production durability and
+unresolved S5/S8 and other release policies remain open. No Git mutations authorized.
+
+## Historical handoff (2026-12-10; current publication status superseded)
 
 ### Coordinated 7.5-E3-4/E3-5 publication (widget/source evidence)
 
@@ -744,6 +772,24 @@ The candidate extends offline variable-offset coverage through 2499 UTC with a v
 
 The original candidate was installed and the developer reported 338/339 full tests. One outdated Casablanca test vector, one unused import and candidate-added Markdown whitespace require remediation. The R2 candidate retains production code and dataset bytes. See [7.5-G](development/milestones/7.5-G.md) for evidence and pending checks. 7.5-F and all outstanding platform/release gates remain blocked.
 
-## Current 7.5-G-R2 acceptance and publication handoff
+## Historical 7.5-G-R2 local acceptance and pre-publication handoff
 
 R2 is locally accepted at the source, offline data, and unit/widget evidence level. The remote branch was independently rechecked at `32688d16b4539e67bdb87e7c9e68abb23d65841f`. The reviewed archive establishes developer-executed 339 full passes, 159 focused passes, clean analysis, no-write formatting, clean tracked whitespace and exact generated-data reproduction. All 29 payloads and the candidate manifest, 16 log streams, the superseded R1 manifest, and twelve reference vectors were inspected. No independent Flutter SDK rerun is claimed. See [7.5-G](development/milestones/7.5-G.md) and its [reviewed manifest](development/manifests/7.5-G-R2-reviewed.json). This supersedes earlier pending candidate wording. No production source changes in closeout. The next step is separately authorized publication and remote verification; only then begin 7.5-F. E2 native closeout, native/manual scheduling UX, Android/web, production durability and unresolved product policies remain open.
+
+## 7.5-F-R1 handoff (2026-12-11)
+
+Initial diagnostic evidence reviewed on 2026-12-11: six developer-executed tests passed (one expected-bug reproduction and five correctness cases), exit 0. F-01 reproduced non-DST range failure, later narrow-query omission and atomic cold/partial rollback. F-02 verified distinct nominal IDs at a coincident 2040 New York gap instant. F-03 verified counted monthly Gregorian/Jalali SKIP and CLAMP, one-candidate pagination, ranks, partial/warm persistence and watched membership. Actual formatted probe source and log streams inspected; stdout/stderr SHA-256 match the execution record. Eight recorded isolated/live index checks and the developer recovery check preserve the index; all 15 audit-entry files and both unrelated local file identities were verified by the reported recovery. The R2 final scope guard misclassified four approved untracked files due to the Windows `Implementation/` prefix. Do not count this as a runtime failure or claim a new full-suite run. Earlier audit-entry descriptions are historical. The original candidate manifest and external audit archive remain frozen.
+
+For minute/hour intervals, the anchor's explicit same-/next-day end defines a positive nominal wall-minute duration. Translate both endpoints by the same nominal delta for each slot, including civil-day carry. Independently resolve both endpoints using S4; retain the explicit error on nonpositive elapsed placement. Do not treat nominal duration as elapsed UTC duration. Count and inclusive termination use the original start, and identity remains unchanged. An already permitted anchor duration over 24 hours can produce an end two civil dates after a translated start; overlap queries must include it. The standalone rule and move destination still accept only explicit same-/next-day endpoints. Report an unrepresentable move seed without guessing or truncation; arbitrary multi-day move intent is not approved by this correction.
+
+The R1 implementation candidate contains four modified handwritten Dart sources and a new permanent regression file. Verify the scoped format, analyze, focused and full results and exact candidate manifest before independent acceptance. Continue the remaining temporal, persistence/history, unsupported-projection/recovery and reactive calendar audit after remediation. No 7.6, native/manual acceptance, deferred FV implementation or Git publication authorized.
+
+## 7.5-F-R1 independent acceptance and R2 audit candidate (2026-12-11)
+
+The original R1 candidate archive, 23 exact payloads, seven execution commands and 14 log streams were independently checked; developer execution reported 354 full and 255 focused passes, clean analysis, no-write format and ten unchanged live/private index checks. The [R1 reviewed manifest](development/manifests/7.5-F-R1-reviewed.json) records original exact identities and commands. The earlier candidate status above is historical. No assistant SDK rerun or native acceptance is implied.
+
+R2 adds permanent cross-layer tests for second-precision historic offsets, a full-day dateline gap, materialization at old/proposed clock boundaries, competing completion, unavailable same-name data and recovery, warm-cache calendar error/retry calendar upper bounds, and same-origin retirement/reactivation. The existing recurrence, timezone, persistence, editing and calendar tests remain authoritative regression evidence; no new confirmed runtime defect was established in source inspection. Preserve all five reviewed R1 Dart files and frozen manifests. R2 validation is pending. The unsupported two-civil-day move seed remains a separate product/UX decision before release. S5/S8, E2 native closeout, native IME/accessibility, Android/web and production durability remain separate. No Codex, stage, commit, push, merge, or 7.6.
+
+## 7.5-F final local acceptance and closeout (2026-12-11)
+
+R2 source/automated acceptance supersedes the earlier candidate handoff. The R2 archive has 27 exact paths, 26 frozen manifest payloads, seven successful commands, 14 matching log hashes and eleven unchanged live/private index checkpoints. Developer-executed results: 364 full, 265 focused passes, no analysis issues, six-file no-write formatting. All ten named R2 tests also passed in the separate developer-supplied serial console transcript (no raw log hash available). The [reviewed manifest](development/manifests/7.5-F-R2-reviewed.json) freezes the pre-closeout identities and provenance. The closeout changes only documentation and adds that manifest; the exact final publication inventory is external. All six Dart files, earlier frozen manifests, protected historical identities and unrelated local files are to be checked before and after installation. No SDK rerun, Codex or Git mutation. The branch remains based on the verified 7.5-G checkpoint until publication is separately authorized and remotely verified. Phase 7.6 is not started. Preserve the two-day move seed limitation, E2 formal native/visual closeout, native IME/accessibility, Android/web, production durability and outstanding product policies.

@@ -5,7 +5,7 @@
 The accepted 7.5-B historical bundle uses Dart `timezone` 0.11.2 / IANA
 2026e. Its full-name dataset is retained before 2038-01-01 UTC. The candidate
 supplements it with exact future offset periods derived from the same IANA
-release, not from an extrapolated final offset. The R2 offline data and unit/widget acceptance gate is locally satisfied on reviewed source and developer-executed evidence; publication and native/platform release validation remain separate.
+release, not from an extrapolated final offset. The R2 offline data and unit/widget acceptance gate is satisfied on reviewed source and developer-executed evidence; publication is verified at [e7974478](https://github.com/TheNullest/zamaan/commit/e7974478cf06c5ac4ce853720ed7b117f63b0195). Native/platform release validation remains separate.
 
 Alternatives evaluated:
 

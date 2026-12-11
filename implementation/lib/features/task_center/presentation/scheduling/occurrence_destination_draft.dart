@@ -99,6 +99,8 @@ final class OccurrenceDestinationDraft {
 /// Selects nominal move input without converting a displayed instant into wall
 /// intent. [segments] is required for a base slot; an active move supplies its
 /// own destination. Ambiguous, skipped or opaque input fails rather than guesses.
+/// A generated two-day carry cannot be represented by the existing same-/next-day
+/// destination editor; report that limitation instead of shortening the range.
 ScheduleDestination seedOccurrenceDestination(
   OccurrenceEditState observed,
   Iterable<ScheduleSegment> segments,
@@ -142,8 +144,31 @@ ScheduleDestination seedOccurrenceDestination(
   if ((minute == null) != (timing.shape == ScheduleShape.date)) {
     throw ArgumentError('Original timing does not match the effective rule.');
   }
-  // Match the resolver: a sub-day interval uses the slot's own start minute;
-  // range end remains the rule's explicit wall endpoint, not elapsed duration.
+  // Share the domain endpoint calculation. Never seed from resolved UTC,
+  // because DST can change elapsed length without changing nominal intent.
+  final end = minute == null ? null : rule.nominalRangeEnd(minute);
+  if (end != null) {
+    if (end.dayOffset > 1) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.invalid,
+        'This occurrence ends two civil days after its start. The move editor '
+        'supports only same-day or next-day destinations; no change was made. '
+        'Reload to use other occurrence actions.',
+        occurrenceId: row.id,
+      );
+    }
+    return ScheduleDestination(
+      calendar: slot.calendar,
+      date: date,
+      time: ScheduleTime.range(
+        minuteOfDay: minute!,
+        endMinute: end.minute,
+        endsNextDay: end.dayOffset == 1,
+        zoneMode: timing.zoneMode!,
+        timezoneId: timing.timezoneId,
+      ),
+    );
+  }
   final time = switch (timing.shape) {
     ScheduleShape.date => const ScheduleTime.date(),
     ScheduleShape.point => ScheduleTime.point(
@@ -151,12 +176,8 @@ ScheduleDestination seedOccurrenceDestination(
       timing.zoneMode!,
       timezoneId: timing.timezoneId,
     ),
-    ScheduleShape.range => ScheduleTime.range(
-      minuteOfDay: minute!,
-      endMinute: timing.endMinute!,
-      endsNextDay: timing.endsNextDay!,
-      zoneMode: timing.zoneMode!,
-      timezoneId: timing.timezoneId,
+    ScheduleShape.range => throw StateError(
+      'Nominal range endpoint is unavailable.',
     ),
     ScheduleShape.legacy => throw ArgumentError('Legacy timing is read-only.'),
   };

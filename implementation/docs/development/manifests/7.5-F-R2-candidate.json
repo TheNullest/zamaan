@@ -1,0 +1,173 @@
+{
+  "base": "e7974478cf06c5ac4ce853720ed7b117f63b0195",
+  "branch": "feature/presentation-layer",
+  "commit": false,
+  "inherited_focused": 255,
+  "inherited_full": 354,
+  "inherited_published_path_count": 31,
+  "merge": false,
+  "new_defined_cases": 10,
+  "payloads": [
+    {
+      "bytes": 38171,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "d0c425bd8e901b5eb7e6eccab95da24a8d90c77d23eb165504bcab15f9205591"
+    },
+    {
+      "bytes": 57933,
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "b9e449f05759fa53d5a556201f3be9e34d9b137b8926cfeb7a431528b6131887"
+    },
+    {
+      "bytes": 19349,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "054905eb3d4e8ba4fd67c16fcdfd2cfacf531aade19513a12a46cbc5e962fdad"
+    },
+    {
+      "bytes": 17508,
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "sha256": "006c0896054b7804794aefd30396b527ce361d52616a86aeb6cb8caad944d9f9"
+    },
+    {
+      "bytes": 19389,
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "6904586c152d85d118384257a9f4fb5e611c76488a05e008e314737caff943be"
+    },
+    {
+      "bytes": 37474,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "sha256": "7ed873c8fa2a3ee86b6b3a5e32cf1c0b450d576a33a29ff0607781909a1244f3"
+    },
+    {
+      "bytes": 4805,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "f45a35e4fd65381440d90c8c3c27ffe43472970603c0666549ac4f62a587e4d7"
+    },
+    {
+      "bytes": 5937,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "fd64d6158e13d4d8536de1861e338cb3db161d04c487cecaa2006192ac8b11ce"
+    },
+    {
+      "bytes": 4932,
+      "path": "implementation/docs/development/README.md",
+      "sha256": "f5cef6359f3f48650babfc39a40b5345aeaaa7738f3a57088d429223ba66ae6d"
+    },
+    {
+      "bytes": 14745,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "562372bb43906d0d865bd7aa130cc2ab8a09f9794055ca108907ba78e03545d6"
+    },
+    {
+      "bytes": 6688,
+      "path": "implementation/docs/development/manifests/7.5-F-R1-candidate.json",
+      "sha256": "33baa6129d5f03777499b7d5cf36c028206461a688a9e6f61ea7948ce49ad43b"
+    },
+    {
+      "bytes": 15621,
+      "path": "implementation/docs/development/manifests/7.5-F-R1-reviewed.json",
+      "sha256": "5e945027a3f53a9c91aa507c097a5b2e6d1d73c8efa50c457d2c4180b976d52b"
+    },
+    {
+      "bytes": 3888,
+      "path": "implementation/docs/development/manifests/7.5-F-audit-entry-candidate.json",
+      "sha256": "0b0e71b59f345f8bb6c8b1586628b2e375eca6d9bf367dc26ec09ff99dd60560"
+    },
+    {
+      "bytes": 728,
+      "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-F-base.json",
+      "sha256": "a7cb2fe7bfafa5b71a913ae200cee929d6feeed116eb9eef8b7c3d817712502b"
+    },
+    {
+      "bytes": 9738,
+      "path": "implementation/docs/development/manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json",
+      "sha256": "d031f6909a5ebc3e546c84fa6f5c92184fc1a64e4962e5d843c72b6bb8f78c5c"
+    },
+    {
+      "bytes": 7423,
+      "path": "implementation/docs/development/milestones/7.5-F-R1.md",
+      "sha256": "936d4db8faa03c5d784dcd1ae2399c4144aa35d90e59139e29f4d44cffb8676d"
+    },
+    {
+      "bytes": 6827,
+      "path": "implementation/docs/development/milestones/7.5-F-R2.md",
+      "sha256": "021e7f430ce75d46554be622b74d341927525d640f57c4d05c7b163c5249fd01"
+    },
+    {
+      "bytes": 7246,
+      "path": "implementation/docs/development/milestones/7.5-F.md",
+      "sha256": "59f092be4b9d77a63da0358dfd9448d57b40dd6cb569cc52c04613a90cfea223"
+    },
+    {
+      "bytes": 9521,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "sha256": "3ffaf93731915d3ac480eec9af0ad65fb8efa1e5f1391ba9368fa7fe13d8687c"
+    },
+    {
+      "bytes": 8850,
+      "path": "implementation/docs/development/timezone-data.md",
+      "sha256": "489a99fbe367377c8c66f8375d1fab1d0b630a8fa59b081c802be86077233599"
+    },
+    {
+      "bytes": 23976,
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+      "sha256": "2574a718e18f8549247a21be5dad6280c219e56a69a000291795fa4647ddb50f"
+    },
+    {
+      "bytes": 21526,
+      "path": "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart",
+      "sha256": "6a3c67967c4b320dc9864e3498cd66f137e64b35e6185a19e017232b0afb3b07"
+    },
+    {
+      "bytes": 6347,
+      "path": "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart",
+      "sha256": "f48f27d5297709c2857fa01b06bef6e3552b95bcc5bc1a514ac84d9ceba52901"
+    },
+    {
+      "bytes": 7414,
+      "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart",
+      "sha256": "982ac28308e6abeb3d58ebbd8949001ef160b54e293b3352262b0c283084614c"
+    },
+    {
+      "bytes": 22730,
+      "path": "implementation/test/features/task_center/phase_7_5_f_final_audit_test.dart",
+      "sha256": "e4989b11650e01f70a5245191d9450002dec48f22a5db83845ea4e956e0351b3"
+    },
+    {
+      "bytes": 29444,
+      "path": "implementation/test/features/task_center/phase_7_5_f_temporal_integrity_test.dart",
+      "sha256": "145862118eed834748b7decc447c2770ad99e8499bb2e9c2f50257e1c1c3f068"
+    }
+  ],
+  "phase": "7.5-F-R2",
+  "protected_historical_count": 62,
+  "push": false,
+  "r1_archive_sha256": "5d01a77b5522a1d8e9170f69e185da7d3f630b9f6ddc6a716cae497eda407e02",
+  "r1_candidate_manifest_sha256": "33baa6129d5f03777499b7d5cf36c028206461a688a9e6f61ea7948ce49ad43b",
+  "r1_reviewed_manifest_sha256": "5e945027a3f53a9c91aa507c097a5b2e6d1d73c8efa50c457d2c4180b976d52b",
+  "r1_reviewed_sources": {
+    "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart": "2574a718e18f8549247a21be5dad6280c219e56a69a000291795fa4647ddb50f",
+    "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart": "6a3c67967c4b320dc9864e3498cd66f137e64b35e6185a19e017232b0afb3b07",
+    "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart": "f48f27d5297709c2857fa01b06bef6e3552b95bcc5bc1a514ac84d9ceba52901",
+    "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart": "982ac28308e6abeb3d58ebbd8949001ef160b54e293b3352262b0c283084614c",
+    "implementation/test/features/task_center/phase_7_5_f_temporal_integrity_test.dart": "145862118eed834748b7decc447c2770ad99e8499bb2e9c2f50257e1c1c3f068"
+  },
+  "r2_delta": [
+    "implementation/docs/ARCHITECTURE.md",
+    "implementation/docs/HANDOFF.md",
+    "implementation/docs/ROADMAP.md",
+    "implementation/docs/development/KNOWN_ISSUES.md",
+    "implementation/docs/development/MILESTONE_INDEX.md",
+    "implementation/docs/development/VALIDATION_HISTORY.md",
+    "implementation/docs/development/manifests/7.5-F-R1-reviewed.json",
+    "implementation/docs/development/manifests/7.5-F-R2-candidate.json",
+    "implementation/docs/development/milestones/7.5-F-R1.md",
+    "implementation/docs/development/milestones/7.5-F-R2.md",
+    "implementation/docs/development/milestones/7.5-F.md",
+    "implementation/test/features/task_center/phase_7_5_f_final_audit_test.dart"
+  ],
+  "schema_version": 1,
+  "self_excluded": true,
+  "stage": false,
+  "status": "candidate_not_accepted"
+}

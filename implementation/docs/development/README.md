@@ -24,3 +24,11 @@ Check the pinned commit and expected Git object IDs separately from working-file
 ## 7.5-G baseline publication supplement
 
 The [7.5-G baseline catalog](manifests/checkpoint-catalog-7.5-G-base.json) appends Git-object evidence for the commits reachable from the verified `32688d1` checkpoint but outside the original audited head. Original catalog and reviewed manifests remain frozen; no new execution or acceptance is inferred.
+
+## 7.5-F baseline publication supplement
+
+The [7.5-F baseline catalog](manifests/checkpoint-catalog-7.5-F-base.json) appends the single 7.5-G publication to the existing catalog supplements. The [complete first-parent Git object inventory](manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json) records 31 paths. Prior catalogs and reviewed raw-byte manifests remain frozen; no SDK rerun or new acceptance is inferred.
+
+## 7.5-F final local review supplement
+
+[R1 reviewed evidence](manifests/7.5-F-R1-reviewed.json) and [R2 reviewed evidence](manifests/7.5-F-R2-reviewed.json) retain the exact historical pre-closeout candidate snapshots. Explicit documentation closeout supersedes their mutable-document status text but never rewrites those manifests or any reviewed Dart identity. The guarded closeout produces an external exact final publication inventory, including the reviewed manifest itself; no self-referential hash or future commit identity is stored in the repository. The serial audit transcript is developer-reported console evidence, distinct from archived raw log hashes.

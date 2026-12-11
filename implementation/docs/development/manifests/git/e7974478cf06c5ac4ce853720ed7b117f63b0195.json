@@ -1,0 +1,267 @@
+{
+  "changed_path_count": 31,
+  "changes": [
+    {
+      "git_path": "implementation/docs/ARCHITECTURE.md",
+      "new_mode": "100644",
+      "new_object_id": "2b1320780c94d83c5c42223de11ec32f63b4d693",
+      "old_mode": "100644",
+      "old_object_id": "52d3a4171865a6a40e2fe9b03d7744c1f90b8603",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/HANDOFF.md",
+      "new_mode": "100644",
+      "new_object_id": "085d51b5752f37f7badd0b03d0cc81a4388bb799",
+      "old_mode": "100644",
+      "old_object_id": "1dcb00de8671d9a243a97b4ae1f500f3e9c655d5",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/PRODUCT_VISION.md",
+      "new_mode": "100644",
+      "new_object_id": "f947ebc912378c0081ccc8e56c08410921944f84",
+      "old_mode": "100644",
+      "old_object_id": "71f6f77ad3a29df4d44536e8e802dbdc4396e9e8",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/ROADMAP.md",
+      "new_mode": "100644",
+      "new_object_id": "89c7ba8e415f88fb873605afd91f7b04121d70ba",
+      "old_mode": "100644",
+      "old_object_id": "a49f5a8c599ee79f6dd7f0178e2f9ba6f65d1102",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "new_mode": "100644",
+      "new_object_id": "e2b60e5b94b6b4c0006446625f709a8fb30c4c0e",
+      "old_mode": "100644",
+      "old_object_id": "66d26706bff8c885fd993d41b23b183f00f588a5",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "new_mode": "100644",
+      "new_object_id": "c82f1cbd38733093bc6fed8c4012ac3b2061d96c",
+      "old_mode": "100644",
+      "old_object_id": "0e62a5fa4a7b4f201a3feb012704f823fd4d504e",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "new_mode": "100644",
+      "new_object_id": "39c6d75632c00a4e639d30657451b4b4b57bed88",
+      "old_mode": "100644",
+      "old_object_id": "2c1a9f20fd2e7ed14253e626ea63b14a4d3c44b4",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/README.md",
+      "new_mode": "100644",
+      "new_object_id": "446c6876578fde92fed97cb4d820542266d09404",
+      "old_mode": "100644",
+      "old_object_id": "173347727618df18c7c73b742681f50e503d5b8c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "new_mode": "100644",
+      "new_object_id": "f9833a7cddceeb735aa8595350a863046351b57b",
+      "old_mode": "100644",
+      "old_object_id": "75d93281ebdfa4eb728e8724e22f38d51e87a59c",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-G-R1-superseded.json",
+      "new_mode": "100644",
+      "new_object_id": "337a595c101ef1b7aec1ea6b7d4be6c8d1b6bfc7",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-G-R2-reviewed.json",
+      "new_mode": "100644",
+      "new_object_id": "75d46e32f89d2edc798473e1d8c868cfc258e53a",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-G-candidate.json",
+      "new_mode": "100644",
+      "new_object_id": "046f867bc1485cc9be97aa96f5ec3401a8d7ed74",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/7.5-G-timezone-data.json",
+      "new_mode": "100644",
+      "new_object_id": "3571239e83bb2ed97808706aeeb8c771af1c8079",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-G-base.json",
+      "new_mode": "100644",
+      "new_object_id": "5801e7bd1f6c31246bfeeb88edf1fdd83d23bbc6",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/0a1ddc16ac9f104cc15026867595fb0ebfa0ee08.json",
+      "new_mode": "100644",
+      "new_object_id": "10055ac64d2b072cabf0c7b911b6a0dfce43a689",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/32688d16b4539e67bdb87e7c9e68abb23d65841f.json",
+      "new_mode": "100644",
+      "new_object_id": "d596a6084e46dc6deba268cdb286352d51db06af",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/5946dcf442ab28b63084a506ed01145c9d712008.json",
+      "new_mode": "100644",
+      "new_object_id": "6d69d02c67da621ca0c1f52cfc3f4840c0151856",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/manifests/git/bc818ce62e88bb034fd2992dd67f036c55df29dd.json",
+      "new_mode": "100644",
+      "new_object_id": "55ceff3e976ee7938d9e4d2c4645110426e94d09",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-4.md",
+      "new_mode": "100644",
+      "new_object_id": "15094337281252a5da85980ae0ac00a6ca435fe4",
+      "old_mode": "100644",
+      "old_object_id": "57464bfa71aef7a1ab04e2e5bbb55a248f5a1362",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-E3-5.md",
+      "new_mode": "100644",
+      "new_object_id": "bea50db34d51bd682533cfd11d5167cbf3039123",
+      "old_mode": "100644",
+      "old_object_id": "bffce9a0c6c4b32d454a159ca29c3fe72653ac99",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/docs/development/milestones/7.5-G.md",
+      "new_mode": "100644",
+      "new_object_id": "33f1d2340bdb138cbcd5e0a1e527a423c59867ec",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/timezone-data-LICENSE.txt",
+      "new_mode": "100644",
+      "new_object_id": "3505db098855b57694b718542b2ee5464f87640c",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/docs/development/timezone-data.md",
+      "new_mode": "100644",
+      "new_object_id": "e79a9a22cabd7aa01cbbca464bf0a4c7cb92c3c1",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+      "new_mode": "100644",
+      "new_object_id": "7edeb0d1cef9e824b97c105675a6079248d83950",
+      "old_mode": "100644",
+      "old_object_id": "c1b2cbaf109a8ab8c3ef2801047d599ddb7d9351",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/data/timezone/iana_schedule_timezones.dart",
+      "new_mode": "100644",
+      "new_object_id": "de3d8d34b90da9db44c25d22d8247ff8a0a3a990",
+      "old_mode": "100644",
+      "old_object_id": "15d7d5b50343eda5a900acad56a7ba677181289d",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/lib/features/task_center/data/timezone/schedule_timezone_extension.g.dart",
+      "new_mode": "100644",
+      "new_object_id": "108d43da29851dc1abbe57ff909d432a2ad434a3",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/domain/schedule_temporal_resolver_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "272c8ff6597023bc1079ae7dc768a6e2f27e3999",
+      "old_mode": "100644",
+      "old_object_id": "c8e83b05d3f69425c5f2005bef67a2d490112803",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/domain/schedule_timezone_extension_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "0887ed5522a040d3c3fd5147ac7d188beb896fbd",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "2efcc2e99b7a5d0315fd3315d1c15b2fe31b4dde",
+      "old_mode": "100644",
+      "old_object_id": "2deb7ab420ef8f0f5f1faece6314dc6f5d7ed580",
+      "status": "M"
+    },
+    {
+      "git_path": "implementation/test/features/task_center/timezone_update_integrity_test.dart",
+      "new_mode": "100644",
+      "new_object_id": "2de716e76414199c3b02efd6e880502364280aaf",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    },
+    {
+      "git_path": "implementation/tool/generate_schedule_timezone_extension.py",
+      "new_mode": "100644",
+      "new_object_id": "f84a03453198f5e77cc8ca1252f120c802c8ddb6",
+      "old_mode": "000000",
+      "old_object_id": null,
+      "status": "A"
+    }
+  ],
+  "commit": "e7974478cf06c5ac4ce853720ed7b117f63b0195",
+  "comparison_parent": "32688d16b4539e67bdb87e7c9e68abb23d65841f",
+  "comparison_policy": "first parent; rename detection disabled",
+  "evidence_kind": "reconstructed_git_object_metadata",
+  "object_format": "sha1",
+  "parents": [
+    "32688d16b4539e67bdb87e7c9e68abb23d65841f"
+  ],
+  "path_encoding": "git core.quotepath=true; C-quoted where necessary",
+  "repository": "TheNullest/zamaan",
+  "schema_version": 1,
+  "scope": "complete committed path metadata; no file bodies or test execution evidence",
+  "subject": "feat(scheduling): extend offline timezone coverage and preserve temporal integrity",
+  "tree": "46e892f0dd6b6f1d4cd06e2142173cc379d3d25f"
+}

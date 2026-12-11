@@ -105,9 +105,11 @@ It reuses the Gregorian (1–9999) and Jalali (1–3176) day axis without
 reconstructing an original key or assigning an occurrence ID. A floating
 placement uses only its civil ordinal; timed placements carry UTC instants,
 the exact resolved zone name and the effective local start day (which can
-change in a dateline gap). A range's explicit same-/next-day end is based on
+change in a dateline gap). A non-sub-day range's explicit same-/next-day end is based on
 the nominal start day after calendar clamping, not the DST-adjusted start.
-Both endpoints resolve independently before elapsed ordering is checked.
+For minute/hour intervals, translate the anchor endpoints together before zone
+resolution; see the approved 7.5-F-R1 supplement. Both endpoints resolve
+independently before elapsed ordering is checked.
 
 The domain scans offset periods in increasing UTC order over the finite set
 of possible UTC instants for a wall coordinate. The first valid match wins
@@ -175,10 +177,9 @@ Android reports the platform zone ID. Web, iOS, macOS and Linux explicitly lack
 discovery in this increment. The offline provider still enforces the 2038
 variable-offset cutoff; discovery is not extended projection coverage.
 
-### Phase 7.5-G extended timezone coverage (R2 locally accepted)
+### Phase 7.5-G extended timezone coverage (R2 published)
 
-Complete this release-blocking milestone before the Phase 7.5-F temporal
-correctness audit. The data adapter must use offline, versioned IANA rules and
+The 7.5-G implementation gate was published at [e7974478](https://github.com/TheNullest/zamaan/commit/e7974478cf06c5ac4ce853720ed7b117f63b0195) before the Phase 7.5-F audit. The 7.5-B/C cutoff statements above describe historical increments. The data adapter must use offline, versioned IANA rules and
 interpret TZif POSIX footers or use an equivalent reliable approach to extend
 future projection. Keep the approved gap and overlap policies in the domain.
 Missing or unsupported rules must fail explicitly, without using the last
@@ -471,3 +472,13 @@ and the applicable unresolved policies.
 Retain the 7.5-B package data for pre-2038 UTC to avoid historical drift. Generate a deduplicated future extension from the hash-pinned Python tzdata 2026.5 wheel (IANA 2026e, zic-compiled TZif) using CPython 3.13 at development time. TZif explicit transition instants and parsed POSIX footer transition rules enumerate boundaries; public C ZoneInfo checks UTC offsets. This avoids a runtime parser, OS dependency or new Dart package. The private CPython parsing interface is limited to the pinned build toolchain and must be reviewed on update. Missing/invalid footers fail generation. The 2037 overlap year verifies the join, and the extension has an explicit exclusive 2500 UTC horizon. Fixed-offset names proven constant across both sources retain existing limits. Offset bounds include both datasets. No schema change or automatic online data update.
 
 Apply new immutable data only with an application release. Eligible future timed projections are resolved again on explicit materialization, even with the same name/revision; unchanged placements cause no write. Preserve original keys, opaque IDs, authoritative fixed moves, protected/elapsed rows, durable skips and history. The commit-time past-placement guard applies to both fixed and device refreshes. Historical pre-2038 behavior is retained; no policy for retroactively rewriting history is introduced. Generation, seam, full regression and real isolated SQLite reopen are accepted on R2 reviewed bytes and developer-executed evidence (339 full passes). Publication, the final temporal audit and native/platform release gates remain separate. See [timezone data workflow](../development/timezone-data.md).
+
+### Phase 7.5-F-R1 nominal range projection (approved; independently accepted locally)
+
+For minute/hour intervals, the anchor's explicit same-/next-day end defines a positive nominal wall-minute duration. Translate both endpoints by the same nominal delta for each slot, including civil-day carry. Independently resolve both endpoints using S4; retain the explicit error on nonpositive elapsed placement. Do not treat nominal duration as elapsed UTC duration. Count and inclusive termination use the original start, and identity remains unchanged. An already permitted anchor duration over 24 hours can produce an end two civil dates after a translated start; overlap queries must include it. The standalone rule and move destination still accept only explicit same-/next-day endpoints. Report an unrepresentable move seed without guessing or truncation; arbitrary multi-day move intent is not approved by this correction.
+
+`RecurrenceRule.nominalRangeEnd` is the pure shared arithmetic authority. The temporal resolver, repository conservative overlap filter and occurrence move seed use it. The materialization scan adds a second preceding civil day only for rules that can carry that far, without increasing the existing candidate budget. Existing stored historical placements and identity/exception/transaction rules remain authoritative. No schema, timezone-data, recurrence key or persistence format change. A DST collapse still fails explicitly; no invented fallback.
+
+### Phase 7.5-F integrated temporal audit acceptance
+
+The approved temporal contracts above are unchanged by R2 and documentation closeout. See [R1](../development/milestones/7.5-F-R1.md) and [R2](../development/milestones/7.5-F-R2.md) for accepted developer-executed 364 full and 265 focused tests and separately reported ten serial audit cases. Keep unsupported two-civil-day move destinations explicit; no new destination grammar or policy is authorized. Native/platform and other release gates remain open. Publication is a separate Git decision.

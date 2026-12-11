@@ -482,13 +482,12 @@ conceptual, not a technology stack or implementation sequence. Do not add
 speculative adapters, agents, background services, vector stores or persistence.
 
 ## Outstanding product/platform gates
-Phase 7.5-G R2 is accepted locally at source and unit/widget evidence level; publication remains pending. It replaces the
+Phase 7.5-G R2 is accepted at source and unit/widget evidence level and published at [e7974478](https://github.com/TheNullest/zamaan/commit/e7974478cf06c5ac4ce853720ed7b117f63b0195). It replaces the
 2038 variable-offset cutoff with generated, version-matched offline coverage
 through 2499 UTC. Native/platform release gates remain open. The provider
 must use versioned rules, interpret TZif POSIX footers or supply an equivalent
 long-term solution, and reject unsupported projections. Updating its data
-must not rewrite historical occurrence identities or placements. Complete this
-work before the 7.5-F final temporal correctness audit; see
+must not rewrite historical occurrence identities or placements. The 7.5-G implementation gate is satisfied; 7.5-F integrated temporal correctness is accepted locally at source and unit/widget evidence level; see
 [AD-24](adr/024-scheduling-temporal-model.md) for the architecture contract.
 
 Occurrence-editing UI, reminders, localization UI, portable production restore,
@@ -500,6 +499,15 @@ storage code compiles for web, but browser durability/multi-tab behavior is not
 runtime-verified. These limits must not be described as completed functionality.
 
 
-## Phase 7.5-G architecture (R2 locally accepted)
+## Phase 7.5-G architecture (R2 published)
 
 The existing `IanaScheduleTimezones` adapter retains the pinned `timezone` 0.11.2 full bundle before 2038. A generated immutable IANA 2026e offset table supplies future periods through 2499 UTC. The 2037 overlap year is independently verified at every boundary; unsupported names and horizons fail rather than extrapolate. Proven constant-offset names retain their existing calendar coverage. The domain resolver and recurrence engine are unchanged. Explicit materialization recalculates eligible timed placements even when name/revision match, compares results for write-free replay, and guards both fixed and device refreshes against moving into the past. Historical, protected and fixed-move authority remains unchanged. See [AD-24](adr/024-scheduling-temporal-model.md) and [generation workflow](development/timezone-data.md).
+
+## Phase 7.5-F-R1 sub-day range remediation (locally accepted)
+
+The domain rule computes a slot-relative nominal endpoint; resolver, bounded overlap planning and move seed share the calculation. Civil-day carry and independent DST resolution are separate from persisted UTC history. Per-rule scan padding covers long ranges without raising work budgets. Explicit moves retain once-only same-/next-day intent; an unrepresentable two-day seed is reported rather than silently shortened. Revision-aware edits and restoration reuse the corrected resolver. See [AD-24](adr/024-scheduling-temporal-model.md), [requirements](REQUIREMENTS.md) and [R1 evidence](development/milestones/7.5-F-R1.md). No schema, dependency, generated-file or platform change. Independent source and developer-execution evidence accepted locally: 354 full and 255 focused passes. R2 integrated validation and independent local acceptance are complete.
+
+
+## 7.5-F-R2 final audit evidence
+
+No runtime contract, schema, timezone dataset or dependency change is proposed by R2. The new tests exercise the existing domain authority and repository transaction decision, including clock crossings and competing completion, with immutable synthetic dataset releases and actual IANA historic/horizon vectors. Calendar recovery uses the real worker and committed query, not fabricated UI rows. See [R2 audit](development/milestones/7.5-F-R2.md) for inherited and accepted execution evidence and open policy/platform gates. The reviewed R2 archive establishes 364 full and 265 focused passes, clean analysis and no-write format; ten serial cases were separately reported passed. No runtime contract changes during closeout. Native/platform gates remain open.

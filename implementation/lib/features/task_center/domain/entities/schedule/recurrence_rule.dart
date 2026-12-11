@@ -485,6 +485,45 @@ final class RecurrenceRule extends Equatable {
   /// Single explicit unit for interval recurrence only.
   final RecurrenceStepUnit? intervalUnit;
 
+  /// Whether this rule advances starts in nominal wall minutes or hours.
+  bool get _hasSubDayStep =>
+      frequency == RecurrenceFrequency.interval &&
+      (intervalUnit == RecurrenceStepUnit.minutes ||
+          intervalUnit == RecurrenceStepUnit.hours);
+
+  /// Returns the nominal range end relative to a generated start day and
+  /// [startMinute]. Points, dates and legacy timing have no range end.
+  ///
+  /// For minute/hour intervals, translate both anchor endpoints together:
+  /// preserve their wall-minute difference before independently resolving DST.
+  /// A translated range can end two civil dates after its start even though
+  /// the stored anchor end is only same-day or next-day. Other grammars keep
+  /// the rule's explicit end. This is not an elapsed UTC duration or identity.
+  /// Throws [ArgumentError] for an invalid start minute.
+  ({int dayOffset, int minute})? nominalRangeEnd(int startMinute) {
+    const minutesPerDay = 1440;
+    if (startMinute < 0 || startMinute >= minutesPerDay) {
+      throw ArgumentError.value(startMinute, 'startMinute');
+    }
+    if (time.shape != ScheduleShape.range) return null;
+    final anchorEnd = time.endMinute! + (time.endsNextDay! ? minutesPerDay : 0);
+    // Shift the endpoint by the same nominal delta as the start. Only the
+    // arithmetic end coordinate may cross a second midnight; no new slot
+    // or change to the original recurrence key follows from this carry.
+    final end = _hasSubDayStep
+        ? startMinute + anchorEnd - time.minuteOfDay!
+        : anchorEnd;
+    return (dayOffset: end ~/ minutesPerDay, minute: end % minutesPerDay);
+  }
+
+  /// Conservative maximum number of civil days from any generated range
+  /// start day to its end day. Used to bound overlap queries without pruning
+  /// long translated ranges. Does not extend recurrence termination.
+  int get maximumRangeEndDayOffset =>
+      nominalRangeEnd(_hasSubDayStep ? 1439 : (time.minuteOfDay ?? 0))
+          ?.dayOffset ??
+      0;
+
   /// Rejects legacy or out-of-range anchors in new definitions.
   void _validateAnchor() {
     if (time.shape == ScheduleShape.legacy) {

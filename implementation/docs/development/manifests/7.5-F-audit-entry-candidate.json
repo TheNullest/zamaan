@@ -1,0 +1,97 @@
+{
+  "base": "e7974478cf06c5ac4ce853720ed7b117f63b0195",
+  "branch": "feature/presentation-layer",
+  "candidate_files": [
+    {
+      "baseline_git_blob": "2b1320780c94d83c5c42223de11ec32f63b4d693",
+      "bytes": 36719,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "3b11dc336e0025cf7c0cbd9c56852f089c41ae293c289247f02b57764638da92"
+    },
+    {
+      "baseline_git_blob": "085d51b5752f37f7badd0b03d0cc81a4388bb799",
+      "bytes": 53820,
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "57fa5796afd83a81640db1edb0f85121ff554afc0ba1e998de7d16b82e8407d9"
+    },
+    {
+      "baseline_git_blob": "f947ebc912378c0081ccc8e56c08410921944f84",
+      "bytes": 19349,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "054905eb3d4e8ba4fd67c16fcdfd2cfacf531aade19513a12a46cbc5e962fdad"
+    },
+    {
+      "baseline_git_blob": "89c7ba8e415f88fb873605afd91f7b04121d70ba",
+      "bytes": 18828,
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "11b5d90c4c6bdc0fc2c60499fa7661168fc87021985294b48ed6fa5ab9c067e0"
+    },
+    {
+      "baseline_git_blob": "e2b60e5b94b6b4c0006446625f709a8fb30c4c0e",
+      "bytes": 35859,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "sha256": "44704437429fc6739be5723efdcf9e90361ff472f0505fd7d46a726dd6e64f75"
+    },
+    {
+      "baseline_git_blob": "c82f1cbd38733093bc6fed8c4012ac3b2061d96c",
+      "bytes": 4466,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "e72523c8aa8c0265ae3c7c592554e20019c9f40d38979ef7997bb20134385e6b"
+    },
+    {
+      "baseline_git_blob": "39c6d75632c00a4e639d30657451b4b4b57bed88",
+      "bytes": 5500,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "76db242bf6dd05d4dabf9fb3209efde4f15eb4b600de56eec6314b3c4ce2c148"
+    },
+    {
+      "baseline_git_blob": "446c6876578fde92fed97cb4d820542266d09404",
+      "bytes": 4932,
+      "path": "implementation/docs/development/README.md",
+      "sha256": "f5cef6359f3f48650babfc39a40b5345aeaaa7738f3a57088d429223ba66ae6d"
+    },
+    {
+      "baseline_git_blob": "f9833a7cddceeb735aa8595350a863046351b57b",
+      "bytes": 12480,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "958c01d5f15883d4fd5d9d563c61edf3777f5d470e4d631959ac863fb4e52992"
+    },
+    {
+      "baseline_git_blob": null,
+      "bytes": 728,
+      "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-F-base.json",
+      "sha256": "a7cb2fe7bfafa5b71a913ae200cee929d6feeed116eb9eef8b7c3d817712502b"
+    },
+    {
+      "baseline_git_blob": null,
+      "bytes": 9738,
+      "path": "implementation/docs/development/manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json",
+      "sha256": "d031f6909a5ebc3e546c84fa6f5c92184fc1a64e4962e5d843c72b6bb8f78c5c"
+    },
+    {
+      "baseline_git_blob": null,
+      "bytes": 4832,
+      "path": "implementation/docs/development/milestones/7.5-F.md",
+      "sha256": "583d13ef2f5f9d2612d566f07616652ac8fab321e15e6ec32b492f3431d4ee29"
+    },
+    {
+      "baseline_git_blob": "33f1d2340bdb138cbcd5e0a1e527a423c59867ec",
+      "bytes": 9521,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "sha256": "3ffaf93731915d3ac480eec9af0ad65fb8efa1e5f1391ba9368fa7fe13d8687c"
+    },
+    {
+      "baseline_git_blob": "e79a9a22cabd7aa01cbbca464bf0a4c7cb92c3c1",
+      "bytes": 8850,
+      "path": "implementation/docs/development/timezone-data.md",
+      "sha256": "489a99fbe367377c8c66f8375d1fab1d0b630a8fa59b081c802be86077233599"
+    }
+  ],
+  "diagnostic_probe_sha256": "c3ab965cb92946c4ae9df424b3e040685d30c97949befe87b01d021b20d319de",
+  "historical_protected_count": 62,
+  "new_sdk_execution": false,
+  "phase": "7.5-F",
+  "published_inventory_count": 31,
+  "schema_version": 1,
+  "status": "audit_entry_candidate_not_accepted"
+}

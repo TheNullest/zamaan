@@ -1,0 +1,319 @@
+{
+  "analysis_clean": true,
+  "base": "e7974478cf06c5ac4ce853720ed7b117f63b0195",
+  "branch": "feature/presentation-layer",
+  "candidate_manifest_sha256": "33baa6129d5f03777499b7d5cf36c028206461a688a9e6f61ea7948ce49ad43b",
+  "commit": false,
+  "date": "2026-12-11",
+  "focused_passes": 255,
+  "format_no_write": true,
+  "full_passes": 354,
+  "index_checkpoints": 10,
+  "index_sha256": "6e8e8454e2438516d5a8b9d37d3c4277227cb20c4d4d1b60d477b8b548d1d1da",
+  "index_signatures": {
+    "flags_sha256": "f943508b6d6641d36622db7a9fd4ea32fbb2437b3d45f40cdabefbe5fa9a1583",
+    "fsmonitor_flags_sha256": "f943508b6d6641d36622db7a9fd4ea32fbb2437b3d45f40cdabefbe5fa9a1583",
+    "stage_sha256": "157d53562c54c31a1390b6ed98e4615552ed8853c04719831cbea4fce352a7a3"
+  },
+  "inherited_published_path_count": 31,
+  "merge": false,
+  "open_limit": "Generated two-civil-day end cannot be represented by the standalone move destination grammar. No new destination policy or schema approval.",
+  "original_audit_artifacts": {
+    "04-integrated-probes.stderr.txt": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+    "04-integrated-probes.stdout.txt": "86338818c8e17c6c9bed71465ef137a218c6bda81289589da66198dec5469aa5",
+    "executed-probe.dart": "835b0bd3a6aa8f27e5a06db0ff540dc41e51aa50da98abd99119e9532f36e4a0",
+    "index-guard.json": "270fc877de4ac9a808905b2910a72a8378cf62c997b12e038811c7f48fdb2ea1",
+    "probe-results.json": "559db5f9101302487b4137139dadaa7859bd981806600ef16dac251c484847d0"
+  },
+  "phase": "7.5-F-R1",
+  "protected_historical_count": 62,
+  "provenance": "Actual formatted candidate archive and developer-executed logs independently inspected; no assistant SDK rerun, no native/platform/release acceptance. R1 document bytes describe the candidate at execution time and may be explicitly superseded; reviewed Dart bytes and frozen manifests must remain exact.",
+  "push": false,
+  "report_hashes": {
+    "index-guard.json": "1518a428ec90776c814684db67c463bfd7ecf3f923575fa827140ff5400b6717",
+    "installation-verification.json": "ca059ff22fc948a57d8a4b66d0fecc18bd12af1a9646681e8e5c92aabbf5fe0b",
+    "r1-validation-verification.json": "067e7485d9e7a7175d0c63c41e9ae7d399876e0c91acb378430f9c15d6e7a4e1",
+    "validation-results.json": "285e88e40d529706439db38a180773f866e9cbce4922d78317dc927024882848"
+  },
+  "review_archive": {
+    "bytes": 151437,
+    "filename": "Zamaan-7.5-F-R1-Review-20261211-171904.zip",
+    "sha256": "5d01a77b5522a1d8e9170f69e185da7d3f630b9f6ddc6a716cae497eda407e02"
+  },
+  "reviewed_files": [
+    {
+      "bytes": 37505,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "5ab959d750f54fb6e78d48c2b626b44c5d4d657377fc108bed6d128422e2ee2d"
+    },
+    {
+      "bytes": 56371,
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "ad9c79eea40433a8a844eb7f614a24c310e78f49e7ca878dd35c7c6468956805"
+    },
+    {
+      "bytes": 19349,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "054905eb3d4e8ba4fd67c16fcdfd2cfacf531aade19513a12a46cbc5e962fdad"
+    },
+    {
+      "bytes": 17508,
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "sha256": "006c0896054b7804794aefd30396b527ce361d52616a86aeb6cb8caad944d9f9"
+    },
+    {
+      "bytes": 19099,
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "61979205c85f40a87e3c7792f41546c678be57f48a758f63c4e732594adbe18f"
+    },
+    {
+      "bytes": 37474,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "sha256": "7ed873c8fa2a3ee86b6b3a5e32cf1c0b450d576a33a29ff0607781909a1244f3"
+    },
+    {
+      "bytes": 4765,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "3a134109332cebd41e87b19db1d15a977d998d6bd243eeee0286b55cf0872415"
+    },
+    {
+      "bytes": 5740,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "ffe3d22bbe43b360f31855cca67e95fa73332e641ae5654221757b205b14ed7c"
+    },
+    {
+      "bytes": 4932,
+      "path": "implementation/docs/development/README.md",
+      "sha256": "f5cef6359f3f48650babfc39a40b5345aeaaa7738f3a57088d429223ba66ae6d"
+    },
+    {
+      "bytes": 14034,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "69f9810ea0612895ed45d9841433ee863a8f345ef8bbbbdc4dff1d3c5c15bcb6"
+    },
+    {
+      "bytes": 6688,
+      "path": "implementation/docs/development/manifests/7.5-F-R1-candidate.json",
+      "sha256": "33baa6129d5f03777499b7d5cf36c028206461a688a9e6f61ea7948ce49ad43b"
+    },
+    {
+      "bytes": 3888,
+      "path": "implementation/docs/development/manifests/7.5-F-audit-entry-candidate.json",
+      "sha256": "0b0e71b59f345f8bb6c8b1586628b2e375eca6d9bf367dc26ec09ff99dd60560"
+    },
+    {
+      "bytes": 728,
+      "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-F-base.json",
+      "sha256": "a7cb2fe7bfafa5b71a913ae200cee929d6feeed116eb9eef8b7c3d817712502b"
+    },
+    {
+      "bytes": 9738,
+      "path": "implementation/docs/development/manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json",
+      "sha256": "d031f6909a5ebc3e546c84fa6f5c92184fc1a64e4962e5d843c72b6bb8f78c5c"
+    },
+    {
+      "bytes": 6926,
+      "path": "implementation/docs/development/milestones/7.5-F-R1.md",
+      "sha256": "3c2e63c56683d60bf12f02ff6be3a679ab2a7be432ec39bd4ec10e55b1484e9a"
+    },
+    {
+      "bytes": 6378,
+      "path": "implementation/docs/development/milestones/7.5-F.md",
+      "sha256": "422a95c333564a7cb5bff8215426212c7c9a742c02a8bfa598405edab6c788d5"
+    },
+    {
+      "bytes": 9521,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "sha256": "3ffaf93731915d3ac480eec9af0ad65fb8efa1e5f1391ba9368fa7fe13d8687c"
+    },
+    {
+      "bytes": 8850,
+      "path": "implementation/docs/development/timezone-data.md",
+      "sha256": "489a99fbe367377c8c66f8375d1fab1d0b630a8fa59b081c802be86077233599"
+    },
+    {
+      "bytes": 23976,
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+      "sha256": "2574a718e18f8549247a21be5dad6280c219e56a69a000291795fa4647ddb50f"
+    },
+    {
+      "bytes": 21526,
+      "path": "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart",
+      "sha256": "6a3c67967c4b320dc9864e3498cd66f137e64b35e6185a19e017232b0afb3b07"
+    },
+    {
+      "bytes": 6347,
+      "path": "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart",
+      "sha256": "f48f27d5297709c2857fa01b06bef6e3552b95bcc5bc1a514ac84d9ceba52901"
+    },
+    {
+      "bytes": 7414,
+      "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart",
+      "sha256": "982ac28308e6abeb3d58ebbd8949001ef160b54e293b3352262b0c283084614c"
+    },
+    {
+      "bytes": 29444,
+      "path": "implementation/test/features/task_center/phase_7_5_f_temporal_integrity_test.dart",
+      "sha256": "145862118eed834748b7decc447c2770ad99e8499bb2e9c2f50257e1c1c3f068"
+    }
+  ],
+  "reviewed_log_count": 14,
+  "reviewed_source_paths": [
+    "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+    "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart",
+    "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart",
+    "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart",
+    "implementation/test/features/task_center/phase_7_5_f_temporal_integrity_test.dart"
+  ],
+  "schema_version": 1,
+  "source_before": {
+    "implementation/docs/REQUIREMENTS.md": {
+      "bytes": 16516,
+      "git_blob": "81ebb4548dc4cc981dd5e39514b4e4f82c6c9eab",
+      "sha256": "30178b58869e4f442268f8f56e3e9be03ec4f5f9fd5f05fe967964c805e8588d"
+    },
+    "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart": {
+      "bytes": 23540,
+      "git_blob": "7edeb0d1cef9e824b97c105675a6079248d83950",
+      "sha256": "e9e9932c80574d07b0e92dfa27661f30c2da8668e80c8d3d1560e5b6541b6cc4"
+    },
+    "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart": {
+      "bytes": 19529,
+      "git_blob": "d98a6bc4a8fa5097e220c7b621283a5af75c3d43",
+      "sha256": "8f2822965467cfbbe487bdb0472a811077925f52bd1aafcf73b54ade72813dd4"
+    },
+    "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart": {
+      "bytes": 6164,
+      "git_blob": "5f24a8b9409abf61e1ff8b7d0a57a1a5b5c7f5a2",
+      "sha256": "aa251af61918d20fa90f9632a53905aa9fce0ecafe06c392fe95fbbd1b835072"
+    },
+    "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart": {
+      "bytes": 6636,
+      "git_blob": "4a96f06374b25e9b591e22aa32b93ef8e435f3b2",
+      "sha256": "f90eef819d32b7f5d1d3c9101eca989c8f235aa49ce6d9ddbbdaf5fe8656350c"
+    }
+  },
+  "stage": false,
+  "status": "independently_accepted_locally_with_documented_limits_not_published",
+  "unrelated": {
+    "implementation/.vscode/launch.json": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+    "pubspec.yaml": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+  },
+  "validation_commands": [
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "--version"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:39:34.066028+00:00",
+      "started_utc": "2026-12-11T13:39:33.525776+00:00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b966b77e465b54571b62be329e680e01a8d2cc15dd2947c20e890a549ad328f5"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "--version"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:39:35.050574+00:00",
+      "started_utc": "2026-12-11T13:39:34.066889+00:00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a2bbce8d703153e289acff2c0b8b8829a10bb44089804cd848d2d5a04fe2f600"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "format",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\data\\repositories\\drift_occurrence_materialization.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\domain\\entities\\schedule\\recurrence_rule.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\domain\\services\\schedule_temporal_resolver.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\presentation\\scheduling\\occurrence_destination_draft.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\phase_7_5_f_temporal_integrity_test.dart"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:39:36.352621+00:00",
+      "started_utc": "2026-12-11T13:39:35.420148+00:00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "cdb225b97a4d649d4285c3a15e3a5c312d7f5228e5c6c584a4d5691afa30f205"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\data\\repositories\\drift_occurrence_materialization.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\domain\\entities\\schedule\\recurrence_rule.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\domain\\services\\schedule_temporal_resolver.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\presentation\\scheduling\\occurrence_destination_draft.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\phase_7_5_f_temporal_integrity_test.dart"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:39:38.201926+00:00",
+      "started_utc": "2026-12-11T13:39:37.354501+00:00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e35cc67189067fff287814965bc8ce96608865b33292bb946adb5643de9688d0"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:39:45.257296+00:00",
+      "started_utc": "2026-12-11T13:39:38.525198+00:00",
+      "stderr_sha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+      "stdout_sha256": "0d7c47c3d2a514959defae66f49cc9e3c5130f8685978930c77b8ad0708d3dac"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\phase_7_5_f_temporal_integrity_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\domain\\recurrence_engine_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\domain\\schedule_temporal_resolver_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\domain\\schedule_timezone_extension_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\occurrence_materialization_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\timezone_update_integrity_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\occurrence_destination_draft_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\schedule_edit_cubit_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\series_edit_cubit_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\schedule_editor_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\series_editor_test.dart",
+        "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\features\\task_center\\calendar_workspace_test.dart"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:40:11.117562+00:00",
+      "started_utc": "2026-12-11T13:39:45.583636+00:00",
+      "stderr_sha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+      "stdout_sha256": "3a800afdf7789fdf176ceee1893e77a63ba647281b27e1261feee0bcc104128d"
+    },
+    {
+      "command": [
+        "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "E:\\Flutter.Dart\\Zamaan\\implementation",
+      "exit_code": 0,
+      "finished_utc": "2026-12-11T13:40:37.952815+00:00",
+      "started_utc": "2026-12-11T13:40:11.432479+00:00",
+      "stderr_sha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+      "stdout_sha256": "4feb7a839a6e1b5c11db1062a784ce7d910db54f14e32a266324f52ba8abee67"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "approved_policy": "nominal_wall_duration_subday_ranges",
+  "audit_entry_manifest_sha256": "0b0e71b59f345f8bb6c8b1586628b2e375eca6d9bf367dc26ec09ff99dd60560",
+  "base": "e7974478cf06c5ac4ce853720ed7b117f63b0195",
+  "branch": "feature/presentation-layer",
+  "commit": false,
+  "inherited_published_path_count": 31,
+  "merge": false,
+  "payloads": [
+    {
+      "bytes": 37505,
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "5ab959d750f54fb6e78d48c2b626b44c5d4d657377fc108bed6d128422e2ee2d"
+    },
+    {
+      "bytes": 56371,
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "ad9c79eea40433a8a844eb7f614a24c310e78f49e7ca878dd35c7c6468956805"
+    },
+    {
+      "bytes": 19349,
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "sha256": "054905eb3d4e8ba4fd67c16fcdfd2cfacf531aade19513a12a46cbc5e962fdad"
+    },
+    {
+      "bytes": 17508,
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "sha256": "006c0896054b7804794aefd30396b527ce361d52616a86aeb6cb8caad944d9f9"
+    },
+    {
+      "bytes": 19099,
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "61979205c85f40a87e3c7792f41546c678be57f48a758f63c4e732594adbe18f"
+    },
+    {
+      "bytes": 37474,
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "sha256": "7ed873c8fa2a3ee86b6b3a5e32cf1c0b450d576a33a29ff0607781909a1244f3"
+    },
+    {
+      "bytes": 4765,
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "3a134109332cebd41e87b19db1d15a977d998d6bd243eeee0286b55cf0872415"
+    },
+    {
+      "bytes": 5740,
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "ffe3d22bbe43b360f31855cca67e95fa73332e641ae5654221757b205b14ed7c"
+    },
+    {
+      "bytes": 4932,
+      "path": "implementation/docs/development/README.md",
+      "sha256": "f5cef6359f3f48650babfc39a40b5345aeaaa7738f3a57088d429223ba66ae6d"
+    },
+    {
+      "bytes": 14034,
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "69f9810ea0612895ed45d9841433ee863a8f345ef8bbbbdc4dff1d3c5c15bcb6"
+    },
+    {
+      "bytes": 3888,
+      "path": "implementation/docs/development/manifests/7.5-F-audit-entry-candidate.json",
+      "sha256": "0b0e71b59f345f8bb6c8b1586628b2e375eca6d9bf367dc26ec09ff99dd60560"
+    },
+    {
+      "bytes": 728,
+      "path": "implementation/docs/development/manifests/checkpoint-catalog-7.5-F-base.json",
+      "sha256": "a7cb2fe7bfafa5b71a913ae200cee929d6feeed116eb9eef8b7c3d817712502b"
+    },
+    {
+      "bytes": 9738,
+      "path": "implementation/docs/development/manifests/git/e7974478cf06c5ac4ce853720ed7b117f63b0195.json",
+      "sha256": "d031f6909a5ebc3e546c84fa6f5c92184fc1a64e4962e5d843c72b6bb8f78c5c"
+    },
+    {
+      "bytes": 6926,
+      "path": "implementation/docs/development/milestones/7.5-F-R1.md",
+      "sha256": "3c2e63c56683d60bf12f02ff6be3a679ab2a7be432ec39bd4ec10e55b1484e9a"
+    },
+    {
+      "bytes": 6378,
+      "path": "implementation/docs/development/milestones/7.5-F.md",
+      "sha256": "422a95c333564a7cb5bff8215426212c7c9a742c02a8bfa598405edab6c788d5"
+    },
+    {
+      "bytes": 9521,
+      "path": "implementation/docs/development/milestones/7.5-G.md",
+      "sha256": "3ffaf93731915d3ac480eec9af0ad65fb8efa1e5f1391ba9368fa7fe13d8687c"
+    },
+    {
+      "bytes": 8850,
+      "path": "implementation/docs/development/timezone-data.md",
+      "sha256": "489a99fbe367377c8c66f8375d1fab1d0b630a8fa59b081c802be86077233599"
+    },
+    {
+      "bytes": 23976,
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart",
+      "sha256": "2574a718e18f8549247a21be5dad6280c219e56a69a000291795fa4647ddb50f"
+    },
+    {
+      "bytes": 21526,
+      "path": "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart",
+      "sha256": "6a3c67967c4b320dc9864e3498cd66f137e64b35e6185a19e017232b0afb3b07"
+    },
+    {
+      "bytes": 6347,
+      "path": "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart",
+      "sha256": "f48f27d5297709c2857fa01b06bef6e3552b95bcc5bc1a514ac84d9ceba52901"
+    },
+    {
+      "bytes": 7414,
+      "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart",
+      "sha256": "982ac28308e6abeb3d58ebbd8949001ef160b54e293b3352262b0c283084614c"
+    },
+    {
+      "bytes": 29444,
+      "path": "implementation/test/features/task_center/phase_7_5_f_temporal_integrity_test.dart",
+      "sha256": "145862118eed834748b7decc447c2770ad99e8499bb2e9c2f50257e1c1c3f068"
+    }
+  ],
+  "phase": "7.5-F-R1",
+  "protected_historical_count": 62,
+  "push": false,
+  "reviewed_audit_logs": {
+    "04-integrated-probes.stderr.txt": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+    "04-integrated-probes.stdout.txt": "86338818c8e17c6c9bed71465ef137a218c6bda81289589da66198dec5469aa5",
+    "executed-probe.dart": "835b0bd3a6aa8f27e5a06db0ff540dc41e51aa50da98abd99119e9532f36e4a0",
+    "index-guard.json": "270fc877de4ac9a808905b2910a72a8378cf62c997b12e038811c7f48fdb2ea1",
+    "probe-results.json": "559db5f9101302487b4137139dadaa7859bd981806600ef16dac251c484847d0"
+  },
+  "schema_version": 1,
+  "self_excluded": true,
+  "source_before": {
+    "implementation/docs/REQUIREMENTS.md": {
+      "bytes": 16516,
+      "git_blob": "81ebb4548dc4cc981dd5e39514b4e4f82c6c9eab",
+      "sha256": "30178b58869e4f442268f8f56e3e9be03ec4f5f9fd5f05fe967964c805e8588d"
+    },
+    "implementation/lib/features/task_center/data/repositories/drift_occurrence_materialization.dart": {
+      "bytes": 23540,
+      "git_blob": "7edeb0d1cef9e824b97c105675a6079248d83950",
+      "sha256": "e9e9932c80574d07b0e92dfa27661f30c2da8668e80c8d3d1560e5b6541b6cc4"
+    },
+    "implementation/lib/features/task_center/domain/entities/schedule/recurrence_rule.dart": {
+      "bytes": 19529,
+      "git_blob": "d98a6bc4a8fa5097e220c7b621283a5af75c3d43",
+      "sha256": "8f2822965467cfbbe487bdb0472a811077925f52bd1aafcf73b54ade72813dd4"
+    },
+    "implementation/lib/features/task_center/domain/services/schedule_temporal_resolver.dart": {
+      "bytes": 6164,
+      "git_blob": "5f24a8b9409abf61e1ff8b7d0a57a1a5b5c7f5a2",
+      "sha256": "aa251af61918d20fa90f9632a53905aa9fce0ecafe06c392fe95fbbd1b835072"
+    },
+    "implementation/lib/features/task_center/presentation/scheduling/occurrence_destination_draft.dart": {
+      "bytes": 6636,
+      "git_blob": "4a96f06374b25e9b591e22aa32b93ef8e435f3b2",
+      "sha256": "f90eef819d32b7f5d1d3c9101eca989c8f235aa49ce6d9ddbbdaf5fe8656350c"
+    }
+  },
+  "stage": false,
+  "status": "candidate_not_accepted"
+}

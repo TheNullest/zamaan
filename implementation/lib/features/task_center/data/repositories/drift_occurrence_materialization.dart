@@ -78,10 +78,14 @@ final class _OccurrenceMaterialization {
   /// Converts a wall scalar to an ordinal, flooring negative epoch values.
   static int _dayOf(int value) => (value - value % _day) ~/ _day;
 
-  /// Broad timed source-day envelope. Overnight candidates may start a day
-  /// earlier than their end; neither display zone nor device offset is assumed.
-  ({int from, int until}) get _timedDays => (
-    from: _dayOf(window.from.millisecondsSinceEpoch - _offsetLimit) - 1,
+  /// Broad timed source-day envelope. [precedingDays] includes any nominal
+  /// range carry before the query, in addition to the signed offset envelope.
+  /// A translated long range can end two civil days after its start. Once-only
+  /// move destinations still require at most the default one-day lookback.
+  ({int from, int until}) _timedDays({int precedingDays = 1}) => (
+    from:
+        _dayOf(window.from.millisecondsSinceEpoch - _offsetLimit) -
+        precedingDays,
     until: _dayOf(window.until.millisecondsSinceEpoch - 1 + _offsetLimit) + 1,
   );
 
@@ -182,7 +186,8 @@ final class _OccurrenceMaterialization {
 
   /// Follows engine cursors, including empty pages with counted SKIP prefixes.
   /// Cuts are compared in the original sequence; clamped or moved dates never
-  /// choose a revision. The total request budget prevents unbounded cursors.
+  /// choose a revision. Range carry widens only the timed segment's scan bound.
+  /// The total request budget still prevents unbounded cursors.
   Map<String, _NominalSource> _nominal(List<ScheduleSegment> segments) {
     const axis = ScheduleCalendar.gregorian;
     var examined = 0;
@@ -193,7 +198,9 @@ final class _OccurrenceMaterialization {
       final floating = rule.time.shape == ScheduleShape.date;
       final bounds = floating
           ? (from: window.civilFrom, until: window.civilUntil)
-          : _timedDays;
+          : _timedDays(
+              precedingDays: rule.maximumRangeEndDayOffset > 1 ? 2 : 1,
+            );
       // Use cut days to avoid scanning superseded dates. The exact coordinate
       // comparison below distinguishes different minutes on a cut day.
       final lower = segment.lowerSlot;
@@ -274,7 +281,7 @@ final class _OccurrenceMaterialization {
   /// following-device moves that could enter from an old out-of-window
   /// placement. A skip/move's FK guarantees it already has a projection row.
   Future<Map<String, QueryRow>> _snapshot(Iterable<String> keys) async {
-    final bounds = _timedDays;
+    final bounds = _timedDays();
     final destinations = <String>[];
     final dates = <Object>[];
     for (final calendar in ScheduleCalendar.values) {
@@ -485,7 +492,8 @@ final class _OccurrenceMaterialization {
 
   /// Rejects padded candidates whose possible UTC endpoints cannot intersect.
   /// A gap uses one of the same offsets, so this check cannot discard a valid
-  /// shifted placement. Coverage checks still belong to the temporal resolver.
+  /// shifted placement. Use the same nominal end as the resolver, including
+  /// translated range carries; coverage and elapsed positivity remain its job.
   bool _couldIntersect(
     OriginalScheduleSlot slot,
     RecurrenceRule rule,
@@ -515,11 +523,10 @@ final class _OccurrenceMaterialization {
     const minuteMillis = Duration.millisecondsPerMinute;
     final start = day * _day + minute * minuteMillis;
     if (start - max >= window.until.millisecondsSinceEpoch) return false;
-    final end = time.endMinute;
+    final end = rule.nominalRangeEnd(minute);
     final from = window.from.millisecondsSinceEpoch;
     if (end == null) return start - min >= from;
-    final endWall =
-        (day + (time.endsNextDay! ? 1 : 0)) * _day + end * minuteMillis;
+    final endWall = (day + end.dayOffset) * _day + end.minute * minuteMillis;
     return endWall - min > from;
   }
 
