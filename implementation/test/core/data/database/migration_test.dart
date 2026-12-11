@@ -61,7 +61,7 @@ void main() {
                 .data
                 .values
                 .single,
-            6,
+            7,
           );
           expect(
             await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -124,7 +124,7 @@ void main() {
               .data
               .values
               .single,
-          6,
+          7,
         );
         expect(
           await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -181,7 +181,7 @@ void main() {
             .data
             .values
             .single,
-        6,
+        7,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -405,7 +405,7 @@ void main() {
               .data
               .values
               .single,
-          6,
+          7,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(

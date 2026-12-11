@@ -25,3 +25,43 @@ This is an index, not a replacement for the requirements register or handoff. Ke
 | E3-3A conservative preview invalidation | Evaluate UX before acceptance of series interfaces | [E3-3A record](milestones/7.5-E3-3A.md) |
 
 Do not change source behavior, implement deferred FV capabilities, or resolve product-policy questions merely to close a documentation record.
+
+## 7.6-A attribution follow-up
+
+S8 policy is approved; the R1 attribution foundation is independently accepted locally.
+Existing unbound activity intentionally has unresolved historical attainment
+until explicit target assignment. 7.6-B/C must expose occurrence selection,
+draft/error handling, historical target selection and revision-aware progress
+UI. Timer/manual commands without an observed target preview bind the current
+revision transactionally; a later UI that promises a specific target must
+reject a changed observation rather than silently choose another target.
+Profile-wide overlap reporting, scope/unit conversion and historical
+reassociation remain unresolved. Native/manual and platform gates unchanged.
+
+## 7.6-A-R1 — analyzer remediation (2026-12-11)
+
+The original isolated candidate failed analysis with five errors and three
+infos. The developer's archive contains 24 failed payloads and seven command
+records; all 14 stdout/stderr SHA-256 identities match the archived logs.
+Local preflight, offline dependency resolution, scoped Drift generation and
+both formatting commands passed; analysis exited 1. No focused or full test
+execution, live installation or Git mutation occurred. The original archive
+and candidate plan remain frozen outside the repository.
+
+R1 restricts the regression test's database import to ZamaanDatabase, avoiding
+collisions with domain TaskGoal and QuantityUnit, and braces three conditional
+statements in the goal repository and binding store. No S8 policy, SQL schema,
+generated-source inputs, test assertions, test count or candidate path scope
+changes. R1 requires fresh isolated generation, format, clean analysis,
+focused and full regression evidence before guarded installation and review.
+
+## 7.6-A-R1 acceptance follow-up (2026-12-11)
+
+The R1 analyzer import collision and three brace diagnostics are closed by clean
+analysis. A post-validation installer failure (File.Replace null backup path)
+was recovered by a guarded exact-byte installation. No runtime defect was
+established by that failure. Multiple-Drift-instance warnings in isolated test
+fixtures and the dependency mirror notice do not establish a production defect.
+See [7.6-A](milestones/7.6-A.md). Publication, 7.6-B/C, native/manual, E2,
+Android/web and remaining policy/production gates remain open. The previously
+recorded stale preview requirement remains applicable to the presentation work.

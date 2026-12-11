@@ -164,3 +164,58 @@ Developer-executed Dart 3.14.0 / Flutter 3.50.1: scoped format, no-write format,
 ## 7.5-F-R2 independent acceptance and final audit closeout (2026-12-11)
 
 Developer-executed R2: seven commands exit 0; clean `flutter analyze --no-pub`; scoped format and no-write format (six files, zero changed); 265 focused and 364 full unit/widget passes. Independent archive review verified 27 candidate identities, 26 frozen manifest payloads, 14 raw log hashes and eleven unchanged live/private index checkpoints. Parallel expanded output did not individually name all ten new cases. The separate developer console transcript from `flutter test --no-pub --concurrency=1 --reporter expanded test/features/task_center/phase_7_5_f_final_audit_test.dart` shows all ten named cases and `+10: All tests passed!`; this is reported transcript evidence, not an independently hashed raw log, and does not increase the aggregate count. Exact original commands, source hashes and provenance: [R2 reviewed manifest](manifests/7.5-F-R2-reviewed.json). No assistant SDK rerun. R1/R2 accepted locally within the approved audit scope; documentation-only closeout and separate Git publication. Native/platform and product-policy gates remain open.
+
+## 7.6-A — prepared candidate (2026-12-11)
+
+Inherited accepted 7.5-F evidence: 364 full, 265 focused and ten separately
+reported serial passes; clean analysis/no-write format. Remote publication
+reverified at `959c28a58ec119de4b4f4da83ecdcb952b4aca2b`. No new Flutter or Dart
+execution claimed by candidate preparation. Local offline dependency setup,
+scoped Drift generation, formatting, analysis, focused tests and full suite
+are guarded validation steps. Native migration/reopen tests are synthetic
+database tests, not platform acceptance. Exact local logs and raw candidate
+identities must be independently reviewed before acceptance.
+
+## 7.6-A-R1 — analyzer remediation (2026-12-11)
+
+The original isolated candidate failed analysis with five errors and three
+infos. The developer's archive contains 24 failed payloads and seven command
+records; all 14 stdout/stderr SHA-256 identities match the archived logs.
+Local preflight, offline dependency resolution, scoped Drift generation and
+both formatting commands passed; analysis exited 1. No focused or full test
+execution, live installation or Git mutation occurred. The original archive
+and candidate plan remain frozen outside the repository.
+
+R1 restricts the regression test's database import to ZamaanDatabase, avoiding
+collisions with domain TaskGoal and QuantityUnit, and braces three conditional
+statements in the goal repository and binding store. No S8 policy, SQL schema,
+generated-source inputs, test assertions, test count or candidate path scope
+changes. R1 requires fresh isolated generation, format, clean analysis,
+focused and full regression evidence before guarded installation and review.
+
+## 7.6-A-R1 independent acceptance and guarded recovery (2026-12-11)
+
+Accepted locally on independently reviewed source and developer-executed
+verification: 377 full and 143 focused unit/widget tests, clean static analysis,
+and no-write formatting of ten handwritten Dart files (zero changed). Counts
+are overlapping, not additive. Nine SDK commands exited zero (Flutter 3.50.1,
+Dart 3.14.0); 18 exact stdout/stderr SHA-256 identities and 24 original candidate
+payload identities match. The initial candidate analyzer failure remains
+historical evidence. R1 passed validation but Windows PowerShell rejected the
+null backup path in File.Replace during live installation. The guarded recovery
+used a valid backup path and installed the exact already-tested 24 payloads,
+without any SDK rerun, source changes or Git mutations. The recovery record
+reports unchanged index and unrelated bytes. Independent archive inspection
+matched 47 shared failure/recovery entries byte-for-byte, the original failure
+archive hash and the frozen v6 schema fixture to its recorded baseline raw hash.
+See [reviewed manifest](manifests/7.6-A-R1-reviewed.json) for exact identities,
+command arguments and provenance. The manifest describes the original tested
+snapshot; documentation closeout explicitly supersedes its Markdown statuses.
+
+The closeout is documentation-only; preserve all 13 non-Markdown candidate
+payloads (10 handwritten Dart files, generated Drift file, schema and fixture).
+The intended final publication inventory is 25 paths: the original 24 plus
+one reviewed manifest. Publication remains separately authorized. No new SDK
+execution, native/manual UI acceptance, production migration, Android/web
+storage durability or 7.6-B/C implementation is implied. Other open product
+policies, E2 formal closeout and future capability boundaries remain unchanged.

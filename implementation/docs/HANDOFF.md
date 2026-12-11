@@ -793,3 +793,60 @@ R2 adds permanent cross-layer tests for second-precision historic offsets, a ful
 ## 7.5-F final local acceptance and closeout (2026-12-11)
 
 R2 source/automated acceptance supersedes the earlier candidate handoff. The R2 archive has 27 exact paths, 26 frozen manifest payloads, seven successful commands, 14 matching log hashes and eleven unchanged live/private index checkpoints. Developer-executed results: 364 full, 265 focused passes, no analysis issues, six-file no-write formatting. All ten named R2 tests also passed in the separate developer-supplied serial console transcript (no raw log hash available). The [reviewed manifest](development/manifests/7.5-F-R2-reviewed.json) freezes the pre-closeout identities and provenance. The closeout changes only documentation and adds that manifest; the exact final publication inventory is external. All six Dart files, earlier frozen manifests, protected historical identities and unrelated local files are to be checked before and after installation. No SDK rerun, Codex or Git mutation. The branch remains based on the verified 7.5-G checkpoint until publication is separately authorized and remotely verified. Phase 7.6 is not started. Preserve the two-day move seed limitation, E2 formal native/visual closeout, native IME/accessibility, Android/web, production durability and outstanding product policies.
+
+## Current handoff — 7.6-A (2026-12-11)
+
+Supersedes earlier pending 7.5-F publication wording. The remote branch
+`feature/presentation-layer` was independently observed at
+[959c28a58ec119de4b4f4da83ecdcb952b4aca2b](https://github.com/TheNullest/zamaan/commit/959c28a58ec119de4b4f4da83ecdcb952b4aca2b).
+The accepted 364 full, 265 focused and ten separately reported serial cases
+are inherited evidence, not a new SDK run. Original manifests and runtime
+source identities remain protected.
+
+S8 and its bounded adjacent policies are approved in REQUIREMENTS.md. The
+7.6-A candidate adds v7 binding persistence, shared first-activity attribution,
+historical reconciliation and exact snapshot contracts. Migration does not
+infer targets. The v6 fixture is copied from the verified baseline schema.
+Generated Drift source must be produced by the local locked toolchain. The
+guarded installer validates in an isolated copy and installs only the exact
+candidate inventory on success. Independent source/execution review remains
+pending; do not claim new test passes until evidence is returned. 7.6-B/C are
+not implemented. See [7.6-A](development/milestones/7.6-A.md). No Git mutation
+or live database upgrade by the installer is authorized. Existing platform,
+E2, S5 and production gates remain open.
+
+## 7.6-A-R1 — analyzer remediation (2026-12-11)
+
+The original isolated candidate failed analysis with five errors and three
+infos. The developer's archive contains 24 failed payloads and seven command
+records; all 14 stdout/stderr SHA-256 identities match the archived logs.
+Local preflight, offline dependency resolution, scoped Drift generation and
+both formatting commands passed; analysis exited 1. No focused or full test
+execution, live installation or Git mutation occurred. The original archive
+and candidate plan remain frozen outside the repository.
+
+R1 restricts the regression test's database import to ZamaanDatabase, avoiding
+collisions with domain TaskGoal and QuantityUnit, and braces three conditional
+statements in the goal repository and binding store. No S8 policy, SQL schema,
+generated-source inputs, test assertions, test count or candidate path scope
+changes. R1 requires fresh isolated generation, format, clean analysis,
+focused and full regression evidence before guarded installation and review.
+
+## Current handoff — 7.6-A-R1 local acceptance (2026-12-11)
+
+Supersedes earlier pending candidate and R1 validation wording. The remote
+branch was independently rechecked at `959c28a58ec119de4b4f4da83ecdcb952b4aca2b`.
+R1 developer execution passed 377 full and 143 focused tests, clean analysis
+and no-write formatting. Nine command records, 18 raw log hashes and all 24
+candidate payload identities were independently inspected. The live installer
+failed after validation because Windows PowerShell rejected the null backup
+argument to File.Replace. Guarded recovery installed identical tested bytes
+using a real backup path; its record verifies unchanged index and unrelated
+files. No SDK rerun. See [milestone](development/milestones/7.6-A.md) and
+[reviewed manifest](development/manifests/7.6-A-R1-reviewed.json).
+
+Current action: guarded documentation-only closeout, then separately approved
+publication of the exact 25-path inventory. No runtime, generated output, tests,
+fixtures or prior manifest changes during closeout. No 7.6-B/C work authorized.
+Native/manual, E2, Android/web, production durability and remaining policy gates
+are still open. No stage, commit, push or merge authorized.

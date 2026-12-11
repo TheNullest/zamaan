@@ -42,8 +42,8 @@ The FR rows above remain authoritative. **S1, S2, S3 and S6 were approved for
 Phase 7.4-B.** Phase 7.4-C approves the same independent schedule definition
 capability for saved subtasks as for tasks (S7); no inheritance is introduced.
 Phase 7.5-B finalizes S4: shift by the actual gap length and retain the earlier
-overlap instant. S5 occurrence-action and S8 goal policies remain proposed
-except where they restate existing approvals. B/C/5/6 denote
+overlap instant. S5 occurrence-action remains proposed except where it
+restates existing approvals; S8 was approved on 2026-12-11 (see below). B/C/5/6 denote
 phases 7.4-B, 7.4-C, 7.5 and 7.6.
 Architectural mechanics and migration limits are in [AD-24](adr/024-scheduling-temporal-model.md).
 
@@ -62,12 +62,12 @@ information from explicitly supplied projection context.
 | S5 Lateness / C,5 | Derive missed for still-planned slots after point start, range end, or end of civil day in the effective zone for a date-only slot. Allow late completion or explicit skip. Never auto-complete, auto-skip or manufacture time. Freeze elapsed placements when reevaluating follow-device rules; only future unprotected placements move. | Persist automatic missed transitions or rebase past unattended slots: results depend on wake/travel history and require recovery rules. For reminders later, default no retroactive delivery; catch-up would need age/dedup limits. |
 | S6 Bulk edits / B,C | Keep completed/activity-linked slots and explicit exceptions. Match unchanged original slots only; when a change removes an overridden slot or correspondence with retained history is ambiguous, block the edit and identify conflicts; allow choosing a later split. No silent discard. For whole-series edits preserve elapsed slots, change current/future editable slots only. | Let users explicitly reconcile each conflict, or rewrite unattended past slots: more UI or a different historical agenda. |
 | S7 Subtasks / C | A saved child can have its own full schedule rules, independently of its parent. A parent edit does not reschedule the child. No inheritance is introduced in 7.4-C. | Restrict children to once-only, or introduce explicit inherited defaults; neither was selected. |
-| S8 Goal target attribution / 6 | Bind an occurrence-scoped goal revision on first associated activity for that goal/slot; until then show the current target as a preview. Persist the binding atomically with first quantity/time activity, not just at UI read. Retain the binding through corrections. For a goal added after activity, require explicit selection of historical target before reporting historical attainment. | Bind at occurrence creation (prefetch timing may affect targets) or by effective civil date (needs revision validity intervals). All options retain actual progress and never imply completion. |
+| S8 Goal target attribution / 6 (approved) | Bind an occurrence-scoped goal revision on first relevant associated activity for that goal/slot; until then show the current target as a preview. Persist binding atomically with first quantity/time activity. Retain the binding through corrections. Existing activity without a binding requires explicit historical target selection before reporting attainment. See the approved clarifications below. | Binding on materialization, screen read or by inferred date is not approved. All actual progress is retained and never implies completion. |
 
 ## Other unresolved policies
 - Reporting semantics for overlapping time.
 - Restore merge versus replacement, active-timer recovery, and encryption mechanisms.
-- Detailed goal revision/persistence mechanisms and behavior when units change.
+- Goal unit changes, scope conversion and revision policies outside approved S8.
 - Archival/deletion consequences and historical attribution after target moves
   remain deferred; no destructive cascade. Reminder-specific decisions need not
   block schedule storage.
@@ -128,3 +128,43 @@ are not. No Hive importer is authorized. No destructive data reset is authorized
 ## 7.5-F-R1 approved clarification of S1/S2 (2026-12-11)
 
 For minute/hour intervals, the anchor's explicit same-/next-day end defines a positive nominal wall-minute duration. Translate both endpoints by the same nominal delta for each slot, including civil-day carry. Independently resolve both endpoints using S4; retain the explicit error on nonpositive elapsed placement. Do not treat nominal duration as elapsed UTC duration. Count and inclusive termination use the original start, and identity remains unchanged. An already permitted anchor duration over 24 hours can produce an end two civil dates after a translated start; overlap queries must include it. The standalone rule and move destination still accept only explicit same-/next-day endpoints. Report an unrepresentable move seed without guessing or truncation; arbitrary multi-day move intent is not approved by this correction.
+
+## Approved S8 historical goal attribution (2026-12-11)
+
+- S8.1–2: one immutable binding per exact goal and occurrence pair; duration
+  and quantity bind independently. A slot with no relevant activity and no
+  binding previews the current target; reads and materialization never bind.
+- S8.3–5: bind duration at committed timer start or committed manual time
+  entry, including explicitly switched starts; bind quantity at first valid
+  quantity entry. Binding and first activity commit or roll back together.
+- S8.6–8: target revisions do not rewrite bindings. Corrections retain the
+  original occurrence and entry revision, including older mixed-revision
+  quantity history; zero net progress does not erase the binding.
+- S8.9: activity predating the goal or binding schema has no inferred
+  historical target. Expose actual progress but not attainment until the
+  user selects a retained revision. New time remains recordable; new
+  quantity entries for unresolved legacy buckets require reconciliation;
+  historical corrections remain available. No existing records are rewritten.
+- S8.10–12: attainment never completes work; no inferred attribution from
+  dates, proximity, overlap or parent relationships. Stale selections and
+  competing writes resolve transactionally or fail visibly. First new
+  quantity uses the current observed revision; subsequent new quantity uses
+  the bound revision. Timer/manual writes without a target preview bind the
+  current revision inside the transaction. Existing session resumes never
+  change their association. Presentation selection handling follows in 7.6-B/C.
+- New explicitly associated late activity may use completed occurrences
+  without changing completion. Skipped, cancelled or retired slots cannot
+  receive new activity; no implicit restoration. Existing correction/history
+  associations remain protected. Other S5 decisions are not finalized here.
+- Continue arithmetic sums of effective recorded intervals and overlap
+  warnings; profile-wide overlap reporting, unit conversion, scope conversion,
+  archival/deletion and historical reassociation remain deferred. Standalone
+  and unlinked cumulative workflows are preserved.
+
+## S8 implementation evidence (2026-12-11)
+
+The approved S8 behavior is implemented at repository and persistence level in
+7.6-A-R1 and accepted locally on reviewed source and automated test evidence.
+See [7.6-A](development/milestones/7.6-A.md). This status does not amend S8 or
+finalize other S5, unit, scope, overlap or historical reassociation policies.
+Occurrence selection and attainment presentation remain separate 7.6-B/C work.

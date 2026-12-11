@@ -170,3 +170,25 @@ Git mutations require assignment-specific authorization under AGENTS.md. Phase
 7.2-D authorizes its checkpoint/documentation commits and feature-branch pushes;
 this is not blanket approval for future milestones. Hive reset/importer and
 remote application integration remain outside the approved implementation scope.
+
+## Current work — Phase 7.6 (2026-12-11)
+
+This status supersedes previous pending-publication wording. Phase 7.5-F is
+accepted and published at [959c28a](https://github.com/TheNullest/zamaan/commit/959c28a58ec119de4b4f4da83ecdcb952b4aca2b);
+remote branch independently reverified before 7.6-A. Inherited 364 full,
+265 focused, ten separately reported serial passes; clean analysis/no-write
+format. No new SDK execution is implied.
+
+| Increment | Scope | Status |
+|---|---|---|
+| 7.6-A | S8 binding foundation, migration, atomic writes and historical reads | S8 approved; R1 independently accepted locally (377 full, 143 focused; clean analysis/format); exact recovery verified; publication pending |
+| 7.6-B | Explicit occurrence selection for timer/manual/quantity activity, protected corrections | Planned after A publication; separate assignment |
+| 7.6-C | Goal scope/revision editing and progress/attainment UI | Planned after A/B |
+| 7.6 acceptance | Full integrated regression, documentation, exact integrity evidence | Separate review and publication authorization required |
+
+See [7.6-A](development/milestones/7.6-A.md). Native/manual, Android/web, E2
+formal closeout and other production release gates remain open. No future
+capability implementation or Git mutation authorized.
+
+The accepted R1 source and automated evidence supersede earlier candidate
+wording. Final documentation closeout does not authorize publication or 7.6-B.

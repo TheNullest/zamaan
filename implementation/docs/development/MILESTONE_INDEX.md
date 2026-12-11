@@ -38,3 +38,12 @@ Reconstructed on 2026-12-09 from the published handoff, roadmap, ADRs, GitHub co
 | [FV-AI-01 future capability documentation](milestones/FV-AI-01-documentation.md) | Documentation candidate; no AI implementation; local verification and separate publication required | Base `0a1ddc1` |
 
 [Complete Git history catalog](manifests/checkpoint-catalog.json) covers all 36 commits reachable through the E3-3A/B/R1 implementation checkpoint. Older bootstrap commits have no invented phase mapping. D/R1/R2 and E3-2A/B/C are not separate published commits.
+
+## Current status supplement (2026-12-11)
+
+7.5-F/R1/R2 consolidated publication is verified at [959c28a](https://github.com/TheNullest/zamaan/commit/959c28a58ec119de4b4f4da83ecdcb952b4aca2b).
+Earlier unpublished rows are historical, not current status.
+
+| Record | Status | Baseline |
+|---|---|---|
+| [7.6-A historical goal attribution](milestones/7.6-A.md) | R1 independently accepted locally: 377 full, 143 focused, clean analysis/format; exact recovery verified; publication pending | `959c28a58ec119de4b4f4da83ecdcb952b4aca2b` |

@@ -113,7 +113,10 @@ Future<void> init({
     ),
   );
   final access = WorkRecordAccess(store, identity, clock: clock);
-  sl.registerSingleton<TaskGoalRepository>(DriftTaskGoalRepository(access));
+  // Both contracts expose one repository and one historical target authority.
+  final goals = DriftTaskGoalRepository(access);
+  sl.registerSingleton<TaskGoalRepository>(goals);
+  sl.registerSingleton<OccurrenceGoalRepository>(goals);
   sl.registerFactoryParam<TaskGoalsCubit, WorkTarget, void>(
     (target, _) =>
         TaskGoalsCubit(repository: sl<TaskGoalRepository>(), target: target),

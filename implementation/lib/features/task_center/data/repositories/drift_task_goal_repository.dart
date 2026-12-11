@@ -6,12 +6,15 @@ import 'package:zamaan/core/utils/typedef.dart';
 
 import '../../domain/entities/work_target.dart';
 import '../../domain/entities/task_goal.dart';
+import '../../domain/entities/occurrence_goal_attribution.dart';
 import '../../domain/repositories/task_goal_repository.dart';
 import 'work_record_access.dart';
+import 'occurrence_goal_binding_store.dart';
 
 /// Stores typed goals and immutable target revisions. Quantity changes are append-only;
 /// duration progress derives from effective saved time.
-class DriftTaskGoalRepository implements TaskGoalRepository {
+class DriftTaskGoalRepository
+    implements TaskGoalRepository, OccurrenceGoalRepository {
   /// Creates DriftTaskGoalRepository from its explicit dependencies and values.
   ///
   /// [access]: Injected ownership checks, clock and SQL mechanics.
@@ -19,6 +22,10 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
 
   /// Injected ownership checks, clock and SQL mechanics.
   final WorkRecordAccess access;
+
+  /// Shared historical target resolution on this repository's connection.
+  OccurrenceGoalBindingStore get _bindings =>
+      OccurrenceGoalBindingStore(access);
 
   /// Rehydrates a typed current/historical target without leaking SQL rows into domain.
   TaskGoal _goal(QueryRow r) => TaskGoal(
@@ -182,6 +189,7 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
           'task_goals',
           'goal_revisions',
           'goal_progress',
+          'occurrence_goal_bindings',
           'time_sessions',
           'time_segments',
           'time_corrections',
@@ -210,6 +218,7 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
   @override
   EResultFuture<void> record(GoalProgressRecord p) => access.sql.attempt(
     () => access.sql.transaction(() async {
+      final owner = access.owner;
       if (p.id.isEmpty || p.delta == 0) {
         throw ArgumentError(
           'A progress identity and nonzero amount are required.',
@@ -241,6 +250,12 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
         }
         return;
       }
+      // Only new activity chooses a target. Historical corrections keep their
+      // own revision, including pre-v7 mixed-revision entries.
+      if (p.correctionOf == null && p.occurrenceId != null) {
+        await access.validateNewOccurrence(goal.target, p.occurrenceId);
+        await _bindings.bindQuantity(goal, p.occurrenceId!);
+      }
       if (p.delta < 0 && p.correctionOf == null) {
         throw ArgumentError(
           'Negative progress must identify the corrected record.',
@@ -267,6 +282,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
       if (total + p.delta < 0) {
         throw ArgumentError('Progress cannot become negative.');
       }
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry recording.');
+      }
       await access.sql.write(
         'INSERT INTO goal_progress VALUES (?,?,?,?,?,?,?,?)',
         [
@@ -281,6 +299,9 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
         ],
         {'goal_progress'},
       );
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry recording.');
+      }
     }),
   );
 
@@ -308,14 +329,24 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
                 .toList(),
       );
 
-  /// Computes exact scoped quantity or saved effective-time progress. Attainment never
-  /// changes task completion.
+  /// Computes raw scoped progress, not an authoritative historical attainment
+  /// target. Occurrence callers use [occurrenceProgress] for target authority.
+  /// Attainment never changes task completion.
   @override
   EResultFuture<GoalProgressValue> progress(
     TaskGoal goal, {
     String? occurrenceId,
   }) => access.sql.attempt(() async {
     final stored = await _get(goal.id, goal.revision);
+    return _rawProgress(stored, occurrenceId);
+  });
+
+  /// Computes the exact bucket using a validated stored goal. The caller may
+  /// combine this read with target resolution in a single transaction.
+  Future<GoalProgressValue> _rawProgress(
+    TaskGoal stored,
+    String? occurrenceId,
+  ) async {
     if ((stored.scope == TaskGoalScope.occurrence) != (occurrenceId != null)) {
       throw ArgumentError('Select the matching occurrence scope.');
     }
@@ -340,5 +371,127 @@ class DriftTaskGoalRepository implements TaskGoalRepository {
         )
         .getSingle();
     return DurationProgress(Duration(milliseconds: row.read<int>('total')));
-  });
+  }
+
+  /// Resolves the latest definition for a goal without a caller-chosen revision.
+  Future<TaskGoal> _current(String goalId) async => _goal(
+    await access.sql
+        .select(
+          '''SELECT g.*,r.* FROM task_goals g JOIN goal_revisions r
+      ON r.goal_id=g.id AND r.revision=g.current_revision
+      WHERE g.id=? AND g.owner_id=?''',
+          [goalId, access.owner],
+        )
+        .getSingle(),
+  );
+
+  /// Reads target authority and progress within the caller's read/write
+  /// transaction. Existing activity without a binding is never guessed.
+  Future<OccurrenceGoalSnapshot> _occurrenceSnapshot(
+    String goalId,
+    String occurrenceId,
+  ) async {
+    final owner = access.owner;
+    final current = await _current(goalId);
+    if (current.scope != TaskGoalScope.occurrence || occurrenceId.isEmpty) {
+      throw ArgumentError('Select a matching occurrence goal.');
+    }
+    await access.validateOccurrence(current.target, occurrenceId);
+    final binding = await _bindings.binding(goalId, occurrenceId);
+    final hasActivity = await _bindings.hasActivity(
+      goalId: goalId,
+      target: current.target,
+      kind: current.value.kind,
+      occurrenceId: occurrenceId,
+    );
+    final TaskGoal? target = binding != null
+        ? await _get(goalId, binding.revision)
+        : hasActivity
+        ? null
+        : current;
+    final progress = await _rawProgress(target ?? current, occurrenceId);
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Reload progress.');
+    }
+    return OccurrenceGoalSnapshot(
+      goalId: goalId,
+      occurrenceId: occurrenceId,
+      attribution: binding != null
+          ? OccurrenceGoalAttribution.bound
+          : hasActivity
+          ? OccurrenceGoalAttribution.unresolved
+          : OccurrenceGoalAttribution.preview,
+      target: target,
+      progress: progress,
+      binding: binding,
+    );
+  }
+
+  /// Reads a consistent target/progress pair; preview queries never write.
+  @override
+  EResultFuture<OccurrenceGoalSnapshot> occurrenceProgress(
+    String goalId,
+    String occurrenceId,
+  ) => access.sql.attempt(
+    () =>
+        access.sql.transaction(() => _occurrenceSnapshot(goalId, occurrenceId)),
+  );
+
+  /// Watches the owning goal, binding, occurrence and effective activity tables.
+  /// An owner switch invalidates an old stream instead of exposing a new profile.
+  @override
+  Stream<OccurrenceGoalSnapshot> watchOccurrenceProgress(
+    String goalId,
+    String occurrenceId,
+  ) {
+    final owner = access.owner;
+    return access.sql
+        .select(
+          'SELECT current_revision FROM task_goals WHERE id=? AND owner_id=?',
+          [goalId, owner],
+          {
+            'task_goals',
+            'goal_revisions',
+            'occurrence_goal_bindings',
+            'scheduled_occurrences',
+            'schedules',
+            'goal_progress',
+            'time_sessions',
+            'time_segments',
+            'time_corrections',
+          },
+        )
+        .watch()
+        .asyncMap((_) async {
+          if (owner != access.owner) {
+            throw StateError('The local profile changed.');
+          }
+          return (await occurrenceProgress(
+            goalId,
+            occurrenceId,
+          )).fold((failure) => throw failure, (value) => value);
+        });
+  }
+
+  /// Commits an explicit historical assignment without changing activity or
+  /// completion. The supplied immutable revision must match the stored payload.
+  @override
+  EResultFuture<OccurrenceGoalSnapshot> assignHistoricalTarget(
+    TaskGoal selected,
+    String occurrenceId,
+  ) => access.sql.attempt(
+    () => access.sql.transaction(() async {
+      final owner = access.owner;
+      final stored = await _get(selected.id, selected.revision);
+      if (stored != selected) {
+        throw StateError('Historical target selection changed.');
+      }
+      await _bindings.assignHistorical(stored, occurrenceId);
+      final snapshot = await _occurrenceSnapshot(stored.id, occurrenceId);
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry assignment.');
+      }
+      return snapshot;
+    }),
+  );
 }

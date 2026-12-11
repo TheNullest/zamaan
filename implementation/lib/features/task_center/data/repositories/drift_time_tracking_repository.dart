@@ -9,6 +9,7 @@ import '../../domain/entities/work_target.dart';
 import '../../domain/entities/time_session.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
 import 'work_record_access.dart';
+import 'occurrence_goal_binding_store.dart';
 
 /// Persists timer transitions, manual intervals and correction audits in short
 /// transactions. Overlap warnings do not finalize aggregate reporting policy.
@@ -20,6 +21,10 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
 
   /// Injected ownership checks, clock and SQL mechanics.
   final WorkRecordAccess access;
+
+  /// Shared first-activity attribution on the same connection/transaction.
+  OccurrenceGoalBindingStore get _bindings =>
+      OccurrenceGoalBindingStore(access);
 
   /// Maps an associated timer row into a pure domain session.
   TimeSession _session(QueryRow r) => TimeSession(
@@ -40,14 +45,15 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return row;
   }
 
-  /// Starts an associated timer/open segment or replays a matching existing identity
-  /// within the transition transaction.
+  /// Starts an associated timer/open segment or replays a matching existing identity.
+  /// First duration target binding commits within the same transition transaction.
   Future<TimeSession> _start(
     String id,
     WorkTarget target,
     String? occurrence,
     int now,
   ) async {
+    final owner = access.owner;
     if (id.isEmpty) throw ArgumentError('Session ID is required.');
     final previous = await access.sql.select(
       'SELECT * FROM time_sessions WHERE id=? AND owner_id=?',
@@ -62,7 +68,11 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       return _session(previous);
     }
     await access.validateTarget(target);
-    await access.validateOccurrence(target, occurrence);
+    await access.validateNewOccurrence(target, occurrence);
+    await _bindings.bindDuration(target, occurrence, now);
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry starting the timer.');
+    }
     await access.sql.write(
       "INSERT INTO time_sessions VALUES (?,?,?,?,?,'running','timer',?)",
       [id, access.owner, ...access.columns(target), occurrence, now],
@@ -73,7 +83,11 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       [const Uuid().v4(), access.owner, id, now],
       {'time_segments'},
     );
-    return _session(await _row(id));
+    final session = _session(await _row(id));
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry starting the timer.');
+    }
+    return session;
   }
 
   /// Closes the running segment at the boundary; clock reversal fails before changing
@@ -205,6 +219,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     String? occurrenceId,
   }) => access.sql.attempt(
     () => access.sql.transaction(() async {
+      final owner = access.owner;
       if (currentSessionId == newSessionId) {
         throw ArgumentError('Switching requires a new session identity.');
       }
@@ -234,7 +249,19 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       // so explicit switching neither duplicates nor drops time between segments.
       final boundary = access.now;
       await _pause(currentSessionId, boundary);
-      return _start(newSessionId, target, occurrenceId, boundary);
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry switching timers.');
+      }
+      final session = await _start(
+        newSessionId,
+        target,
+        occurrenceId,
+        boundary,
+      );
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry switching timers.');
+      }
+      return session;
     }),
   );
 
@@ -471,10 +498,12 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     String? occurrenceId,
   }) => access.sql.attempt(
     () => access.sql.transaction(() async {
+      final owner = access.owner;
       if (until.millisecondsSinceEpoch <= from.millisecondsSinceEpoch ||
           sessionId.isEmpty) {
         throw ArgumentError('A positive interval and session ID are required.');
       }
+      final now = access.now;
       if (target == null) {
         if (occurrenceId != null) {
           throw ArgumentError(
@@ -483,12 +512,16 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         }
       } else {
         await access.validateTarget(target);
-        await access.validateOccurrence(target, occurrenceId);
+        await access.validateNewOccurrence(target, occurrenceId);
+        await _bindings.bindDuration(target, occurrenceId, now);
       }
       final overlaps = await _overlaps(
         from.millisecondsSinceEpoch,
         until.millisecondsSinceEpoch,
       );
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry recording time.');
+      }
       await access.sql.write(
         "INSERT INTO time_sessions VALUES (?,?,?,?,?,'stopped','manual',?)",
         [
@@ -496,7 +529,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
           access.owner,
           ...target == null ? [null, null] : access.columns(target),
           occurrenceId,
-          access.now,
+          now,
         ],
         {'time_sessions'},
       );
@@ -511,6 +544,9 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         ],
         {'time_segments'},
       );
+      if (owner != access.owner) {
+        throw StateError('The local profile changed. Retry recording time.');
+      }
       return ManualTimeResult(sessionId, overlaps);
     }),
   );

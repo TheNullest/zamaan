@@ -309,3 +309,12 @@ E3-4 responsive integration and E3-5 source/widget acceptance are published at [
 Named quantity units provide partial support for custom measurement; they do
 not establish a general measurement engine. The other future capability families
 above are not implemented or scheduled for delivery by this document.
+
+### Current foundation status (2026-12-11)
+
+7.5-F is accepted and published at [959c28a](https://github.com/TheNullest/zamaan/commit/959c28a58ec119de4b4f4da83ecdcb952b4aca2b).
+S8 historical occurrence-goal attribution is approved; the 7.6-A-R1 repository
+foundation is independently accepted locally on reviewed source and automated
+evidence. Publication remains pending. Activity selection and goal
+presentation remain 7.6-B/C. No change to future capability families, release
+allocation or platform acceptance is implied.

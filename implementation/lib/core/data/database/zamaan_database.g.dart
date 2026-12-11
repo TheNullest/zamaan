@@ -11427,6 +11427,454 @@ class GoalProgressCompanion extends UpdateCompanion<GoalProgressData> {
   }
 }
 
+class OccurrenceGoalBindings extends Table
+    with TableInfo<OccurrenceGoalBindings, OccurrenceGoalBinding> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  OccurrenceGoalBindings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _goalRevisionMeta = const VerificationMeta(
+    'goalRevision',
+  );
+  late final GeneratedColumn<int> goalRevision = GeneratedColumn<int>(
+    'goal_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (goal_revision > 0)',
+  );
+  static const VerificationMeta _boundAtMsMeta = const VerificationMeta(
+    'boundAtMs',
+  );
+  late final GeneratedColumn<int> boundAtMs = GeneratedColumn<int>(
+    'bound_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _bindingSourceMeta = const VerificationMeta(
+    'bindingSource',
+  );
+  late final GeneratedColumn<String> bindingSource = GeneratedColumn<String>(
+    'binding_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (binding_source IN (\'firstActivity\', \'historicalAssignment\'))',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerId,
+    goalId,
+    occurrenceId,
+    goalRevision,
+    boundAtMs,
+    bindingSource,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'occurrence_goal_bindings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OccurrenceGoalBinding> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurrenceIdMeta);
+    }
+    if (data.containsKey('goal_revision')) {
+      context.handle(
+        _goalRevisionMeta,
+        goalRevision.isAcceptableOrUnknown(
+          data['goal_revision']!,
+          _goalRevisionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_goalRevisionMeta);
+    }
+    if (data.containsKey('bound_at_ms')) {
+      context.handle(
+        _boundAtMsMeta,
+        boundAtMs.isAcceptableOrUnknown(data['bound_at_ms']!, _boundAtMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_boundAtMsMeta);
+    }
+    if (data.containsKey('binding_source')) {
+      context.handle(
+        _bindingSourceMeta,
+        bindingSource.isAcceptableOrUnknown(
+          data['binding_source']!,
+          _bindingSourceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bindingSourceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {goalId, occurrenceId};
+  @override
+  OccurrenceGoalBinding map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OccurrenceGoalBinding(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      )!,
+      goalRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goal_revision'],
+      )!,
+      boundAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bound_at_ms'],
+      )!,
+      bindingSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}binding_source'],
+      )!,
+    );
+  }
+
+  @override
+  OccurrenceGoalBindings createAlias(String alias) {
+    return OccurrenceGoalBindings(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(goal_id, occurrence_id)',
+    'FOREIGN KEY(goal_id, owner_id)REFERENCES task_goals(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(goal_id, goal_revision)REFERENCES goal_revisions(goal_id, revision)ON DELETE RESTRICT',
+    'FOREIGN KEY(occurrence_id, owner_id)REFERENCES scheduled_occurrences(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class OccurrenceGoalBinding extends DataClass
+    implements Insertable<OccurrenceGoalBinding> {
+  final String ownerId;
+  final String goalId;
+  final String occurrenceId;
+  final int goalRevision;
+  final int boundAtMs;
+  final String bindingSource;
+  const OccurrenceGoalBinding({
+    required this.ownerId,
+    required this.goalId,
+    required this.occurrenceId,
+    required this.goalRevision,
+    required this.boundAtMs,
+    required this.bindingSource,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['goal_id'] = Variable<String>(goalId);
+    map['occurrence_id'] = Variable<String>(occurrenceId);
+    map['goal_revision'] = Variable<int>(goalRevision);
+    map['bound_at_ms'] = Variable<int>(boundAtMs);
+    map['binding_source'] = Variable<String>(bindingSource);
+    return map;
+  }
+
+  OccurrenceGoalBindingsCompanion toCompanion(bool nullToAbsent) {
+    return OccurrenceGoalBindingsCompanion(
+      ownerId: Value(ownerId),
+      goalId: Value(goalId),
+      occurrenceId: Value(occurrenceId),
+      goalRevision: Value(goalRevision),
+      boundAtMs: Value(boundAtMs),
+      bindingSource: Value(bindingSource),
+    );
+  }
+
+  factory OccurrenceGoalBinding.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OccurrenceGoalBinding(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      goalId: serializer.fromJson<String>(json['goal_id']),
+      occurrenceId: serializer.fromJson<String>(json['occurrence_id']),
+      goalRevision: serializer.fromJson<int>(json['goal_revision']),
+      boundAtMs: serializer.fromJson<int>(json['bound_at_ms']),
+      bindingSource: serializer.fromJson<String>(json['binding_source']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'goal_id': serializer.toJson<String>(goalId),
+      'occurrence_id': serializer.toJson<String>(occurrenceId),
+      'goal_revision': serializer.toJson<int>(goalRevision),
+      'bound_at_ms': serializer.toJson<int>(boundAtMs),
+      'binding_source': serializer.toJson<String>(bindingSource),
+    };
+  }
+
+  OccurrenceGoalBinding copyWith({
+    String? ownerId,
+    String? goalId,
+    String? occurrenceId,
+    int? goalRevision,
+    int? boundAtMs,
+    String? bindingSource,
+  }) => OccurrenceGoalBinding(
+    ownerId: ownerId ?? this.ownerId,
+    goalId: goalId ?? this.goalId,
+    occurrenceId: occurrenceId ?? this.occurrenceId,
+    goalRevision: goalRevision ?? this.goalRevision,
+    boundAtMs: boundAtMs ?? this.boundAtMs,
+    bindingSource: bindingSource ?? this.bindingSource,
+  );
+  OccurrenceGoalBinding copyWithCompanion(
+    OccurrenceGoalBindingsCompanion data,
+  ) {
+    return OccurrenceGoalBinding(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      goalRevision: data.goalRevision.present
+          ? data.goalRevision.value
+          : this.goalRevision,
+      boundAtMs: data.boundAtMs.present ? data.boundAtMs.value : this.boundAtMs,
+      bindingSource: data.bindingSource.present
+          ? data.bindingSource.value
+          : this.bindingSource,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OccurrenceGoalBinding(')
+          ..write('ownerId: $ownerId, ')
+          ..write('goalId: $goalId, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('goalRevision: $goalRevision, ')
+          ..write('boundAtMs: $boundAtMs, ')
+          ..write('bindingSource: $bindingSource')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    ownerId,
+    goalId,
+    occurrenceId,
+    goalRevision,
+    boundAtMs,
+    bindingSource,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OccurrenceGoalBinding &&
+          other.ownerId == this.ownerId &&
+          other.goalId == this.goalId &&
+          other.occurrenceId == this.occurrenceId &&
+          other.goalRevision == this.goalRevision &&
+          other.boundAtMs == this.boundAtMs &&
+          other.bindingSource == this.bindingSource);
+}
+
+class OccurrenceGoalBindingsCompanion
+    extends UpdateCompanion<OccurrenceGoalBinding> {
+  final Value<String> ownerId;
+  final Value<String> goalId;
+  final Value<String> occurrenceId;
+  final Value<int> goalRevision;
+  final Value<int> boundAtMs;
+  final Value<String> bindingSource;
+  final Value<int> rowid;
+  const OccurrenceGoalBindingsCompanion({
+    this.ownerId = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.goalRevision = const Value.absent(),
+    this.boundAtMs = const Value.absent(),
+    this.bindingSource = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OccurrenceGoalBindingsCompanion.insert({
+    required String ownerId,
+    required String goalId,
+    required String occurrenceId,
+    required int goalRevision,
+    required int boundAtMs,
+    required String bindingSource,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       goalId = Value(goalId),
+       occurrenceId = Value(occurrenceId),
+       goalRevision = Value(goalRevision),
+       boundAtMs = Value(boundAtMs),
+       bindingSource = Value(bindingSource);
+  static Insertable<OccurrenceGoalBinding> custom({
+    Expression<String>? ownerId,
+    Expression<String>? goalId,
+    Expression<String>? occurrenceId,
+    Expression<int>? goalRevision,
+    Expression<int>? boundAtMs,
+    Expression<String>? bindingSource,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (goalId != null) 'goal_id': goalId,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (goalRevision != null) 'goal_revision': goalRevision,
+      if (boundAtMs != null) 'bound_at_ms': boundAtMs,
+      if (bindingSource != null) 'binding_source': bindingSource,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OccurrenceGoalBindingsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? goalId,
+    Value<String>? occurrenceId,
+    Value<int>? goalRevision,
+    Value<int>? boundAtMs,
+    Value<String>? bindingSource,
+    Value<int>? rowid,
+  }) {
+    return OccurrenceGoalBindingsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      goalId: goalId ?? this.goalId,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      goalRevision: goalRevision ?? this.goalRevision,
+      boundAtMs: boundAtMs ?? this.boundAtMs,
+      bindingSource: bindingSource ?? this.bindingSource,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (goalRevision.present) {
+      map['goal_revision'] = Variable<int>(goalRevision.value);
+    }
+    if (boundAtMs.present) {
+      map['bound_at_ms'] = Variable<int>(boundAtMs.value);
+    }
+    if (bindingSource.present) {
+      map['binding_source'] = Variable<String>(bindingSource.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OccurrenceGoalBindingsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('goalId: $goalId, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('goalRevision: $goalRevision, ')
+          ..write('boundAtMs: $boundAtMs, ')
+          ..write('bindingSource: $bindingSource, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ZamaanDatabase extends GeneratedDatabase {
   _$ZamaanDatabase(QueryExecutor e) : super(e);
   $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
@@ -11515,6 +11963,8 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     'sessions_occurrence_history',
     'CREATE INDEX sessions_occurrence_history ON time_sessions (owner_id, occurrence_id) WHERE occurrence_id IS NOT NULL',
   );
+  late final OccurrenceGoalBindings occurrenceGoalBindings =
+      OccurrenceGoalBindings(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11556,6 +12006,7 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     progressOwnerScope,
     progressOccurrenceHistory,
     sessionsOccurrenceHistory,
+    occurrenceGoalBindings,
   ];
 }
 
@@ -19466,6 +19917,252 @@ typedef $GoalProgressProcessedTableManager =
       GoalProgressData,
       PrefetchHooks Function({bool correctionOf})
     >;
+typedef $OccurrenceGoalBindingsCreateCompanionBuilder =
+    OccurrenceGoalBindingsCompanion Function({
+      required String ownerId,
+      required String goalId,
+      required String occurrenceId,
+      required int goalRevision,
+      required int boundAtMs,
+      required String bindingSource,
+      Value<int> rowid,
+    });
+typedef $OccurrenceGoalBindingsUpdateCompanionBuilder =
+    OccurrenceGoalBindingsCompanion Function({
+      Value<String> ownerId,
+      Value<String> goalId,
+      Value<String> occurrenceId,
+      Value<int> goalRevision,
+      Value<int> boundAtMs,
+      Value<String> bindingSource,
+      Value<int> rowid,
+    });
+
+class $OccurrenceGoalBindingsFilterComposer
+    extends Composer<_$ZamaanDatabase, OccurrenceGoalBindings> {
+  $OccurrenceGoalBindingsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goalRevision => $composableBuilder(
+    column: $table.goalRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get boundAtMs => $composableBuilder(
+    column: $table.boundAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bindingSource => $composableBuilder(
+    column: $table.bindingSource,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $OccurrenceGoalBindingsOrderingComposer
+    extends Composer<_$ZamaanDatabase, OccurrenceGoalBindings> {
+  $OccurrenceGoalBindingsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goalRevision => $composableBuilder(
+    column: $table.goalRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get boundAtMs => $composableBuilder(
+    column: $table.boundAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bindingSource => $composableBuilder(
+    column: $table.bindingSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $OccurrenceGoalBindingsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, OccurrenceGoalBindings> {
+  $OccurrenceGoalBindingsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get goalRevision => $composableBuilder(
+    column: $table.goalRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get boundAtMs =>
+      $composableBuilder(column: $table.boundAtMs, builder: (column) => column);
+
+  GeneratedColumn<String> get bindingSource => $composableBuilder(
+    column: $table.bindingSource,
+    builder: (column) => column,
+  );
+}
+
+class $OccurrenceGoalBindingsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          OccurrenceGoalBindings,
+          OccurrenceGoalBinding,
+          $OccurrenceGoalBindingsFilterComposer,
+          $OccurrenceGoalBindingsOrderingComposer,
+          $OccurrenceGoalBindingsAnnotationComposer,
+          $OccurrenceGoalBindingsCreateCompanionBuilder,
+          $OccurrenceGoalBindingsUpdateCompanionBuilder,
+          (
+            OccurrenceGoalBinding,
+            BaseReferences<
+              _$ZamaanDatabase,
+              OccurrenceGoalBindings,
+              OccurrenceGoalBinding
+            >,
+          ),
+          OccurrenceGoalBinding,
+          PrefetchHooks Function()
+        > {
+  $OccurrenceGoalBindingsTableManager(
+    _$ZamaanDatabase db,
+    OccurrenceGoalBindings table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $OccurrenceGoalBindingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $OccurrenceGoalBindingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $OccurrenceGoalBindingsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<String> occurrenceId = const Value.absent(),
+                Value<int> goalRevision = const Value.absent(),
+                Value<int> boundAtMs = const Value.absent(),
+                Value<String> bindingSource = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OccurrenceGoalBindingsCompanion(
+                ownerId: ownerId,
+                goalId: goalId,
+                occurrenceId: occurrenceId,
+                goalRevision: goalRevision,
+                boundAtMs: boundAtMs,
+                bindingSource: bindingSource,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String goalId,
+                required String occurrenceId,
+                required int goalRevision,
+                required int boundAtMs,
+                required String bindingSource,
+                Value<int> rowid = const Value.absent(),
+              }) => OccurrenceGoalBindingsCompanion.insert(
+                ownerId: ownerId,
+                goalId: goalId,
+                occurrenceId: occurrenceId,
+                goalRevision: goalRevision,
+                boundAtMs: boundAtMs,
+                bindingSource: bindingSource,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<OccurrenceGoalBindings, OccurrenceGoalBinding>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    OccurrenceGoalBindings,
+                    OccurrenceGoalBinding
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $OccurrenceGoalBindingsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      OccurrenceGoalBindings,
+      OccurrenceGoalBinding,
+      $OccurrenceGoalBindingsFilterComposer,
+      $OccurrenceGoalBindingsOrderingComposer,
+      $OccurrenceGoalBindingsAnnotationComposer,
+      $OccurrenceGoalBindingsCreateCompanionBuilder,
+      $OccurrenceGoalBindingsUpdateCompanionBuilder,
+      (
+        OccurrenceGoalBinding,
+        BaseReferences<
+          _$ZamaanDatabase,
+          OccurrenceGoalBindings,
+          OccurrenceGoalBinding
+        >,
+      ),
+      OccurrenceGoalBinding,
+      PrefetchHooks Function()
+    >;
 
 class $ZamaanDatabaseManager {
   final _$ZamaanDatabase _db;
@@ -19508,4 +20205,6 @@ class $ZamaanDatabaseManager {
       $TimeCorrectionsTableManager(_db, _db.timeCorrections);
   $GoalProgressTableManager get goalProgress =>
       $GoalProgressTableManager(_db, _db.goalProgress);
+  $OccurrenceGoalBindingsTableManager get occurrenceGoalBindings =>
+      $OccurrenceGoalBindingsTableManager(_db, _db.occurrenceGoalBindings);
 }

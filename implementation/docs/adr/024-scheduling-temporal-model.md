@@ -482,3 +482,20 @@ For minute/hour intervals, the anchor's explicit same-/next-day end defines a po
 ### Phase 7.5-F integrated temporal audit acceptance
 
 The approved temporal contracts above are unchanged by R2 and documentation closeout. See [R1](../development/milestones/7.5-F-R1.md) and [R2](../development/milestones/7.5-F-R2.md) for accepted developer-executed 364 full and 265 focused tests and separately reported ten serial audit cases. Keep unsupported two-civil-day move destinations explicit; no new destination grammar or policy is authorized. Native/platform and other release gates remain open. Publication is a separate Git decision.
+
+## S8 occurrence attribution (approved 2026-12-11)
+
+The locally accepted 7.6-A-R1 foundation references existing stable occurrence identities and
+immutable goal revisions. It adds no projection, key or placement changes.
+New activity validates exact owner and work target in its transaction and
+rejects skipped, cancelled and retired slots; completed slots permit explicit
+late activity without changing their state. The original activity continues
+to protect occurrence history (even zero net progress or open sessions).
+Binding always accompanies existing or newly committed activity, so no extra
+speculative occurrence protection or rebasing is introduced. Existing
+corrections preserve association. See AD-23 and the approved S8 register.
+
+The 7.6-A-R1 source and automated evidence are independently accepted locally;
+377 full and 143 focused passes, clean analysis/format. Guarded recovery
+preserved the tested bytes. See [7.6-A](../development/milestones/7.6-A.md).
+No temporal contract or future capability change accompanies closeout.

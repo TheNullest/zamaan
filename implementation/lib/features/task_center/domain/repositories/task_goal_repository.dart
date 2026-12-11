@@ -4,6 +4,7 @@
 import 'package:zamaan/core/utils/typedef.dart';
 
 import '../entities/task_goal.dart';
+import '../entities/occurrence_goal_attribution.dart';
 import '../entities/work_target.dart';
 
 /// Contract for task goal storage/queries. Implementations enforce ownership without
@@ -79,8 +80,9 @@ abstract interface class TaskGoalRepository {
   /// [goalId]: Stable goal identity linking its target/progress history.
   EResultFuture<List<GoalProgressRecord>> history(String goalId);
 
-  /// Computes exact scoped quantity or saved effective-time progress. Attainment never
-  /// changes task completion.
+  /// Computes raw scoped quantity or saved effective-time progress. Use
+  /// [OccurrenceGoalRepository] for authoritative historical attainment.
+  /// Attainment never changes task completion.
   ///
   /// [goal]: Stored goal/revision whose target and scope are validated before use.
   /// [occurrenceId]: Optional occurrence identity validated against the same owner/target.
@@ -88,4 +90,28 @@ abstract interface class TaskGoalRepository {
     TaskGoal goal, {
     String? occurrenceId,
   });
+}
+
+/// Occurrence-specific target authority, implemented by the same goal repository.
+/// Existing cumulative callers can keep using [TaskGoalRepository].
+abstract interface class OccurrenceGoalRepository {
+  /// Reads the current preview, bound target or unresolved historical progress
+  /// from one committed snapshot. Reads never create a binding.
+  EResultFuture<OccurrenceGoalSnapshot> occurrenceProgress(
+    String goalId,
+    String occurrenceId,
+  );
+
+  /// Observes committed changes to the target, binding and effective progress.
+  Stream<OccurrenceGoalSnapshot> watchOccurrenceProgress(
+    String goalId,
+    String occurrenceId,
+  );
+
+  /// Explicitly selects a retained revision for existing historical activity.
+  /// Matching replay is safe; an existing binding cannot be changed.
+  EResultFuture<OccurrenceGoalSnapshot> assignHistoricalTarget(
+    TaskGoal selected,
+    String occurrenceId,
+  );
 }

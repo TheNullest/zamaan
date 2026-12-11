@@ -511,3 +511,22 @@ The domain rule computes a slot-relative nominal endpoint; resolver, bounded ove
 ## 7.5-F-R2 final audit evidence
 
 No runtime contract, schema, timezone dataset or dependency change is proposed by R2. The new tests exercise the existing domain authority and repository transaction decision, including clock crossings and competing completion, with immutable synthetic dataset releases and actual IANA historic/horizon vectors. Calendar recovery uses the real worker and committed query, not fabricated UI rows. See [R2 audit](development/milestones/7.5-F-R2.md) for inherited and accepted execution evidence and open policy/platform gates. The reviewed R2 archive establishes 364 full and 265 focused passes, clean analysis and no-write format; ten serial cases were separately reported passed. No runtime contract changes during closeout. Native/platform gates remain open.
+
+## Phase 7.6-A — occurrence goal attribution (locally accepted)
+
+The additive schema v7 introduces `occurrence_goal_bindings`, keyed by goal
+and occurrence with owner-scoped references and an immutable goal revision.
+`OccurrenceGoalBindingStore` is a shared data-layer helper on the existing
+`WorkRecordAccess` connection. It does not own transactions or progress.
+Goal and time repositories insert a binding inside the qualifying activity
+transaction. Pre-existing unbound activity is never backfilled. Historical
+reconciliation references a retained revision and leaves original records
+unchanged. `OccurrenceGoalRepository` resolves preview/bound/unresolved state,
+exact effective progress and attainment in one read transaction; both goal
+interfaces share one registered implementation. See AD-23 and AD-24.
+Existing cumulative and raw progress contracts remain available; occurrence
+attainment must use the resolved snapshot. No new UI or temporal engine change.
+R1 is independently accepted locally: 377 full and 143 focused passes, clean
+analysis and no-write format. Exact tested source recovered without SDK rerun.
+See [7.6-A evidence](development/milestones/7.6-A.md). Publication is pending;
+UI and platform gates remain open.

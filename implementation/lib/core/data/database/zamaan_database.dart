@@ -1,4 +1,4 @@
-// Owns schema v6 and startup-only transactional migration from frozen v1-v5 layouts. Unknown
+// Owns schema v7 and startup-only transactional migration from frozen v1-v6 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 5 || to != 6) {
+      if (from < 1 || from > 6 || to != 7) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -62,7 +62,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
               await migrator.alterTable(TableMigration(timeSessions));
             }
             await _upgradeSchedules(migrator);
-          } else {
+          } else if (from < 6) {
             if (from == 4) {
               // Preserve the reviewed v5 restore-token migration unchanged.
               await migrator.addColumn(
@@ -81,6 +81,19 @@ class ZamaanDatabase extends _$ZamaanDatabase {
               scheduleSegments,
               scheduleSegments.historicalDeviceZone,
             );
+          }
+          // v1 creates the full current schema above. Other supported versions
+          // add only the binding table; old activity is never assigned a target.
+          if (from != 1) {
+            final collision = await customSelect(
+              "SELECT name FROM sqlite_master WHERE name='occurrence_goal_bindings'",
+            ).get();
+            if (collision.isNotEmpty) {
+              throw StateError(
+                'Existing schema conflicts with the v7 goal migration.',
+              );
+            }
+            await migrator.createTable(occurrenceGoalBindings);
           }
           if ((await customSelect(
             'PRAGMA foreign_key_check',

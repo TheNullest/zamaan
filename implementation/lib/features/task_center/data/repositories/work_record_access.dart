@@ -71,11 +71,33 @@ class WorkRecordAccess {
   Future<void> validateOccurrence(WorkTarget work, String? id) async {
     if (id == null) return;
     final row = await sql.select(
-      'SELECT s.task_id,s.subtask_id FROM scheduled_occurrences o JOIN schedules s ON s.id=o.schedule_id WHERE o.id=? AND o.owner_id=? AND o.retired=0',
+      'SELECT s.task_id,s.subtask_id FROM scheduled_occurrences o JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id WHERE o.id=? AND o.owner_id=? AND o.retired=0',
       [id, owner],
     ).getSingleOrNull();
     if (row == null || target(row) != work) {
       throw StateError('Occurrence does not belong to this task or subtask.');
+    }
+  }
+
+  /// Validates a new activity association in the enclosing write transaction.
+  /// Completed slots allow explicit late activity; skipped, cancelled and
+  /// retired slots cannot acquire new activity. Historical reads/corrections
+  /// use [validateOccurrence] instead so their original association survives.
+  Future<void> validateNewOccurrence(WorkTarget work, String? id) async {
+    if (id == null) return;
+    await validateOccurrence(work, id);
+    final row = await sql
+        .select(
+          """SELECT o.id FROM scheduled_occurrences o
+      WHERE o.id=? AND o.owner_id=? AND o.retired=0 AND o.status!='cancelled'
+      AND NOT EXISTS (SELECT 1 FROM schedule_exceptions e
+        WHERE e.owner_id=o.owner_id AND e.schedule_id=o.schedule_id
+        AND e.nominal_key=o.nominal_key AND e.kind='skip')""",
+          [id, owner],
+        )
+        .getSingleOrNull();
+    if (row == null) {
+      throw StateError('This occurrence cannot receive new activity.');
     }
   }
 }

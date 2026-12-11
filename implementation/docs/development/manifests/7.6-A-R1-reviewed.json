@@ -1,0 +1,391 @@
+{
+  "milestone": "7.6-A-R1",
+  "status": "independently accepted locally; publication pending",
+  "baseline": "959c28a58ec119de4b4f4da83ecdcb952b4aca2b",
+  "branch": "feature/presentation-layer",
+  "full_passes": 377,
+  "focused_passes": 143,
+  "analysis": "clean",
+  "format_no_write": "10 files; 0 changed",
+  "provenance": "Reviewed exact archived candidate and log bytes; developer SDK execution. Recovery reports exact installation and preserved index/unrelated files. No independent SDK rerun. Markdown identities are original tested snapshot, superseded by closeout. No production migration or native/platform acceptance.",
+  "archives": {
+    "original_failure_sha256": "ddc35c22f8bbb86d9895ad914cb329eebb1a35960ddb4fbf5690f935b19691fb",
+    "recovery_review_sha256": "b01d675d81e2502605e16a3c8b1a577b5a7db87dd99497144fd9adc875992a05",
+    "candidate_plan_sha256": "c2e79415a91d6edb6ac970252ad80467ac579c954ca1e9d070c976a6eca9a599",
+    "candidate_inventory_sha256": "d90479cd7bea310e424db13d7feb59aaa71fe1048ed119591418a40446c3e7da",
+    "recovery_verification_sha256": "aee31a0053761347443feed324051eb9c1e531e8049a3576d1c7d7bae70fa6e9",
+    "shared_entries_verified": 47
+  },
+  "commands": [
+    {
+      "name": "flutter-version",
+      "arguments": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 901,
+      "stdout_sha256": "df9744da672510b9672a7b0a84d5a57bebe4a1650fde0e4220e451b4e3cfe8a5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "logs/flutter-version.stdout.txt",
+      "stderr": "logs/flutter-version.stderr.txt",
+      "executable": "flutter.bat"
+    },
+    {
+      "name": "dart-version",
+      "arguments": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 508,
+      "stdout_sha256": "129f4cc8cd2176c89010f604d941ac651b3216ec78b46d31d27326baf53d3f86",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "logs/dart-version.stdout.txt",
+      "stderr": "logs/dart-version.stderr.txt",
+      "executable": "dart.bat"
+    },
+    {
+      "name": "pub-get-offline",
+      "arguments": [
+        "pub",
+        "get",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 3339,
+      "stdout_sha256": "b195fc0ff1ab9a7165d3aecc48602cc842874f73d8c66a164602a672deff01bf",
+      "stderr_sha256": "c671847baa15e83fbd016a05553c8a0878d94dfc0c14ceda07f20e1568412e27",
+      "stdout": "logs/pub-get-offline.stdout.txt",
+      "stderr": "logs/pub-get-offline.stderr.txt",
+      "executable": "flutter.bat"
+    },
+    {
+      "name": "generate-drift",
+      "arguments": [
+        "run",
+        "build_runner",
+        "build",
+        "--build-filter=lib/core/data/database/zamaan_database.g.dart"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 35040,
+      "stdout_sha256": "350b59128406c472b6fe06601eff4f00b309df91ae9f46c0e4a44f87e5bfcd20",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "logs/generate-drift.stdout.txt",
+      "stderr": "logs/generate-drift.stderr.txt",
+      "executable": "dart.bat"
+    },
+    {
+      "name": "format",
+      "arguments": [
+        "format",
+        "lib/features/task_center/domain/entities/occurrence_goal_attribution.dart",
+        "lib/features/task_center/data/repositories/occurrence_goal_binding_store.dart",
+        "lib/core/data/database/zamaan_database.dart",
+        "lib/features/task_center/data/repositories/work_record_access.dart",
+        "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+        "lib/core/di/init_dependencies.dart",
+        "test/core/data/database/migration_test.dart",
+        "test/features/task_center/occurrence_goal_attribution_test.dart"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 840,
+      "stdout_sha256": "5882bff73493ff2836b2e1eeb9cfa54462be53b25e84884b88bf1987b20f5ada",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "logs/format.stdout.txt",
+      "stderr": "logs/format.stderr.txt",
+      "executable": "dart.bat"
+    },
+    {
+      "name": "format-no-write",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/domain/entities/occurrence_goal_attribution.dart",
+        "lib/features/task_center/data/repositories/occurrence_goal_binding_store.dart",
+        "lib/core/data/database/zamaan_database.dart",
+        "lib/features/task_center/data/repositories/work_record_access.dart",
+        "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+        "lib/core/di/init_dependencies.dart",
+        "test/core/data/database/migration_test.dart",
+        "test/features/task_center/occurrence_goal_attribution_test.dart"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 780,
+      "stdout_sha256": "eec1284d8626c08b695f34cc5ce606d8a4f7dabd0234a8ba9251cf321f2a0afa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "logs/format-no-write.stdout.txt",
+      "stderr": "logs/format-no-write.stderr.txt",
+      "executable": "dart.bat"
+    },
+    {
+      "name": "analyze",
+      "arguments": [
+        "analyze",
+        "--no-pub"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 3934,
+      "stdout_sha256": "2d1616d51367eca5c94d7a530cd1d14dd753ed27212d7662b0a2d46753f4620b",
+      "stderr_sha256": "c671847baa15e83fbd016a05553c8a0878d94dfc0c14ceda07f20e1568412e27",
+      "stdout": "logs/analyze.stdout.txt",
+      "stderr": "logs/analyze.stderr.txt",
+      "executable": "flutter.bat"
+    },
+    {
+      "name": "focused",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "test/features/task_center/occurrence_goal_attribution_test.dart",
+        "test/features/task_center/drift_productivity_test.dart",
+        "test/features/task_center/task_goals_workflow_test.dart",
+        "test/features/task_center/timer_workflow_test.dart",
+        "test/features/task_center/time_history_test.dart",
+        "test/features/task_center/occurrence_materialization_test.dart",
+        "test/core/data/database/migration_test.dart",
+        "test/core/data/database/zamaan_database_test.dart",
+        "test/architecture/domain_isolation_test.dart"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 19043,
+      "stdout_sha256": "37a2c242b87c9bab66df4c85090413dbcf2cf19fe69bbef3f70836509d74ae1f",
+      "stderr_sha256": "c671847baa15e83fbd016a05553c8a0878d94dfc0c14ceda07f20e1568412e27",
+      "stdout": "logs/focused.stdout.txt",
+      "stderr": "logs/focused.stderr.txt",
+      "executable": "flutter.bat"
+    },
+    {
+      "name": "full",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 26484,
+      "stdout_sha256": "9f197047d07161664c59f8bdd8e5f52d8a76d9f7e159901be8c2b9909736a044",
+      "stderr_sha256": "c671847baa15e83fbd016a05553c8a0878d94dfc0c14ceda07f20e1568412e27",
+      "stdout": "logs/full.stdout.txt",
+      "stderr": "logs/full.stderr.txt",
+      "executable": "flutter.bat"
+    }
+  ],
+  "paths": [
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/occurrence_goal_attribution.dart",
+      "kind": "new",
+      "baseline_blob": null,
+      "baseline_raw_sha256": null,
+      "candidate_sha256": "04505cac817392231fd96ce3a3e45600169e150bd2ec67e6786f8597e0e13e62",
+      "bytes": 3929
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/occurrence_goal_binding_store.dart",
+      "kind": "new",
+      "baseline_blob": null,
+      "baseline_raw_sha256": null,
+      "candidate_sha256": "09e9e5796bba7a39d33b08ddf1fecee29e4a3a527dc6b6a4f3107cc353f5da67",
+      "bytes": 7366
+    },
+    {
+      "path": "implementation/lib/core/data/database/schema.drift",
+      "kind": "patch",
+      "baseline_blob": "bdfa144398a62771f1b7fc071bf911f6187654c8",
+      "baseline_raw_sha256": "cd57944ef91695ee22baa72658ba42a295c16a5d49fa3044508af66f2a4e6c9d",
+      "candidate_sha256": "bc05d9baa015ec66fe38a886d803c75488a6de783dcf5e4d946d774b1b71fc3d",
+      "bytes": 20674
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.dart",
+      "kind": "patch",
+      "baseline_blob": "aa985809149a8040d71e1d27a5232ec0b4649a4e",
+      "baseline_raw_sha256": "8b1f5592e9a06d0842e468c09a9efe3afec34e009d7fe88af5bbe497e957872f",
+      "candidate_sha256": "6efa7bb2afb6edbf05becf57530b7ba6837e487baa9511e4c6f19b11b66dceec",
+      "bytes": 7458
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/work_record_access.dart",
+      "kind": "patch",
+      "baseline_blob": "8e03ca8195cc9a8c06c1e1664f5d6796fc1e18d5",
+      "baseline_raw_sha256": "4bff7e2c20694ed45956360ed40598e5830204a1e91cb16b1d7bedc94c59a1b6",
+      "candidate_sha256": "5b6095924b6c389e3eb3ff582a6e9c793ad3f4a56c0dd7b8180f7202513d2d43",
+      "bytes": 4457
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task_goal_repository.dart",
+      "kind": "patch",
+      "baseline_blob": "038c0ad958ef79a21dfd1fc7431c23793431cc30",
+      "baseline_raw_sha256": "cc2ef2e3a139e9043321c30e6d8463951c2c770d87cc405185ac8fb61da07aef",
+      "candidate_sha256": "6696ccff00f38a1f79adf9f6e083ee552d75be0527525bab90e4930a6f3b0943",
+      "bytes": 4859
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+      "kind": "patch",
+      "baseline_blob": "0d4f30c429ce05ac75a6b6f02865be06fe001d24",
+      "baseline_raw_sha256": "9b1be88925fe5f0f0bfbe5b4125cbc86fa05ef11436ce92d73d7db02eb2ded79",
+      "candidate_sha256": "28fb59ad6340102b8ec16ab196cada54dbf1123d6e4975a373afc1a057aea8b5",
+      "bytes": 19121
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+      "kind": "patch",
+      "baseline_blob": "bf0bf1750f4526604f39876a124928ea31cdb535",
+      "baseline_raw_sha256": "29009549d322b2e3f8464e96e72c2627721834cb88b234b421b51b71db41e8f0",
+      "candidate_sha256": "fcb4774885b14746ca3a881dc7c638c921d57233c0474b5156806a8d224df07a",
+      "bytes": 24304
+    },
+    {
+      "path": "implementation/lib/core/di/init_dependencies.dart",
+      "kind": "patch",
+      "baseline_blob": "09b60d3b0c007b2a904ac67507d96a3f6019bcd2",
+      "baseline_raw_sha256": "be839d565f2b9e8f5569be9c730f74152cb39a359e3ebb03a37fdb2a8d063e5b",
+      "candidate_sha256": "317ae36950b9608fb0b1e48840414217dc822bd1780aa0afafe985d3905b7c3d",
+      "bytes": 10076
+    },
+    {
+      "path": "implementation/test/fixtures/schema_v6.sql",
+      "kind": "copy",
+      "baseline_blob": null,
+      "baseline_raw_sha256": null,
+      "candidate_sha256": "cd57944ef91695ee22baa72658ba42a295c16a5d49fa3044508af66f2a4e6c9d",
+      "bytes": 19800
+    },
+    {
+      "path": "implementation/test/core/data/database/migration_test.dart",
+      "kind": "patch",
+      "baseline_blob": "6c810b3aa27b3efa89415b9ad200261f944788c0",
+      "baseline_raw_sha256": "26415b37c1e0cabe0046265af39358934cf20788f53462dd492e2654710f0113",
+      "candidate_sha256": "f9a534634906206e23d358ed9fadf641431988497f50a6b902cf85cb952b89f5",
+      "bytes": 23302
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_goal_attribution_test.dart",
+      "kind": "new",
+      "baseline_blob": null,
+      "baseline_raw_sha256": null,
+      "candidate_sha256": "238d6f5a8619aba69d8668799991cb8e1c7a8a5834f7e18fcd660c01a7d29078",
+      "bytes": 29644
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "kind": "patch",
+      "baseline_blob": "4b0f999180fc16f79d054b270a4d17e7ef1e5c54",
+      "baseline_raw_sha256": "006c0896054b7804794aefd30396b527ce361d52616a86aeb6cb8caad944d9f9",
+      "candidate_sha256": "ee5e72896a1531d49e41bd287c2bb3ca1bb38bd50337483646a1aa88ac631fc3",
+      "bytes": 19700
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "kind": "patch",
+      "baseline_blob": "72dcce261b93c2f97cc2a602ffbbdda8edbe1213",
+      "baseline_raw_sha256": "44d2036cfa5797c2ddcfc54ed188d73dec17256fbcde7b49d0316060b9f42419",
+      "candidate_sha256": "4f16e402443baf90ae48b5e6599e184cb538f580e60d6d44e39e19dcf3b7c65f",
+      "bytes": 39528
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "kind": "patch",
+      "baseline_blob": "962a1e26364b26c756237fa3399476fffbb56a69",
+      "baseline_raw_sha256": "35e960dd994f3356d41e9bf1a4493888669c44f071cec3f60b8149ea0bb77356",
+      "candidate_sha256": "49715962928d00c02ff32ddc5c2048df5c8fef7f96825039c2ba602729a90030",
+      "bytes": 20793
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "kind": "patch",
+      "baseline_blob": "96503727644f12d02d65e211f51c3104cdd1f3a3",
+      "baseline_raw_sha256": "ccab1e057dcfc3e9056c6de8901759bce4abd421c195ca46e756a8245630f505",
+      "candidate_sha256": "e7eeb54ebca8eb7a90fd279d0768e221163f8b9c706347d5649f6737073a16cf",
+      "bytes": 61790
+    },
+    {
+      "path": "implementation/docs/PRODUCT_VISION.md",
+      "kind": "patch",
+      "baseline_blob": "65f924a5f7f6281758962ac3c72cfc9535703262",
+      "baseline_raw_sha256": "686f75b9b962072097bad823311269e0e07485a9f3138ea4283aee30009a72e0",
+      "candidate_sha256": "ec7b602cb0c301cb3903c32003ba11852f91804b1977ec051866e25808fcac38",
+      "bytes": 19887
+    },
+    {
+      "path": "implementation/docs/adr/023-task-goal-history.md",
+      "kind": "patch",
+      "baseline_blob": "0d36e4027bc2c42496978254c66f4bd579871c48",
+      "baseline_raw_sha256": "9375a249141af1687ec62a91b37afc194d262332d492bd2cb6cf2820880df213",
+      "candidate_sha256": "be3ef24f2649a8a25582a5a6b40c6a6b85449e5b1ac69ecb465f69b3fb178a04",
+      "bytes": 2215
+    },
+    {
+      "path": "implementation/docs/adr/024-scheduling-temporal-model.md",
+      "kind": "patch",
+      "baseline_blob": "06ad0aef8885d14300c0d3ce90edcf08904be1f3",
+      "baseline_raw_sha256": "8c84c3474b41375352d000fc6a320cfbf31320dc230c75bb2da6122bfca75de8",
+      "candidate_sha256": "ceb411c7f64ec49d14b8132c797f0dc669627ab6003312370122c4ea1eaa863b",
+      "bytes": 38751
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "kind": "patch",
+      "baseline_blob": "fc7f6cdc5218963540d953f426cd03597b71cd81",
+      "baseline_raw_sha256": "bedbbf9bf8d61703e8877fd5c075a84ce8e9fe7707b74b3fc7f5153149048e9d",
+      "candidate_sha256": "96f527f7db6846da42bf691176d785156015edec37359786d43309195442f58d",
+      "bytes": 6451
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "kind": "patch",
+      "baseline_blob": "5be76bd802a9e75cd8bb10c3adfed7d99eaa0dbc",
+      "baseline_raw_sha256": "f74954cba29c860603216fbf9e8f581842ae11e74ea007d60b47a899c475d19f",
+      "candidate_sha256": "298817fcd828bf6386c4495c3efc5f0f37caac0dd9dcb9a9267c81707b742516",
+      "bytes": 17584
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "kind": "patch",
+      "baseline_blob": "e02a891eff0e34b7a32b1a4e36f01df97b1ff7b3",
+      "baseline_raw_sha256": "74d9381a8fb02ab381cb1e8e14bce0b7c351c295fc8e8e809e65376a398a2032",
+      "candidate_sha256": "6a1493b507dc064162e16eafd3d0bb1d1dfe73dd7ceb36b1b3ab0701f6d8edc3",
+      "bytes": 6567
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.6-A.md",
+      "kind": "new",
+      "baseline_blob": null,
+      "baseline_raw_sha256": null,
+      "candidate_sha256": "15ae4670daf6c9118d1431fe6ffeb9bc205323f4974e1de8ba71974e2fad012b",
+      "bytes": 4032
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.g.dart",
+      "kind": "generated",
+      "baseline_blob": "ecd757f19f675a6a09af243048ee2855cba54a52",
+      "baseline_raw_sha256": "a437a949e5227510866d1b301954dd01aa772d7cecd79be4c4a5da609cfa32c3",
+      "candidate_sha256": "926d30d97d48b6d20258ec0d419ffc5597bb76383a9cde276ff963ea10b3d9fb",
+      "bytes": 665918
+    }
+  ],
+  "recovery": {
+    "installed": true,
+    "candidate_paths": 24,
+    "tracked_paths": 581,
+    "unrelated_untracked_paths": 2,
+    "index_sha256": "83d3e4807043b6075b5426acd224f85a19107b265bcd7eae39bf737d59d28626",
+    "git_mutations": false,
+    "sdk_rerun": false
+  },
+  "closeout": {
+    "original_candidate_paths": 24,
+    "protected_non_markdown_paths": 13,
+    "documentation_paths_updated": 11,
+    "new_reviewed_manifest": "implementation/docs/development/manifests/7.6-A-R1-reviewed.json",
+    "final_publication_paths": 25
+  }
+}
