@@ -1,5 +1,5 @@
 // Owns the Flutter view controller inside a Win32 host. Registers plugins, waits for the
-// first frame, forwards native messages, and exposes named timezone discovery.
+// first frame, forwards native messages, and exposes timezone and file selection.
 //
 #include "flutter_window.h"
 
@@ -7,12 +7,16 @@
 #include <string>
 
 #include <icu.h>
+#include <shobjidl.h>
+#include <wrl/client.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
 // Use the system ICU CLDR mapping, not registry display names, offsets or a
 // second timezone database. This link is available on supported Windows 10/11.
 #pragma comment(lib, "icu.lib")
+#pragma comment(lib, "ole32.lib")
+#pragma comment(lib, "uuid.lib")
 
 namespace {
 
@@ -46,6 +50,68 @@ std::optional<std::string> CaptureDeviceTimezone() {
     name.push_back(static_cast<char>(iana[index]));
   }
   return name;
+}
+
+// Converts the Shell-owned UTF-16 path strictly. A path Dart cannot represent
+// remains a picker error instead of opening a different filesystem entry.
+std::string RecoveryPathUtf8(const wchar_t* path) {
+  const int count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path,
+                                        -1, nullptr, 0, nullptr, nullptr);
+  if (count <= 1) return {};
+  std::string utf8(count, '\0');
+  if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path, -1,
+                          utf8.data(), count, nullptr, nullptr) != count) {
+    return {};
+  }
+  utf8.pop_back();
+  return utf8;
+}
+
+// Shows an owned, single-item native dialog on the runner's COM apartment.
+// Only Dart's create-only, verified writer can publish the selected save path.
+// The Shell owns its modal message loop and supplies the user's OS language.
+void PickRecoveryPath(
+    HWND owner, bool save,
+    flutter::MethodResult<flutter::EncodableValue>& result) {
+  using Microsoft::WRL::ComPtr;
+  ComPtr<IFileDialog> dialog;
+  const auto error = [&result]() { result.Error("picker_unavailable"); };
+  if (FAILED(CoCreateInstance(save ? CLSID_FileSaveDialog : CLSID_FileOpenDialog,
+                              nullptr, CLSCTX_INPROC_SERVER,
+                              IID_PPV_ARGS(dialog.GetAddressOf())))) {
+    return error();
+  }
+  FILEOPENDIALOGOPTIONS options{};
+  if (FAILED(dialog->GetOptions(&options))) return error();
+  options |= FOS_FORCEFILESYSTEM | FOS_DONTADDTORECENT | FOS_PATHMUSTEXIST;
+  if (save) {
+    // Avoid offering an overwrite that the create-only writer cannot perform.
+    options &= ~FOS_OVERWRITEPROMPT;
+    const COMDLG_FILTERSPEC format = {L"Zamaan (*.zamaan)", L"*.zamaan"};
+    if (FAILED(dialog->SetFileTypes(1, &format)) ||
+        FAILED(dialog->SetDefaultExtension(L"zamaan")) ||
+        FAILED(dialog->SetFileName(L"zamaan-backup.zamaan"))) {
+      return error();
+    }
+  } else {
+    options |= FOS_FILEMUSTEXIST;
+  }
+  if (FAILED(dialog->SetOptions(options))) return error();
+  const auto shown = dialog->Show(owner);
+  if (shown == HRESULT_FROM_WIN32(ERROR_CANCELLED)) return result.Success();
+  if (FAILED(shown)) return error();
+
+  ComPtr<IShellItem> item;
+  if (FAILED(dialog->GetResult(item.GetAddressOf()))) return error();
+  wchar_t* path = nullptr;
+  if (FAILED(item->GetDisplayName(SIGDN_FILESYSPATH, &path)) || !path) {
+    return error();
+  }
+  const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> selected(
+      path, CoTaskMemFree);
+  const auto utf8 = RecoveryPathUtf8(selected.get());
+  if (utf8.empty()) return error();
+  result.Success(flutter::EncodableValue(utf8));
 }
 
 }  // namespace
@@ -91,6 +157,18 @@ bool FlutterWindow::OnCreate() {
         }
       });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  recovery_picker_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "zamaan/recovery_picker",
+          &flutter::StandardMethodCodec::GetInstance());
+  // Launch one modal picker owned by the real host, regardless of Flutter's
+  // current workspace. The channel returns a path only for the current call.
+  recovery_picker_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        const auto& method = call.method_name();
+        if (method != "open" && method != "save") return result->NotImplemented();
+        PickRecoveryPath(GetHandle(), method == "save", *result);
+      });
 
   // Delay visible content until Flutter has a frame; engine ownership stays here.
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -106,6 +184,10 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (recovery_picker_channel_) {
+    recovery_picker_channel_->SetMethodCallHandler(nullptr);
+    recovery_picker_channel_.reset();
+  }
   // Remove the handler while the engine's messenger is still available.
   if (device_timezone_channel_) {
     device_timezone_channel_->SetMethodCallHandler(nullptr);

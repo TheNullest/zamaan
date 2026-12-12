@@ -28,6 +28,11 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.rohaan.zamaan"
+        // Evaluate with a separate UID, private files and notification state.
+        // Dart also requires an explicit evaluation slot and this package ID.
+        if (providers.gradleProperty("zamaanRecoveryEvaluation").orNull == "true") {
+            applicationIdSuffix = ".recoveryevaluation"
+        }
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

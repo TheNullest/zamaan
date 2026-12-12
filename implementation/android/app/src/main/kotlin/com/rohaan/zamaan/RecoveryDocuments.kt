@@ -181,12 +181,20 @@ internal class RecoveryDocuments(private val activity: Activity, messenger: Bina
         }
     }
 
-    /** Revokes the activity's one-shot channel and asks active I/O to stop. */
+    /**
+     * Revokes the activity's channel and asks active I/O to stop. A pending
+     * create-document launch may already have produced an output, so teardown
+     * cannot acknowledge either clean cancellation or a verified write.
+     */
     fun close() {
         channel.setMethodCallHandler(null)
         operation?.let {
             it.cancelled.set(true)
-            it.result.error("unavailable", "The document operation was interrupted.", null)
+            if (it.encrypted == null) {
+                it.result.error("unavailable", "The document operation was interrupted.", null)
+            } else {
+                it.result.success("unverified")
+            }
         }
         operation = null
         worker.shutdown()

@@ -15,10 +15,23 @@ export 'native_sqlite_executor.dart'
 /// Acquires ownership before opening or migrating the support-directory store.
 /// The returned lease survives closing and reopening the SQLite driver.
 Future<DatabaseInstallation> openInstallationDatabase() async {
+  return _openInstallation('persistence');
+}
+
+/// Opens a separate synthetic installation. Only a bounded, single path
+/// component may identify its slot, even when called outside startup.
+Future<DatabaseInstallation> openEvaluationInstallation(String slot) {
+  if (RegExp(r'^[a-z0-9][a-z0-9-]{0,31}$').matchAsPrefix(slot)?.end !=
+      slot.length) {
+    throw ArgumentError('Invalid recovery evaluation slot.');
+  }
+  return _openInstallation('persistence-recovery-evaluation-$slot');
+}
+
+/// Acquires an installation lease before touching the database in [name].
+Future<DatabaseInstallation> _openInstallation(String name) async {
   final support = await getApplicationSupportDirectory();
-  final directory = Directory(
-    '${support.path}${Platform.pathSeparator}persistence',
-  );
+  final directory = Directory('${support.path}${Platform.pathSeparator}$name');
   await directory.create(recursive: true);
   final exclusive = Platform.isAndroid || Platform.isWindows;
   final lock = exclusive ? await InstallationLock.acquire(directory) : null;

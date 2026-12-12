@@ -37,6 +37,10 @@ class FlutterWindow : public Win32Window {
   // Owns the handler while the engine is alive; unregistered before teardown.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       device_timezone_channel_;
+
+  // Owns the recovery picker handler on the same COM apartment as the window.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      recovery_picker_channel_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

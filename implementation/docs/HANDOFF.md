@@ -1,5 +1,27 @@
 # Zamaan implementation handoff
 
+## Phase 7.8-C bilingual recovery (2026-12-12)
+
+Independent engineering **CONDITIONAL PASS** on the published 7.8-B checkpoint
+`92240e8f2e29ba99a95dc6c20ed3df4569930876`. Settings and onboarding open a
+bilingual recovery scene above the current workspace. A verified restore
+rehydrates the committed landing profile, rebuilds the route graph and
+reports reminder status independently. Storage failure provides safe retry
+and clean-install guidance without depending on the routed services.
+A verified safety copy that predates destination changes now requires a new
+backup or explicit waiver before final replacement confirmation.
+
+Windows evaluation uses a separate build-time storage slot and scoped native
+open/save dialogs. Android evaluation additionally requires the separate
+application ID. Production configurations remain gated. The isolated Android
+release build stopped resolving AGP 9.1.1 in Flutter's included Gradle build.
+The installed SDK has no API 36 or newer platform and no connected device.
+Keep Android release, merged-manifest verification, provider behavior,
+interoperability, capacity and production archive decisions open.
+
+[Independent acceptance](development/milestones/7.8-C.md#consolidated-independent-acceptance) ·
+[Reviewed local inventory](development/manifests/7.8-C-reviewed.json)
+
 ## Phase 7.8-B independent recovery engine acceptance (2026-12-12)
 
 The candidate is based on the verified published checkpoint

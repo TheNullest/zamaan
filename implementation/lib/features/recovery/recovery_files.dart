@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'recovery_contracts.dart';
@@ -67,12 +68,19 @@ final class _AndroidOutput implements RecoveryOutput {
     RecoveryCancellation cancellation,
   ) async {
     if (cancellation.requested) return RecoveryStatus.cancelled;
-    return switch (await _scopedRequest<String>(
-      channel,
-      'write',
-      encrypted,
-      cancellation,
-    )) {
+    final String? outcome;
+    try {
+      outcome = await _scopedRequest<String>(
+        channel,
+        'write',
+        encrypted,
+        cancellation,
+      );
+    } on RecoveryInputCancelled {
+      // Cancellation before the launch frame never creates a provider file.
+      return RecoveryStatus.cancelled;
+    }
+    return switch (outcome) {
       'verified' => RecoveryStatus.exported,
       'partial' => RecoveryStatus.exportPartial,
       'unverified' => RecoveryStatus.exportUnverified,
@@ -90,6 +98,9 @@ Future<T?> _scopedRequest<T>(
   Object? args,
   RecoveryCancellation cancellation,
 ) async {
+  // Give the active scene a frame to remove any revealed password before a
+  // separate platform activity covers the application.
+  await SchedulerBinding.instance.endOfFrame;
   if (cancellation.requested) throw const RecoveryInputCancelled();
   final dispose = cancellation.onCancel(() {
     unawaited(channel.invokeMethod<void>('cancel').catchError((Object _) {}));

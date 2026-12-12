@@ -25,6 +25,32 @@ reminder cleanup, replacement, rollback and identity rehydration. After a lost
 commit response, it reopens the same database under the same lock and verifies
 the durable dataset against the retained evidence. [7.8-B evidence](development/milestones/7.8-B.md)
 
+Phase 7.8-C exposes recovery from Settings and from onboarding through an
+outer, startup-owned navigator. GoRouter keeps its profile redirects and each
+successor workspace gets a newly hydrated route graph. The recovery route
+retains the installation engine, scoped file factories and its transient
+Cubit across disposal of the outgoing graph. Back navigation checks operation
+ownership synchronously. An uncertain result holds the scene until the storage
+resolver verifies the installation. Recovery resolves lost acknowledgements
+without replaying replacement.
+
+Password fields clear before file selection and remain outside route and Cubit
+state. The candidate confirms an exact engine review after any separate
+destination safety export. The engine binds the safety snapshot to the
+review that requested it. If renewed review finds different portable rows
+or selection, the scene identifies the verified copy as older and requires
+another backup or a deliberate waiver. Timer actions invoke the current
+profile's ordinary Cubit, and reminder retry reconciles committed intent
+independently.
+
+The evaluation build requires an explicit compile-time sandbox slot and
+supported, exclusively owned native storage. Android additionally uses a
+different application ID and its own notification authority. Windows uses a
+separate SQLite directory and built-in Common Item Dialogs with verified,
+create-only publication. Evaluation preferences are process-local. Ordinary
+builds show a release-gate explanation, and web shows a runtime limitation.
+[7.8-C evidence](development/milestones/7.8-C.md)
+
 ## Phase 7.7 reminder management
 
 Schedule forms keep reminder drafts alongside the rule. An explicit reminder

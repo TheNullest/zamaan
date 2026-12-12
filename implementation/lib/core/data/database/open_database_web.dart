@@ -14,6 +14,10 @@ Future<DatabaseInstallation> openInstallationDatabase() async => (
   exclusive: false,
 );
 
+/// Browser installations cannot open recovery evaluation storage.
+Future<DatabaseInstallation> openEvaluationInstallation(String slot) =>
+    Future.error(UnsupportedError('Recovery requires native storage.'));
+
 /// Requires version-matched SQLite WASM and Drift worker deployment assets.
 Future<QueryExecutor> _openDatabaseConnection() async {
   final opened = await WasmDatabase.open(

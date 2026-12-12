@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/features/recovery/recovery_entry.dart';
 
 /// Edits local profile display fields; failed input is retained. This is not remote
 /// authentication.
@@ -95,7 +96,7 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
   }
 
   /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// owners. The recovery action delegates to the startup-owned scene.
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Local profile')),
@@ -129,6 +130,11 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
         Text('Display mode', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         const DisplayModePicker(),
+        const SizedBox(height: 24),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: RecoveryEntryButton(fresh: false, enabled: !_saving),
+        ),
       ],
     ),
   );

@@ -1,5 +1,27 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.8-C bilingual recovery
+
+- Resolved in independent review. An unchanged-looking safety success could
+  describe an older snapshot after a destination edit during publication.
+  The engine verifies coverage and the UI requires retry or deliberate waiver.
+- The Windows evaluation app exercised installation-wide export, onboarding
+  restore, fixed-ownership retry and committed workspace restart. The
+  instrumented same-ID replacement and safety export ran in a native Flutter
+  debug app. The 500-task measurement and 7.8-B CLI ceiling measurement do
+  not establish native release responsiveness or capacity limits.
+- Android's isolated release build still stops resolving AGP 9.1.1 for the
+  Flutter included build. The separate installed evaluation ID, merged
+  manifest and recovery exclusions, SAF lifecycle/readback, notification
+  delivery, OS backup/transfer and encrypted interchange require native builds
+  and supported devices.
+- Independent security and format sign-off, representative floor-device
+  measurements, screen-reader verification on supported devices and PR8
+  browser durability remain open. The evaluation archive framing and limits
+  remain provisional.
+
+[Current app evidence and gates](milestones/7.8-C.md)
+
 ## Phase 7.8-B portable recovery engine
 
 - The internal framing, implementation parameters and budgets remain
@@ -21,9 +43,9 @@
   outside that ownership proof. Process interruption tests establish SQLite
   rollback/commit on the running host. Hardware power interruption remains
   unmeasured.
-- Android release acceptance and browser recovery remain gated. Settings,
-  onboarding recovery and integrated usability acceptance belong to the separate
-  Phase 7.8-C assignment.
+- At the 7.8-B checkpoint, Android release acceptance and browser recovery
+  remained gated. Settings, onboarding recovery and integrated usability
+  acceptance entered the separate Phase 7.8-C assignment.
 
 [Engine verification and limitations](milestones/7.8-B.md)
 

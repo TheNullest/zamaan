@@ -195,8 +195,10 @@ possible. Use the same candidate validation for export before producing bytes.
    authentication show the source snapshot label, profile count, landing profile,
    high-level data summary and replacement consequences. Resolve destination
    running timers explicitly. If a separate safety export is requested, complete
-   it independently before the final confirmation. Replaced data can be recovered
-   from that separate archive using the normal restore workflow.
+   it independently before the final confirmation. Bind the capture to the
+   reviewed destination. On renewed review, identify an older verified copy
+   and require retry or an explicit waiver if it omits destination changes.
+   Data in the separate archive can be recovered using the normal restore workflow.
 2. **Fence the destination.** Take exclusive maintenance ownership of the live
    installation for the confirmed attempt. Block new mutations, profile changes,
    timer commands, schedule/materializer commits and reminder/lifecycle work.
@@ -372,6 +374,14 @@ release memory use, provider behavior and cross-platform interchange are
 verified. Recovery has no production presentation entry point in 7.8-B.
 
 ### Phase 7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance
+
+The local 7.8-C implementation uses startup-level composition for the
+fresh-install exception. Profile redirects retain their normal rules. An
+explicit native build-time slot grants evaluation access to isolated
+storage, and the Android build additionally requires an evaluation-only
+application ID. Production builds and web remain gated. The application's
+release-gate explanation makes no production guarantee for the evaluation
+envelope. [7.8-C implementation and validation](../development/milestones/7.8-C.md)
 
 1. Expose backup/restore through Settings and restore before onboarding. Add the
    bilingual unavailable-storage guidance. Implement passphrase entry, progress,

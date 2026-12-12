@@ -6,3 +6,7 @@ import 'open_database.dart' show DatabaseInstallation;
 Future<DatabaseInstallation> openInstallationDatabase() => Future.error(
   UnsupportedError('Local database storage is not supported on this platform.'),
 );
+
+/// Unsupported platforms never allocate a recovery evaluation store.
+Future<DatabaseInstallation> openEvaluationInstallation(String slot) =>
+    openInstallationDatabase();

@@ -5,16 +5,19 @@
 - **7.8-A — Policy and architecture.** PR1–PR8 approved with mandatory safeguards.
   Documentation closeout verified on the published 7.7 integrated checkpoint.
   [Approved architecture and policy register](adr/027-portable-recovery.md)
-- **7.8-B — Production Backup and Restoration Engine.** Independent
-  engineering CONDITIONAL PASS, ready for separately authorized checkpoint
-  publication. The versioned encrypted snapshot, staging validator,
+- **7.8-B — Production Backup and Restoration Engine.** Published at
+  `92240e8f2e29ba99a95dc6c20ed3df4569930876` after independent engineering
+  CONDITIONAL PASS. The versioned encrypted snapshot, staging validator,
   maintenance fence, atomic replacement and committed-workspace recovery are
   implemented. The format and capacity remain provisional until representative
   Android and release measurements. [Engine evidence](development/milestones/7.8-B.md)
-- **7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance.** Pending
-  7.8-B and separate assignment. Deliver Settings and fresh-install recovery,
-  English/Persian UI and Android/Windows interoperability and crash acceptance.
-  Android release prerequisites remain open. Web stays a feasibility target.
+- **7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance.**
+  Independent engineering CONDITIONAL PASS for the local candidate with
+  Settings and fresh-install recovery, startup guidance, Windows file
+  selection and installation-scoped outcomes. Git publication requires
+  separate authorization. Production recovery, Android release and
+  Android–Windows interchange remain gated. Web stays a feasibility target.
+  [Integrated evidence](development/milestones/7.8-C.md#consolidated-independent-acceptance)
 
 [Design review evidence](development/milestones/7.8-A.md)
 

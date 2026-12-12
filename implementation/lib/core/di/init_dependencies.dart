@@ -75,8 +75,8 @@ bool _initializing = false;
 /// Keeps the native lock and outcome resolver reachable while routing is gated.
 _LocalWorkspace? _installationOwner;
 
-/// Internal engine boundary for eventual fresh-store and healthy-store clients.
-/// The application has no recovery routes in this milestone.
+/// Installation-owned engine for the startup recovery scene. The caller must
+/// separately authorize evaluation access before exposing this boundary.
 RecoveryEngine? get installationRecovery => _installationOwner?.engine;
 
 /// Owns the supplied database too; tests dispose the complete graph with sl.reset().

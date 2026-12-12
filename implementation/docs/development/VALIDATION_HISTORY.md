@@ -1,5 +1,22 @@
 # Validation history
 
+## Phase 7.8-C bilingual recovery (2026-12-12)
+
+Independent engineering CONDITIONAL PASS. A new widget regression reproduced
+stale safety-backup coverage and passed after correction. The final reruns
+passed 44 focused and 480 full unit/widget cases, plus one separately counted
+Windows app integration case. Static analysis and no-write format across 19
+Dart paths passed. Eight rendered widget captures were inspected.
+[Independent commands and findings](milestones/7.8-C.md#consolidated-independent-acceptance) ·
+[Reviewed integrity manifest](manifests/7.8-C-reviewed.json)
+
+In the submitted developer evidence, the Windows application opened a fresh verified
+workspace from a native-selected archive, published a verified export,
+and restored that export into a second empty slot. The native integration
+also verified same-ID replacement, independent safety export and reopen.
+The Android evaluation APK remains blocked at AGP artifact resolution.
+[Exact commands, validation, visual evidence and open gates](milestones/7.8-C.md)
+
 ## Phase 7.8-B consolidated independent acceptance (2026-12-12)
 
 Independently reproduced the frozen-cut rejection, acceptance of an invalid

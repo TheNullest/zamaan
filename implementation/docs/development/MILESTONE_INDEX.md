@@ -1,5 +1,15 @@
 # Milestone index
 
+## Phase 7.8-C bilingual recovery (2026-12-12)
+
+[Consolidated independent acceptance](milestones/7.8-C.md#consolidated-independent-acceptance) ·
+[Reviewed publication inventory](manifests/7.8-C-reviewed.json) ·
+[Original candidate raw-byte manifest](manifests/7.8-C-candidate.json)
+
+Independent engineering CONDITIONAL PASS on the published 7.8-B checkpoint.
+Git publication, production activation and Android release acceptance remain
+separate gates.
+
 ## Phase 7.8-B portable recovery engine (2026-12-12)
 
 [Consolidated independent acceptance](milestones/7.8-B.md#consolidated-independent-acceptance) ·

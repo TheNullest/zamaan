@@ -167,6 +167,13 @@ final class RecoveryReview {
 
   /// Whether the store has any local profiles to replace.
   bool get freshStore => destinationProfiles == 0;
+
+  /// Whether [other] reviews the same portable destination rows and selection
+  /// under the same installation lifetime, regardless of the landing choice.
+  bool coversSameDestinationAs(RecoveryReview other) =>
+      identical(_issuer, other._issuer) &&
+      identical(_lifetime, other._lifetime) &&
+      _original.sameData(other._original, selection: _original.selection);
 }
 
 /// Sanitized, internal typed control flow shared with the isolate worker.
@@ -208,17 +215,24 @@ final class RecoveryEngine {
   /// Serializes recovery operations and the memory-hard worker.
   bool _busy = false;
 
+  /// Whether this installation owns the supported native storage boundary.
+  /// Presentation activation is a separate build decision.
+  bool get available => _workspace.recoverySupported;
+
   /// Held only while a revoked installation cannot yet be safely shown.
   ({RecoveryMaintenance lease, RecoveryReview review, bool mayHaveCommitted})?
   _unresolved;
 
   /// Captures and validates a consistent installation snapshot, then encrypts
   /// outside SQLite. Success requires exact output readback from the boundary.
+  /// For a [safetyReview], refuse to publish if the captured snapshot differs
+  /// from the destination shown when the user requested the safety backup.
   Future<RecoveryResult<void>> export(
     RecoveryOutput? output,
     String password,
-    RecoveryCancellation cancellation,
-  ) => _run<void>(() async {
+    RecoveryCancellation cancellation, {
+    RecoveryReview? safetyReview,
+  }) => _run<void>(() async {
     if (output == null) return _result(RecoveryStatus.cancelled);
     _cancelIfRequested(cancellation);
     final sql = _workspace.storage;
@@ -231,6 +245,15 @@ final class RecoveryEngine {
       return captured;
     });
     _cancelIfRequested(cancellation);
+    if (safetyReview != null &&
+        (!identical(safetyReview._issuer, _issuer) ||
+            !identical(safetyReview._lifetime, _workspace.lifetime) ||
+            !safetyReview._original.sameData(
+              snapshot,
+              selection: safetyReview._original.selection,
+            ))) {
+      return _result(RecoveryStatus.destinationChanged);
+    }
     await _validateCandidate(snapshot);
     _cancelIfRequested(cancellation);
     final encrypted = await _sealOffThread(snapshot, password);

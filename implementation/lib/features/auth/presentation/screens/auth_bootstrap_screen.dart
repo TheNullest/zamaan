@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+import 'package:zamaan/features/recovery/recovery_entry.dart';
 
 import '../viewmodels/auth_bootstrap_viewmodel.dart';
 
@@ -78,42 +79,60 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
   }
 
   /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// owners. Recovery can run before a local identity exists.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Welcome to Zamaan')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextField(
-              controller: _displayNameController,
-              decoration: const InputDecoration(labelText: 'Display name'),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _displayNameController,
+                  decoration: const InputDecoration(labelText: 'Display name'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(
+                    labelText: 'Email (optional)',
+                  ),
+                ),
+                const SizedBox(height: 20),
+                AnimatedBuilder(
+                  animation: _viewModel,
+                  builder: (context, _) {
+                    return ElevatedButton(
+                      onPressed: _viewModel.isLoading ? null : _submit,
+                      child: _viewModel.isLoading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Continue locally'),
+                    );
+                  },
+                ),
+                if (RecoveryEntry.maybeOf(context) != null) ...[
+                  const SizedBox(height: 16),
+                  AnimatedBuilder(
+                    animation: _viewModel,
+                    builder: (_, _) => RecoveryEntryButton(
+                      fresh: true,
+                      enabled: !_viewModel.isLoading,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _emailController,
-              decoration: const InputDecoration(labelText: 'Email (optional)'),
-            ),
-            const SizedBox(height: 20),
-            AnimatedBuilder(
-              animation: _viewModel,
-              builder: (context, _) {
-                return ElevatedButton(
-                  onPressed: _viewModel.isLoading ? null : _submit,
-                  child: _viewModel.isLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Continue locally'),
-                );
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
