@@ -2,6 +2,8 @@
 // workaround.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/reminders/application/reminder_cubit.dart';
+import 'package:zamaan/features/reminders/presentation/reminder_lifecycle.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart' show init, sl;
@@ -48,15 +50,17 @@ class _ZamaanStartupState extends State<ZamaanStartup> {
     }
   }
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Exposes routed workflows and reminder recovery only after local storage opens.
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
     future: _opening,
     builder: (context, result) {
       if (result.connectionState == ConnectionState.done &&
           result.data == true) {
-        return const MyApp();
+        return ReminderLifecycle(
+          cubit: sl<ReminderCubit>(),
+          child: const MyApp(),
+        );
       }
       return MaterialApp(
         debugShowCheckedModeBanner: false,

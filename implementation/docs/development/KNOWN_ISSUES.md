@@ -1,5 +1,15 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.7-A reminder platform gates (2026-12-12)
+
+- Android API 36 and a runtime device are absent in the validation environment. Native manifest/resource compilation, release packaging, exact and approximate alarm delivery, permission changes and force-stop/reboot behavior require device acceptance.
+- The unpackaged Windows executable reports scheduling unavailable. Any future Windows adapter needs a supported package identity and verified one-shot scheduling, cancellation and pending inspection.
+- Android reboot and package update recovery resume when the app next runs. The foreground replenishment window is finite. Capacity and work-bound failures are surfaced by the application workflow; the bilingual surface belongs to 7.7-B.
+- Profile authority handles selection loss and reselection. The existing app still has no direct profile-switch UI. Exact activation routing and descriptive copy remain deferred. [Phase 7.7-A evidence](milestones/7.7-A.md)
+- The optional wider Windows persistence suite passed four cases and failed the subtask schedule editor case when its **Add schedule** tap hit the sticky action area. The isolated published baseline reproduced the missed tap and missing **Subtask schedule** editor. This leaves the native editor assertion open separately from reminder capability and persistence verification.
+- The consolidated review confirmed that API 36 and AGP's default Build Tools 35.0.0 were absent. `sdkmanager` also reported duplicate `platform-tools` metadata in the existing backup and could not fetch repository source lists. ADB reported no devices. No SDK packages or mirror configuration were changed. [Android prerequisites and commands](milestones/7.7-A.md#android-installation-and-validation)
+- Replacement and cancellation, failed window replay, over-budget retention, authoritative validation and permission-race findings are corrected in the reviewed candidate. Native Android behavior remains open. [Consolidated acceptance findings](milestones/7.7-A.md#consolidated-acceptance-review)
+
 This is an index, not a replacement for the requirements register or handoff. Keep the authoritative documents updated if an item changes.
 
 | Item | Status | Authority |

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/utils/typedef.dart';
+import 'package:zamaan/features/reminders/data/reminder_settings_sql.dart';
 
 import '../../domain/entities/work_target.dart';
 import '../../domain/entities/schedule/materialization_window.dart';
@@ -45,6 +46,22 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   /// SQL connection owned by the composition root.
   SqlStore get _sql => access.sql;
+
+  /// Reads the current owned [scheduleIds] selected by bounded reminder intent
+  /// discovery. Reuses the same immutable revision decoding as the calendar.
+  Future<List<ScheduleDefinition>> reminderSchedules(
+    String owner,
+    List<String> scheduleIds,
+  ) async {
+    if (scheduleIds.isEmpty || owner != access.owner) return const [];
+    final parameters = List.filled(scheduleIds.length, '?').join(',');
+    final rows = await _sql.select(
+      '$_definitions WHERE s.owner_id=? AND r.revision=s.current_revision '
+      'AND s.id IN ($parameters) ORDER BY s.id',
+      [owner, ...scheduleIds],
+    ).get();
+    return rows.map(_definition).toList(growable: false);
+  }
 
   /// Decodes a sortable civil coordinate without applying a timezone.
   CivilDate _date(String value) {
@@ -585,10 +602,12 @@ class DriftScheduleRepository implements ScheduleRepository {
   /// move cannot be created on a frozen base), and cannot have rebased.
   /// Compare its stored UTC start with that exact revision decision. Later
   /// versions, device projections and floating dates have no such proof.
+  /// Reminder override data also participates in the series edit snapshot.
   /// All three joins use schedule/revision keys, not a scan of old edits.
   static const _editOccurrences =
       """
-    SELECT x.*, (x.exception_kind='move' AND x.exception_version=1
+    SELECT x.*, ro.mode AS reminder_mode, ro.configuration AS reminder_configuration,
+      (x.exception_kind='move' AND x.exception_version=1
       AND x.timezone_mode='fixed' AND f.historical=1 AND f.active=1
       AND x.origin_revision=f.origin_revision
       AND (f.lower_slot IS NULL OR x.original_slot>=f.lower_slot)
@@ -599,7 +618,8 @@ class DriftScheduleRepository implements ScheduleRepository {
     JOIN schedule_revisions d ON d.schedule_id=s.id AND d.owner_id=s.owner_id
       AND d.revision=s.current_revision
     LEFT JOIN schedule_segments f ON f.schedule_id=s.id AND f.owner_id=s.owner_id
-      AND f.revision=s.current_revision-1""";
+      AND f.revision=s.current_revision-1
+    LEFT JOIN reminder_occurrence_settings ro ON ro.occurrence_id=x.id AND ro.owner_id=x.owner_id""";
 
   /// Loads a scoped occurrence, including hidden or retained identities.
   Future<QueryRow> _loadOccurrence(String owner, String id) async {
@@ -941,6 +961,10 @@ class DriftScheduleRepository implements ScheduleRepository {
           ),
           editsBase: true,
         );
+      }
+      if (placement != null) {
+        await ReminderSettingsSql(_sql)
+            .checkPlacement(owner, current.id, item.id, placement.shape);
       }
       _expectEditOwner(owner);
       // Unlike a workflow move, the supplied placement needs no platform

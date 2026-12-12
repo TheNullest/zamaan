@@ -1,8 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Special access is requested only after an explicit in-app action. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <application
         android:label="zamaan"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Handles installed one-shots. Startup reconciliation handles recovery
+             because the plugin boot receiver can reinstall expired requests. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

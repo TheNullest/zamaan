@@ -62,21 +62,10 @@ final class ScheduleTemporalResolver {
         'No device zone was captured.',
       );
     }
-    if (!isNamedScheduleZone(zoneId)) {
-      throw ScheduleTimezoneException(zoneId, 'Expected a named timezone.');
-    }
-    final zone = timezones.lookup(zoneId);
-    if (zone == null) {
-      throw ScheduleTimezoneException(
-        zoneId,
-        'Unknown or unsupported timezone.',
-      );
-    }
-
-    final start = _resolveWall(day, startMinute, zoneId, zone);
+    final start = resolveWallMinute(day, startMinute, zoneId);
     DateTime? endInstant;
     if (nominalEnd != null) {
-      final end = _resolveWall(endDay, nominalEnd.minute, zoneId, zone);
+      final end = resolveWallMinute(endDay, nominalEnd.minute, zoneId);
       if (end.utcMillis <= start.utcMillis) {
         throw ArgumentError('Resolved range end must follow its start.');
       }
@@ -94,6 +83,38 @@ final class ScheduleTemporalResolver {
       resolvedTimezone: zoneId,
       endsAt: endInstant,
     );
+  }
+
+  /// Resolves an explicit [minute] on civil [day] in the named [zoneId]. The
+  /// result includes the UTC instant and the possibly shifted civil day.
+  /// Invalid coordinates or unavailable zone coverage fail explicitly.
+  ({int utcMillis, int civilDay}) resolveWallMinute(
+    int day,
+    int minute,
+    String zoneId,
+  ) {
+    const calendar = ScheduleCalendar.gregorian;
+    if (day < calendar.firstDayNumber || day > calendar.lastDayNumber) {
+      throw ArgumentError.value(
+        day,
+        'day',
+        'Outside the supported civil range.',
+      );
+    }
+    if (minute < 0 || minute >= Duration.minutesPerDay) {
+      throw ArgumentError.value(minute, 'minute', 'Expected a civil minute.');
+    }
+    if (!isNamedScheduleZone(zoneId)) {
+      throw ScheduleTimezoneException(zoneId, 'Expected a named timezone.');
+    }
+    final zone = timezones.lookup(zoneId);
+    if (zone == null) {
+      throw ScheduleTimezoneException(
+        zoneId,
+        'Unknown or unsupported timezone.',
+      );
+    }
+    return _resolveWall(day, minute, zoneId, zone);
   }
 
   /// Maps the requested civil [day] and wall [minute] to an instant and the

@@ -1,5 +1,11 @@
 # Validation history
 
+## Phase 7.7-A reminder engine (2026-12-12)
+
+See the [initial implementation results](milestones/7.7-A.md#initial-implementation-validation) and [consolidated review results](milestones/7.7-A.md#review-validation). The 99 focused baseline results belong to unchanged preflight. Native SQLite reopen and Windows unsupported-capability verification are distinct from Android delivery.
+
+The initial implementation recorded 421 unit/widget passes, including 20 focused reminder cases. The final acceptance review executed 429 unit/widget passes, including 28 focused reminder cases, clean analysis, no-write format across 20 files, and one passing Windows reminder integration. The earlier wider Windows persistence run returned four passes and one existing subtask editor failure, reproduced on the published baseline. The acceptance review inspected the archived reproduction and did not rerun the unrelated editor case. Teardown events are excluded.
+
 Counts below are historical recorded or developer-reported evidence, not reruns. Null/unknown is not zero. Native and unit/widget suites are separate; focused subsets overlap totals.
 
 | Phase | Full unit/widget | Windows scenarios | Evidence status |

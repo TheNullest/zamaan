@@ -11875,6 +11875,1073 @@ class OccurrenceGoalBindingsCompanion
   }
 }
 
+class ReminderScheduleSettings extends Table
+    with TableInfo<ReminderScheduleSettings, ReminderScheduleSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ReminderScheduleSettings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  late final GeneratedColumn<String> scheduleId = GeneratedColumn<String>(
+    'schedule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _configurationMeta = const VerificationMeta(
+    'configuration',
+  );
+  late final GeneratedColumn<String> configuration = GeneratedColumn<String>(
+    'configuration',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(configuration) > 0)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scheduleId, ownerId, configuration];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_schedule_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderScheduleSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('configuration')) {
+      context.handle(
+        _configurationMeta,
+        configuration.isAcceptableOrUnknown(
+          data['configuration']!,
+          _configurationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scheduleId};
+  @override
+  ReminderScheduleSetting map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderScheduleSetting(
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      configuration: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}configuration'],
+      )!,
+    );
+  }
+
+  @override
+  ReminderScheduleSettings createAlias(String alias) {
+    return ReminderScheduleSettings(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(schedule_id, owner_id)REFERENCES schedules(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ReminderScheduleSetting extends DataClass
+    implements Insertable<ReminderScheduleSetting> {
+  final String scheduleId;
+  final String ownerId;
+  final String configuration;
+  const ReminderScheduleSetting({
+    required this.scheduleId,
+    required this.ownerId,
+    required this.configuration,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schedule_id'] = Variable<String>(scheduleId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['configuration'] = Variable<String>(configuration);
+    return map;
+  }
+
+  ReminderScheduleSettingsCompanion toCompanion(bool nullToAbsent) {
+    return ReminderScheduleSettingsCompanion(
+      scheduleId: Value(scheduleId),
+      ownerId: Value(ownerId),
+      configuration: Value(configuration),
+    );
+  }
+
+  factory ReminderScheduleSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderScheduleSetting(
+      scheduleId: serializer.fromJson<String>(json['schedule_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      configuration: serializer.fromJson<String>(json['configuration']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'schedule_id': serializer.toJson<String>(scheduleId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'configuration': serializer.toJson<String>(configuration),
+    };
+  }
+
+  ReminderScheduleSetting copyWith({
+    String? scheduleId,
+    String? ownerId,
+    String? configuration,
+  }) => ReminderScheduleSetting(
+    scheduleId: scheduleId ?? this.scheduleId,
+    ownerId: ownerId ?? this.ownerId,
+    configuration: configuration ?? this.configuration,
+  );
+  ReminderScheduleSetting copyWithCompanion(
+    ReminderScheduleSettingsCompanion data,
+  ) {
+    return ReminderScheduleSetting(
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      configuration: data.configuration.present
+          ? data.configuration.value
+          : this.configuration,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderScheduleSetting(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('configuration: $configuration')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scheduleId, ownerId, configuration);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderScheduleSetting &&
+          other.scheduleId == this.scheduleId &&
+          other.ownerId == this.ownerId &&
+          other.configuration == this.configuration);
+}
+
+class ReminderScheduleSettingsCompanion
+    extends UpdateCompanion<ReminderScheduleSetting> {
+  final Value<String> scheduleId;
+  final Value<String> ownerId;
+  final Value<String> configuration;
+  final Value<int> rowid;
+  const ReminderScheduleSettingsCompanion({
+    this.scheduleId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.configuration = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderScheduleSettingsCompanion.insert({
+    required String scheduleId,
+    required String ownerId,
+    required String configuration,
+    this.rowid = const Value.absent(),
+  }) : scheduleId = Value(scheduleId),
+       ownerId = Value(ownerId),
+       configuration = Value(configuration);
+  static Insertable<ReminderScheduleSetting> custom({
+    Expression<String>? scheduleId,
+    Expression<String>? ownerId,
+    Expression<String>? configuration,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (configuration != null) 'configuration': configuration,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderScheduleSettingsCompanion copyWith({
+    Value<String>? scheduleId,
+    Value<String>? ownerId,
+    Value<String>? configuration,
+    Value<int>? rowid,
+  }) {
+    return ReminderScheduleSettingsCompanion(
+      scheduleId: scheduleId ?? this.scheduleId,
+      ownerId: ownerId ?? this.ownerId,
+      configuration: configuration ?? this.configuration,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<String>(scheduleId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (configuration.present) {
+      map['configuration'] = Variable<String>(configuration.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderScheduleSettingsCompanion(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('configuration: $configuration, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ReminderOccurrenceSettings extends Table
+    with TableInfo<ReminderOccurrenceSettings, ReminderOccurrenceSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ReminderOccurrenceSettings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (mode IN (\'disabled\', \'replace\'))',
+  );
+  static const VerificationMeta _configurationMeta = const VerificationMeta(
+    'configuration',
+  );
+  late final GeneratedColumn<String> configuration = GeneratedColumn<String>(
+    'configuration',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(configuration) > 0)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    occurrenceId,
+    ownerId,
+    mode,
+    configuration,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_occurrence_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderOccurrenceSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurrenceIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    if (data.containsKey('configuration')) {
+      context.handle(
+        _configurationMeta,
+        configuration.isAcceptableOrUnknown(
+          data['configuration']!,
+          _configurationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {occurrenceId};
+  @override
+  ReminderOccurrenceSetting map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderOccurrenceSetting(
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
+      configuration: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}configuration'],
+      )!,
+    );
+  }
+
+  @override
+  ReminderOccurrenceSettings createAlias(String alias) {
+    return ReminderOccurrenceSettings(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(occurrence_id, owner_id)REFERENCES scheduled_occurrences(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ReminderOccurrenceSetting extends DataClass
+    implements Insertable<ReminderOccurrenceSetting> {
+  final String occurrenceId;
+  final String ownerId;
+  final String mode;
+  final String configuration;
+  const ReminderOccurrenceSetting({
+    required this.occurrenceId,
+    required this.ownerId,
+    required this.mode,
+    required this.configuration,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['occurrence_id'] = Variable<String>(occurrenceId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['mode'] = Variable<String>(mode);
+    map['configuration'] = Variable<String>(configuration);
+    return map;
+  }
+
+  ReminderOccurrenceSettingsCompanion toCompanion(bool nullToAbsent) {
+    return ReminderOccurrenceSettingsCompanion(
+      occurrenceId: Value(occurrenceId),
+      ownerId: Value(ownerId),
+      mode: Value(mode),
+      configuration: Value(configuration),
+    );
+  }
+
+  factory ReminderOccurrenceSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderOccurrenceSetting(
+      occurrenceId: serializer.fromJson<String>(json['occurrence_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      mode: serializer.fromJson<String>(json['mode']),
+      configuration: serializer.fromJson<String>(json['configuration']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'occurrence_id': serializer.toJson<String>(occurrenceId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'mode': serializer.toJson<String>(mode),
+      'configuration': serializer.toJson<String>(configuration),
+    };
+  }
+
+  ReminderOccurrenceSetting copyWith({
+    String? occurrenceId,
+    String? ownerId,
+    String? mode,
+    String? configuration,
+  }) => ReminderOccurrenceSetting(
+    occurrenceId: occurrenceId ?? this.occurrenceId,
+    ownerId: ownerId ?? this.ownerId,
+    mode: mode ?? this.mode,
+    configuration: configuration ?? this.configuration,
+  );
+  ReminderOccurrenceSetting copyWithCompanion(
+    ReminderOccurrenceSettingsCompanion data,
+  ) {
+    return ReminderOccurrenceSetting(
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      configuration: data.configuration.present
+          ? data.configuration.value
+          : this.configuration,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderOccurrenceSetting(')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('mode: $mode, ')
+          ..write('configuration: $configuration')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(occurrenceId, ownerId, mode, configuration);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderOccurrenceSetting &&
+          other.occurrenceId == this.occurrenceId &&
+          other.ownerId == this.ownerId &&
+          other.mode == this.mode &&
+          other.configuration == this.configuration);
+}
+
+class ReminderOccurrenceSettingsCompanion
+    extends UpdateCompanion<ReminderOccurrenceSetting> {
+  final Value<String> occurrenceId;
+  final Value<String> ownerId;
+  final Value<String> mode;
+  final Value<String> configuration;
+  final Value<int> rowid;
+  const ReminderOccurrenceSettingsCompanion({
+    this.occurrenceId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.configuration = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderOccurrenceSettingsCompanion.insert({
+    required String occurrenceId,
+    required String ownerId,
+    required String mode,
+    required String configuration,
+    this.rowid = const Value.absent(),
+  }) : occurrenceId = Value(occurrenceId),
+       ownerId = Value(ownerId),
+       mode = Value(mode),
+       configuration = Value(configuration);
+  static Insertable<ReminderOccurrenceSetting> custom({
+    Expression<String>? occurrenceId,
+    Expression<String>? ownerId,
+    Expression<String>? mode,
+    Expression<String>? configuration,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (mode != null) 'mode': mode,
+      if (configuration != null) 'configuration': configuration,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderOccurrenceSettingsCompanion copyWith({
+    Value<String>? occurrenceId,
+    Value<String>? ownerId,
+    Value<String>? mode,
+    Value<String>? configuration,
+    Value<int>? rowid,
+  }) {
+    return ReminderOccurrenceSettingsCompanion(
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      ownerId: ownerId ?? this.ownerId,
+      mode: mode ?? this.mode,
+      configuration: configuration ?? this.configuration,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (configuration.present) {
+      map['configuration'] = Variable<String>(configuration.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderOccurrenceSettingsCompanion(')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('mode: $mode, ')
+          ..write('configuration: $configuration, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class DeviceReminderRequests extends Table
+    with TableInfo<DeviceReminderRequests, DeviceReminderRequest> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  DeviceReminderRequests(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT CHECK (id BETWEEN 1 AND 2147483647)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _triggerKeyMeta = const VerificationMeta(
+    'triggerKey',
+  );
+  late final GeneratedColumn<String> triggerKey = GeneratedColumn<String>(
+    'trigger_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _acknowledgedMeta = const VerificationMeta(
+    'acknowledged',
+  );
+  late final GeneratedColumn<int> acknowledged = GeneratedColumn<int>(
+    'acknowledged',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (acknowledged IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    occurrenceId,
+    triggerKey,
+    fingerprint,
+    acknowledged,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_reminder_requests';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceReminderRequest> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurrenceIdMeta);
+    }
+    if (data.containsKey('trigger_key')) {
+      context.handle(
+        _triggerKeyMeta,
+        triggerKey.isAcceptableOrUnknown(data['trigger_key']!, _triggerKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_triggerKeyMeta);
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    }
+    if (data.containsKey('acknowledged')) {
+      context.handle(
+        _acknowledgedMeta,
+        acknowledged.isAcceptableOrUnknown(
+          data['acknowledged']!,
+          _acknowledgedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerId, occurrenceId, triggerKey},
+  ];
+  @override
+  DeviceReminderRequest map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceReminderRequest(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      )!,
+      triggerKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger_key'],
+      )!,
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      ),
+      acknowledged: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}acknowledged'],
+      )!,
+    );
+  }
+
+  @override
+  DeviceReminderRequests createAlias(String alias) {
+    return DeviceReminderRequests(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK(fingerprint IS NOT NULL OR acknowledged = 0)',
+    'UNIQUE(owner_id, occurrence_id, trigger_key)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class DeviceReminderRequest extends DataClass
+    implements Insertable<DeviceReminderRequest> {
+  final int id;
+  final String ownerId;
+  final String occurrenceId;
+  final String triggerKey;
+  final String? fingerprint;
+  final int acknowledged;
+  const DeviceReminderRequest({
+    required this.id,
+    required this.ownerId,
+    required this.occurrenceId,
+    required this.triggerKey,
+    this.fingerprint,
+    required this.acknowledged,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['occurrence_id'] = Variable<String>(occurrenceId);
+    map['trigger_key'] = Variable<String>(triggerKey);
+    if (!nullToAbsent || fingerprint != null) {
+      map['fingerprint'] = Variable<String>(fingerprint);
+    }
+    map['acknowledged'] = Variable<int>(acknowledged);
+    return map;
+  }
+
+  DeviceReminderRequestsCompanion toCompanion(bool nullToAbsent) {
+    return DeviceReminderRequestsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      occurrenceId: Value(occurrenceId),
+      triggerKey: Value(triggerKey),
+      fingerprint: fingerprint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fingerprint),
+      acknowledged: Value(acknowledged),
+    );
+  }
+
+  factory DeviceReminderRequest.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceReminderRequest(
+      id: serializer.fromJson<int>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      occurrenceId: serializer.fromJson<String>(json['occurrence_id']),
+      triggerKey: serializer.fromJson<String>(json['trigger_key']),
+      fingerprint: serializer.fromJson<String?>(json['fingerprint']),
+      acknowledged: serializer.fromJson<int>(json['acknowledged']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'occurrence_id': serializer.toJson<String>(occurrenceId),
+      'trigger_key': serializer.toJson<String>(triggerKey),
+      'fingerprint': serializer.toJson<String?>(fingerprint),
+      'acknowledged': serializer.toJson<int>(acknowledged),
+    };
+  }
+
+  DeviceReminderRequest copyWith({
+    int? id,
+    String? ownerId,
+    String? occurrenceId,
+    String? triggerKey,
+    Value<String?> fingerprint = const Value.absent(),
+    int? acknowledged,
+  }) => DeviceReminderRequest(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    occurrenceId: occurrenceId ?? this.occurrenceId,
+    triggerKey: triggerKey ?? this.triggerKey,
+    fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
+    acknowledged: acknowledged ?? this.acknowledged,
+  );
+  DeviceReminderRequest copyWithCompanion(
+    DeviceReminderRequestsCompanion data,
+  ) {
+    return DeviceReminderRequest(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      triggerKey: data.triggerKey.present
+          ? data.triggerKey.value
+          : this.triggerKey,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      acknowledged: data.acknowledged.present
+          ? data.acknowledged.value
+          : this.acknowledged,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceReminderRequest(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('triggerKey: $triggerKey, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('acknowledged: $acknowledged')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    occurrenceId,
+    triggerKey,
+    fingerprint,
+    acknowledged,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceReminderRequest &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.occurrenceId == this.occurrenceId &&
+          other.triggerKey == this.triggerKey &&
+          other.fingerprint == this.fingerprint &&
+          other.acknowledged == this.acknowledged);
+}
+
+class DeviceReminderRequestsCompanion
+    extends UpdateCompanion<DeviceReminderRequest> {
+  final Value<int> id;
+  final Value<String> ownerId;
+  final Value<String> occurrenceId;
+  final Value<String> triggerKey;
+  final Value<String?> fingerprint;
+  final Value<int> acknowledged;
+  const DeviceReminderRequestsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.triggerKey = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.acknowledged = const Value.absent(),
+  });
+  DeviceReminderRequestsCompanion.insert({
+    this.id = const Value.absent(),
+    required String ownerId,
+    required String occurrenceId,
+    required String triggerKey,
+    this.fingerprint = const Value.absent(),
+    this.acknowledged = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       occurrenceId = Value(occurrenceId),
+       triggerKey = Value(triggerKey);
+  static Insertable<DeviceReminderRequest> custom({
+    Expression<int>? id,
+    Expression<String>? ownerId,
+    Expression<String>? occurrenceId,
+    Expression<String>? triggerKey,
+    Expression<String>? fingerprint,
+    Expression<int>? acknowledged,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (triggerKey != null) 'trigger_key': triggerKey,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (acknowledged != null) 'acknowledged': acknowledged,
+    });
+  }
+
+  DeviceReminderRequestsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ownerId,
+    Value<String>? occurrenceId,
+    Value<String>? triggerKey,
+    Value<String?>? fingerprint,
+    Value<int>? acknowledged,
+  }) {
+    return DeviceReminderRequestsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      triggerKey: triggerKey ?? this.triggerKey,
+      fingerprint: fingerprint ?? this.fingerprint,
+      acknowledged: acknowledged ?? this.acknowledged,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (triggerKey.present) {
+      map['trigger_key'] = Variable<String>(triggerKey.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (acknowledged.present) {
+      map['acknowledged'] = Variable<int>(acknowledged.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceReminderRequestsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('triggerKey: $triggerKey, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('acknowledged: $acknowledged')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ZamaanDatabase extends GeneratedDatabase {
   _$ZamaanDatabase(QueryExecutor e) : super(e);
   $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
@@ -11965,6 +13032,16 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
   );
   late final OccurrenceGoalBindings occurrenceGoalBindings =
       OccurrenceGoalBindings(this);
+  late final ReminderScheduleSettings reminderScheduleSettings =
+      ReminderScheduleSettings(this);
+  late final ReminderOccurrenceSettings reminderOccurrenceSettings =
+      ReminderOccurrenceSettings(this);
+  late final DeviceReminderRequests deviceReminderRequests =
+      DeviceReminderRequests(this);
+  late final Index deviceRemindersWithEffect = Index(
+    'device_reminders_with_effect',
+    'CREATE INDEX device_reminders_with_effect ON device_reminder_requests (id) WHERE fingerprint IS NOT NULL',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12007,6 +13084,10 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     progressOccurrenceHistory,
     sessionsOccurrenceHistory,
     occurrenceGoalBindings,
+    reminderScheduleSettings,
+    reminderOccurrenceSettings,
+    deviceReminderRequests,
+    deviceRemindersWithEffect,
   ];
 }
 
@@ -20163,6 +21244,652 @@ typedef $OccurrenceGoalBindingsProcessedTableManager =
       OccurrenceGoalBinding,
       PrefetchHooks Function()
     >;
+typedef $ReminderScheduleSettingsCreateCompanionBuilder =
+    ReminderScheduleSettingsCompanion Function({
+      required String scheduleId,
+      required String ownerId,
+      required String configuration,
+      Value<int> rowid,
+    });
+typedef $ReminderScheduleSettingsUpdateCompanionBuilder =
+    ReminderScheduleSettingsCompanion Function({
+      Value<String> scheduleId,
+      Value<String> ownerId,
+      Value<String> configuration,
+      Value<int> rowid,
+    });
+
+class $ReminderScheduleSettingsFilterComposer
+    extends Composer<_$ZamaanDatabase, ReminderScheduleSettings> {
+  $ReminderScheduleSettingsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configuration => $composableBuilder(
+    column: $table.configuration,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ReminderScheduleSettingsOrderingComposer
+    extends Composer<_$ZamaanDatabase, ReminderScheduleSettings> {
+  $ReminderScheduleSettingsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configuration => $composableBuilder(
+    column: $table.configuration,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ReminderScheduleSettingsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ReminderScheduleSettings> {
+  $ReminderScheduleSettingsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get configuration => $composableBuilder(
+    column: $table.configuration,
+    builder: (column) => column,
+  );
+}
+
+class $ReminderScheduleSettingsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ReminderScheduleSettings,
+          ReminderScheduleSetting,
+          $ReminderScheduleSettingsFilterComposer,
+          $ReminderScheduleSettingsOrderingComposer,
+          $ReminderScheduleSettingsAnnotationComposer,
+          $ReminderScheduleSettingsCreateCompanionBuilder,
+          $ReminderScheduleSettingsUpdateCompanionBuilder,
+          (
+            ReminderScheduleSetting,
+            BaseReferences<
+              _$ZamaanDatabase,
+              ReminderScheduleSettings,
+              ReminderScheduleSetting
+            >,
+          ),
+          ReminderScheduleSetting,
+          PrefetchHooks Function()
+        > {
+  $ReminderScheduleSettingsTableManager(
+    _$ZamaanDatabase db,
+    ReminderScheduleSettings table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ReminderScheduleSettingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ReminderScheduleSettingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ReminderScheduleSettingsAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> scheduleId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> configuration = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderScheduleSettingsCompanion(
+                scheduleId: scheduleId,
+                ownerId: ownerId,
+                configuration: configuration,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scheduleId,
+                required String ownerId,
+                required String configuration,
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderScheduleSettingsCompanion.insert(
+                scheduleId: scheduleId,
+                ownerId: ownerId,
+                configuration: configuration,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    ReminderScheduleSettings,
+                    ReminderScheduleSetting
+                  >(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ReminderScheduleSettings,
+                    ReminderScheduleSetting
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ReminderScheduleSettingsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ReminderScheduleSettings,
+      ReminderScheduleSetting,
+      $ReminderScheduleSettingsFilterComposer,
+      $ReminderScheduleSettingsOrderingComposer,
+      $ReminderScheduleSettingsAnnotationComposer,
+      $ReminderScheduleSettingsCreateCompanionBuilder,
+      $ReminderScheduleSettingsUpdateCompanionBuilder,
+      (
+        ReminderScheduleSetting,
+        BaseReferences<
+          _$ZamaanDatabase,
+          ReminderScheduleSettings,
+          ReminderScheduleSetting
+        >,
+      ),
+      ReminderScheduleSetting,
+      PrefetchHooks Function()
+    >;
+typedef $ReminderOccurrenceSettingsCreateCompanionBuilder =
+    ReminderOccurrenceSettingsCompanion Function({
+      required String occurrenceId,
+      required String ownerId,
+      required String mode,
+      required String configuration,
+      Value<int> rowid,
+    });
+typedef $ReminderOccurrenceSettingsUpdateCompanionBuilder =
+    ReminderOccurrenceSettingsCompanion Function({
+      Value<String> occurrenceId,
+      Value<String> ownerId,
+      Value<String> mode,
+      Value<String> configuration,
+      Value<int> rowid,
+    });
+
+class $ReminderOccurrenceSettingsFilterComposer
+    extends Composer<_$ZamaanDatabase, ReminderOccurrenceSettings> {
+  $ReminderOccurrenceSettingsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configuration => $composableBuilder(
+    column: $table.configuration,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ReminderOccurrenceSettingsOrderingComposer
+    extends Composer<_$ZamaanDatabase, ReminderOccurrenceSettings> {
+  $ReminderOccurrenceSettingsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configuration => $composableBuilder(
+    column: $table.configuration,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ReminderOccurrenceSettingsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ReminderOccurrenceSettings> {
+  $ReminderOccurrenceSettingsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<String> get configuration => $composableBuilder(
+    column: $table.configuration,
+    builder: (column) => column,
+  );
+}
+
+class $ReminderOccurrenceSettingsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ReminderOccurrenceSettings,
+          ReminderOccurrenceSetting,
+          $ReminderOccurrenceSettingsFilterComposer,
+          $ReminderOccurrenceSettingsOrderingComposer,
+          $ReminderOccurrenceSettingsAnnotationComposer,
+          $ReminderOccurrenceSettingsCreateCompanionBuilder,
+          $ReminderOccurrenceSettingsUpdateCompanionBuilder,
+          (
+            ReminderOccurrenceSetting,
+            BaseReferences<
+              _$ZamaanDatabase,
+              ReminderOccurrenceSettings,
+              ReminderOccurrenceSetting
+            >,
+          ),
+          ReminderOccurrenceSetting,
+          PrefetchHooks Function()
+        > {
+  $ReminderOccurrenceSettingsTableManager(
+    _$ZamaanDatabase db,
+    ReminderOccurrenceSettings table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ReminderOccurrenceSettingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ReminderOccurrenceSettingsOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $ReminderOccurrenceSettingsAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> occurrenceId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<String> configuration = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderOccurrenceSettingsCompanion(
+                occurrenceId: occurrenceId,
+                ownerId: ownerId,
+                mode: mode,
+                configuration: configuration,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String occurrenceId,
+                required String ownerId,
+                required String mode,
+                required String configuration,
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderOccurrenceSettingsCompanion.insert(
+                occurrenceId: occurrenceId,
+                ownerId: ownerId,
+                mode: mode,
+                configuration: configuration,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    ReminderOccurrenceSettings,
+                    ReminderOccurrenceSetting
+                  >(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ReminderOccurrenceSettings,
+                    ReminderOccurrenceSetting
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ReminderOccurrenceSettingsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ReminderOccurrenceSettings,
+      ReminderOccurrenceSetting,
+      $ReminderOccurrenceSettingsFilterComposer,
+      $ReminderOccurrenceSettingsOrderingComposer,
+      $ReminderOccurrenceSettingsAnnotationComposer,
+      $ReminderOccurrenceSettingsCreateCompanionBuilder,
+      $ReminderOccurrenceSettingsUpdateCompanionBuilder,
+      (
+        ReminderOccurrenceSetting,
+        BaseReferences<
+          _$ZamaanDatabase,
+          ReminderOccurrenceSettings,
+          ReminderOccurrenceSetting
+        >,
+      ),
+      ReminderOccurrenceSetting,
+      PrefetchHooks Function()
+    >;
+typedef $DeviceReminderRequestsCreateCompanionBuilder =
+    DeviceReminderRequestsCompanion Function({
+      Value<int> id,
+      required String ownerId,
+      required String occurrenceId,
+      required String triggerKey,
+      Value<String?> fingerprint,
+      Value<int> acknowledged,
+    });
+typedef $DeviceReminderRequestsUpdateCompanionBuilder =
+    DeviceReminderRequestsCompanion Function({
+      Value<int> id,
+      Value<String> ownerId,
+      Value<String> occurrenceId,
+      Value<String> triggerKey,
+      Value<String?> fingerprint,
+      Value<int> acknowledged,
+    });
+
+class $DeviceReminderRequestsFilterComposer
+    extends Composer<_$ZamaanDatabase, DeviceReminderRequests> {
+  $DeviceReminderRequestsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get triggerKey => $composableBuilder(
+    column: $table.triggerKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get acknowledged => $composableBuilder(
+    column: $table.acknowledged,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $DeviceReminderRequestsOrderingComposer
+    extends Composer<_$ZamaanDatabase, DeviceReminderRequests> {
+  $DeviceReminderRequestsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get triggerKey => $composableBuilder(
+    column: $table.triggerKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get acknowledged => $composableBuilder(
+    column: $table.acknowledged,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $DeviceReminderRequestsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, DeviceReminderRequests> {
+  $DeviceReminderRequestsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get triggerKey => $composableBuilder(
+    column: $table.triggerKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get acknowledged => $composableBuilder(
+    column: $table.acknowledged,
+    builder: (column) => column,
+  );
+}
+
+class $DeviceReminderRequestsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          DeviceReminderRequests,
+          DeviceReminderRequest,
+          $DeviceReminderRequestsFilterComposer,
+          $DeviceReminderRequestsOrderingComposer,
+          $DeviceReminderRequestsAnnotationComposer,
+          $DeviceReminderRequestsCreateCompanionBuilder,
+          $DeviceReminderRequestsUpdateCompanionBuilder,
+          (
+            DeviceReminderRequest,
+            BaseReferences<
+              _$ZamaanDatabase,
+              DeviceReminderRequests,
+              DeviceReminderRequest
+            >,
+          ),
+          DeviceReminderRequest,
+          PrefetchHooks Function()
+        > {
+  $DeviceReminderRequestsTableManager(
+    _$ZamaanDatabase db,
+    DeviceReminderRequests table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $DeviceReminderRequestsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $DeviceReminderRequestsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $DeviceReminderRequestsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> occurrenceId = const Value.absent(),
+                Value<String> triggerKey = const Value.absent(),
+                Value<String?> fingerprint = const Value.absent(),
+                Value<int> acknowledged = const Value.absent(),
+              }) => DeviceReminderRequestsCompanion(
+                id: id,
+                ownerId: ownerId,
+                occurrenceId: occurrenceId,
+                triggerKey: triggerKey,
+                fingerprint: fingerprint,
+                acknowledged: acknowledged,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ownerId,
+                required String occurrenceId,
+                required String triggerKey,
+                Value<String?> fingerprint = const Value.absent(),
+                Value<int> acknowledged = const Value.absent(),
+              }) => DeviceReminderRequestsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                occurrenceId: occurrenceId,
+                triggerKey: triggerKey,
+                fingerprint: fingerprint,
+                acknowledged: acknowledged,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<DeviceReminderRequests, DeviceReminderRequest>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    DeviceReminderRequests,
+                    DeviceReminderRequest
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $DeviceReminderRequestsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      DeviceReminderRequests,
+      DeviceReminderRequest,
+      $DeviceReminderRequestsFilterComposer,
+      $DeviceReminderRequestsOrderingComposer,
+      $DeviceReminderRequestsAnnotationComposer,
+      $DeviceReminderRequestsCreateCompanionBuilder,
+      $DeviceReminderRequestsUpdateCompanionBuilder,
+      (
+        DeviceReminderRequest,
+        BaseReferences<
+          _$ZamaanDatabase,
+          DeviceReminderRequests,
+          DeviceReminderRequest
+        >,
+      ),
+      DeviceReminderRequest,
+      PrefetchHooks Function()
+    >;
 
 class $ZamaanDatabaseManager {
   final _$ZamaanDatabase _db;
@@ -20207,4 +21934,13 @@ class $ZamaanDatabaseManager {
       $GoalProgressTableManager(_db, _db.goalProgress);
   $OccurrenceGoalBindingsTableManager get occurrenceGoalBindings =>
       $OccurrenceGoalBindingsTableManager(_db, _db.occurrenceGoalBindings);
+  $ReminderScheduleSettingsTableManager get reminderScheduleSettings =>
+      $ReminderScheduleSettingsTableManager(_db, _db.reminderScheduleSettings);
+  $ReminderOccurrenceSettingsTableManager get reminderOccurrenceSettings =>
+      $ReminderOccurrenceSettingsTableManager(
+        _db,
+        _db.reminderOccurrenceSettings,
+      );
+  $DeviceReminderRequestsTableManager get deviceReminderRequests =>
+      $DeviceReminderRequestsTableManager(_db, _db.deviceReminderRequests);
 }

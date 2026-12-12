@@ -614,7 +614,7 @@ void main() {
             .data
             .values
             .single,
-        7,
+        8,
       );
       expect(
         await migrated.customSelect('PRAGMA foreign_key_check').get(),

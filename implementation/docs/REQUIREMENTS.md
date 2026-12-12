@@ -75,6 +75,29 @@ information from explicitly supplied projection context.
 These do not block unrelated foundation work. Implementations must not silently
 turn proposals into product requirements or perform destructive cascades.
 
+## Approved Phase 7.7 reminder policy (2026-12-12)
+
+These decisions refine FR-NOT-01. [AD-26](adr/026-reminder-reconciliation.md) records the implementation boundaries and operational limits.
+
+| Policy | Approved behavior |
+|---|---|
+| R1–R2 | Definitions belong to an exact saved schedule, local profile, and independently scheduled task or subtask. Allow multiple distinct definitions and reject identical configurations. |
+| R3–R4 | Points support at start and before start. Ranges also support at end and before end. |
+| R5–R6 | Date-only timing requires an explicit local hour and minute on the effective civil day in the authoritative named scheduling zone, with S4 gap/overlap behavior. No implicit wall time or current device zone. Relative offsets use integer elapsed minutes from resolved UTC boundaries. Invalid arithmetic or unsupported temporal limits fail explicitly. |
+| R7–R8 | Defaults are disabled until configured, including on migration. Use authoritative committed effective occurrences and existing recurrence. |
+| R9–R11 | Each exact stable occurrence inherits defaults, disables all, or replaces the full configuration. Moving keeps its override and recalculates from its effective placement. |
+| R12–R15 | Preserve applicable defaults through revisions and splits and preserve overrides using accepted identity/correspondence rules. Block ambiguous overrides and incompatible shape changes. No parent/subtask reminder inheritance. |
+| R16 | Only eligible committed planned occurrences can produce future requests. A planned active range or date-only occurrence may produce remaining triggers. Completion, skipping, cancellation and retirement remove pending requests. Restoration and reopening may regenerate future requests. Placement moves change timing. Goal attainment, activity history and timers do not independently suppress reminders. |
+| R17–R18 | Install only strictly future triggers relative to the captured clock. No application catch-up. OS delivery delay is separate. |
+| R19–R21 | Permission restoration, startup and resume reconcile eligible future requests and recover incomplete operations. Refresh future follow-device placements through scheduling; preserve fixed zones and protected history. |
+| R22–R23 | Platform acceptance does not indicate delivery, viewing or action. Snooze and advanced actions are deferred. |
+| R24 | Prefer authorized exact Android scheduling. Fall back automatically to supported inexact scheduling when ordinary notifications are allowed and exact permission/capability is unavailable. Recheck capability after exact rejection and surface approximate precision, blocked permission, unsupported capability, pending reconciliation, outside-window and failure states. Preserve intent and avoid duplicate installation during capability changes. |
+| R25 | Permission requests are contextual and user-initiated. No automatic prompts or settings launches and no unrelated privileges. |
+| R26–R27 | Bound horizon, work and platform capacity. Replenish within documented lifecycle limits and prioritize earliest instant with stable identity tie-breaking. |
+| R28–R29 | Persist collision-safe device ID mappings and recover interrupted operations. Only the active local profile has eligible installed requests. Reject stale profile authority and reconcile previous effects while retaining all profiles' intent. |
+| R30–R32 | Generic content by default; descriptive titles require future opt-in. Activation may navigate to the exact authorized occurrence after validating current authority. Stale references fail safely. Notification events never mutate completion, timers, activity, goals or historical bindings. |
+| R33–R36 | Separate portable intent from device metadata, which is excluded from portable backups by default. Preserve intent and planning on unsupported targets. Commit intent before acknowledgement, keep OS effects outside transactions, and reconcile idempotently. Reminder changes never rewrite placement history, activity or goal history. |
+
 ## Approved future capability requirements (2026-12-07; updated 2026-12-10)
 
 The user approved these capability families for future implementation. They

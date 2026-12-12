@@ -46,6 +46,12 @@ import 'package:zamaan/features/task_center/presentation/organization/organizati
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_entry_editor.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
+import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
+import 'package:zamaan/features/reminders/application/reminder_cubit.dart';
+import 'package:zamaan/features/reminders/data/drift_reminder_repository.dart';
+import 'package:zamaan/features/reminders/data/platform_reminder_gateway.dart';
+import 'package:zamaan/features/task_center/domain/services/schedule_temporal_resolver.dart';
+import 'package:zamaan/features/task_center/data/timezone/iana_schedule_timezones.dart';
 
 /// Composition-root registry; domain workflows receive dependencies explicitly.
 final sl = GetIt.instance;
@@ -57,12 +63,14 @@ final sl = GetIt.instance;
 /// store for isolated presentation tests; it does not replace SQLite.
 /// [deviceZone] injects a named-zone source for materialization; normal startup
 /// uses platform discovery only when a follow-device request needs it.
+/// [reminderGateway] substitutes the native notification adapter in tests.
 Future<void> init({
   ZamaanDatabase? database,
   DateTime Function()? clock,
   Duration Function()? monotonicClock,
   FlutterSecureStorageWrapper? preferenceStorage,
   DeviceScheduleZoneProvider? deviceZone,
+  ReminderGateway? reminderGateway,
 }) async {
   if (sl.isRegistered<ZamaanDatabase>()) {
     throw StateError('Application already initialized.');
@@ -124,11 +132,30 @@ Future<void> init({
       target: target,
     ),
   );
-  sl.registerSingleton<ScheduleRepository>(
-    DriftScheduleRepository(
-      access,
-      deviceZone: deviceZone ?? const PlatformDeviceScheduleZone(),
+  const timezones = IanaScheduleTimezones();
+  final schedules = DriftScheduleRepository(
+    access,
+    timezones: timezones,
+    deviceZone: deviceZone ?? const PlatformDeviceScheduleZone(),
+  );
+  sl.registerSingleton<ScheduleRepository>(schedules);
+  final reminders = DriftReminderRepository(
+    access,
+    schedules,
+    const ScheduleTemporalResolver(
+      timezones: timezones,
+      deviceTimezoneId: null,
     ),
+  );
+  sl.registerSingleton<ReminderRepository>(reminders);
+  sl.registerLazySingleton<ReminderCubit>(
+    () => ReminderCubit(
+      reminders,
+      reminderGateway ?? PlatformReminderGateway(),
+      identity,
+      access.clock,
+    ),
+    dispose: (worker) => worker.close(),
   );
   // Each calendar route owns one navigation model and one cancellable worker.
   sl.registerFactory(

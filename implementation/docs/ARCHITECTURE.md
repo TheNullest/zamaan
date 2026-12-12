@@ -1,5 +1,11 @@
 # Architecture
 
+## Phase 7.7-A reminder engine
+
+The reminder feature writes portable schedule defaults and exact occurrence overrides through `ReminderRepository`. Schema v8 adds these two owned tables and a separate device journal. The materialization path reuses scheduling for recurrence, timezone refresh and effective placement. The reminder planner consumes those committed facts and the shared wall-minute resolver. The application-owned `ReminderCubit` serializes platform effects, revalidates the selected profile and occurrence snapshot, and compensates stale requests. Inputs and committed placements independently signal reconciliation; only input changes and lifecycle refresh request new materialization. [AD-26](adr/026-reminder-reconciliation.md)
+
+Reminder mutations validate persisted schedule shape and exact occurrence authority. The reconciliation repository tracks failed authoritative window refreshes for the current profile so projection-only commits cannot revive a failed sample. The journal stores uncertainty before installation or cancellation. The worker preserves verified existing requests during global planning overflow while canceling those whose authority has changed. [Acceptance review](development/milestones/7.7-A.md#consolidated-acceptance-review)
+
 Primary persistence is Drift/SQLite ([AD-10](adr/010-drift-primary-persistence.md)).
 Product authority is [REQUIREMENTS](REQUIREMENTS.md); delivery status is [ROADMAP](ROADMAP.md).
 Approved long-term capability scope is in [PRODUCT_VISION](PRODUCT_VISION.md).

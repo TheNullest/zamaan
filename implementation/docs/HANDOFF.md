@@ -1,5 +1,13 @@
 # Zamaan implementation handoff
 
+## Phase 7.7-A reminder engine (2026-12-12)
+
+The live `feature/presentation-layer` ref at `0f0655507fc23585c0582aed17a0ece6ccc6e06b` verifies that the Phase 7.6 documentation closeout is published. The earlier publication-pending notes describe the local review stage. Phase 7.7-A adds reminder intent, deterministic planning, recovery and an Android adapter. See the [milestone record](development/milestones/7.7-A.md), [policy register](REQUIREMENTS.md#approved-phase-77-reminder-policy-2026-12-12) and [AD-26](adr/026-reminder-reconciliation.md) for validation, limitations and the next gates.
+
+Native Windows reminder capability passed. The wider Windows persistence suite passed four cases; its existing subtask editor case misses the **Add schedule** hit target before reaching persistence assertions. The same failure reproduced from the published baseline in a short-path isolated archive. This editor/viewport issue remains open.
+
+The consolidated review corrected stale alarm replacement, cancellation uncertainty, failed window refresh replay, budget overflow cleanup, persisted shape validation, and Android exact-permission races. The recommendation is **CONDITIONAL PASS** for the reviewed local source checkpoint. Android SDK API 36, Build Tools and a device, verified native delivery and separate Git authorization remain open. The read-only SDK package query returned a source-list download warning. [Review and exact Android commands](development/milestones/7.7-A.md#consolidated-acceptance-review)
+
 Updated: 2026-12-11. Canonical application: [Implementation](..).
 Authority: [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md),
 [roadmap](ROADMAP.md), [engineering standards](../AGENTS.md),

@@ -1,4 +1,4 @@
-// Owns schema v7 and startup-only transactional migration from frozen v1-v6 layouts. Unknown
+// Owns schema v8 and startup-only transactional migration from frozen v1-v7 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 6 || to != 7) {
+      if (from < 1 || from > 7 || to != 8) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -84,7 +84,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
           }
           // v1 creates the full current schema above. Other supported versions
           // add only the binding table; old activity is never assigned a target.
-          if (from != 1) {
+          if (from != 1 && from < 7) {
             final collision = await customSelect(
               "SELECT name FROM sqlite_master WHERE name='occurrence_goal_bindings'",
             ).get();
@@ -95,6 +95,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
             }
             await migrator.createTable(occurrenceGoalBindings);
           }
+          if (from != 1) await _addReminders(migrator);
           if ((await customSelect(
             'PRAGMA foreign_key_check',
           ).get()).isNotEmpty) {
@@ -115,6 +116,24 @@ class ZamaanDatabase extends _$ZamaanDatabase {
       }
     },
   );
+
+  /// Adds empty portable intent and device-journal tables inside the startup
+  /// transaction. Rejects unexpected objects so a conflict rolls back v8 DDL.
+  Future<void> _addReminders(Migrator migrator) async {
+    final collisions = await customSelect(
+      "SELECT name FROM sqlite_master WHERE name IN ('reminder_schedule_settings', "
+      "'reminder_occurrence_settings', 'device_reminder_requests', 'device_reminders_with_effect')",
+    ).get();
+    if (collisions.isNotEmpty) {
+      throw StateError(
+        'Existing schema conflicts with the v8 reminder migration.',
+      );
+    }
+    await migrator.createTable(reminderScheduleSettings);
+    await migrator.createTable(reminderOccurrenceSettings);
+    await migrator.createTable(deviceReminderRequests);
+    await migrator.createIndex(deviceRemindersWithEffect);
+  }
 
   /// Copies every v2/v3 revision and occurrence into the current constrained
   /// tables via the v4 scheduling conversion.

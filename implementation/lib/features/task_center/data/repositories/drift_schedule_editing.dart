@@ -432,6 +432,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
       final row = await _loadOccurrence(owner, id);
       final latest = _editState(schedule, row);
       _expectObserved(observed, latest);
+      if (placement != null) {
+        await ReminderSettingsSql(_sql)
+            .checkPlacement(owner, schedule.id, id, placement.shape);
+      }
       _expectEditOwner(owner);
       final time = _writeTime(planned);
       _expectEditable(row, latest.occurrence, time);
@@ -1463,6 +1467,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
     String? historicalDeviceZone,
   ) async {
     _validateEditDay(civilToday);
+    await ReminderSettingsSql(_sql)
+        .checkDefaults(owner, current.id, rule.time.shape);
     if (historicalDeviceZone != null &&
         (!isNamedScheduleZone(historicalDeviceZone) ||
             _timezones.lookup(historicalDeviceZone) == null)) {
@@ -1565,7 +1571,17 @@ extension _ScheduleEditing on DriftScheduleRepository {
     );
     final now = time.instant;
     final deviceRules = [
-      if (reconcile || _needsCutZone(rule, now)) rule.time,
+      // Matching occurrence overrides must retain a live placement even on
+      // a direct edit that otherwise defers matching projection refreshes.
+      if (reconcile ||
+          _needsCutZone(rule, now) ||
+          rows.values.any(
+            (row) =>
+                row.readNullable<String>('reminder_configuration') != null &&
+                !_isProtected(row) &&
+                row.readNullable<String>('exception_kind') == null,
+          ))
+        rule.time,
       for (final segment in oldSuffix)
         if (_mayHaveDeviceHistory(segment, now)) segment.definition.rule.time,
     ];
@@ -1703,22 +1719,30 @@ extension _ScheduleEditing on DriftScheduleRepository {
           (lower == null || item.original!.coordinate.compareTo(lower) >= 0);
       final hasException =
           entry.row.readNullable<String>('exception_kind') != null;
-      if (protected || hasException) {
-        if (!matched) {
-          throw ScheduleEditFailure(
-            ScheduleEditError.ambiguous,
-            'Cannot preserve occurrence ${item.id} across this edit. Choose a later split.',
-            occurrenceId: item.id,
-          );
-        }
-      } else if (!matched) {
+      final reminder = entry.row.readNullable<String>('reminder_configuration');
+      // An exact reminder override has the same correspondence requirement as
+      // a schedule exception. A matched override does not freeze placement.
+      if (!matched && (protected || hasException || reminder != null)) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.ambiguous,
+          'Cannot preserve occurrence ${item.id} across this edit. Choose a later split.',
+          occurrenceId: item.id,
+        );
+      }
+      if (protected || hasException) continue;
+      ReminderSettingsSql.checkShape(
+        ReminderSettingsSql.decode(reminder),
+        rule.time.shape,
+        occurrence: item.id,
+      );
+      if (!matched) {
         retiring.add(item.id);
       } else if (entry.segment.definition.rule.time == rule.time &&
           (rule.time.zoneMode != ScheduleZoneMode.device ||
               zone == null ||
               item.placement.resolvedTimezone == zone)) {
         updating[item.id] = null;
-      } else if (reconcile) {
+      } else if (reconcile || reminder != null) {
         final placement = _resolveEdit(item.original!, rule, zone);
         _checkEditDestination(placement, time, item.id);
         updating[item.id] = placement;
@@ -1809,6 +1833,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
     return _sql.transaction(() async {
       _expectEditOwner(owner);
       await _checked(owner, current, current: true);
+      await ReminderSettingsSql(_sql)
+          .checkDefaults(owner, current.id, rule.time.shape);
       if (!_sameOccurrenceSnapshot(
         await _seriesRows(owner, current.id),
         plan.rows,

@@ -1,5 +1,9 @@
 # Milestone index
 
+## Phase 7.7-A reminder engine (2026-12-12)
+
+Phase 7.7-A has a **CONDITIONAL PASS** recommendation for local source on the published Phase 7.6 closeout. The [acceptance review](milestones/7.7-A.md#consolidated-acceptance-review) and [final reviewed file inventory](manifests/7.7-A-acceptance-reviewed.json) record the corrections, executed tests and platform gates. The [original candidate manifest](manifests/7.7-A-reviewed.json) preserves the initial identities and results.
+
 Reconstructed on 2026-12-09 from the published handoff, roadmap, ADRs, GitHub commit history and available review archives. Status is evidence-specific, not a new acceptance decision.
 
 | Record | Status | Checkpoint(s) |
