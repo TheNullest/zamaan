@@ -1,0 +1,441 @@
+{
+    "milestone":  "7.8-B",
+    "date":  "2026-12-12",
+    "disposition":  "Local engineering candidate for independent conditional acceptance. Production format and Android release gates are open.",
+    "baseline":  {
+                     "repository":  "TheNullest/zamaan",
+                     "branch":  "feature/presentation-layer",
+                     "head":  "fec4cd38cf63239dc5c201baa291a8f357a2fc6b",
+                     "tree":  "63a8a6f9ace4cee5295a6d88d9e08692b3433208",
+                     "verifiedUpstream":  "fec4cd38cf63239dc5c201baa291a8f357a2fc6b",
+                     "verifiedLiveRemote":  "fec4cd38cf63239dc5c201baa291a8f357a2fc6b",
+                     "schemaVersion":  8
+                 },
+    "integrity":  {
+                      "gitIndexRawSha256":  "9c13e019da520a3c4a94d2fe027ebef0b36a4f42de2e7995066e837f3bc3311c",
+                      "unrelatedLocalFileSha256":  {
+                                                       "Implementation/.vscode/launch.json":  "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+                                                       "pubspec.yaml":  "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+                                                   },
+                      "manifestScheme":  "Git modes and blob object IDs from HEAD. Working SHA-256 values computed over exact local bytes with no line-ending normalization."
+                  },
+    "validation":  {
+                       "formatDartPaths":  35,
+                       "finalFormatChanges":  0,
+                       "analyzerIssues":  0,
+                       "focusedUnitWidgetPassed":  27,
+                       "fullUnitWidgetPassed":  463,
+                       "windowsProcessPassed":  8,
+                       "androidApkExit":  1,
+                       "androidRelease":  "OPEN"
+                   },
+    "inventory":  [
+                      {
+                          "path":  "implementation/android/app/src/main/AndroidManifest.xml",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "aef13e522c6901691184649488e47c59018a8d4d",
+                          "workingBytes":  2835,
+                          "workingSha256":  "07ecd98859fe231880620c616ef4260e1e379a8f6fb4970b2d09831f77425fb0"
+                      },
+                      {
+                          "path":  "implementation/android/app/src/main/kotlin/com/rohaan/zamaan/MainActivity.kt",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "e9be095a45e350b43488687b61fdd3e1405935ff",
+                          "workingBytes":  3522,
+                          "workingSha256":  "f6f23d37824e7a893cff90bf6e36fcefea94e2a02834e31f750144fc6d035239"
+                      },
+                      {
+                          "path":  "implementation/android/app/src/main/kotlin/com/rohaan/zamaan/RecoveryDocuments.kt",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  8341,
+                          "workingSha256":  "2260e5407ef864578541fc9fd81ab8d79812b59fc7771978787b006f4b7b2d86"
+                      },
+                      {
+                          "path":  "implementation/android/app/src/main/res/xml/zamaan_backup_legacy.xml",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  575,
+                          "workingSha256":  "8384265485e921fbed3586099c230069793621930d61ede37cc2735e240d1c49"
+                      },
+                      {
+                          "path":  "implementation/android/app/src/main/res/xml/zamaan_data_extraction.xml",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  1214,
+                          "workingSha256":  "c01b447518b9ef14329da36ae1ec1714d6db1404c3bb5f0c458adfe3139bf620"
+                      },
+                      {
+                          "path":  "implementation/docs/adr/027-portable-recovery.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "fdacdf8581137fd43ebfd03ae1af695dae65d2e1",
+                          "workingBytes":  42167,
+                          "workingSha256":  "56c565c8eea40443b9f4522c1ddcfed18e0cde110cb3d83a796b672fe3a2cd13"
+                      },
+                      {
+                          "path":  "implementation/docs/ARCHITECTURE.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "b9ad5b3a92ebbc6298ac1cb3a151ef090b9451da",
+                          "workingBytes":  53070,
+                          "workingSha256":  "f44c0cba2f7fd910001e195fa82696861b193f2e4bd35cc309e59b12065a2f68"
+                      },
+                      {
+                          "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "cddc3195aa56b04b69dcda57e940884e518ae795",
+                          "workingBytes":  28283,
+                          "workingSha256":  "d50081345fea0c4e14db8cc8801dd21b80034634648a4fb8983ee0feb47b446a"
+                      },
+                      {
+                          "path":  "implementation/docs/development/manifests/7.8-B-candidate.json",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "note":  "Self-listed without a self-hash."
+                      },
+                      {
+                          "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "d1ceb82dac27825932deabc32dc15c4f19151511",
+                          "workingBytes":  18766,
+                          "workingSha256":  "1fd594e952ec60fbe3a7f1781d036b8959b80388bbe19badff71c79b02eeff6e"
+                      },
+                      {
+                          "path":  "implementation/docs/development/milestones/7.8-B.md",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  14307,
+                          "workingSha256":  "38d243994c931ce0e9d68eb358a312001815cb50fc3d87c431bd23cfe929df60"
+                      },
+                      {
+                          "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "a3201df94dcbad8245567640aa520d8cdf2d7805",
+                          "workingBytes":  43896,
+                          "workingSha256":  "18d6e7c1fa79914da653a104f2c858e1c17a697c53f64c4b77c8456b2a20407a"
+                      },
+                      {
+                          "path":  "implementation/docs/HANDOFF.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "cac2aeb8bd431415e3d157ee75c1969807ee8454",
+                          "workingBytes":  86632,
+                          "workingSha256":  "7e605ba53e978b1b1a35dbd4ab606946a3ba2dd554c7f7771d5a42a554e32a78"
+                      },
+                      {
+                          "path":  "implementation/docs/ROADMAP.md",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "a37778c5f4b649130c2c26ecfc474237ded45bda",
+                          "workingBytes":  37022,
+                          "workingSha256":  "40822e2befd4403ec4894efe2af7f609401a17d570dd4e52ea486544a68f60eb"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/installation_lock.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  1938,
+                          "workingSha256":  "295b2892d580cbdb7e623dd8f15cb92e95a9c46ddeaf9de898a1af99fd3007aa"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/native_sqlite_executor.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  2785,
+                          "workingSha256":  "8b393b955ab1fc0b2e9ff4f22d36fa72a237acfc95a2a5427f8082ee12962085"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/open_database.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "3ee0983736ff8ad348e3ba22746a7a4482e522e3",
+                          "workingBytes":  534,
+                          "workingSha256":  "f3e5500b92d78eb8867cdf494ab155f76d7594a7ef1647b54d24d63d66045110"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/open_database_native.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "6f8efd2a8a62cdadaaabb03ce3a3ae5ed4a902e6",
+                          "workingBytes":  1290,
+                          "workingSha256":  "b8bfd0c30096c527b5c51732204e4821ca6a7422a647090970a87673e2401f58"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/open_database_unsupported.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "b2351e7993e506070ab2f177fa7cdc98edcdb8ae",
+                          "workingBytes":  391,
+                          "workingSha256":  "611dc383962861205aa0bf32b8cb33ed71f3cc3b2d03a2484495db346d49823f"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/open_database_web.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "322538b34d011869ff1636e8e3c2a78fe69f59b8",
+                          "workingBytes":  1268,
+                          "workingSha256":  "7ff1fcfb660435b9266ceb82efd06f3d77ef59e05aee732bee9bcf4c5b8452d9"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/sql_store.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "44078e3ad9596b06fc048958d24fa2af181b62f3",
+                          "workingBytes":  5024,
+                          "workingSha256":  "61e8facbc2e405c31e89a014b48aa04babed3743d66325b0968f63de5a13d00b"
+                      },
+                      {
+                          "path":  "implementation/lib/core/data/database/workspace_generation.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  3999,
+                          "workingSha256":  "95465c97608a61b6af7de2c628f6e4a9c3b7fbb13a01e6a074026d6376ac24ae"
+                      },
+                      {
+                          "path":  "implementation/lib/core/di/init_dependencies.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "ac28e00a57ea5c6541e472523e38a1a6ca666d57",
+                          "workingBytes":  20782,
+                          "workingSha256":  "606bcf46a5821abde642a771836ae1ea444f3c7edb27f76c92317ce63a8f8df5"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_archive.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  9238,
+                          "workingSha256":  "a69e0a4229fd1e960a83ef58db9f28f3a19575ec54ddc95266b0c207ffcf1174"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_contracts.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  4943,
+                          "workingSha256":  "35ef4fe755225a22461dfa69524be5c3aa873f921185c9c417dd3eb4e113ce59"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_engine.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  21402,
+                          "workingSha256":  "4077ba1b707041e735498cbf6fc4e54df03ecec6d3747ff696520bffa8f771f6"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_files.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  3352,
+                          "workingSha256":  "8138d078c2b3c1b12d767d96efbdbeb155fbf957d867ce14f9a533cc2eef46f5"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_files_windows.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  4448,
+                          "workingSha256":  "c02910c0935d4e6d3ae0b3aba37f9c116f833359164887339070093d430a550a"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_platform.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  162,
+                          "workingSha256":  "98b8fb220759ad6e3ce86b5a0f8893ded65cab4209bc3832301969a8bdf2dc44"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_platform_native.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  455,
+                          "workingSha256":  "acb25240dabed482ac24eb9e06b00c016c920ab11e3fca04a6147025cb765f7d"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_platform_unsupported.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  321,
+                          "workingSha256":  "4d15c6fc5818fcb5461cf0b408267461229131e4d56144e16cd95444fa4484c6"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_schema.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  4280,
+                          "workingSha256":  "082d12c41d7dc2dfcca9a1c9318be435b2e3d2b9e84491384f920e2e8d61f686"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_store.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  15578,
+                          "workingSha256":  "eaab2f571ba43a5d9153ee26c6ff28cc06b5bad4b7d7f473e10992579f0eff86"
+                      },
+                      {
+                          "path":  "implementation/lib/features/recovery/recovery_validation.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  15025,
+                          "workingSha256":  "0ccfddd7d34316554c1e11c169d0bd7d50d83482a6c959cbac114f329170f243"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/application/reminder_contracts.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "f64b3af90de69db8f76710620d4838fd2fdb3942",
+                          "workingBytes":  8745,
+                          "workingSha256":  "be817ab54ff441ce0b9ca5d24bfd32c62f19f87f0264dc971e33bfc3929ada3f"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/application/reminder_cubit.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "58feae4cf0474b0f74104021f6dffdf4dc65e24b",
+                          "workingBytes":  19417,
+                          "workingSha256":  "8d891137b6f9ff05a7882ac1e38e0af31fb35e12ab68cd8c5546fa781f48bb9a"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/data/platform_reminder_gateway.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "6d3d064d8800910470aa8172d135a6efa38aba7c",
+                          "workingBytes":  6719,
+                          "workingSha256":  "05fff8ce224849795017ab73e56effaee76e27bfe485aaeca65bf2ac4f929e7b"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "f7aed706135744940e4c7ff7c204a4f5101cebde",
+                          "workingBytes":  7039,
+                          "workingSha256":  "3a48e7c1e44b6508394573743bed4ddbbb9171b62fa53bea85548ba8a2a8c537"
+                      },
+                      {
+                          "path":  "implementation/lib/main.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "d13b037b36ddbfe03e6c77625623d30855763ed8",
+                          "workingBytes":  5619,
+                          "workingSha256":  "517702e11b483280b796d8de23e98adc92b22c9bf43cbfc59852232861ef90ac"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/data/repositories/drift_local_identity.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "0caaab7479b4d66a03e022a7b1056c65f53ea32c",
+                          "workingBytes":  6551,
+                          "workingSha256":  "21eabe96eb329220657a6cee9d557fca00b50fbda18193b001cc0c21f53c6bb5"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "328c995d2734d64b6aad72f69b0c23f80d778b7e",
+                          "workingBytes":  6310,
+                          "workingSha256":  "b48a1faf1803a9d09b4d5039d29469cdf2ba223aca98b5bb6739a56c43c954be"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "060debccfde68577f277e4d99de7bf05c342901e",
+                          "workingBytes":  5011,
+                          "workingSha256":  "13bfa10cce815872b5562f121815f13d95821d5d7cd8b015c84d4a556b55048e"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/presentation/navigation/router.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "9563519d47dd25d4231529c88764a55032e8a63c",
+                          "workingBytes":  6234,
+                          "workingSha256":  "e9614527a9328ccc343bd392019b4758afb26070962fdf59f4a369e430d8852c"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/presentation/navigation/tab_config.dart",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "0bfa485d10af06e4fa311aee7be42613fb403d4e",
+                          "workingBytes":  5056,
+                          "workingSha256":  "45c003909399ee5a293fab6af82bedb0ceec11aa52363d8841c4e75fad5d07e7"
+                      },
+                      {
+                          "path":  "implementation/pubspec.lock",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "bfe070677165a0366cab93114251c993bb3fa0c0",
+                          "workingBytes":  32052,
+                          "workingSha256":  "635f88f2b4ec999924a4ebc7a1cd1b1fb6dfdc7b25966aab34f9cbb5450cd825"
+                      },
+                      {
+                          "path":  "implementation/pubspec.yaml",
+                          "status":  "modified",
+                          "baselineGitMode":  "100644",
+                          "baselineGitBlob":  "dc9d3a76017957beb90f00a9f18802f73a7e2f5d",
+                          "workingBytes":  3948,
+                          "workingSha256":  "804b31a702c961d85a7e2f1b9e845860bcbb0da67b8451566c8bbe8de1bd92ab"
+                      },
+                      {
+                          "path":  "implementation/test/features/recovery/recovery_engine_test.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  51029,
+                          "workingSha256":  "6ccd8d982f58f01118af6dfc7ac28c16eed0691edd9468f09a5f113e28c8d399"
+                      },
+                      {
+                          "path":  "implementation/test/features/recovery/recovery_fixture.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  9957,
+                          "workingSha256":  "dc44ed9beb55beb7cabebcdfd42cb64208351fa2a5e6ae8402af0c9169b7b1f1"
+                      },
+                      {
+                          "path":  "implementation/test/features/recovery/recovery_golden.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  2093,
+                          "workingSha256":  "eb677779de0fe9bc8049cb6eaad2071f373319eb43ae564b3f31cfe66f9672a9"
+                      },
+                      {
+                          "path":  "implementation/test/features/recovery/recovery_native_process_test.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  5479,
+                          "workingSha256":  "aed978e4ffb2c7346f7b95ea2b87c1f2a8200797a4613854f0099b05aeec8961"
+                      },
+                      {
+                          "path":  "implementation/test/features/recovery/recovery_process_probe.dart",
+                          "status":  "added",
+                          "baselineGitMode":  null,
+                          "baselineGitBlob":  null,
+                          "workingBytes":  12186,
+                          "workingSha256":  "74d924885fa255eea1136aa0005b9338198b28ad72fb289e01f4d84fdabb166f"
+                      }
+                  ]
+}

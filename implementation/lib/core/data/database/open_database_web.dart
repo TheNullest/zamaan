@@ -4,8 +4,18 @@
 import 'package:drift/drift.dart';
 import 'package:drift/wasm.dart';
 
+import 'open_database.dart' show DatabaseInstallation;
+
+/// Opens ordinary browser storage without advertising exclusive recovery.
+Future<DatabaseInstallation> openInstallationDatabase() async => (
+  open: _openDatabaseConnection,
+  reopen: _openDatabaseConnection,
+  release: () async {},
+  exclusive: false,
+);
+
 /// Requires version-matched SQLite WASM and Drift worker deployment assets.
-Future<QueryExecutor> openDatabaseConnection() async {
+Future<QueryExecutor> _openDatabaseConnection() async {
   final opened = await WasmDatabase.open(
     databaseName: 'zamaan',
     sqlite3Uri: Uri.parse('sqlite3.wasm'),

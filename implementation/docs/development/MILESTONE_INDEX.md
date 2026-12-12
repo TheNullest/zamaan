@@ -1,5 +1,11 @@
 # Milestone index
 
+## Phase 7.8-B portable recovery engine (2026-12-12)
+
+[Consolidated independent acceptance](milestones/7.8-B.md#consolidated-independent-acceptance) ·
+[Reviewed publication inventory](manifests/7.8-B-reviewed.json) ·
+[Original candidate raw-byte manifest](manifests/7.8-B-candidate.json)
+
 ## Phase 7.8-A portable recovery design (2026-12-12)
 
 [Approval and closeout](milestones/7.8-A.md) and [accepted AD-27](../adr/027-portable-recovery.md)

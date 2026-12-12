@@ -123,6 +123,8 @@ abstract interface class ReminderGateway {
   Future<void> requestExactAlarms();
 
   /// Lists this engine's known pending device IDs and request fingerprints.
+  /// An unsupported adapter may return empty only if it can establish that
+  /// this installation has no native delivery state on that runtime.
   Future<Map<int, String>> pending();
 
   /// Installs or replaces one [id] at [instant], tagged with [fingerprint].

@@ -45,7 +45,10 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
   /// Rehydrates selected profile cache without creating a missing profile or publishing a
   /// change event.
   @override
-  Future<void> load() async {
+  Future<void> load() => store.run(_load);
+
+  /// Reads the authoritative selection inside the admitted identity workflow.
+  Future<void> _load() async {
     final row = await store
         .select(
           'SELECT p.* FROM local_profiles p JOIN local_profile_selection s ON s.profile_id=p.id WHERE s.singleton_id=1',
@@ -75,7 +78,7 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
   /// Persists profile selection/fields atomically before refreshing cache and
   /// broadcasting. Null clears selection only; profile data is retained.
   @override
-  Future<void> setCurrentUser(UserEntity? user) async {
+  Future<void> setCurrentUser(UserEntity? user) => store.run(() async {
     if (user == null) {
       await store.write('DELETE FROM local_profile_selection', [], {
         'local_profile_selection',
@@ -120,9 +123,9 @@ class DriftLocalIdentity implements CurrentUserProvider, UserRepository {
     });
     // Persistence committed before cache refresh/notification. Observers must
     // never navigate on a profile selection that could still roll back.
-    await load();
+    await _load();
     _changes.add(_current);
-  }
+  });
 
   /// Creates/selects a local profile offline; rejects a second active profile instead of
   /// switching silently.

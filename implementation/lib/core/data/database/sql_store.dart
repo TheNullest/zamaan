@@ -11,16 +11,26 @@ import 'package:zamaan/core/error/exceptions/local_exception.dart';
 import 'package:zamaan/core/utils/typedef.dart';
 
 import 'zamaan_database.dart';
+import 'workspace_generation.dart';
 
 /// Shared SQL mechanics only; feature repositories enforce business behavior.
 class SqlStore {
   /// Creates SqlStore from its explicit dependencies and values.
   ///
   /// [database]: SQLite connection/schema owner; composition must await disposal.
-  SqlStore(this.database);
+  /// [generation] optionally admits normal workflow work for one lifetime.
+  /// Maintenance and isolated staging hold their own exclusive authority.
+  SqlStore(this.database, {this.generation});
 
   /// SQLite connection/schema owner; composition must await disposal.
   final ZamaanDatabase database;
+
+  /// Workflow generation enforced at normal SQL and result boundaries.
+  final WorkspaceGeneration? generation;
+
+  /// Admits a complete operation, including any post-commit cache publication.
+  Future<T> run<T>(Future<T> Function() action) =>
+      generation?.run(action) ?? action();
 
   /// Binds supported scalar SQL parameters; unsupported types are rejected rather than
   /// interpolated.
@@ -38,35 +48,40 @@ class SqlStore {
     String sql, [
     List<Object?> args = const [],
     Set<String> tables = const {},
-  ]) => database.customSelect(
-    sql,
-    variables: args.map(_variable).toList(),
-    readsFrom: database.allTables
-        .where((t) => tables.contains(t.actualTableName))
-        .toSet(),
-  );
+  ]) {
+    final query = database.customSelect(
+      sql,
+      variables: args.map(_variable).toList(),
+      readsFrom: database.allTables
+          .where((t) => tables.contains(t.actualTableName))
+          .toSet(),
+    );
+    final owner = generation;
+    return owner == null ? query : _WorkspaceQuery(query, owner);
+  }
 
   /// Executes a bound mutation, returning affected rows. Declared updates invalidate
   /// observers after commit.
-  Future<int> write(String sql, List<Object?> args, Set<String> tables) =>
-      database.customUpdate(
-        sql,
-        variables: args.map(_variable).toList(),
-        updates: database.allTables
-            .where((t) => tables.contains(t.actualTableName))
-            .toSet(),
-      );
+  Future<int> write(String sql, List<Object?> args, Set<String> tables) => run(
+    () => database.customUpdate(
+      sql,
+      variables: args.map(_variable).toList(),
+      updates: database.allTables
+          .where((t) => tables.contains(t.actualTableName))
+          .toSet(),
+    ),
+  );
 
   /// Runs asynchronous local work atomically; an escaping exception rolls included writes
   /// back.
   Future<T> transaction<T>(Future<T> Function() action) =>
-      database.transaction(action);
+      run(() => database.transaction(action));
 
   /// Wraps successful work in Right and failures in sanitized local results, unwrapping
   /// transported SQLite exceptions.
   EResultFuture<T> attempt<T>(Future<T> Function() action) async {
     try {
-      return Right(await action());
+      return Right(await run(action));
     } catch (error, stack) {
       Object cause = error;
       // Background-isolate failures may be nested. Classify the actual SQLite
@@ -89,4 +104,24 @@ class SqlStore {
       return Left(LocalException(message: message, stackTrace: stack));
     }
   }
+}
+
+/// Retains the originating generation even when a query is observed later.
+final class _WorkspaceQuery<T> with Selectable<T> {
+  /// Wraps Drift's [query] with the original workflow [owner].
+  _WorkspaceQuery(this.query, this.owner);
+
+  /// Bound Drift query with its original reactive dependencies.
+  final Selectable<T> query;
+
+  /// Authority for reads and observer publication.
+  final WorkspaceGeneration owner;
+
+  /// Performs the read under the originating generation.
+  @override
+  Future<List<T>> get() => owner.run(query.get);
+
+  /// Stops publication after maintenance revokes the original lifetime.
+  @override
+  Stream<List<T>> watch() => owner.watch(query.watch());
 }

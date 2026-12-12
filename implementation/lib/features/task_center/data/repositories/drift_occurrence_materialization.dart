@@ -67,7 +67,7 @@ final class _OccurrenceMaterialization {
   /// Conservative envelope for signed IANA/TZif offsets, including historic
   /// dateline shifts. The resolver can shift a gap forward, but the resulting
   /// instant still equals wall time minus one of the recorded offsets.
-  static const _offsetLimit = 26 * Duration.millisecondsPerHour;
+  static const _offsetLimit = maximumScheduleOffsetMillis;
 
   /// Unix civil-day scale, used as an arithmetic axis, not a local midnight.
   static const _day = Duration.millisecondsPerDay;

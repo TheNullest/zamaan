@@ -1,5 +1,36 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.8-B portable recovery engine
+
+- The internal framing, implementation parameters and budgets remain
+  provisional. The high-load Windows JIT run is a native engineering
+  measurement. The supported Android floor, native AES backend suitability,
+  release memory and responsiveness, and Android–Windows interchange remain
+  unverified. Keep the candidate format behind the engine boundary.
+- APK generation failed resolving `com.android.tools.build:gradle:9.1.1`
+  for Flutter's included Gradle build. Both Google Maven paths returned 404
+  on this host for the published artifact. Android validation needs working
+  artifact access for the supported toolchain. The local SDK lacks Android
+  API 36 and Build Tools 35/36, and ADB listed no devices. The source
+  manifest and exclusions were linked with standalone
+  Android tools. The real merged manifest, packaged scoped-document bridge,
+  cancellation/provider behavior, cloud and device transfer, legacy incoming
+  restore and native reminder alarms still require supported devices.
+- Windows ownership is verified for concurrent launches using the new native
+  opener. External or older programs that bypass the installation lock are
+  outside that ownership proof. Process interruption tests establish SQLite
+  rollback/commit on the running host. Hardware power interruption remains
+  unmeasured.
+- Android release acceptance and browser recovery remain gated. Settings,
+  onboarding recovery and integrated usability acceptance belong to the separate
+  Phase 7.8-C assignment.
+
+[Engine verification and limitations](milestones/7.8-B.md)
+
+The independent review resolved the frozen-cut and timed-placement defects,
+quantity-order overflow and time-session cardinality scans.
+[Corrections and exact checked scope](milestones/7.8-B.md#consolidated-independent-acceptance)
+
 ## Phase 7.8-A portable recovery gates (2026-12-12)
 
 - The v8 schema and startup/timer paths have no production

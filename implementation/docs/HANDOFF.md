@@ -1,5 +1,27 @@
 # Zamaan implementation handoff
 
+## Phase 7.8-B independent recovery engine acceptance (2026-12-12)
+
+The candidate is based on the verified published checkpoint
+`fec4cd38cf63239dc5c201baa291a8f357a2fc6b`. Native startup acquires
+installation ownership before opening SQLite. The internal engine can review a
+fresh or healthy store, validate the entire encrypted dataset, retire the
+outgoing workflow and its reminder effects, then replace authoritative records
+in a single v8 transaction. SQLite and the destination device journal remain in
+place. Replacement rehydrates a fresh registry even when IDs match or SQL rolls
+back. Resolve uncertain commit replies through reopen and inspection.
+
+Independent engineering acceptance is CONDITIONAL PASS on the
+[reviewed inventory](development/manifests/7.8-B-reviewed.json). The review
+corrected frozen scheduling cuts, timed placement validation, exact quantity
+aggregation after row reordering and repeated time-history scans. See the
+[independent engine evidence](development/milestones/7.8-B.md#consolidated-independent-acceptance) and
+[known gates](development/KNOWN_ISSUES.md#phase-78-b-portable-recovery-engine).
+The Android source rules are present. APK generation stopped during Gradle
+classpath resolution, and there is no attached Android device. Keep the
+evaluation format and capacity provisional and the Android release gate open.
+Publication and Phase 7.8-C use separate authorization.
+
 ## Phase 7.8-A portable recovery policy closeout (2026-12-12)
 
 Verified local HEAD, upstream and live `feature/presentation-layer` at

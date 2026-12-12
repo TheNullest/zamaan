@@ -1,6 +1,8 @@
 // Persistent destinations and presentation factories resolved at the composition boundary.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:get_it/get_it.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/task_editor.dart';
 import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 
 import 'occurrence_activity_composition.dart';
@@ -10,7 +12,7 @@ import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/features/task_center/presentation/calendar/views/calendar_view.dart';
 import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
-import 'package:zamaan/core/di/init_dependencies.dart' show sl, loadTimeTargets;
+import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
@@ -43,21 +45,27 @@ class TabConfig {
     return (_) => constructor();
   }
 
-  /// Persistent route destinations and factories; order determines navigation branch indices.
-  static List<TabConfig> mainTabs = [
+  /// Builds persistent destinations with factories bound to [services].
+  /// Order determines navigation branch indices.
+  static List<TabConfig> forWorkspace(
+    GetIt services,
+    OccurrenceActivityComposition activities,
+  ) => [
     TabConfig(
       path: RoutePaths.tasks,
       details: TabDetails(icon: Icons.check_circle_outline, label: 'Tasks'),
-      viewBuilder: (_) => const TasksView(
-        openOccurrence: openOccurrenceActivity,
-        readReference: readOccurrenceActivityReference,
+      viewBuilder: (_) => TasksView(
+        tasks: services<TaskEditor>(),
+        timer: services<TimerCubit>(),
+        openOccurrence: activities.open,
+        readReference: activities.reference,
       ),
     ),
     TabConfig(
       path: RoutePaths.projects,
       details: TabDetails(icon: Icons.folder_outlined, label: 'Organize'),
       viewBuilder: (_) => OrganizationView(
-        createCubit: () => sl<OrganizationCubit>(),
+        createCubit: () => services<OrganizationCubit>(),
         embedded: true,
       ),
     ),
@@ -70,24 +78,24 @@ class TabConfig {
       // Resolve the shared application service and live identity here; each
       // occurrence editor owns its own command Cubit and uses the calendar clock.
       viewBuilder: (_) => CalendarView(
-        createCubit: () => sl<CalendarCubit>(),
-        createOrganizations: () => sl<OrganizationCubit>(),
-        edits: sl<ScheduleEdits>(),
-        identity: sl<CurrentUserProvider>(),
+        createCubit: () => services<CalendarCubit>(),
+        createOrganizations: () => services<OrganizationCubit>(),
+        edits: services<ScheduleEdits>(),
+        identity: services<CurrentUserProvider>(),
         // Both calendar and target-first entry points share one command authority.
-        activityAuthority: createOccurrenceActivityAuthority(),
-        activityBuilder: buildOccurrenceActivity,
+        activityAuthority: activities.createAuthority(),
+        activityBuilder: activities.build,
       ),
     ),
     TabConfig(
       path: RoutePaths.history,
       details: TabDetails(icon: Icons.history, label: 'History'),
       viewBuilder: (_) => HistoryView(
-        timer: sl<TimerCubit>(),
-        createCubit: () => sl<TimeHistoryCubit>(),
-        loadTargets: loadTimeTargets,
-        openOccurrence: openOccurrenceActivity,
-        readReference: readOccurrenceActivityReference,
+        timer: services<TimerCubit>(),
+        createCubit: () => services<TimeHistoryCubit>(),
+        loadTargets: () => loadTimeTargets(services),
+        openOccurrence: activities.open,
+        readReference: activities.reference,
         embedded: true,
       ),
     ),

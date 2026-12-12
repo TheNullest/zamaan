@@ -1,0 +1,1622 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:cryptography/dart.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
+import 'package:zamaan/core/data/database/installation_lock.dart';
+import 'package:zamaan/core/data/database/open_database_native.dart';
+import 'package:zamaan/core/data/database/sql_store.dart';
+import 'package:zamaan/core/data/database/workspace_generation.dart';
+import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:zamaan/core/di/init_dependencies.dart';
+import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
+import 'package:zamaan/features/recovery/recovery_engine.dart';
+import 'package:zamaan/features/recovery/recovery_files_windows.dart';
+import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
+import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
+import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/materialization_window.dart';
+import 'package:zamaan/features/task_center/domain/services/schedule_timezone.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
+
+import 'recovery_fixture.dart';
+import 'recovery_golden.dart';
+
+/// Exercises the production engine only against disposable SQLite stores,
+/// scoped synthetic documents, and controlled native-effect substitutes.
+void main() {
+  test(
+    'workspace fence drains admitted work and rejects detached continuations',
+    () async {
+      final generation = WorkspaceGeneration();
+      final release = Completer<void>();
+      final admitted = Completer<void>();
+      final detached = Completer<void>();
+      final rejected = Completer<bool>();
+      final operation = generation.run(() async {
+        admitted.complete();
+        unawaited(
+          detached.future.then((_) async {
+            try {
+              await generation.run(() async {});
+              rejected.complete(false);
+            } on StateError {
+              rejected.complete(true);
+            }
+          }),
+        );
+        await release.future;
+        // This nested command already belongs to the admitted transaction.
+        await generation.run(() async {});
+      });
+      await admitted.future;
+      var drained = false;
+      final drain = generation.suspend().then((_) => drained = true);
+      await expectLater(generation.run(() async {}), throwsStateError);
+      expect(drained, isFalse);
+      release.complete();
+      await operation;
+      await drain;
+      generation.revoke();
+      detached.complete();
+      expect(await rejected.future, isTrue);
+      expect(generation.resume, throwsStateError);
+    },
+  );
+
+  test('an unselected source profile requires an explicit validated landing choice', () async {
+    final workspace = await _Workspace.create();
+    try {
+      final payload = recoveryGoldenPayload.replaceFirst(
+        '"golden",[[',
+        'null,[[',
+      );
+      final input = await _authenticatedFixture(utf8.encode(payload));
+      final engine = workspace.engine();
+      final result = await engine.prepare(
+        input,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      expect(result.value!.sourceProfile, isNull);
+      expect(
+        (await engine.review(result.value!)).status,
+        RecoveryStatus.invalidBackup,
+      );
+      expect(
+        (await engine.review(result.value!, landingProfile: 'unknown')).status,
+        RecoveryStatus.invalidBackup,
+      );
+      final valid = await engine.review(
+        result.value!,
+        landingProfile: 'golden',
+      );
+      expect(valid.value!.landingProfile, 'golden');
+    } finally {
+      await workspace.close();
+    }
+  });
+
+  test('classifies every persisted v8 table and column', () async {
+    final fixture = await _Workspace.create();
+    try {
+      await verifyRecoverySchema(fixture.storage);
+      await fixture.database.customStatement(
+        'ALTER TABLE local_profiles ADD COLUMN unclassified TEXT',
+      );
+      await expectLater(
+        verifyRecoverySchema(fixture.storage),
+        throwsA(isA<Exception>()),
+      );
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test(
+    'pins the evaluation KDF and decrypts an independent Unicode envelope',
+    () async {
+      final key =
+          await const DartArgon2id(
+            memory: 65536,
+            iterations: 3,
+            parallelism: 4,
+            hashLength: 32,
+            maxIsolates: 1,
+          ).deriveKey(
+            secretKey: SecretKey(utf8.encode(recoveryTestPassword)),
+            nonce: List.generate(16, (i) => i),
+          );
+      try {
+        expect(await key.extractBytes(), _hex(recoveryGoldenKeyHex));
+      } finally {
+        key.destroy();
+      }
+      final fixture = await _Workspace.create();
+      try {
+        final input = _golden();
+        final prepared = await fixture.engine().prepare(
+          input,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        );
+        expect(prepared.status, RecoveryStatus.ready);
+        expect(prepared.value!.profiles, [
+          (id: 'golden', displayName: 'Archive profile'),
+        ]);
+        expect(prepared.value!.capturedAt, recoveryTestClock);
+        expect(input.reads, 1);
+      } finally {
+        await fixture.close();
+      }
+    },
+  );
+
+  test(
+    'AES-256-GCM matches the zero-key full-tag known-answer vector',
+    () async {
+      final key = SecretKeyData(Uint8List(32), overwriteWhenDestroyed: true);
+      try {
+        final sealed = await DartAesGcm.with256bits().encrypt(
+          Uint8List(16),
+          secretKey: key,
+          nonce: Uint8List(12),
+        );
+        expect(sealed.cipherText, _hex('cea7403d4d606b6e074ec5d3baf39d18'));
+        expect(sealed.mac.bytes, _hex('d0d1c8a799996bf0265b98b5d48ab919'));
+      } finally {
+        key.destroy();
+      }
+    },
+  );
+
+  test(
+    'wrong password, Unicode normalization and tampering share auth failure',
+    () async {
+      final fixture = await _Workspace.create();
+      try {
+        final engine = fixture.engine();
+        for (final password in [
+          'wrong',
+          recoveryTestPassword.trim(),
+          recoveryTestPassword.replaceAll('e\u0301', 'é'),
+        ]) {
+          final result = await engine.prepare(
+            _golden(),
+            password,
+            RecoveryCancellation(),
+          );
+          expect(result.status, RecoveryStatus.authenticationFailed);
+        }
+        final bytes = _golden().bytes!;
+        for (final offset in [6, 24, 38, bytes.length - 1]) {
+          final changed = Uint8List.fromList(bytes)..[offset] ^= 1;
+          final result = await engine.prepare(
+            RecoveryTestFile(changed),
+            recoveryTestPassword,
+            RecoveryCancellation(),
+          );
+          expect(result.status, RecoveryStatus.authenticationFailed);
+          expect(result.value, isNull);
+        }
+      } finally {
+        await fixture.close();
+      }
+    },
+  );
+
+  test('rejects unsupported framing, oversized lengths, truncation and trailing bytes before unlock', () async {
+    final fixture = await _Workspace.create();
+    try {
+      final engine = fixture.engine();
+      final original = _golden().bytes!;
+      final unsupported = Uint8List.fromList(original)..[5] = 9;
+      final huge = Uint8List.fromList(original)..[34] = 0xff;
+      final malformed = [
+        (unsupported, RecoveryStatus.incompatibleBackup),
+        (huge, RecoveryStatus.limitExceeded),
+        (
+          Uint8List.sublistView(original, 0, original.length - 1),
+          RecoveryStatus.invalidBackup,
+        ),
+        (Uint8List.fromList([...original, 0]), RecoveryStatus.invalidBackup),
+      ];
+      for (final (bytes, expected) in malformed) {
+        expect(
+          (await engine.prepare(
+            RecoveryTestFile(bytes),
+            'unused',
+            RecoveryCancellation(),
+          )).status,
+          expected,
+        );
+      }
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test('authenticating a malformed or malicious payload does not authorize restore', () async {
+    final fixture = await _Workspace.create();
+    try {
+      final cases = [
+        ('{ "a":1,"a":2 }', RecoveryStatus.invalidBackup),
+        (
+          recoveryGoldenPayload.replaceFirst('"projects"', '"local_profiles"'),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('"projects",0', '"projects",1'),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('null,17', 'null,17.0'),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('null,17', 'null,1.7e1'),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('"golden",[[', '"alien",[['),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('[1,', '[2,'),
+          RecoveryStatus.incompatibleBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('Archive profile', 'x' * 65537),
+          RecoveryStatus.limitExceeded,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst(
+            '"tasks",0,[]',
+            '"tasks",1,[["id","golden","A",null,0,0,"low","pending","missing",null,0,null,0,null]]',
+          ),
+          RecoveryStatus.invalidBackup,
+        ),
+      ];
+      for (final (body, expected) in cases) {
+        final input = await _authenticatedFixture(utf8.encode(body));
+        final result = await fixture.engine().prepare(
+          input,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        );
+        expect(result.status, expected, reason: expected.name);
+        expect(result.value, isNull);
+      }
+      final malformedUtf8 = await _authenticatedFixture([0xc3, 0x28]);
+      expect(
+        (await fixture.engine().prepare(
+          malformedUtf8,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.invalidBackup,
+      );
+      expect(fixture.gateway.cancellations, isEmpty);
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test('round-trips all v8 sections and preserves device-local journal and sequence', () async {
+    final source = await _Workspace.create();
+    final destination = await _Workspace.create();
+    try {
+      await seedRecoveryHistory(source.storage);
+      // Whole-series editing can freeze through a nominal slot by appending
+      // a lexical successor marker. Preserve both sides of that exact cut.
+      await source.storage.write(
+        '''
+        UPDATE schedule_segments SET upper_slot=CASE WHEN revision=1 THEN ? ELSE upper_slot END,
+          lower_slot=CASE WHEN revision=2 THEN ? ELSE lower_slot END WHERE schedule_id='jalali'
+      ''',
+        ['1408-10-12/0690~', '1408-10-12/0690~'],
+        {'schedule_segments'},
+      );
+      await seedRecoveryOwner(destination.storage, 'different');
+      await destination.storage.database.customStatement(
+        "INSERT INTO device_reminder_requests VALUES(93,'different','old','key','old-fingerprint',1)",
+      );
+      destination.gateway.pendingEffects[93] = 'old-fingerprint';
+      final saved = RecoveryTestFile();
+      expect(
+        (await source.engine().export(
+          saved,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.exported,
+      );
+      final engine = destination.engine();
+      final candidate = await engine.prepare(
+        saved,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      expect(candidate.status, RecoveryStatus.ready);
+      expect(candidate.value!.profiles.map((p) => p.id), ['other', 'owner']);
+      final review = await engine.review(
+        candidate.value!,
+        landingProfile: 'other',
+      );
+      expect(review.value!.destinationProfiles, 1);
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      expect(destination.gateway.cancellations, [93]);
+      expect(destination.reconciled, 1);
+      final sql = destination.storage;
+      expect(
+        (await sql
+                .select('SELECT profile_id FROM local_profile_selection')
+                .getSingle())
+            .data
+            .values
+            .single,
+        'other',
+      );
+      expect(
+        (await sql.select('SELECT avatar_path FROM local_profiles').get())
+            .every((r) => r.data.values.single == null),
+        isTrue,
+      );
+      expect(
+        (await sql
+                .select('SELECT id,fingerprint FROM device_reminder_requests')
+                .getSingle())
+            .data,
+        {'id': 93, 'fingerprint': null},
+      );
+      expect(
+        (await sql
+                .select(
+                  "SELECT seq FROM sqlite_sequence WHERE name='device_reminder_requests'",
+                )
+                .getSingle())
+            .data
+            .values
+            .single,
+        93,
+      );
+      final tables = await source.storage
+          .select(
+            "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT IN ('sqlite_sequence','device_reminder_requests','local_profile_selection','local_profiles')",
+          )
+          .get();
+      for (final table in tables) {
+        final name = table.read<String>('name');
+        final expected =
+            (await source.storage.select('SELECT * FROM $name').get()).map(
+              (r) => r.data,
+            );
+        final actual = (await sql.select('SELECT * FROM $name').get()).map(
+          (r) => r.data,
+        );
+        expect(actual, unorderedEquals(expected), reason: name);
+      }
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.destinationChanged,
+      );
+    } finally {
+      await source.close();
+      await destination.close();
+    }
+  });
+
+  test('authenticated v8 graph rejects cross-owner, cyclic and conflicting historical relationships', () async {
+    final fixture = await _Workspace.create();
+    try {
+      await seedRecoveryHistory(fixture.storage);
+      final output = RecoveryTestFile();
+      final engine = fixture.engine();
+      expect(
+        (await engine.export(
+          output,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.exported,
+      );
+      final payload = await _syntheticPayload(output.bytes!);
+      final corruptions = [
+        (
+          table: 'tasks',
+          row: 'task',
+          column: 1,
+          value: 'other',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'schedules',
+          row: 'series',
+          column: 4,
+          value: 10,
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'schedule_revisions',
+          row: 'series',
+          column: 7,
+          value: '2030-01-03',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'schedule_segments',
+          row: 'fixed',
+          column: 4,
+          value: 1,
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'scheduled_occurrences',
+          row: 'fixed-slot',
+          column: 4,
+          value: 'invented-key',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'scheduled_occurrences',
+          row: 'fixed-slot',
+          column: 9,
+          value: 0,
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'scheduled_occurrences',
+          row: 'fixed-slot',
+          column: 8,
+          value: 23916,
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'goal_progress',
+          row: 'a-correction',
+          column: 6,
+          value: 'a-correction',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'goal_revisions',
+          row: 'duration',
+          column: 3,
+          value: 0x7fffffffffffffff,
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'quantity_units',
+          row: 'unit',
+          column: 2,
+          value: '\t',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'occurrence_goal_bindings',
+          row: 'owner',
+          column: 2,
+          value: 'fixed-slot',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'reminder_schedule_settings',
+          row: 'series',
+          column: 2,
+          value: '[1,[["atEnd",0,null]]]',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'time_sessions',
+          row: 'paused',
+          column: 5,
+          value: 'running',
+          expected: RecoveryStatus.runningTimer,
+        ),
+      ];
+      for (final change in corruptions) {
+        final root = jsonDecode(payload) as List<Object?>;
+        final sections = (root[3] as List<Object?>).cast<List<Object?>>();
+        final section = sections.singleWhere((s) => s[0] == change.table);
+        final rows = (section[2] as List<Object?>).cast<List<Object?>>();
+        rows.firstWhere((row) => row[0] == change.row)[change.column] =
+            change.value;
+        final archive = await _authenticatedFixture(
+          utf8.encode(jsonEncode(root)),
+        );
+        final result = await engine.prepare(
+          archive,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        );
+        expect(
+          result.status,
+          change.expected,
+          reason: '${change.table} ${change.row} column ${change.column}',
+        );
+        expect(result.value, isNull);
+      }
+      expect(fixture.gateway.cancellations, isEmpty);
+      expect(await fixture.owner(), 'owner');
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test('quantity history retains exact progress when archive ordering changes the addition order', () async {
+    final source = await _Workspace.create();
+    final destination = await _Workspace.create();
+    final sourceIdentity = DriftLocalIdentity(source.storage);
+    final destinationIdentity = DriftLocalIdentity(destination.storage);
+    try {
+      await seedRecoveryHistory(source.storage);
+      await sourceIdentity.load();
+      final goals = DriftTaskGoalRepository(
+        WorkRecordAccess(source.storage, sourceIdentity),
+      );
+      final target = await goals.create(
+        id: 'large-goal',
+        target: WorkTarget.subtask('sub'),
+        scope: TaskGoalScope.cumulative,
+        value: QuantityGoalTarget(minorUnits: 1, unitId: 'unit'),
+      );
+      final goal = target.fold((failure) => throw failure, (value) => value);
+      const maximum = 0x7fffffffffffffff;
+      // The write order is legal and never overflows. Archive dependency
+      // order visits both independent credits before their correction.
+      for (final (id, delta, correction) in [
+        ('a-initial', maximum, null),
+        ('c-correction', -1, 'a-initial'),
+        ('b-credit', 1, null),
+      ]) {
+        expect(
+          (await goals.record(
+            GoalProgressRecord(
+              id: id,
+              goalId: goal.id,
+              goalRevision: 1,
+              delta: delta,
+              recordedAt: recoveryTestClock,
+              correctionOf: correction,
+            ),
+          )).isRight(),
+          isTrue,
+        );
+      }
+      final progress = (await goals.progress(goal))
+          .fold((failure) => throw failure, (value) => value);
+      expect((progress as QuantityProgress).minorUnits, maximum);
+      final saved = RecoveryTestFile();
+      expect(
+        (await source.engine().export(
+          saved,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.exported,
+      );
+      final engine = destination.engine();
+      final candidate = await engine.prepare(
+        saved,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      final review = await engine.review(candidate.value!);
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      await destinationIdentity.load();
+      final restoredGoals = DriftTaskGoalRepository(
+        WorkRecordAccess(destination.storage, destinationIdentity),
+      );
+      final restored = (await restoredGoals.progress(goal))
+          .fold((failure) => throw failure, (value) => value);
+      expect((restored as QuantityProgress).minorUnits, maximum);
+    } finally {
+      await sourceIdentity.dispose();
+      await destinationIdentity.dispose();
+      await source.close();
+      await destination.close();
+    }
+  });
+
+  test('portable export of the ordinary v4 migration keeps old and unknown history', () async {
+    final folder = await Directory.systemTemp.createTemp('zamaan-recovery-v4-');
+    try {
+      final file = File('${folder.path}/v4.sqlite');
+      final raw = sqlite.sqlite3.open(file.path);
+      try {
+        raw.execute(await File('test/fixtures/schema_v4.sql').readAsString());
+        raw.execute('''
+          INSERT INTO local_profiles(id,display_name,avatar_path,created_at_ms) VALUES('older','Older','local-only',0);
+          INSERT INTO local_profile_selection VALUES (1,'older');
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES('task','older','Task',0,1,'medium','pending',0);
+          INSERT INTO schedules VALUES('series','older','task',NULL,1);
+          INSERT INTO schedule_revisions(schedule_id,owner_id,revision,calendar_code,anchor_date,shape,minute_of_day,timezone_mode,weekdays_mask,created_at_ms)
+            VALUES('series','older',1,'gregorian','2030-01-02','legacy',480,'device',0,0);
+          INSERT INTO scheduled_occurrences(id,owner_id,schedule_id,schedule_revision,nominal_key,shape,start_ms,resolved_timezone,status)
+            VALUES('opaque','older','series',1,'legacy-key','legacy',1000,'prior-platform-zone','completed');
+          PRAGMA user_version=4;
+        ''');
+      } finally {
+        raw.close();
+      }
+      final source = await _Workspace.create(file: file);
+      final destination = await _Workspace.create();
+      try {
+        final saved = RecoveryTestFile();
+        expect(
+          (await source.engine().export(
+            saved,
+            recoveryTestPassword,
+            RecoveryCancellation(),
+          )).status,
+          RecoveryStatus.exported,
+        );
+        final engine = destination.engine();
+        final result = await engine.prepare(
+          saved,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        );
+        expect(result.value!.unavailableZoneCount, 1);
+        final review = await engine.review(result.value!);
+        expect(review.value!.freshStore, isTrue);
+        expect(
+          (await engine.restore(review.value!, RecoveryCancellation())).status,
+          RecoveryStatus.restored,
+        );
+        final row = await destination.storage
+            .select(
+              'SELECT id,original_slot,civil_day,nominal_key,resolved_timezone FROM scheduled_occurrences',
+            )
+            .getSingle();
+        expect(row.data, {
+          'id': 'opaque',
+          'original_slot': null,
+          'civil_day': null,
+          'nominal_key': 'legacy-key',
+          'resolved_timezone': 'prior-platform-zone',
+        });
+      } finally {
+        await source.close();
+        await destination.close();
+      }
+    } finally {
+      await folder.delete(recursive: true);
+    }
+  });
+
+  test(
+    'the original v1 SQLite fixture migrates before producing a v8 archive',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'zamaan-recovery-v1-',
+      );
+      final file = File('${folder.path}/v1.sqlite');
+      try {
+        final raw = sqlite.sqlite3.open(file.path);
+        try {
+          raw.execute(await File('test/fixtures/schema_v1.sql').readAsString());
+          raw.execute('''
+          INSERT INTO local_profiles(id,display_name,avatar_path,created_at_ms) VALUES('v1','Old profile','local',1);
+          INSERT INTO local_profile_selection VALUES (1,'v1');
+          PRAGMA user_version=1;
+        ''');
+        } finally {
+          raw.close();
+        }
+        final source = await _Workspace.create(file: file);
+        try {
+          final engine = source.engine();
+          final output = RecoveryTestFile();
+          expect(
+            (await engine.export(
+              output,
+              recoveryTestPassword,
+              RecoveryCancellation(),
+            )).status,
+            RecoveryStatus.exported,
+          );
+          final prepared = await engine.prepare(
+            output,
+            recoveryTestPassword,
+            RecoveryCancellation(),
+          );
+          expect(prepared.value!.sourceProfile, 'v1');
+          expect(prepared.value!.recordCount, 1);
+          expect(
+            (await source.storage.select('PRAGMA user_version').getSingle())
+                .data
+                .values
+                .single,
+            8,
+          );
+        } finally {
+          await source.close();
+        }
+      } finally {
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+
+  test('timer on an unselected profile blocks review, export and confirmed restore', () async {
+    final fixture = await _Workspace.create();
+    try {
+      await seedRecoveryOwner(fixture.storage, 'selected');
+      await seedRecoveryOwner(fixture.storage, 'inaccessible', select: false);
+      final engine = fixture.engine();
+      final review = await _reviewGolden(engine);
+      await _startHiddenTimer(fixture.storage);
+      expect(
+        (await engine.export(
+          RecoveryTestFile(),
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.runningTimer,
+      );
+      expect(
+        (await engine.review(review.candidate)).status,
+        RecoveryStatus.runningTimer,
+      );
+      expect(
+        (await engine.restore(review, RecoveryCancellation())).status,
+        RecoveryStatus.runningTimer,
+      );
+      expect(fixture.gateway.cancellations, isEmpty);
+      expect(fixture.generation.available, isTrue);
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test('writer queues outside a pinned export snapshot and running timer races fail closed', () async {
+    final fixture = await _Workspace.create();
+    try {
+      await seedRecoveryOwner(fixture.storage, 'selected');
+      await seedRecoveryOwner(fixture.storage, 'inaccessible', select: false);
+      final acquired = Completer<void>();
+      final release = Completer<void>();
+      final engine = fixture.engine(
+        checkpoint: (point) async {
+          if (point == RecoveryCheckpoint.snapshotAcquired &&
+              !acquired.isCompleted) {
+            acquired.complete();
+            await release.future;
+          }
+        },
+      );
+      final length = Stopwatch()..start();
+      final output = RecoveryTestFile();
+      final capture = engine.export(
+        output,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      await acquired.future;
+      var wrote = false;
+      final competingWriter = _startHiddenTimer(fixture.storage)
+          .then((_) => wrote = true);
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(wrote, isFalse);
+      release.complete();
+      await competingWriter;
+      expect(
+        length.elapsed,
+        greaterThanOrEqualTo(const Duration(milliseconds: 25)),
+      );
+      expect((await capture).status, RecoveryStatus.exported);
+      expect(
+        (await engine.prepare(
+          output,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.ready,
+      );
+      expect(
+        (await engine.export(
+          RecoveryTestFile(),
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.runningTimer,
+      );
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  for (final injected in [
+    RecoveryCheckpoint.deleted,
+    RecoveryCheckpoint.sectionInserted,
+    RecoveryCheckpoint.beforeCommit,
+  ]) {
+    test(
+      'failure at ${injected.name} rolls back and revokes the outgoing lifetime',
+      () async {
+        final fixture = await _Workspace.create();
+        try {
+          await seedRecoveryOwner(fixture.storage, 'old');
+          final old = fixture.generation;
+          final ordinary = SqlStore(fixture.database, generation: old);
+          final observed = <String>[];
+          final stream = ordinary
+              .select('SELECT id FROM local_profiles', [], {'local_profiles'})
+              .watch()
+              .listen((rows) => observed.add(rows.single.read<String>('id')));
+          final engine = fixture.engine(
+            checkpoint: (point) async {
+              if (point == injected) throw StateError('PRIVATE fault');
+            },
+          );
+          final review = await _reviewGolden(engine);
+          expect(
+            (await engine.restore(review, RecoveryCancellation())).status,
+            RecoveryStatus.rolledBack,
+          );
+          expect(await fixture.owner(), 'old');
+          expect(fixture.generation, isNot(same(old)));
+          expect(observed, everyElement('old'));
+          await expectLater(
+            ordinary.write(
+              'UPDATE local_profiles SET display_name=?',
+              ['bad'],
+              {'local_profiles'},
+            ),
+            throwsStateError,
+          );
+          await stream.cancel();
+        } finally {
+          await fixture.close();
+        }
+      },
+    );
+  }
+
+  test('changed data after confirmation blocks effects and keeps the original generation', () async {
+    final fixture = await _Workspace.create();
+    try {
+      await seedRecoveryOwner(fixture.storage, 'old');
+      final before = fixture.generation;
+      final engine = fixture.engine();
+      final review = await _reviewGolden(engine);
+      await fixture.storage.write(
+        'UPDATE local_profiles SET display_name=?',
+        ['Changed'],
+        {'local_profiles'},
+      );
+      expect(
+        (await engine.restore(review, RecoveryCancellation())).status,
+        RecoveryStatus.destinationChanged,
+      );
+      expect(fixture.generation, same(before));
+      expect(fixture.gateway.cancellations, isEmpty);
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test('cleanup after same-ID uncertainty is retryable without losing journal evidence', () async {
+    final fixture = await _Workspace.create();
+    try {
+      await seedRecoveryOwner(fixture.storage, 'golden');
+      await fixture.database.customStatement(
+        "INSERT INTO device_reminder_requests VALUES(17,'golden','same','start','old',1)",
+      );
+      fixture.gateway.pendingEffects.addAll({17: 'old', 18: 'orphan'});
+      fixture.gateway.failCancel = true;
+      final engine = fixture.engine();
+      final first = await _reviewGolden(engine);
+      expect(
+        (await engine.restore(first, RecoveryCancellation())).status,
+        RecoveryStatus.reminderCleanupBlocked,
+      );
+      expect(
+        (await fixture.storage
+                .select(
+                  'SELECT acknowledged,fingerprint FROM device_reminder_requests',
+                )
+                .getSingle())
+            .data,
+        {'acknowledged': 0, 'fingerprint': 'old'},
+      );
+      expect(await fixture.owner(), 'golden');
+      expect(
+        (await fixture.storage
+                .select('SELECT display_name FROM local_profiles')
+                .getSingle())
+            .data
+            .values
+            .single,
+        'Profile golden',
+      );
+      fixture.gateway.failCancel = false;
+      final review = await engine.review(first.candidate);
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      expect(fixture.gateway.cancellations, [17, 17, 18]);
+      expect(
+        (await fixture.storage
+                .select(
+                  'SELECT fingerprint FROM device_reminder_requests ORDER BY id',
+                )
+                .get())
+            .map((r) => r.data.values.single),
+        [null, null],
+      );
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test('unsupported delivery blocks possible effects and allows a clean store with pending reconciliation', () async {
+    final fixture = await _Workspace.create();
+    try {
+      fixture.gateway.current = ReminderCapability.unsupported;
+      fixture.reminderSuccess = false;
+      await seedRecoveryOwner(fixture.storage, 'old');
+      await fixture.database.customStatement(
+        "INSERT INTO device_reminder_requests VALUES(17,'old','slot','key','possible',0)",
+      );
+      final engine = fixture.engine();
+      final first = await _reviewGolden(engine);
+      expect(
+        (await engine.restore(first, RecoveryCancellation())).status,
+        RecoveryStatus.reminderCleanupBlocked,
+      );
+      expect(await fixture.owner(), 'old');
+      await fixture.storage.write(
+        'UPDATE device_reminder_requests SET fingerprint=NULL',
+        [],
+        {'device_reminder_requests'},
+      );
+      fixture.gateway.pendingEffects[39] = 'possible cached output';
+      final blocked = await engine.review(first.candidate);
+      expect(
+        (await engine.restore(blocked.value!, RecoveryCancellation())).status,
+        RecoveryStatus.reminderCleanupBlocked,
+      );
+      expect(await fixture.owner(), 'old');
+      fixture.gateway.pendingEffects.clear();
+      final next = await engine.review(first.candidate);
+      expect(
+        (await engine.restore(next.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restoredReminderPending,
+      );
+      final committed = fixture.generation;
+      fixture.reminderSuccess = true;
+      expect((await engine.retryReminders()).status, RecoveryStatus.ready);
+      expect(await fixture.owner(), 'golden');
+      expect(fixture.generation, same(committed));
+      expect(fixture.gateway.cancellations, isEmpty);
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  test(
+    'post-commit acknowledgement uncertainty reopens and never replays SQL',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'zamaan-recovery-ack-',
+      );
+      final fixture = await _Workspace.create(
+        file: File('${folder.path}/ack.sqlite'),
+      );
+      try {
+        await seedRecoveryOwner(fixture.storage, 'old');
+        var commits = 0;
+        final engine = fixture.engine(
+          checkpoint: (point) async {
+            if (point == RecoveryCheckpoint.afterCommit) {
+              commits++;
+              throw StateError('PRIVATE lost reply');
+            }
+          },
+        );
+        final review = await _reviewGolden(engine);
+        expect(
+          (await engine.restore(review, RecoveryCancellation())).status,
+          RecoveryStatus.outcomeUnknown,
+        );
+        expect(await fixture.owner(), 'golden');
+        expect(fixture.reopened, 1);
+        expect((await engine.resolveStorage()).status, RecoveryStatus.ready);
+        expect(
+          (await engine.restore(review, RecoveryCancellation())).status,
+          RecoveryStatus.destinationChanged,
+        );
+        expect(commits, 1);
+      } finally {
+        await fixture.close();
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+
+  test('failed identity reload keeps the durable result gated until verified reopen', () async {
+    final folder = await Directory.systemTemp.createTemp(
+      'zamaan-recovery-reload-',
+    );
+    final workspace = await _Workspace.create(
+      file: File('${folder.path}/reload.sqlite'),
+    );
+    try {
+      await seedRecoveryOwner(workspace.storage, 'old');
+      workspace.failReload = true;
+      final engine = workspace.engine();
+      final review = await _reviewGolden(engine);
+      expect(
+        (await engine.restore(review, RecoveryCancellation())).status,
+        RecoveryStatus.outcomeUnknown,
+      );
+      expect(workspace.maintaining, isTrue);
+      expect(workspace.generation.available, isFalse);
+      expect(await workspace.owner(), 'golden');
+      expect(
+        (await engine.restore(review, RecoveryCancellation())).status,
+        RecoveryStatus.outcomeUnknown,
+      );
+      workspace.failReload = false;
+      expect((await engine.resolveStorage()).status, RecoveryStatus.ready);
+      expect(workspace.generation.available, isTrue);
+      expect(await workspace.owner(), 'golden');
+    } finally {
+      await workspace.close();
+      await folder.delete(recursive: true);
+    }
+  });
+
+  test(
+    'file errors, unverified output and cancellation are typed and sanitized',
+    () async {
+      final fixture = await _Workspace.create();
+      try {
+        final engine = fixture.engine();
+        final file = RecoveryTestFile()..failRead = true;
+        expect(
+          (await engine.prepare(file, '', RecoveryCancellation())).status,
+          RecoveryStatus.fileReadFailed,
+        );
+        expect(
+          (await engine.prepare(null, '', RecoveryCancellation())).status,
+          RecoveryStatus.cancelled,
+        );
+        expect(
+          (await engine.export(
+            RecoveryTestFile(),
+            recoveryTestPassword,
+            RecoveryCancellation(),
+          )).status,
+          RecoveryStatus.noProfiles,
+        );
+        await seedRecoveryOwner(fixture.storage, 'old');
+        for (final status in [
+          RecoveryStatus.fileWriteFailed,
+          RecoveryStatus.exportPartial,
+          RecoveryStatus.exportUnverified,
+        ]) {
+          final destination = RecoveryTestFile(_golden().bytes)
+            ..output = status;
+          expect(
+            (await engine.export(
+              destination,
+              recoveryTestPassword,
+              RecoveryCancellation(),
+            )).status,
+            status,
+          );
+          expect(destination.bytes, _golden().bytes);
+        }
+        final cancelled = RecoveryCancellation()..cancel();
+        expect(
+          (await engine.export(file, recoveryTestPassword, cancelled)).status,
+          RecoveryStatus.cancelled,
+        );
+      } finally {
+        await fixture.close();
+      }
+    },
+  );
+
+  test('Windows output verifies new ciphertext and never clobbers an existing archive', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'zamaan-recovery-file-',
+    );
+    try {
+      final file = File('${directory.path}/archive.zamaan');
+      final output = WindowsRecoveryOutput(file);
+      final bytes = _golden().bytes!;
+      expect(
+        await output.publish(bytes, RecoveryCancellation()),
+        RecoveryStatus.exported,
+      );
+      expect(await file.readAsBytes(), bytes);
+      expect(
+        await output.publish(
+          Uint8List.fromList([7, 8, 9]),
+          RecoveryCancellation(),
+        ),
+        RecoveryStatus.fileWriteFailed,
+      );
+      expect(await file.readAsBytes(), bytes);
+      expect(await directory.list().length, 1);
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  }, skip: !Platform.isWindows);
+
+  test('production composition restores fresh storage then revokes same-ID lazy and late commands', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'zamaan-recovery-composition-',
+    );
+    try {
+      final file = File('${directory.path}/canonical.sqlite');
+      await init(
+        installationOpener: () async {
+          final lock = await InstallationLock.acquire(directory);
+          return (
+            open: () => openCheckedNativeDatabase(file),
+            reopen: () => openCheckedNativeDatabase(file),
+            release: lock.close,
+            exclusive: true,
+          );
+        },
+        clock: () => recoveryTestClock,
+        reminderGateway: RecoveryTestGateway(),
+      );
+      final engine = installationRecovery!;
+      final first = await _reviewGolden(engine);
+      expect(first.freshStore, isTrue);
+      expect(
+        (await engine.restore(first, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      expect(sl<CurrentUserProvider>().userId, 'golden');
+      final old = sl;
+      final oldIdentity = old<UserRepository>();
+      final oldTimes = old<TimeTrackingRepository>();
+      final oldSchedules = old<ScheduleRepository>();
+      CurrentUserProvider lateLookup() => old<CurrentUserProvider>();
+      final second = await engine.review(first.candidate);
+      expect(
+        (await engine.restore(second.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      expect(sl, isNot(same(old)));
+      expect(sl<CurrentUserProvider>().userId, 'golden');
+      expect(lateLookup, throwsStateError);
+      expect((await oldIdentity.getCurrentUser()).isLeft(), isTrue);
+      expect(
+        (await oldTimes.start(
+          sessionId: 'stale-timer',
+          target: WorkTarget.task('old'),
+        )).isLeft(),
+        isTrue,
+      );
+      expect(oldSchedules, isNot(same(sl<ScheduleRepository>())));
+      expect(workspaceGraph.value, same(sl));
+    } finally {
+      await sl.reset();
+      await directory.delete(recursive: true);
+    }
+  }, skip: !Platform.isWindows);
+  test(
+    'failed native startup keeps unreadable SQLite and its sidecars for retry',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'zamaan-recovery-unreadable-',
+      );
+      try {
+        final file = File('${directory.path}/damaged.sqlite');
+        final original = [for (var i = 0; i < 512; i++) i % 101];
+        await file.writeAsBytes(original);
+        final wal = File('${file.path}-wal');
+        final shm = File('${file.path}-shm');
+        await wal.writeAsBytes([1, 2, 3]);
+        await shm.writeAsBytes([4, 5, 6]);
+        Future<void> start() => init(
+          installationOpener: () async {
+            final lock = await InstallationLock.acquire(directory);
+            return (
+              open: () => openCheckedNativeDatabase(file),
+              reopen: () => openCheckedNativeDatabase(file),
+              release: lock.close,
+              exclusive: true,
+            );
+          },
+        );
+        final unreadable = throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'Local storage has an unreadable database header.',
+          ),
+        );
+        await expectLater(start(), unreadable);
+        expect(installationRecovery, isNull);
+        await expectLater(start(), unreadable);
+        expect(await file.readAsBytes(), original);
+        expect(await wal.readAsBytes(), [1, 2, 3]);
+        expect(await shm.readAsBytes(), [4, 5, 6]);
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    },
+    skip: !Platform.isWindows,
+  );
+
+  test('production reminder retry reuses cleaned identity and schedules only future intent', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'zamaan-recovery-reminders-',
+    );
+    try {
+      final clock = DateTime.utc(2030, 1, 2, 7, 55);
+      final saved = RecoveryTestFile();
+      final source = await _Workspace.create();
+      try {
+        await seedRecoveryHistory(source.storage);
+        await source.storage.write(
+          'INSERT INTO reminder_schedule_settings VALUES(?,?,?)',
+          ['fixed', 'owner', '[1,[["atStart",0,null]]]'],
+          {'reminder_schedule_settings'},
+        );
+        expect(
+          (await source.engine().export(
+            saved,
+            recoveryTestPassword,
+            RecoveryCancellation(),
+          )).status,
+          RecoveryStatus.exported,
+        );
+      } finally {
+        await source.close();
+      }
+      final file = File('${directory.path}/canonical.sqlite');
+      final gateway = RecoveryTestGateway()
+        ..current = ReminderCapability.permissionBlocked;
+      await init(
+        installationOpener: () async {
+          final lock = await InstallationLock.acquire(directory);
+          return (
+            open: () => openCheckedNativeDatabase(file),
+            reopen: () => openCheckedNativeDatabase(file),
+            release: lock.close,
+            exclusive: true,
+          );
+        },
+        clock: () => clock,
+        reminderGateway: gateway,
+        deviceZone: const _TestZone(),
+      );
+      final old = sl<SqlStore>();
+      await seedRecoveryOwner(old, 'owner');
+      await old.write(
+        'INSERT INTO device_reminder_requests VALUES(?, ?, ?, ?, ?, ?)',
+        [37, 'owner', 'fixed-slot', '["atStart",0,null]', 'old', 1],
+        {'device_reminder_requests'},
+      );
+      gateway.pendingEffects[37] = 'old';
+      final engine = installationRecovery!;
+      final candidate = await engine.prepare(
+        saved,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      final review = await engine.review(candidate.value!);
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restoredReminderPending,
+      );
+      expect(gateway.cancellations, [37]);
+      expect(gateway.scheduled, isEmpty);
+      final restoredGraph = sl;
+      gateway.current = ReminderCapability.exact;
+      expect((await engine.retryReminders()).status, RecoveryStatus.ready);
+      expect(sl, same(restoredGraph));
+      expect(gateway.scheduled, contains((37, DateTime.utc(2030, 1, 2, 8))));
+      expect(
+        gateway.scheduled.every((request) => request.$2.isAfter(clock)),
+        isTrue,
+      );
+      final outgoingSchedules = restoredGraph<ScheduleRepository>();
+      final definitions = await outgoingSchedules.forTarget(
+        WorkTarget.subtask('sub'),
+      );
+      final retained = definitions
+          .getOrElse(() => [])
+          .singleWhere((schedule) => schedule.id == 'fixed');
+      final next = await engine.review(candidate.value!);
+      expect(
+        (await engine.restore(next.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      final stale = await outgoingSchedules.materialize(
+        retained,
+        MaterializationWindow(
+          from: clock,
+          until: clock.add(const Duration(hours: 1)),
+          civilFrom: 21916,
+          civilUntil: 21917,
+        ),
+      );
+      expect(stale.isLeft(), isTrue);
+    } finally {
+      await sl.reset();
+      await directory.delete(recursive: true);
+    }
+  }, skip: !Platform.isWindows);
+}
+
+/// Deterministic destination zone for the normal materializer in Windows tests.
+final class _TestZone implements DeviceScheduleZoneProvider {
+  /// Injects the same named timezone for every capture.
+  const _TestZone();
+
+  /// Supplies only a named zone. Scheduling owns rules and offsets.
+  @override
+  Future<String> capture() async => 'Asia/Tehran';
+}
+
+/// An ordinary running timer on an owner who is absent from the current UI.
+Future<void> _startHiddenTimer(SqlStore sql) => sql.transaction(() async {
+  await sql.write(
+    "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES('hidden','inaccessible','Hidden',0,0,'low','pending',0)",
+    [],
+    {'tasks'},
+  );
+  await sql.write(
+    "INSERT INTO time_sessions VALUES('timer','inaccessible','hidden',NULL,NULL,'running','timer',0)",
+    [],
+    {'time_sessions'},
+  );
+  await sql.write(
+    "INSERT INTO time_segments VALUES('open','inaccessible','timer',0,NULL)",
+    [],
+    {'time_segments'},
+  );
+});
+
+/// Loads a fresh owned encrypted input from independently generated bytes.
+RecoveryTestFile _golden() =>
+    RecoveryTestFile(base64Decode(recoveryGoldenBase64));
+
+/// Converts compact published hexadecimal vectors to exact bytes.
+Uint8List _hex(String value) => Uint8List.fromList([
+  for (var i = 0; i < value.length; i += 2)
+    int.parse(value.substring(i, i + 2), radix: 16),
+]);
+
+/// Decrypts a synthetic export inside the test to make authenticated mutations
+/// of actual v8 sections. All values and the test password are disposable.
+Future<String> _syntheticPayload(Uint8List bytes) async {
+  final header = Uint8List.sublistView(bytes, 0, 38);
+  final key =
+      await const DartArgon2id(
+        memory: 65536,
+        iterations: 3,
+        parallelism: 4,
+        hashLength: 32,
+        maxIsolates: 1,
+      ).deriveKey(
+        secretKey: SecretKey(utf8.encode(recoveryTestPassword)),
+        nonce: Uint8List.sublistView(header, 6, 22),
+      );
+  try {
+    final end = bytes.length - 16;
+    return utf8.decode(
+      await DartAesGcm.with256bits().decrypt(
+        SecretBox(
+          Uint8List.sublistView(bytes, 38, end),
+          nonce: Uint8List.sublistView(header, 22, 34),
+          mac: Mac(Uint8List.sublistView(bytes, end)),
+        ),
+        secretKey: key,
+        aad: header,
+      ),
+    );
+  } finally {
+    key.destroy();
+  }
+}
+
+/// Seals synthetic adversarial bytes with a known test-only fixture key. This
+/// exercises authenticated validation instead of just damaging ciphertext.
+Future<RecoveryTestFile> _authenticatedFixture(List<int> body) async {
+  final header = Uint8List.fromList(_golden().bytes!.sublist(0, 38));
+  ByteData.sublistView(header).setUint32(34, body.length);
+  final key = SecretKeyData(
+    _hex(recoveryGoldenKeyHex),
+    overwriteWhenDestroyed: true,
+  );
+  try {
+    final sealed = await DartAesGcm.with256bits().encrypt(
+      body,
+      secretKey: key,
+      nonce: Uint8List.sublistView(header, 22, 34),
+      aad: header,
+    );
+    return RecoveryTestFile(
+      Uint8List.fromList([
+        ...header,
+        ...sealed.cipherText,
+        ...sealed.mac.bytes,
+      ]),
+    );
+  } finally {
+    key.destroy();
+  }
+}
+
+/// Prepares the independent fixture and reviews its exact destination.
+Future<RecoveryReview> _reviewGolden(RecoveryEngine engine) async {
+  final candidate = await engine.prepare(
+    _golden(),
+    recoveryTestPassword,
+    RecoveryCancellation(),
+  );
+  expect(candidate.status, RecoveryStatus.ready);
+  final review = await engine.review(candidate.value!);
+  expect(review.status, RecoveryStatus.ready);
+  return review.value!;
+}
+
+/// SQLite-backed test workspace with deterministic graph release and explicit
+/// hardware-independent reminder reconciliation outcome.
+final class _Workspace implements RecoveryWorkspace {
+  /// Owns the fixture [database] and optional durable [file] for reopen tests.
+  _Workspace(this.database, this.file);
+
+  /// Real SQLite database, reopened on lost-acknowledgement probes.
+  ZamaanDatabase database;
+
+  /// Optional disposable file retained for reopen.
+  final File? file;
+
+  /// Selected generation; stays revoked when the gate cannot be released.
+  WorkspaceGeneration generation = WorkspaceGeneration();
+
+  /// Serial maintenance ownership.
+  bool maintaining = false;
+
+  /// Final result returned by isolated reminder retry.
+  bool reminderSuccess = true;
+
+  /// Injects failure before a revoked generation's replacement is published.
+  bool failReload = false;
+
+  /// Number of ordinary reminder passes, including rollback recovery.
+  int reconciled = 0;
+
+  /// Number of times the same durable SQLite file was reopened.
+  int reopened = 0;
+
+  /// Native effects observed even when SQLite rolls back.
+  final gateway = RecoveryTestGateway();
+
+  /// Opens the schema through ordinary production migrations.
+  static Future<_Workspace> create({File? file}) async {
+    final database = ZamaanDatabase(
+      file == null ? NativeDatabase.memory() : NativeDatabase(file),
+    );
+    await database.initialize();
+    return _Workspace(database, file);
+  }
+
+  /// Private test authority over synthetic storage.
+  @override
+  bool get recoverySupported => true;
+
+  /// Unique composition identity unrelated to records.
+  @override
+  Object get lifetime => generation;
+
+  /// Privileged store for test orchestration and the engine's maintenance.
+  @override
+  SqlStore get storage => SqlStore(database);
+
+  /// Acquires the same generation admission contract used by production.
+  @override
+  Future<RecoveryMaintenance?> acquire(Object expectedLifetime) async {
+    if (maintaining || !identical(lifetime, expectedLifetime)) return null;
+    maintaining = true;
+    await generation.suspend();
+    return _Lease(this);
+  }
+
+  /// Records a test-only reminder reconciliation without creating records.
+  @override
+  Future<bool> reconcileReminders() async {
+    reconciled++;
+    return reminderSuccess;
+  }
+
+  /// Constructs the production engine with deterministic fault boundaries.
+  RecoveryEngine engine({
+    Future<void> Function(RecoveryCheckpoint)? checkpoint,
+  }) => RecoveryEngine(
+    workspace: this,
+    gateway: gateway,
+    clock: () => recoveryTestClock,
+    checkpoint: checkpoint,
+  );
+
+  /// Reads the authoritative selection for rollback and restart assertions.
+  Future<String?> owner() async =>
+      (await storage
+                  .select('SELECT profile_id FROM local_profile_selection')
+                  .getSingleOrNull())
+              ?.data
+              .values
+              .single
+          as String?;
+
+  /// Releases the test connection before directory cleanup.
+  Future<void> close() => database.close();
+}
+
+/// Supports deterministic revoke, reopen and publish for disposable fixtures.
+final class _Lease implements RecoveryMaintenance {
+  /// Admits replacement exclusively over the fixture's active workspace.
+  _Lease(this.workspace);
+
+  /// Workspace held gated while cancellation and SQL are in progress.
+  final _Workspace workspace;
+
+  /// Distinguishes resuming the old generation from rebuilding after rollback.
+  bool revoked = false;
+
+  /// Privileged connection under this fixture's lease.
+  @override
+  SqlStore get storage => workspace.storage;
+
+  /// Permanently retires the outgoing generation.
+  @override
+  Future<void> revoke() async {
+    workspace.generation.revoke();
+    revoked = true;
+  }
+
+  /// Reopens only the exact disposable native file supplied by the test.
+  @override
+  Future<void> reopen() async {
+    await workspace.database.close();
+    workspace.database = ZamaanDatabase(NativeDatabase(workspace.file!));
+    await workspace.database.initialize();
+    workspace.reopened++;
+  }
+
+  /// Publishes a new generation only if maintenance revoked the original.
+  @override
+  Future<void> release() async {
+    if (revoked) {
+      if (workspace.failReload) {
+        throw StateError('PRIVATE identity reload error');
+      }
+      workspace.generation = WorkspaceGeneration();
+    } else {
+      workspace.generation.resume();
+    }
+    workspace.maintaining = false;
+  }
+}

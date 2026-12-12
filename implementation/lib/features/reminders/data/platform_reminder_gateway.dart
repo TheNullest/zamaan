@@ -109,9 +109,11 @@ final class PlatformReminderGateway
   }
 
   /// Returns engine-owned pending IDs from the plugin cache. A cache entry is
-  /// neither kernel-alarm evidence nor a delivery receipt.
+  /// neither kernel-alarm evidence nor a delivery receipt. Targets that have
+  /// no Zamaan scheduling adapter have no platform queue to enumerate.
   @override
   Future<Map<int, String>> pending() async {
+    if (!_supported) return const {};
     await _android();
     final pending = await _plugin.pendingNotificationRequests();
     return {

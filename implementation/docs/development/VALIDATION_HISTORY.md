@@ -1,5 +1,33 @@
 # Validation history
 
+## Phase 7.8-B consolidated independent acceptance (2026-12-12)
+
+Independently reproduced the frozen-cut rejection, acceptance of an invalid
+timed projection and overflow on valid quantity history during staging.
+Verified and removed the repeated time-segment scan. Independently executed
+28 focused recovery passes, 464 unit/widget passes, one Windows post-commit
+process test, clean static analysis and no-write formatting across 39 Dart
+paths. The original process suite and AOT workload
+measurements retain implementation-run provenance. Android remains open
+after a read-only dependency-resolution investigation.
+[Independent commands and findings](milestones/7.8-B.md#consolidated-independent-acceptance) ·
+[Reviewed publication inventory](manifests/7.8-B-reviewed.json)
+
+## Phase 7.8-B portable recovery engine (2026-12-12)
+
+Executed scoped formatting and no-write verification on 35 Dart paths,
+static analysis with zero issues, 27 focused recovery passes and 463 full
+unit/widget passes. The focused count is included in the full total. Eight
+separate Windows process cases verified competing opens and exact durable
+state after interruption. The final AOT CLI measurement recovered 50,000
+portable rows using the production native SQLite and encrypted Windows file
+adapters. Android standalone resource compilation and linking passed. The
+APK build failed at Gradle classpath resolution. The Android merged manifest,
+scoped native file and reminder behavior, backup/transfer acceptance and
+representative device measurements remain open.
+[Commands, performance and evidence limits](milestones/7.8-B.md) ·
+[Exact local inventory](manifests/7.8-B-candidate.json)
+
 ## Phase 7.8-A portable recovery design (2026-12-12)
 
 Verified the approved PR1–PR8 closeout against the safeguards, live Git

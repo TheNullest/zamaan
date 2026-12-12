@@ -14,11 +14,19 @@ class HomeScreen extends StatefulWidget {
   /// Creates HomeScreen from its explicit dependencies and values.
   ///
   /// [navigationShell]: Router-owned persistent branches/current branch.
+  /// [tabs]: Navigation metadata from the same graph as [navigationShell].
   /// [key]: Optional Flutter widget identity.
-  const HomeScreen({required this.navigationShell, super.key});
+  const HomeScreen({
+    required this.navigationShell,
+    required this.tabs,
+    super.key,
+  });
 
   /// Router-owned persistent branches/current branch.
   final StatefulNavigationShell navigationShell;
+
+  /// Branches in router order for this workspace.
+  final List<TabConfig> tabs;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -130,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen>
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: TabConfig.mainTabs.asMap().entries.map((entry) {
+                children: widget.tabs.asMap().entries.map((entry) {
                   final index = entry.key;
                   final destination = entry.value.details;
                   // Every destination receives a bounded equal-width slot.

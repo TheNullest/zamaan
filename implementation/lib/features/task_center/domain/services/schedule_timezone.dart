@@ -1,3 +1,7 @@
+/// Widest absolute UTC offset supported by the occurrence materializer's
+/// named-zone planning envelope, including historical offset transitions.
+const maximumScheduleOffsetMillis = 26 * Duration.millisecondsPerHour;
+
 /// Captures the current named device zone without exposing platform APIs.
 abstract interface class DeviceScheduleZoneProvider {
   /// Reads a fresh IANA identity. Throws [ScheduleTimezoneException] when the

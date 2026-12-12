@@ -1,8 +1,8 @@
 // Reports unsupported platform storage rather than silently creating volatile data.
 //
-import 'package:drift/drift.dart';
+import 'open_database.dart' show DatabaseInstallation;
 
 /// Throws UnsupportedError because this platform has no supported durable SQLite opener.
-Future<QueryExecutor> openDatabaseConnection() => Future.error(
+Future<DatabaseInstallation> openInstallationDatabase() => Future.error(
   UnsupportedError('Local database storage is not supported on this platform.'),
 );

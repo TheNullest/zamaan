@@ -5,9 +5,12 @@
 - **7.8-A — Policy and architecture.** PR1–PR8 approved with mandatory safeguards.
   Documentation closeout verified on the published 7.7 integrated checkpoint.
   [Approved architecture and policy register](adr/027-portable-recovery.md)
-- **7.8-B — Production Backup and Restoration Engine.** Pending separate
-  implementation authorization. Deliver a versioned encrypted logical backup,
-  bounded validation, atomic replacement and committed-workspace recovery.
+- **7.8-B — Production Backup and Restoration Engine.** Independent
+  engineering CONDITIONAL PASS, ready for separately authorized checkpoint
+  publication. The versioned encrypted snapshot, staging validator,
+  maintenance fence, atomic replacement and committed-workspace recovery are
+  implemented. The format and capacity remain provisional until representative
+  Android and release measurements. [Engine evidence](development/milestones/7.8-B.md)
 - **7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance.** Pending
   7.8-B and separate assignment. Deliver Settings and fresh-install recovery,
   English/Persian UI and Android/Windows interoperability and crash acceptance.

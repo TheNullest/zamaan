@@ -2,7 +2,7 @@
 // lookup is confined to this composition boundary.
 //
 import 'package:go_router/go_router.dart';
-import 'package:zamaan/core/di/init_dependencies.imports.dart' show sl;
+import 'package:get_it/get_it.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/views/task_form_view.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
@@ -27,118 +27,122 @@ import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
 
 import 'occurrence_activity_composition.dart';
 
-/// Router registered at the composition root; requires successful initialization.
-GoRouter get appRouter => sl<GoRouter>();
-
 /// Builds profile redirects/target routes from injected profile and refresh
-/// dependencies.
+/// dependencies and the originating [services]. Deferred builders keep that
+/// registry even when recovery publishes another workspace.
 GoRouter createAppRouter(
   CurrentUserProvider provider,
   RouterRefreshNotifier refresh,
-) => GoRouter(
-  initialLocation: RoutePaths.root,
-  refreshListenable: refresh,
-  redirect: (context, state) {
-    try {
-      final user = provider.currentUser;
-      final loc = state.uri.toString();
-      if (user == null && loc != RoutePaths.root) return RoutePaths.root;
-      if (user != null && loc == RoutePaths.root) return RoutePaths.home;
-    } catch (_) {
-      // If DI not ready, don't redirect
-    }
-    return null;
-  },
-  routes: [
-    GoRoute(
-      path: RoutePaths.targetHistory,
-      redirect: (_, state) =>
-          WorkTargetKind.values.any(
-            (kind) => kind.name == state.pathParameters['kind'],
-          )
-          ? null
-          : RoutePaths.home,
-      builder: (_, state) => HistoryView(
-        timer: sl<TimerCubit>(),
-        createCubit: () => sl<TimeHistoryCubit>(
-          param1: WorkTarget(
-            WorkTargetKind.values.byName(state.pathParameters['kind']!),
-            state.pathParameters['id']!,
-          ),
-        ),
-        loadTargets: loadTimeTargets,
-        openOccurrence: openOccurrenceActivity,
-        readReference: readOccurrenceActivityReference,
-      ),
-    ),
-    GoRoute(
-      path: RoutePaths.organization,
-      builder: (_, _) =>
-          OrganizationView(createCubit: () => sl<OrganizationCubit>()),
-    ),
-    GoRoute(
-      path: RoutePaths.goals,
-      redirect: (_, state) =>
-          WorkTargetKind.values.any(
-            (kind) => kind.name == state.pathParameters['kind'],
-          )
-          ? null
-          : RoutePaths.home,
-      builder: (_, state) => TaskGoalsView(
-        openOccurrence: openOccurrenceActivity,
-        createCubit: () => sl<TaskGoalsCubit>(
-          param1: WorkTarget(
-            WorkTargetKind.values.byName(state.pathParameters['kind']!),
-            state.pathParameters['id']!,
-          ),
-        ),
-      ),
-    ),
-    GoRoute(
-      path: RoutePaths.settings,
-      builder: (_, _) => LocalProfileScreen(
-        repository: sl<UserRepository>(),
-        identity: provider,
-      ),
-    ),
-    // Indexed branches retain tab state during task navigation.
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          HomeScreen(navigationShell: navigationShell),
-      branches: TabConfig.mainTabs.map((tab) {
-        return StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: tab.path,
-              builder: (context, state) => tab.viewBuilder(context),
+  GetIt services,
+) {
+  final activities = OccurrenceActivityComposition(services);
+  final tabs = TabConfig.forWorkspace(services, activities);
+  return GoRouter(
+    initialLocation: RoutePaths.root,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      try {
+        final user = provider.currentUser;
+        final loc = state.uri.toString();
+        if (user == null && loc != RoutePaths.root) return RoutePaths.root;
+        if (user != null && loc == RoutePaths.root) return RoutePaths.home;
+      } catch (_) {
+        // If DI not ready, don't redirect
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: RoutePaths.targetHistory,
+        redirect: (_, state) =>
+            WorkTargetKind.values.any(
+              (kind) => kind.name == state.pathParameters['kind'],
+            )
+            ? null
+            : RoutePaths.home,
+        builder: (_, state) => HistoryView(
+          timer: services<TimerCubit>(),
+          createCubit: () => services<TimeHistoryCubit>(
+            param1: WorkTarget(
+              WorkTargetKind.values.byName(state.pathParameters['kind']!),
+              state.pathParameters['id']!,
             ),
-          ],
-        );
-      }).toList(),
-    ),
-    GoRoute(
-      path: RoutePaths.taskForm,
-      builder: (context, state) {
-        final taskId = state.uri.queryParameters['id'];
-        return TaskFormView(
-          timer: sl<TimerCubit>(),
-          openOccurrence: openOccurrenceActivity,
-          readReference: readOccurrenceActivityReference,
-          taskId: taskId,
-          schedules: sl<ScheduleRepository>(),
-          createCubit: (id) => sl<TaskFormCubit>(param1: id),
-          createOrganizationCubit: () => sl<OrganizationCubit>(),
-          openGoals: (target) =>
-              context.push(RoutePaths.goalsFor(target.kind.name, target.id)),
-          openHistory: (target) =>
-              context.push(RoutePaths.historyFor(target.kind.name, target.id)),
-        );
-      },
-    ),
-    GoRoute(
-      path: RoutePaths.root,
-      builder: (_, _) =>
-          AuthBootstrapScreen(viewModel: sl<AuthBootstrapViewModel>()),
-    ),
-  ],
-);
+          ),
+          loadTargets: () => loadTimeTargets(services),
+          openOccurrence: activities.open,
+          readReference: activities.reference,
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.organization,
+        builder: (_, _) =>
+            OrganizationView(createCubit: () => services<OrganizationCubit>()),
+      ),
+      GoRoute(
+        path: RoutePaths.goals,
+        redirect: (_, state) =>
+            WorkTargetKind.values.any(
+              (kind) => kind.name == state.pathParameters['kind'],
+            )
+            ? null
+            : RoutePaths.home,
+        builder: (_, state) => TaskGoalsView(
+          openOccurrence: activities.open,
+          createCubit: () => services<TaskGoalsCubit>(
+            param1: WorkTarget(
+              WorkTargetKind.values.byName(state.pathParameters['kind']!),
+              state.pathParameters['id']!,
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.settings,
+        builder: (_, _) => LocalProfileScreen(
+          repository: services<UserRepository>(),
+          identity: provider,
+        ),
+      ),
+      // Indexed branches retain tab state during task navigation.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            HomeScreen(navigationShell: navigationShell, tabs: tabs),
+        branches: tabs.map((tab) {
+          return StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: tab.path,
+                builder: (context, state) => tab.viewBuilder(context),
+              ),
+            ],
+          );
+        }).toList(),
+      ),
+      GoRoute(
+        path: RoutePaths.taskForm,
+        builder: (context, state) {
+          final taskId = state.uri.queryParameters['id'];
+          return TaskFormView(
+            timer: services<TimerCubit>(),
+            openOccurrence: activities.open,
+            readReference: activities.reference,
+            taskId: taskId,
+            schedules: services<ScheduleRepository>(),
+            createCubit: (id) => services<TaskFormCubit>(param1: id),
+            createOrganizationCubit: () => services<OrganizationCubit>(),
+            openGoals: (target) =>
+                context.push(RoutePaths.goalsFor(target.kind.name, target.id)),
+            openHistory: (target) => context.push(
+              RoutePaths.historyFor(target.kind.name, target.id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.root,
+        builder: (_, _) =>
+            AuthBootstrapScreen(viewModel: services<AuthBootstrapViewModel>()),
+      ),
+    ],
+  );
+}

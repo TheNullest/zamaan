@@ -5,7 +5,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zamaan/core/di/init_dependencies.imports.dart' show sl;
 import 'package:zamaan/features/task_center/domain/entities/task/task.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_editor.dart';
@@ -25,7 +24,20 @@ class TasksView extends StatefulWidget {
   /// Creates TasksView from its explicit dependencies and values.
   ///
   /// [key]: Optional Flutter widget identity.
-  const TasksView({super.key, this.openOccurrence, this.readReference});
+  /// [tasks] and [timer] belong to the route's captured workspace.
+  const TasksView({
+    required this.tasks,
+    required this.timer,
+    super.key,
+    this.openOccurrence,
+    this.readReference,
+  });
+
+  /// Committed task stream from the originating workspace.
+  final TaskEditor tasks;
+
+  /// Shared timer bound to the same route generation as [tasks].
+  final TimerCubit timer;
 
   /// Opens a picker constrained to the exact task in the committed list.
   final OpenOccurrenceActivity? openOccurrence;
@@ -42,10 +54,10 @@ class TasksView extends StatefulWidget {
 /// disposal.
 class _TasksViewState extends State<TasksView> {
   /// Retained tasks component of this tasks view state value.
-  late final Stream<List<TaskEntity>> _tasks = sl<TaskEditor>().watchTasks();
+  late final Stream<List<TaskEntity>> _tasks = widget.tasks.watchTasks();
 
   /// Composition-owned timer shared with target/history views; not disposed by this view.
-  late final TimerCubit _timer = sl<TimerCubit>();
+  late final TimerCubit _timer = widget.timer;
 
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.

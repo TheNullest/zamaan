@@ -333,6 +333,44 @@ and the damaged-store route. Provide distinct success copy for a verified export
    point races and startup on a fresh and unreadable installation. Review the
    Android OS-backup policy and native packaging before enabling recovery.
 
+#### 7.8-B evaluation contract
+
+The internal candidate frame starts with ASCII `ZMNB`, framing byte
+`0x81` and suite byte `0x01`. A 16-byte salt, 12-byte nonce and unsigned
+big-endian 32-bit ciphertext length complete the 38-byte header. All header
+bytes are AES-GCM associated data. Exactly the declared ciphertext and a
+16-byte authentication tag follow. There are no archive fields for Argon2id
+parameters. The evaluation byte keeps this format distinct until production
+interoperability is approved.
+
+Logical version 1 encodes the tuple
+`[version,utcCaptureMillis,sourceProfileOrNull,sections]` as canonical UTF-8
+JSON. Each section is `[name,rowCount,rows]`, with positional row arrays and
+exact schema-owned column and primary-key order. The
+[v8 allowlist](../../lib/features/recovery/recovery_schema.dart) owns the section
+order, integer/text types and nullability. JSON object syntax, unexpected
+sections, trailing bytes, noncanonical numbers and malformed UTF-8 are
+rejected. Selection is an authenticated profile ID, while SQLite owns its
+singleton key. The worker allows up to 8 MiB authenticated payload, 50,000 rows,
+64 KiB per text field and 1,024 exact UTF-8 bytes per nonempty password. These
+ceilings can be tightened or revised before format freeze.
+
+The candidate pins Apache-2.0 `cryptography` 2.9.0 from the configured mirror.
+Its Dart AES-GCM and Argon2id backends run in an isolated worker, using
+`Random.secure()` for fresh salt and nonce. Argon2id uses version 19,
+64 MiB, three iterations, four lanes and a 32-byte key. One worker evaluates
+the four lanes without spawning additional Argon2 isolates. The native
+Windows publication boundary uses the existing resolved `ffi` 2.2.0 as a
+direct dependency for a create-only same-volume Win32 move. Passwords and keys
+remain in operation memory. The worker clears its owned buffers where the
+library permits and leaves managed-runtime erasure unclaimed.
+
+Windows measurement, known-answer vectors, dependency review and remaining
+Android gates are recorded in the [engine milestone](../development/milestones/7.8-B.md).
+The candidate format remains internal until the supported Android floor,
+release memory use, provider behavior and cross-platform interchange are
+verified. Recovery has no production presentation entry point in 7.8-B.
+
 ### Phase 7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance
 
 1. Expose backup/restore through Settings and restore before onboarding. Add the

@@ -64,6 +64,26 @@ final class ReminderCubit extends Cubit<ReminderReport> {
   /// Prevents new queued work while disposal drains the in-flight call.
   bool _closing = false;
 
+  /// Stops ordinary passes while recovery owns the installation.
+  bool _suspended = false;
+
+  /// Blocks new platform effects and drains an admitted pass and compensation.
+  /// An outstanding permission interaction prevents acquiring maintenance.
+  Future<void>? suspendForRecovery() {
+    if (_closing || _prompting || _suspended) return null;
+    _suspended = true;
+    _epoch++;
+    _queued = _refresh = _replay = false;
+    return _draining ?? Future.value();
+  }
+
+  /// Restarts ordinary reconciliation if maintenance kept this generation.
+  void resumeAfterRecovery() {
+    if (_closing) return;
+    _suspended = false;
+    unawaited(refresh());
+  }
+
   /// Ensures a repeated permission action cannot start another OS prompt.
   bool _prompting = false;
 
@@ -86,7 +106,7 @@ final class ReminderCubit extends Cubit<ReminderReport> {
           unawaited(_enqueue(materialize: inputs, replay: false));
         },
         onError: (Object _) {
-          if (!_closing) {
+          if (!_closing && !_suspended) {
             emit((
               state: ReminderDeliveryState.failed,
               exact: 0,
@@ -123,7 +143,7 @@ final class ReminderCubit extends Cubit<ReminderReport> {
     bool exact = false,
     bool settings = false,
   }) async {
-    if (_prompting || _closing || identity.userId.isEmpty) return;
+    if (_prompting || _closing || _suspended || identity.userId.isEmpty) return;
     final owner = identity.userId;
     final epoch = _epoch;
     _prompting = true;
@@ -155,7 +175,7 @@ final class ReminderCubit extends Cubit<ReminderReport> {
 
   /// Coalesces commits and executes all platform calls on the same serial path.
   Future<void> _enqueue({required bool materialize, required bool replay}) {
-    if (_closing) return Future.value();
+    if (_closing || _suspended) return Future.value();
     _queued = true;
     _refresh |= materialize;
     _replay |= replay;
@@ -165,7 +185,7 @@ final class ReminderCubit extends Cubit<ReminderReport> {
   /// Drains the latest state after each outstanding pass without reentrancy.
   Future<void> _drain() async {
     try {
-      while (_queued && !_closing) {
+      while (_queued && !_closing && !_suspended) {
         final materialize = _refresh;
         final replay = _replay;
         _queued = _refresh = _replay = false;
@@ -194,7 +214,7 @@ final class ReminderCubit extends Cubit<ReminderReport> {
 
   /// Validates both the owner and the captured selection lifetime.
   bool _current(String owner, int epoch) =>
-      !_closing && _epoch == epoch && identity.userId == owner;
+      !_closing && !_suspended && _epoch == epoch && identity.userId == owner;
 
   /// Cancels old effects first, then installs earliest eligible requests. Every
   /// external call uses either a durable journal identity or an enumerated

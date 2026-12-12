@@ -1,6 +1,6 @@
 # Architecture
 
-## Approved Phase 7.8 portable recovery design
+## Phase 7.8 portable recovery
 
 [AD-27](adr/027-portable-recovery.md) defines a versioned logical
 archive, authenticated offline validation and replacement in the existing
@@ -8,7 +8,22 @@ SQLite store. A composition-owned lifecycle revokes pre-restore work even
 when restored IDs and revisions match. Full validation precedes outgoing
 reminder cleanup. SQLite commit determines data success and reconciliation
 reports its outcome independently. The portable and device boundaries follow
-AD-23, AD-24 and AD-26. Phase 7.8-B awaits implementation authorization.
+AD-23, AD-24 and AD-26.
+
+The 7.8-B candidate uses a closed v8 field allowlist, one indexed SQLite
+snapshot and an authenticated evaluation envelope. The recovery worker owns
+encoding, cryptography and disposable in-memory SQLite staging. Native file
+adapters own encrypted document I/O and byte-for-byte readback. The engine is
+available to composition after a healthy storage open, including before local
+onboarding. The evaluation format remains internal pending platform acceptance.
+
+The native opener holds an installation file lock before opening SQLite and
+through any driver reopen. Ordinary stores use workspace-scoped admission.
+Navigation and deferred factories retain their originating registry, and
+revocation ends its query subscriptions. Composition gates routing through
+reminder cleanup, replacement, rollback and identity rehydration. After a lost
+commit response, it reopens the same database under the same lock and verifies
+the durable dataset against the retained evidence. [7.8-B evidence](development/milestones/7.8-B.md)
 
 ## Phase 7.7 reminder management
 
@@ -24,7 +39,8 @@ stable occurrence's override.
 
 The calendar reads reminder markers for IDs in its accepted query window. The
 marker stream has no materialization side effects. The application-owned
-`ReminderCubit` remains the only coordinator for device operations. Editors
+`ReminderCubit` coordinates ordinary device operations. Recovery drains it
+before canceling outgoing effects under exclusive maintenance. Editors
 surface localized capability and profile-wide reconciliation results. Platform
 settings open only through explicit user actions. If ordinary permission is
 revoked during a pass, the worker clears accepted totals and reports cleanup

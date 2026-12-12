@@ -2,6 +2,8 @@
 // workaround.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
 import 'package:zamaan/features/reminders/application/reminder_cubit.dart';
 import 'package:zamaan/features/reminders/presentation/reminder_lifecycle.dart';
@@ -10,9 +12,8 @@ import 'package:zamaan/features/task_center/domain/services/schedule_temporal_re
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
-import 'package:zamaan/core/di/init_dependencies.imports.dart' show init, sl;
-import 'package:zamaan/shared/presentation/navigation/router.dart'
-    show appRouter;
+import 'package:zamaan/core/di/init_dependencies.dart'
+    show init, sl, workspaceGraph;
 
 /// Initializes Flutter bindings and presents local startup/retry UI before exposing
 /// application workflows.
@@ -61,9 +62,18 @@ class _ZamaanStartupState extends State<ZamaanStartup> {
     builder: (context, result) {
       if (result.connectionState == ConnectionState.done &&
           result.data == true) {
-        return ReminderLifecycle(
-          cubit: sl<ReminderCubit>(),
-          child: const MyApp(),
+        return ValueListenableBuilder<GetIt?>(
+          valueListenable: workspaceGraph,
+          builder: (_, services, _) {
+            if (services == null) {
+              return const MaterialApp(home: SizedBox.shrink());
+            }
+            return ReminderLifecycle(
+              key: ObjectKey(services),
+              cubit: services<ReminderCubit>(),
+              child: MyApp(services: services),
+            );
+          },
         );
       }
       return MaterialApp(
@@ -101,27 +111,32 @@ class MyApp extends StatelessWidget {
   /// Creates MyApp from its explicit dependencies and values.
   ///
   /// [key]: Optional Flutter widget identity.
-  const MyApp({super.key});
+  /// [services] binds all routed builders to one hydrated workspace.
+  const MyApp({super.key, this.services});
+
+  /// Captured registry supplied by startup. Direct widget tests may omit it.
+  final GetIt? services;
 
   /// Provides routed editors with localized Material controls, display mode and
   /// the shared reminder dependencies. Routes own their drafts and commands.
   @override
   Widget build(BuildContext context) {
+    final workspace = services ?? sl;
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Zamaan',
-      routerConfig: appRouter,
+      routerConfig: workspace<GoRouter>(),
       theme: ZamaanDesign.light,
       darkTheme: ZamaanDesign.dark,
       supportedLocales: const [Locale('en'), Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => ReminderScope(
-        repository: sl<ReminderManagement>(),
-        worker: sl<ReminderCubit>(),
-        resolver: sl<ScheduleTemporalResolver>(),
-        identity: sl<CurrentUserProvider>(),
+        repository: workspace<ReminderManagement>(),
+        worker: workspace<ReminderCubit>(),
+        resolver: workspace<ScheduleTemporalResolver>(),
+        identity: workspace<CurrentUserProvider>(),
         child: DisplayModeScope(
-          preferences: sl<DisplayPreferences>(),
+          preferences: workspace<DisplayPreferences>(),
           child: child!,
         ),
       ),

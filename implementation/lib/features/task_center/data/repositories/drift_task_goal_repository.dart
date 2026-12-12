@@ -10,6 +10,7 @@ import '../../domain/entities/occurrence_goal_attribution.dart';
 import '../../domain/repositories/task_goal_repository.dart';
 import 'work_record_access.dart';
 import 'occurrence_goal_binding_store.dart';
+import 'stored_quantity_total.dart';
 
 /// Stores typed goals and immutable target revisions. Quantity changes are append-only;
 /// duration progress derives from effective saved time.
@@ -298,12 +299,13 @@ class DriftTaskGoalRepository
           throw ArgumentError('Correction belongs to another progress scope.');
         }
       }
-      final total = (await access.sql.select(
-        'SELECT coalesce(sum(delta_value),0) AS total FROM goal_progress WHERE goal_id=? AND owner_id=? AND occurrence_id IS ?',
-        [p.goalId, access.owner, p.occurrenceId],
-      ).getSingle()).read<int>('total');
-      if (total + p.delta < 0) {
+      final total = await _quantityTotal(p.goalId, owner, p.occurrenceId);
+      final next = total + BigInt.from(p.delta);
+      if (next.isNegative) {
         throw ArgumentError('Progress cannot become negative.');
+      }
+      if (!next.isValidInt) {
+        throw ArgumentError('Progress exceeds the supported integer range.');
       }
       if (owner != access.owner) {
         throw StateError('The local profile changed. Retry recording.');
@@ -364,6 +366,19 @@ class DriftTaskGoalRepository
     return _rawProgress(stored, occurrenceId);
   });
 
+  /// Reads the exact quantity sum for one owner, goal and occurrence scope.
+  /// Archive replacement may change row order while preserving every delta.
+  Future<BigInt> _quantityTotal(
+    String goal,
+    String owner,
+    String? occurrence,
+  ) async => StoredQuantityTotal.read(
+    await access.sql.select(
+      'SELECT ${StoredQuantityTotal.columns} FROM goal_progress WHERE goal_id=? AND owner_id=? AND occurrence_id IS ?',
+      [goal, owner, occurrence],
+    ).getSingle(),
+  );
+
   /// Computes the exact bucket using a validated stored goal. The caller may
   /// combine this read with target resolution in a single transaction.
   Future<GoalProgressValue> _rawProgress(
@@ -375,11 +390,11 @@ class DriftTaskGoalRepository
     }
     await access.validateOccurrence(stored.target, occurrenceId);
     if (stored.value case QuantityGoalTarget q) {
-      final row = await access.sql.select(
-        'SELECT coalesce(sum(delta_value),0) AS total FROM goal_progress WHERE goal_id=? AND owner_id=? AND occurrence_id IS ?',
-        [stored.id, access.owner, occurrenceId],
-      ).getSingle();
-      return QuantityProgress(row.read<int>('total'), q.unitId);
+      final total = await _quantityTotal(stored.id, access.owner, occurrenceId);
+      if (!total.isValidInt) {
+        throw StateError('Progress exceeds the supported integer range.');
+      }
+      return QuantityProgress(total.toInt(), q.unitId);
     }
     final row = await access.sql
         .select(

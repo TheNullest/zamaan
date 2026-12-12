@@ -12,8 +12,11 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.TimeZone
 
-/** Hosts Flutter, exposes Android's named timezone, and opens notification settings on request. */
+/** Hosts Flutter and activity-scoped Android timezone, notification and document bridges. */
 class MainActivity : FlutterActivity() {
+    /** The recovery picker owns transient URI access for this activity only. */
+    private var recoveryDocuments: RecoveryDocuments? = null
+
     /**
      * Binds discovery and explicit settings actions to [flutterEngine] after plugin registration.
      * Each call samples Android's default timezone ID without caching it in
@@ -21,6 +24,7 @@ class MainActivity : FlutterActivity() {
      */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        recoveryDocuments = RecoveryDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zamaan/device_timezone")
             .setMethodCallHandler { call, result ->
                 if (call.method == "capture") {
@@ -44,6 +48,20 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+    }
+
+    /** Delegates only the recovery request, preserving normal Flutter plugin results. */
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (recoveryDocuments?.accept(requestCode, resultCode, data) != true) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    /** Releases transient document operations with the embedding's engine attachment. */
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        recoveryDocuments?.close()
+        recoveryDocuments = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     /** Opens the current app's notification page, with the app page on Android 7. */
