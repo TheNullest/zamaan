@@ -1,0 +1,96 @@
+{
+    "milestone":  "7.7 Integrated Acceptance",
+    "date":  "2026-12-12",
+    "disposition":  "PASS for local integrated engineering. Android release acceptance and checkpoint publication remain open.",
+    "baseline":  {
+                     "repository":  "TheNullest/zamaan",
+                     "branch":  "feature/presentation-layer",
+                     "head":  "efaf0914eebdbea28143a7bcbc034b21db5d88d7",
+                     "verifiedUpstream":  "efaf0914eebdbea28143a7bcbc034b21db5d88d7",
+                     "verifiedLiveRemote":  "efaf0914eebdbea28143a7bcbc034b21db5d88d7",
+                     "tree":  "40754c2f401a5f62ca7a1f7bf430a89572b93643",
+                     "parent":  "2221fe19625e06c41a4e43d4e41e518447517de2",
+                     "schemaVersion":  8,
+                     "verifiedPublicationPathCount":  35,
+                     "publishedRawPayloadMatches":  34,
+                     "publishedReviewedManifestSha256":  "6649b1da8b27275f563a10a02f9f2c5cccc6365a97433ee6a13470e21b8daf0a"
+                 },
+    "validation":  {
+                       "independentlyExecuted":  {
+                                                     "focusedReminderPasses":  35,
+                                                     "fullUnitWidgetPasses":  436,
+                                                     "analysis":  "No issues",
+                                                     "formatDartPaths":  2,
+                                                     "formatChanges":  0,
+                                                     "nativeWindowsRuns":  0,
+                                                     "nativeAndroidRuns":  0
+                                                 },
+                       "inherited":  {
+                                         "phase":  "7.7-B",
+                                         "focusedReminderPasses":  34,
+                                         "fullUnitWidgetPasses":  435,
+                                         "windowsNativeUnsupportedCapabilityPasses":  1
+                                     }
+                   },
+    "unrelatedFileSnapshots":  {
+                                   "Implementation/.vscode/launch.json":  "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+                                   "pubspec.yaml":  "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+                               },
+    "inventory":  [
+                      {
+                          "path":  "implementation/docs/ARCHITECTURE.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "c35a31805469b499382e94a49077d04dd25b1eae",
+                          "workingSha256":  "489c38abd4f4d1b4d221b5f73b4e22adb065d2bbb2ef7ecb898d50e8279917fe"
+                      },
+                      {
+                          "path":  "implementation/docs/HANDOFF.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "994ab69c6f6702513d5d3c68091d3aa638c272ea",
+                          "workingSha256":  "821d6697f8b37a84c579a434e27e049dd623fba6a99567e6668806c4cb83b9aa"
+                      },
+                      {
+                          "path":  "implementation/docs/ROADMAP.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "a03512822361eb2847b083d0e60c914a88932b61",
+                          "workingSha256":  "f9601a4e253bffeca412da1d167449f6d08d752150dcdfd015a242e2c95e0079"
+                      },
+                      {
+                          "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "077600d68fa32f754ea20902c88ca1e284679997",
+                          "workingSha256":  "f10635016075343a7b45ad376d306a4ad9bdf7cc7bd9503f03dbc4b215d65833"
+                      },
+                      {
+                          "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "191f16d67736fcf2704a84a61beab59728271dc6",
+                          "workingSha256":  "3582a432304020b79788d66c1fce9145e40c55cda9ec80e9f8319a6c9ab0bc7b"
+                      },
+                      {
+                          "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "2b7ca21761a410d16b76db73646047dcff5163e8",
+                          "workingSha256":  "89881a89f71b981ec7078da3b822e1084bce824e3288ca5874657a50a28e3f1c"
+                      },
+                      {
+                          "path":  "implementation/docs/development/milestones/7.7-IA.md",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "3d3793a11013e634ef0c699d7eb45bf9105d9d22339d45ecfea8bbca00c1e797"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/application/reminder_cubit.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "8801ed209057511402dd196a4bd6793acf053ca5",
+                          "workingSha256":  "14afb6b038d036f33b134d539fc0430fcf38e0079c8e8eb4a63559814c47129b"
+                      },
+                      {
+                          "path":  "implementation/test/features/reminders/reminder_engine_test.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "0a4500fed6e89ee97498b7e748d155f4068c1ba2",
+                          "workingSha256":  "1a35477d37418cf2a75373e477a08183046928b47ad9f27f10d317036e1da670"
+                      }
+                  ],
+    "inventorySelfExclusion":  "This manifest is the tenth candidate path. It is excluded from its own digest."
+}

@@ -199,6 +199,8 @@ final class ReminderCubit extends Cubit<ReminderReport> {
   /// Cancels old effects first, then installs earliest eligible requests. Every
   /// external call uses either a durable journal identity or an enumerated
   /// adapter orphan. SQLite constraints and the native ID enforce idempotence.
+  /// Losing ordinary permission during a pass invalidates accepted totals,
+  /// including any requests installed earlier in that pass.
   Future<ReminderReport> _reconcile(
     String owner,
     int epoch,
@@ -382,6 +384,9 @@ final class ReminderCubit extends Cubit<ReminderReport> {
         }
       }
       if (capability == ReminderCapability.permissionBlocked) {
+        // Earlier successful calls no longer represent authorized requests.
+        // Failed cancellation is tracked separately as recoverable work.
+        exact = approximate = 0;
         for (final record in active.values) {
           if (!_current(owner, epoch)) return _pending;
           if (!await _cancel(record.id)) failures++;

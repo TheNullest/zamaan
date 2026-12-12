@@ -1,6 +1,23 @@
 # Zamaan implementation handoff
 
-## Phase 7.7-B bilingual reminder management (2026-12-12)
+## Phase 7.7 Integrated Acceptance (2026-12-12)
+
+**PASS for integrated engineering** on the verified published 7.7-B checkpoint
+`efaf0914eebdbea28143a7bcbc034b21db5d88d7`. The validator discrepancies came
+from an app-relative IDE path and a superseded digest. The published payloads
+matched the reviewed bytes. The local correction clears accepted request
+totals when permission is lost during reconciliation. Final validation passed
+436 unit/widget cases including 35 reminder cases, clean analysis and no-write
+format on both changed Dart paths.
+
+The local correction and closeout await publication authorization. Android
+compilation and device release gates remain open. Windows reminder scheduling
+is unsupported, and the existing subtask editor hit-target issue remains
+separate. Production portable recovery policy and design is the proposed next
+roadmap milestone and requires a separate assignment.
+[Integrated evidence and inventory](development/milestones/7.7-IA.md)
+
+## Historical Phase 7.7-B local review (2026-12-12)
 
 The local candidate received a **CONDITIONAL PASS** in independent review. The verified 7.7-A
 baseline is `2221fe19625e06c41a4e43d4e41e518447517de2`. Schedule and occurrence
@@ -17,7 +34,7 @@ subtask editor hit-target issue remains a separate baseline defect. Publication
 and Integrated Acceptance require separate authorization.
 [Validation and file inventory](development/milestones/7.7-B.md)
 
-## Phase 7.7-A reminder engine (2026-12-12)
+## Historical Phase 7.7-A local review (2026-12-12)
 
 The live `feature/presentation-layer` ref at `0f0655507fc23585c0582aed17a0ece6ccc6e06b` verifies that the Phase 7.6 documentation closeout is published. The earlier publication-pending notes describe the local review stage. Phase 7.7-A adds reminder intent, deterministic planning, recovery and an Android adapter. See the [milestone record](development/milestones/7.7-A.md), [policy register](REQUIREMENTS.md#approved-phase-77-reminder-policy-2026-12-12) and [AD-26](adr/026-reminder-reconciliation.md) for validation, limitations and the next gates.
 

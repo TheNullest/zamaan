@@ -140,7 +140,8 @@ final class _Gateway implements ReminderGateway {
     current = ReminderCapability.approximate;
   }
 
-  /// Replaces the same ID and optionally simulates denial, interruption, or a race.
+  /// Replaces the same ID and optionally simulates denial, interruption, or a
+  /// race. An exact call can expose permission loss since the capability read.
   @override
   Future<void> schedule(
     int id,
@@ -149,6 +150,10 @@ final class _Gateway implements ReminderGateway {
     String fingerprint,
   ) async {
     operations.add((id, precision, instant));
+    if (current == ReminderCapability.permissionBlocked &&
+        precision == ReminderPrecision.exact) {
+      throw const ExactReminderUnavailable();
+    }
     if (rejectSchedule) {
       rejectSchedule = false;
       throw StateError('Replacement rejected before installation.');
@@ -812,6 +817,52 @@ void main() {
       await cubit.requestPermission();
       expect(cubit.state.state, ReminderDeliveryState.approximateRequested);
       expect(_right(await reminders.defaults(schedule)), [start]);
+    },
+  );
+
+  test(
+    'permission loss mid-pass clears accepted totals and preserves intent',
+    () async {
+      final schedule = await create(
+        'permission-race',
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      );
+      final offset = ReminderDefinition(
+        ReminderTrigger.beforeStart,
+        minutes: 5,
+      );
+      await defaults(schedule, [offset, start]);
+
+      // Let the first exact call finish, then model a permission revocation
+      // discovered by the next exact call in the same reconciliation pass.
+      final entered = gateway.entered = Completer<void>();
+      final release = gateway.release = Completer<void>();
+      final pass = cubit.refresh();
+      try {
+        await entered.future.timeout(const Duration(seconds: 5));
+        gateway.current = ReminderCapability.permissionBlocked;
+      } finally {
+        release.complete();
+        await pass;
+      }
+
+      expect(gateway.operations, hasLength(2));
+      expect(gateway.requests, isEmpty);
+      expect(await reminders.deviceRecords(), isEmpty);
+      expect(cubit.state.state, ReminderDeliveryState.permissionBlocked);
+      expect(cubit.state.exact, 0);
+      expect(cubit.state.approximate, 0);
+      expect(
+        _right(await reminders.defaults(schedule)),
+        unorderedEquals([offset, start]),
+      );
+
+      // A user-initiated restoration reconciles both configurations with the
+      // same durable device identities, now using approximate scheduling.
+      final originalIds = gateway.operations.map((entry) => entry.$1).toSet();
+      await cubit.requestPermission();
+      expect(cubit.state.approximate, 2);
+      expect(gateway.requests.keys, unorderedEquals(originalIds));
     },
   );
 

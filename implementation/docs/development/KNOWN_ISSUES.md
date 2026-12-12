@@ -1,5 +1,17 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.7 Integrated Acceptance (2026-12-12)
+
+- Resolved locally, 7.7-IA-01. A permission loss during a reconciliation pass
+  left stale accepted totals after cleanup. The corrected report clears them,
+  and a deterministic regression verifies intent preservation and same-ID
+  recovery. Publication requires separate authorization.
+- Android API 36 and Build Tools 35.0.0/36.0.0 are still absent. ADB listed no
+  devices. The APK, merged manifest, delivery, permission/settings transitions,
+  reboot, force-stop and extended closed-app gates remain open.
+
+[Integrated acceptance and validator disposition](milestones/7.7-IA.md)
+
 ## Phase 7.7-B open checks (2026-12-12)
 
 - Independent review confirmed that API 36 and Build Tools 35.0.0/36.0.0 were absent and ADB listed no devices. APK and merged-manifest checks, notification delivery, permissions and settings, reboot, force-stop and extended closed-app operation remain open.

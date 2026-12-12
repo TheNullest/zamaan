@@ -2,11 +2,24 @@
 
 ## Phase 7.7 reminder management
 
-Phase 7.7-B received a **CONDITIONAL PASS** in independent local acceptance. It adds English and Persian reminder editing to saved task and subtask schedules, occurrence overrides and calculated previews to occurrence details, and configured-intent markers to the calendar. Native Android compilation and notification behavior remain release gates. Publication and Integrated Acceptance are separately authorized steps. [Phase 7.7-B evidence](development/milestones/7.7-B.md)
+Phase 7.7 Integrated Acceptance passed for the local engineering candidate on
+published 7.7-A and 7.7-B. The permission-loss reporting correction and closeout
+await separate publication authorization. Native Android release evidence
+remains open. The next proposed product milestone is production portable
+recovery policy and design, subject to separate approval.
+[Integrated evidence](development/milestones/7.7-IA.md)
+
+Phase 7.7-B was published as a conditionally accepted engineering checkpoint at
+[`efaf091`](https://github.com/TheNullest/zamaan/commit/efaf0914eebdbea28143a7bcbc034b21db5d88d7).
+It adds English and Persian schedule and occurrence reminder editors,
+calculated trigger previews, and calendar markers for committed configuration.
+[Phase 7.7-B evidence](development/milestones/7.7-B.md)
 
 7.7-A implements the engine, intent persistence, device reconciliation and app lifecycle on the published Phase 7.6 closeout. See the [milestone evidence](development/milestones/7.7-A.md) for verification and platform prerequisites. Phase 7.7-B covers the separately authorized bilingual editing and capability UI. Native Android notification acceptance and any supported Windows packaging remain release gates. [Approved policies](REQUIREMENTS.md#approved-phase-77-reminder-policy-2026-12-12)
 
-The consolidated 7.7-A review recommends **CONDITIONAL PASS** for a separately authorized local source checkpoint. Native Android build and delivery remain release gates. [Acceptance review](development/milestones/7.7-A.md#consolidated-acceptance-review)
+Phase 7.7-A was published as a conditionally accepted engineering checkpoint at
+[`2221fe1`](https://github.com/TheNullest/zamaan/commit/2221fe19625e06c41a4e43d4e41e518447517de2).
+[Acceptance review](development/milestones/7.7-A.md#consolidated-acceptance-review)
 
 Current execution checkpoint and next bounded increment: [HANDOFF](HANDOFF.md).
 Long-term capability scope: [PRODUCT_VISION](PRODUCT_VISION.md).
@@ -107,7 +120,8 @@ run focused regressions and update this roadmap/handoff. Validate native reopen
 on temporary SQLite; Android/web durability requires separate runtime evidence.
 
 ## Other remaining increments
-1. Reminder intent, platform reconciliation and bilingual UI.
+1. Reminder intent, platform reconciliation and bilingual UI passed integrated
+   engineering acceptance. Native Android release verification remains open.
 2. Production portable recovery after restore/active-timer/encryption policies are
    resolved. Phase 5 backup evidence is not a production backup feature.
 3. Explicit clock-anomaly recovery policy (monotonic display is complete), history

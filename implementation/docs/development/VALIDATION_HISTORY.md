@@ -1,5 +1,16 @@
 # Validation history
 
+## Phase 7.7 Integrated Acceptance (2026-12-12)
+
+Executed on the corrected candidate, 436 unit/widget passes including 35
+focused reminder cases, clean analysis and no-write formatting across both
+changed Dart files. The new permission-loss case reproduced the stale report
+before the correction. Three inherited Drift fixture warnings recurred. Git
+publication and source integrity were checked separately from execution. The
+previous Windows unsupported-capability result is inherited. No Android APK,
+merged-manifest or device run was possible.
+[Commands and results](milestones/7.7-IA.md)
+
 ## Phase 7.7-B bilingual reminder management (2026-12-12)
 
 Local execution on the implementation candidate passed 434 unit/widget tests,

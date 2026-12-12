@@ -1,6 +1,6 @@
 # Architecture
 
-## Phase 7.7-B reminder management candidate
+## Phase 7.7 reminder management
 
 Schedule forms keep reminder drafts alongside the rule. An explicit reminder
 change runs a compare-and-swap inside the existing schedule transaction. The
@@ -16,7 +16,9 @@ The calendar reads reminder markers for IDs in its accepted query window. The
 marker stream has no materialization side effects. The application-owned
 `ReminderCubit` remains the only coordinator for device operations. Editors
 surface localized capability and profile-wide reconciliation results. Platform
-settings open only through explicit user actions. [AD-26](adr/026-reminder-reconciliation.md)
+settings open only through explicit user actions. If ordinary permission is
+revoked during a pass, the worker clears accepted totals and reports cleanup
+failures as retryable work. [AD-26](adr/026-reminder-reconciliation.md)
 
 ## Phase 7.7-A reminder engine
 
