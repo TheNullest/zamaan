@@ -1,5 +1,24 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.8-A portable recovery gates (2026-12-12)
+
+- The v8 schema and startup/timer paths have no production
+  archive reader or replacement coordinator. Inactive profiles can be stored,
+  while the app manages one selected profile and lacks general profile switching.
+- The destination's journal and native caches need verified cleanup before
+  replacing authoritative data. Recovery needs exclusive maintenance ownership
+  and same-ID stale action revocation. A failed storage open currently offers
+  retry only.
+- The Android application manifest has no explicit OS backup/transfer exclusions
+  for portable recovery. Prove the merged release configuration and supported
+  cloud, device-transfer and applicable legacy incoming restore paths cannot bypass
+  archive validation. Final crypto parameters and limits require dependency review
+  and representative platform benchmarks. Existing Android SDK/device,
+  native notification and packaging gates remain open. Windows process fencing,
+  file publication and browser durability/multi-tab checks await implementation.
+
+[Policy choices and acceptance criteria](../adr/027-portable-recovery.md)
+
 ## Phase 7.7 Integrated Acceptance (2026-12-12)
 
 - Resolved locally, 7.7-IA-01. A permission loss during a reconciliation pass

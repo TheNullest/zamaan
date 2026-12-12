@@ -66,7 +66,6 @@ information from explicitly supplied projection context.
 
 ## Other unresolved policies
 - Reporting semantics for overlapping time.
-- Restore merge versus replacement, active-timer recovery, and encryption mechanisms.
 - Goal unit changes, scope conversion and revision policies outside approved S8.
 - Archival/deletion consequences and historical attribution after target moves
   remain deferred; no destructive cascade. Reminder-specific decisions need not
@@ -74,6 +73,24 @@ information from explicitly supplied projection context.
 
 These do not block unrelated foundation work. Implementations must not silently
 turn proposals into product requirements or perform destructive cascades.
+
+## Approved Phase 7.8 portable recovery policy (2026-12-12)
+
+PR1–PR8 refine FR-RECOVERY-01, NFR-DATA-01 and NFR-SEC-01. The first release
+supports full offline backup and replacement with stable identity and historical
+records, explicit active-timer resolution and recovery on a fresh supported
+installation. Require password-based authenticated encryption, exclude plaintext
+exports and disclose that forgotten backup passwords cannot be recovered. Final
+cryptographic parameters and resource limits require dependency evaluation and
+representative platform benchmarks.
+
+Restore revokes the authority of pre-restoration work across identical IDs and
+revisions. Authenticate and semantically validate the entire archive before
+canceling native reminders. Preserve durable cancellation uncertainty and
+recover eligible original reminders after pre-commit failure. Reconcile imported
+intent after commit under current permissions and keep reminder status separate
+from data success. Android system backup, restoration and transfer must not
+bypass these safeguards. [Approved policy register and release gates](adr/027-portable-recovery.md#approved-policy-register)
 
 ## Approved Phase 7.7 reminder policy (2026-12-12)
 

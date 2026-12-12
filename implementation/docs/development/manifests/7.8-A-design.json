@@ -1,0 +1,136 @@
+{
+  "milestone": "7.8-A",
+  "date": "2026-12-12",
+  "disposition": "Documentation proposal complete. Policy approval, implementation and publication pending.",
+  "baseline": {
+    "repository": "TheNullest/zamaan",
+    "branch": "feature/presentation-layer",
+    "head": "4d04ba22d0b46c0f597662718bd448cbfe8dbc88",
+    "verifiedUpstream": "4d04ba22d0b46c0f597662718bd448cbfe8dbc88",
+    "verifiedLiveRemote": "4d04ba22d0b46c0f597662718bd448cbfe8dbc88",
+    "tree": "d15af7f623098fd20aed40afec2c2ee51d478435",
+    "schemaVersion": 8
+  },
+  "integrity": {
+    "trackedPathCountAtEntry": 640,
+    "protectedTrackedPaths": 633,
+    "protectedHistoryManifests": 85,
+    "protectedPathSha256Aggregate": "69ac05e5981f67355c2aadcc706a03609656cbbab8b81bf7e89e3971aa47c67c",
+    "aggregateMethod": "Git index path order. SHA-256 over each UTF-8 repository-relative path, a NUL byte, and 32 raw file digest bytes, excluding the seven allowed modified paths.",
+    "gitIndexRawSha256": "54defdb774d8d07f68fd5c637ce0e59b2f23a5dbd9c9eb4e56619997f1a59640",
+    "priorFinalDartPayloadsMatchedReviewedHashes": 2,
+    "unrelatedLocalFileSha256": {
+      "Implementation/.vscode/launch.json": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+      "pubspec.yaml": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+    },
+    "localDocumentReferencesChecked": 34,
+    "v8SchemaTablesClassified": 24,
+    "v8SchemaTablesChecked": [
+      "categories",
+      "device_reminder_requests",
+      "goal_progress",
+      "goal_revisions",
+      "local_profile_selection",
+      "local_profiles",
+      "occurrence_goal_bindings",
+      "projects",
+      "quantity_units",
+      "reminder_occurrence_settings",
+      "reminder_schedule_settings",
+      "schedule_exceptions",
+      "schedule_revisions",
+      "schedule_segments",
+      "scheduled_occurrences",
+      "schedules",
+      "subtasks",
+      "tags",
+      "task_goals",
+      "task_tags",
+      "tasks",
+      "time_corrections",
+      "time_segments",
+      "time_sessions"
+    ]
+  },
+  "validation": {
+    "executedChecks": [
+      "live remote and Git baseline",
+      "scope, index and raw bytes",
+      "tracked diff and new Markdown whitespace",
+      "local documentation links and section anchors",
+      "PR1-PR8 and v8 table classification",
+      "archived Phase 5 evidence inspection"
+    ],
+    "inheritedFrom7_7IA": {
+      "fullUnitWidgetPasses": 436,
+      "focusedReminderPasses": 35,
+      "analysis": "No issues",
+      "formatDartPaths": 2,
+      "formatChanges": 0
+    },
+    "archivedPhase5WindowsSyntheticPasses": 21,
+    "newSdkOrPlatformRuns": 0
+  },
+  "inventory": [
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "status": "modified",
+      "baselineGitBlob": "2a5af7a6b46f26896af962fb236a0bd53fd68d96",
+      "workingSha256": "8b48329cf4977a044f45657fdc811e527f85f040615136bbdc9c6d7023904940"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "status": "modified",
+      "baselineGitBlob": "c8ac9349cb71b959fb9142d9c03f4079783d5830",
+      "workingSha256": "6ccf8b025d1a48848e71b64e55a9b5fda8bd17b3a02daf63292d99cedc1f30dc"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "status": "modified",
+      "baselineGitBlob": "06f2bbd557636edff2ca221791c41afd12a05490",
+      "workingSha256": "b4b05c3a8c429a40abd70359e87d973e00dd0cf4df53e7a655bf3028b6cddfd9"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "status": "modified",
+      "baselineGitBlob": "7f9dcfda8199929012fc83a704c025808e81827d",
+      "workingSha256": "8ffa59dbe439893295e4dbfaf9a915a9243aaaa8d693fb5c306886548df9b556"
+    },
+    {
+      "path": "implementation/docs/adr/027-portable-recovery.md",
+      "status": "added",
+      "baselineGitBlob": null,
+      "workingSha256": "470ea986bffebad6fe1cce23ea96276171bff3f20522a2791ef9d4d7307dadb9"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "status": "modified",
+      "baselineGitBlob": "0e4cbb1562b12369ffabaec7ab9b225ff3411538",
+      "workingSha256": "3746f4ac4b74328bf43fbcb7b1e9e38e6dcd2ead99f0c64629d7d0b913bac1fe"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "status": "modified",
+      "baselineGitBlob": "3101182b461308cb28e5cc58073fa1c063b7f3e4",
+      "workingSha256": "bdc4eb9e3957a35f266bb11a84d3a668bbc7c8b51dd2f342428cf92ad5042ba7"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "status": "modified",
+      "baselineGitBlob": "616e3779db0bbd1a45a31643d3f8a1e6cddd93a4",
+      "workingSha256": "d5cf4c9444e1f00cffe0ec4b7a94da06dcf648a87e9b11fe706481b548e1ab7d"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.8-A.md",
+      "status": "added",
+      "baselineGitBlob": null,
+      "workingSha256": "518447a15da3df19b7aeca0ee6238c922d9eb21c42686c693cb851d196729cb3"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.8-A-design.json",
+      "status": "added",
+      "baselineGitBlob": null,
+      "note": "Self-listed without a self-hash."
+    }
+  ]
+}

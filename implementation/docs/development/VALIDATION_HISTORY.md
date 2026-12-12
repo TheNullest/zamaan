@@ -1,5 +1,15 @@
 # Validation history
 
+## Phase 7.8-A portable recovery design (2026-12-12)
+
+Verified the approved PR1–PR8 closeout against the safeguards, live Git
+checkpoint, exact documentation scope and protected raw bytes. The earlier
+design verification is retained in the frozen design inventory.
+Independently inspected archived Phase 5 synthetic Windows evidence with 21
+successful cases. Inherited the accepted 7.7 integrated 436 unit/widget results,
+clean analysis and no-write format. No new SDK or platform execution.
+[Design review and evidence limits](milestones/7.8-A.md)
+
 ## Phase 7.7 Integrated Acceptance (2026-12-12)
 
 Executed on the corrected candidate, 436 unit/widget passes including 35

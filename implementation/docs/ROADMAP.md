@@ -1,12 +1,26 @@
 # Implementation roadmap
 
+## Phase 7.8 portable recovery
+
+- **7.8-A — Policy and architecture.** PR1–PR8 approved with mandatory safeguards.
+  Documentation closeout verified on the published 7.7 integrated checkpoint.
+  [Approved architecture and policy register](adr/027-portable-recovery.md)
+- **7.8-B — Production Backup and Restoration Engine.** Pending separate
+  implementation authorization. Deliver a versioned encrypted logical backup,
+  bounded validation, atomic replacement and committed-workspace recovery.
+- **7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance.** Pending
+  7.8-B and separate assignment. Deliver Settings and fresh-install recovery,
+  English/Persian UI and Android/Windows interoperability and crash acceptance.
+  Android release prerequisites remain open. Web stays a feasibility target.
+
+[Design review evidence](development/milestones/7.8-A.md)
+
 ## Phase 7.7 reminder management
 
 Phase 7.7 Integrated Acceptance passed for the local engineering candidate on
 published 7.7-A and 7.7-B. The permission-loss reporting correction and closeout
-await separate publication authorization. Native Android release evidence
-remains open. The next proposed product milestone is production portable
-recovery policy and design, subject to separate approval.
+are published at `4d04ba22d0b46c0f597662718bd448cbfe8dbc88`. Native Android
+release evidence remains open.
 [Integrated evidence](development/milestones/7.7-IA.md)
 
 Phase 7.7-B was published as a conditionally accepted engineering checkpoint at
@@ -122,8 +136,8 @@ on temporary SQLite; Android/web durability requires separate runtime evidence.
 ## Other remaining increments
 1. Reminder intent, platform reconciliation and bilingual UI passed integrated
    engineering acceptance. Native Android release verification remains open.
-2. Production portable recovery after restore/active-timer/encryption policies are
-   resolved. Phase 5 backup evidence is not a production backup feature.
+2. Production portable recovery under approved PR1–PR8. Engine and interface
+   implementation await their respective authorizations.
 3. Explicit clock-anomaly recovery policy (monotonic display is complete), history
    filtering and localized/Jalali entry beyond the completed basic workflows.
 4. Android runtime once SDK 36/device prerequisites are provided; deploy web assets

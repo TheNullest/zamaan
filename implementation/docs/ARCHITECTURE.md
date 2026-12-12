@@ -1,5 +1,15 @@
 # Architecture
 
+## Approved Phase 7.8 portable recovery design
+
+[AD-27](adr/027-portable-recovery.md) defines a versioned logical
+archive, authenticated offline validation and replacement in the existing
+SQLite store. A composition-owned lifecycle revokes pre-restore work even
+when restored IDs and revisions match. Full validation precedes outgoing
+reminder cleanup. SQLite commit determines data success and reconciliation
+reports its outcome independently. The portable and device boundaries follow
+AD-23, AD-24 and AD-26. Phase 7.8-B awaits implementation authorization.
+
 ## Phase 7.7 reminder management
 
 Schedule forms keep reminder drafts alongside the rule. An explicit reminder

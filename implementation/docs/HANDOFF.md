@@ -1,5 +1,23 @@
 # Zamaan implementation handoff
 
+## Phase 7.8-A portable recovery policy closeout (2026-12-12)
+
+Verified local HEAD, upstream and live `feature/presentation-layer` at
+`4d04ba22d0b46c0f597662718bd448cbfe8dbc88`. The working scope is documentation
+only. Reuse 7.7 integrated engineering acceptance and its 436 unit/widget cases,
+clean analysis and no-write format. The verified checkpoint supersedes the
+prior local closeout publication status below. Android release acceptance remains open.
+
+PR1–PR8 are approved. Phase 7.8-B must prove same-ID stale-work revocation,
+whole-installation timer checks, validation before native cancellation, rollback
+recovery of outgoing reminders and separate post-commit reminder status. Android
+system restore and transfer must preserve the recovery boundary. Final crypto and
+resource limits require platform evidence. A damaged store remains intact, with
+restore available in a fresh supported installation when implemented.
+The documentation is ready for separate publication authorization. Phase 7.8-B
+also requires separate authorization.
+[AD-27](adr/027-portable-recovery.md) · [Approval evidence](development/milestones/7.8-A.md)
+
 ## Phase 7.7 Integrated Acceptance (2026-12-12)
 
 **PASS for integrated engineering** on the verified published 7.7-B checkpoint

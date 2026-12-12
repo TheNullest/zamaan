@@ -1,12 +1,19 @@
 # Milestone index
 
+## Phase 7.8-A portable recovery design (2026-12-12)
+
+[Approval and closeout](milestones/7.8-A.md) and [accepted AD-27](../adr/027-portable-recovery.md)
+on the verified published 7.7 integrated checkpoint. PR1–PR8 are approved. Engine
+implementation and publication require separate authorizations.
+[Approval inventory](manifests/7.8-A-approved.json)
+
 ## Phase 7.7 Integrated Acceptance (2026-12-12)
 
 **PASS for local integrated engineering** on published 7.7-A and 7.7-B.
 The [integrated review](milestones/7.7-IA.md) resolves both validator findings,
 records the permission-loss reporting correction and retains all native
 Android release gates. The [reviewed inventory](manifests/7.7-IA-reviewed.json)
-awaits separate publication authorization.
+is published at `4d04ba22d0b46c0f597662718bd448cbfe8dbc88`.
 
 ## Phase 7.7-B bilingual reminder management (2026-12-12)
 
