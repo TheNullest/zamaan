@@ -200,10 +200,14 @@ Local implementation evidence for FR-GOAL-01–03 and S8. Saved tasks and subtas
 
 See the [local candidate record](development/milestones/7.6-C.md) for scope, verification and remaining gates.
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 Implementation evidence for FR-GOAL-01–03 and S8 is independently accepted locally for Phase 7.6-C through R1, including C-01. Saved tasks and subtasks support one duration and one quantity definition across the available scopes. Revisions preserve historical targets. Unresolved progress remains visible without an attainment verdict until explicit assignment. Returning to the original profile cannot revive a revoked assignment. The historical workflow does not restore skipped or cancelled slots or authorize new activity. Goal attainment never changes completion.
 
 This records acceptance of existing behavior. Product policies, future capabilities and release prerequisites remain unchanged.
 
 [Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The [integrated traceability](development/milestones/7.6-IA.md) covers FR-GOAL-01–03, approved S8 and the applicable cross-feature requirements. The approved portions of S5 continue to apply and its remaining proposals retain their status. The earlier C-R1 note records local acceptance before publication.

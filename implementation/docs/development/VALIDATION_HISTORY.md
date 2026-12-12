@@ -350,7 +350,7 @@ Final R1 validation results and exact commands are recorded in the linked milest
 
 See [R1 evidence](milestones/7.6-C-R1.md).
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 Independent acceptance was granted for the local C/R1 source, integrity and developer-executed evidence, including C-01. The [frozen R1 record](milestones/7.6-C-R1.md) retains the commands and results. The four failures against the original implementation and the intermediate analyzer diagnostic remain verified historical evidence.
 
@@ -367,3 +367,7 @@ Independent acceptance was granted for the local C/R1 source, integrity and deve
 The subsets overlap the full suite. No independent SDK rerun occurred. Closeout checked the R1 ZIP, all 57 checksum entries, 25 candidate files, 24 R1 manifest payloads and 13 log/record pairs. The reviewer also verified the original 20 C identities, 20 tracked baseline blobs and reconstructed raw identities, 20 patch post-images, five additions and recorded final source hashes. The focused and full logs each retain three Drift warnings. No live installation or recovery exercise occurred.
 
 [Reviewed integrity manifest](manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The audit independently verified all 13 available C-R1 log and execution-record pairs and the published source identities. All SDK executions remain attributed to the developer. The closeout reused the accepted evidence with no SDK rerun, and C/R1 had no live installation or recovery exercise. The [integrated validation table](milestones/7.6-IA.md#validation-and-integrity) preserves the overlapping categories and separate Windows integration results.

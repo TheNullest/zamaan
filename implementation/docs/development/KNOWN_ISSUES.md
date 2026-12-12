@@ -19,7 +19,7 @@ This is an index, not a replacement for the requirements register or handoff. Ke
 | F-01 sub-day timed range endpoints | Resolved locally in [7.5-F-R1](milestones/7.5-F-R1.md): reviewed source, 354 full and 255 focused passes. R2 integrated audit accepted locally; consolidated publication pending. | [7.5-F audit](milestones/7.5-F.md) |
 | F-01 long translated range move seed | A valid generated range may end two civil dates after its start. The existing destination grammar cannot represent it; R1 reports the limitation without shortening. Full multi-day destination UX/schema is a separate policy decision before release; not resolved by the R2 audit. | [7.5-F-R1](milestones/7.5-F-R1.md) |
 | Android SDK/device, web deployment and native durability | Not established by Windows results | [Roadmap](../ROADMAP.md) |
-| S5 lateness and S8 historical goal attribution | Detailed policies remain proposed | [Requirements](../REQUIREMENTS.md) |
+| S5 lateness and S8 historical goal attribution | S8 is approved. Remaining S5 behavior beyond existing approvals is proposed. | [Requirements](../REQUIREMENTS.md) |
 | Advanced clock recovery, portable restore, encryption, overlap and goal-unit policies | Open; no silent defaults | [Handoff](../HANDOFF.md) |
 | Deferred legacy code findings | Preserve original descriptions; investigate separately | [Handoff limitations](../HANDOFF.md#discovered-limitations-requiring-separate-implementation-work) |
 | E3-3A conservative preview invalidation | Evaluate UX before acceptance of series interfaces | [E3-3A record](milestones/7.5-E3-3A.md) |
@@ -138,7 +138,7 @@ C-01 reproduced under controlled interleaving. The original assignment retained 
 
 See [R1 evidence](milestones/7.6-C-R1.md).
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 C-01 is confirmed, remediated and independently accepted locally in R1. Controlled SQLite tests verified rollback during revocation, including an away-and-back transition. The final guard cannot reverse an already committed operation. The controlled interleaving does not measure frequency in ordinary UI use.
 
@@ -150,3 +150,14 @@ Remaining limitations apply to the accepted candidate.
 - Windows evidence covers an isolated temporary SQLite database and reopening. Broader native plugin, scheduling and production durability checks remain open. No live C/R1 installation or recovery exercise occurred.
 
 [Reviewed integrity manifest](manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. C-01 is resolved at the published checkpoint. No confirmed implementation defect was found within the approved Phase 7.6 scope.
+
+- All three warnings in each reviewed C-R1 focused and full log trace to the migration and reopening fixtures in `test/features/task_center/occurrence_goal_attribution_test.dart` at lines 610, 680 and 729. The fixtures use separate executors. Production creates one application database. The audit found no evidence of shared-executor races or corruption. Exact B-R10 warning stack locations were not independently rechecked. The warnings and historical evidence are retained.
+- Saved-history discovery reads target histories and deduplicates IDs in memory. Large-history performance is unmeasured. Retired, opaque legacy and unavailable references fail visibly at the structured editor. The one-day picker reports its 16-series and 2,000-row limits and directs the user to Calendar.
+- The 52 historical live-versus-isolated raw-hash differences remain recorded. Their cause and cross-copy equivalence remain unverified. The current published source identity checks are separate.
+- Deferred comment corrections in `lib/features/task_center/domain/repositories/task_goal_repository.dart` (`create` describes a nullable standalone target) and `lib/features/task_center/data/repositories/work_record_access.dart` (`validateOccurrence` could state retired-row rejection explicitly) require no source change for this closeout.
+
+The [integrated milestone](milestones/7.6-IA.md) records the controlled concurrency evidence boundary, open policies and release prerequisites.

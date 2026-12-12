@@ -8,7 +8,13 @@ Phase 7.3 was accepted and published at `b50bd05` on
 `feature/presentation-layer`. Phases 7.4-A and 7.4-B were accepted; Phase 7.4-B
 implements approved S1–S3 and S6.
 
-## Current handoff (2026-12-11)
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The audit found no confirmed implementation defect within the approved Phase 7.6 scope. C-01 is resolved and published. The earlier dated publication-pending and B-R10 checkpoint statements record the status at those earlier steps.
+
+Use the [integrated milestone](development/milestones/7.6-IA.md) for traceability, evidence provenance, release prerequisites and unresolved policies. The only next assignment is separate authorization to publish the [reviewed documentation closeout](development/manifests/7.6-IA-reviewed.json).
+
+## Historical handoff (2026-12-11)
 
 Phase 7.5-G R2 was published at [e7974478](https://github.com/TheNullest/zamaan/commit/e7974478cf06c5ac4ce853720ed7b117f63b0195) on `feature/presentation-layer`.
 The live GitHub ref, exact 31-path change inventory and all 31 new Git blob
@@ -935,7 +941,7 @@ C-01 was reproduced against the frozen C implementation using controlled in-tran
 
 See [R1 evidence](development/milestones/7.6-C-R1.md).
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 Phase 7.6-C through R1 and C-01 are independently accepted locally for source, integrity and reviewed developer execution evidence. This supersedes pending-review language in earlier records. Both original milestone records and both local manifests remain frozen. No independent SDK rerun, live installation or recovery exercise occurred for C/R1.
 

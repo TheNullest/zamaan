@@ -575,10 +575,14 @@ For goal creation, revision and historical assignment, TaskGoalsCubit passes a l
 
 See [R1 evidence](development/milestones/7.6-C-R1.md).
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 Independent local acceptance covers Phase 7.6-C as corrected by R1, including C-01. Goal creation, revision and historical assignment use the existing Drift transaction. The initiating route can permanently revoke a pending write even if the same profile returns. The final authorization check occurs inside the transaction. Once committed, a write cannot be undone by closing a route.
 
 Historical reconciliation remains independent of new-activity eligibility. A retained skipped or cancelled slot can receive an explicit target where the repository permits it. The operation preserves the occurrence, progress and completion state. Schema v7 and the scheduling and timer authorities remain unchanged.
 
 [Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The [integrated traceability and review](development/milestones/7.6-IA.md) confirms exact occurrence identity, committed progress authority and independent completion. It confirms the single application database, route-owned occurrence selection and final transactional revocation checks for goal definition writes and historical assignment. Earlier publication-pending notes describe the local review stage.

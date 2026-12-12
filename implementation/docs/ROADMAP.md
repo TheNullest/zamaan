@@ -171,7 +171,7 @@ Git mutations require assignment-specific authorization under AGENTS.md. Phase
 this is not blanket approval for future milestones. Hive reset/importer and
 remote application integration remain outside the approved implementation scope.
 
-## Current work — Phase 7.6 (2026-12-11)
+## Phase 7.6 milestones
 
 This status supersedes previous pending-publication wording. Phase 7.5-F is
 accepted and published at [959c28a](https://github.com/TheNullest/zamaan/commit/959c28a58ec119de4b4f4da83ecdcb952b4aca2b);
@@ -182,9 +182,9 @@ format. No new SDK execution is implied.
 | Increment | Scope | Status |
 |---|---|---|
 | 7.6-A | S8 binding foundation, migration, atomic writes and historical reads | R1 accepted and published at `4a813e8f0a93f042255e91db9c63864b42839b34` (377 full, 143 focused) |
-| 7.6-B | Explicit occurrence selection for timer/manual/quantity activity, protected corrections | R10 accepted locally and installed; publication pending |
-| 7.6-C | Goal scope/revision editing and progress/attainment UI | Deferred until B publication and separate approval |
-| 7.6 acceptance | Full integrated regression, documentation, exact integrity evidence | Separate review and publication authorization required |
+| 7.6-B | Explicit occurrence selection for timer/manual/quantity activity, protected corrections | R10 accepted and published at `90d5c2287032ae2787722ede7c2584cf23523710` |
+| 7.6-C | Goal scope/revision editing and progress/attainment UI | R1 accepted and published at `66fd7a01cec20eb67b888e6246b17bded83eb9ad` |
+| 7.6 acceptance | Integrated review, documentation and source integrity | Approved PASS at C-R1. Documentation publication requires separate authorization. |
 
 See [7.6-A](development/milestones/7.6-A.md). Native/manual, Android/web, E2
 formal closeout and other production release gates remain open. No future
@@ -262,10 +262,14 @@ C-01 has a local transactional correction and regression evidence for historical
 
 See [R1 evidence](development/milestones/7.6-C-R1.md).
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 Phase 7.6-C is independently accepted locally through R1. C1–C5 deliver scoped goals, immutable revision review, occurrence progress and attainment, and explicit historical reconciliation. C-01 is confirmed, remediated and accepted. Source, integrity and developer-executed evidence review are complete. Publication requires separate authorization. Earlier pending-review entries remain historical.
 
 No later milestone was started. Release and device prerequisites remain open. FV-FOCUS-01, FV-MEASURE-01/02, FV-CHALLENGE-01, FV-GAME-01/02, FV-BANK-01, FV-ANALYTICS-01 and FV-AI-01 retain their existing scope. Optional FV-AI-01 remains for the second major release or later, with offline processing preferred and deterministic domain authority preserved.
 
 [Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. A-R1, B-R10 and C-R1 are published. The [integrated milestone](development/milestones/7.6-IA.md) supersedes the earlier candidate, deferral and publication-pending status. Documentation publication requires separate authorization. Production release gates and approved future scope are recorded in the integrated milestone.

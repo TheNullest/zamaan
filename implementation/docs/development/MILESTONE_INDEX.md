@@ -122,8 +122,12 @@ Local R1 candidate for C-01, based on the verified C candidate over B-R10. Origi
 
 See [R1 evidence](milestones/7.6-C-R1.md).
 
-## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+## 7.6-C-R1 | Historical local acceptance before publication | 2026-12-12
 
 [Phase 7.6-C](milestones/7.6-C.md) and [R1](milestones/7.6-C-R1.md) are independently accepted locally at the source, integrity and reviewed execution-evidence levels. C-01 is resolved and accepted. This entry supersedes the pending-review status in both frozen records. The verified published branch remains at B-R10, 90d5c2287032ae2787722ede7c2584cf23523710. See [validation history](VALIDATION_HISTORY.md) and [known issues](KNOWN_ISSUES.md).
 
 [Reviewed integrity manifest](manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Phase 7.6 Integrated Acceptance (2026-12-12)
+
+Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. This supersedes the earlier B-R10 latest-checkpoint and C-R1 publication-pending statements. See the [milestone record](milestones/7.6-IA.md) and [reviewed integrity manifest](manifests/7.6-IA-reviewed.json). The documentation closeout is local and awaits separate publication authorization.

@@ -1,0 +1,162 @@
+{
+  "milestone": "Phase 7.6 Integrated Acceptance",
+  "date": "2026-12-12",
+  "status": "Approved PASS at published C-R1. Documentation publication awaits separate authorization.",
+  "repository": "TheNullest/zamaan",
+  "branch": "feature/presentation-layer",
+  "publishedCheckpoint": "66fd7a01cec20eb67b888e6246b17bded83eb9ad",
+  "publishedTree": "2236aa00e04f0f0d672578ee2113c0207b28bb02",
+  "acceptedCheckpoints": {
+    "aR1": "4a813e8f0a93f042255e91db9c63864b42839b34",
+    "bR10": "90d5c2287032ae2787722ede7c2584cf23523710",
+    "cR1": "66fd7a01cec20eb67b888e6246b17bded83eb9ad"
+  },
+  "evidence": {
+    "developerSdkExecution": {
+      "aR1": {
+        "full": 377,
+        "focused": 143
+      },
+      "bR10": {
+        "full": 392,
+        "focused": 89,
+        "targeted": 6,
+        "nativeWindows": 1
+      },
+      "cR1": {
+        "full": 401,
+        "focused": 180,
+        "targeted": 6,
+        "dedicatedConcurrency": 5,
+        "nativeWindows": 1
+      }
+    },
+    "subsetsOverlapFull": true,
+    "nativeIntegrationCountedSeparately": true,
+    "acceptedCleanAnalysis": true,
+    "acceptedNoWriteFormat": true,
+    "guardedInstallationAndRecovery": [
+      "A-R1",
+      "B-R10"
+    ],
+    "cLiveInstallationOrRecovery": false,
+    "cExecutionPairsIndependentlyMatched": 13,
+    "sdkExecutedDuringCloseout": false
+  },
+  "protection": {
+    "baselineTracked": 607,
+    "unchangedTracked": 600,
+    "unchangedTrackedDigest": "5598f936686acd191fa5707c81e61619ada5aabd2da5d274fc74e79412c1207a",
+    "algorithm": "SHA-256 of UTF-8 lines in ordinal repository path order, each lowercase raw SHA-256, two spaces, path, LF",
+    "priorCR1PublicationPathsVerifiedBeforeCloseout": 26,
+    "priorCR1ProtectedPathsVerified": 581,
+    "priorCR1HistoricalManifestsVerified": 77,
+    "allPreExistingManifestsProtected": 80,
+    "cReviewedDartPayloads": 14,
+    "inherited": [
+      {
+        "checkpoint": "4a813e8f0a93f042255e91db9c63864b42839b34",
+        "reviewed": 13,
+        "unchangedAtC": 10
+      },
+      {
+        "checkpoint": "90d5c2287032ae2787722ede7c2584cf23523710",
+        "reviewed": 26,
+        "unchangedAtC": 17
+      }
+    ],
+    "unrelated": [
+      {
+        "path": "implementation/.vscode/launch.json",
+        "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+      },
+      {
+        "path": "pubspec.yaml",
+        "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+      }
+    ],
+    "indexBeforeSha256": "2203a9d5c1ec0a01a67be8d82f60f1e18d886a99f1db9215568f144562fe634c"
+  },
+  "publicationScope": {
+    "paths": 9,
+    "modified": 7,
+    "added": 2,
+    "deleted": 0,
+    "selfManifestPath": "implementation/docs/development/manifests/7.6-IA-reviewed.json",
+    "selfIdentity": "Recorded in the external final publication inventory."
+  },
+  "reviewedPayloadsExcludingThisManifest": [
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "change": "modified",
+      "baselineGitBlob": "0152ee8a04c711f7eff38b127bd2388021a90eca",
+      "baselineRawSha256": "df99567d94846d3c4614509cba628918d669bfd76da2077066d4d2e75d54905a",
+      "rawGitBlob": "83e3ef90696eba47849683c972dca21b5fdc66f9",
+      "rawSha256": "eda533c89d63875bc3a883f1622dcb4cb8440e55e3a0b0277e0c934bfc036ecf",
+      "bytes": 48992
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "change": "modified",
+      "baselineGitBlob": "0373f9cd45d12422efae51f48094fe98d11386c8",
+      "baselineRawSha256": "179e4deac13a6b67eca623cf151211a52f41c4fc1ba60a985431149389dbe6dc",
+      "rawGitBlob": "a23d63c746eb89c29ec2e75a307ab19e348c72d9",
+      "rawSha256": "b51cb4e52be53c8085da4ec29cac1294745646722ddeec0e123bd8315e397814",
+      "bytes": 80897
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "change": "modified",
+      "baselineGitBlob": "f548d849545ed4b6de75e50b4c4b0cfc93b66eab",
+      "baselineRawSha256": "46841832581013308ca32a8013626e523523fe6533118a74d5384cd4029e1f67",
+      "rawGitBlob": "c5704c8f07fa6d3e415bf673e55312104685b4cb",
+      "rawSha256": "b90004d134d8d963558bc56f3edb4a5b4a99e31c0064975c6e4527b9751c3a3a",
+      "bytes": 25365
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "change": "modified",
+      "baselineGitBlob": "5bc9459ab6100ae8aef157ac49efd8e1db760de6",
+      "baselineRawSha256": "e077cca81d8d0274fd6b10c6edc78046c97cb9936f681e7eef590cbda101a9e2",
+      "rawGitBlob": "1beb5a7941aedff71e97426efa0f7bda4a8bbefb",
+      "rawSha256": "1bf5f11f6a1d7ca787fa48e951eae2a9dbdca10421732330fb54b5dd079282d4",
+      "bytes": 34402
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "change": "modified",
+      "baselineGitBlob": "2e5008cedf3ed49c87c4d1197e0956fa45dc1b2d",
+      "baselineRawSha256": "2a97d51a315f00cae5d7fba136e81d4b62677489fe68dc0de09e57e7f4844539",
+      "rawGitBlob": "de3df135c317e4f443d5aa638501cd7e19f88909",
+      "rawSha256": "7414edb4a55534845d96b7dc2683743a0cb3f46ffdeb802c95b2fd7a70511568",
+      "bytes": 22199
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "change": "modified",
+      "baselineGitBlob": "305a010edb0faf5106758d428613a08c0f05b908",
+      "baselineRawSha256": "be58987863e098b4a042d0283a6ad6fca0ae00a8b6c9a8e6b15c94a6d01dd776",
+      "rawGitBlob": "d353174ded655977d09aa28a33d46659d66067a4",
+      "rawSha256": "0a39eb34b31dd613044ce00db8d1ace666e65a604fb929013a9abe5e0b1811f3",
+      "bytes": 16849
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "change": "modified",
+      "baselineGitBlob": "014017a77a3a43d5de1baa9390243c9a81a79fd6",
+      "baselineRawSha256": "3bffd895c12bc9a603a1cd3717d17bbf8938b6af5cd6861e0c7dbfab4e9c4e96",
+      "rawGitBlob": "5b51c4d2c6c328693b60a331a9603444655913ea",
+      "rawSha256": "65c872217f4c645b1926b8e28e43e54905e6cde5109cec8eb1df847cb39cab22",
+      "bytes": 39949
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.6-IA.md",
+      "change": "added",
+      "baselineGitBlob": null,
+      "baselineRawSha256": null,
+      "rawGitBlob": "855201e0f8f668887eda45dfa0900367c2262467",
+      "rawSha256": "ec7cb37e28f8543de57e278d82dff1cd0874b49cb912e82cb13dd6fc69cf2425",
+      "bytes": 11482
+    }
+  ]
+}
