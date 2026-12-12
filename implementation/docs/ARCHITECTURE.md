@@ -560,3 +560,25 @@ This section supersedes earlier pending candidate and validation status; precedi
 Explicit target/occurrence selection is available from Calendar, task and subtask controls, target/global history and target goals. The selected owner, target, series revision, original identity, placement, execution state and durable exception version are checked within the enclosing transaction for new activity. Timer identity includes the occurrence; manual records retain their independent actual interval; quantity records use the retained revision and exact minor units. Corrections and timer transitions preserve the original association. Owner-scoped retained reference labels show stored placement and move evidence, with explicit unavailable states. Task-only and standalone paths remain supported; activity or attainment never implies completion. No schema v7, generated Drift, recurrence engine or existing S8 binding repository changes.
 
 Developer-executed R10 evidence was independently reviewed: 392 full unit/widget passes (25 s), 89 focused passes (18 s), six targeted passes across four serial commands, one native Windows integration pass, zero analyzer issues, and no-write formatting of all 26 Dart files (zero changes). All 13 commands exited zero; 26 command-log hashes, seven native exit records and 37 formatted payload hashes matched. Targeted and focused counts overlap the full suite. No independent SDK rerun is claimed. Accepted locally after independently reviewed execution and guarded installation/recovery. Final documentation closeout prepared; publication remains separately authorized. Published branch `feature/presentation-layer` still points to `4a813e8f0a93f042255e91db9c63864b42839b34`. Phase 7.6-C remains deferred until publication and separate approval; its scope includes occurrence goal creation/revision management, attainment and explicit retained-target reconciliation, not inferred historical attribution.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+The saved-target TaskGoalsCubit observes definitions and cumulative progress, serializes writes and permanently revokes its production route on a profile transition. The occurrence subtree uses its parent selection guard. GoalDetails owns only draft input, an immutable edit token and a finite retained-revisions read. Confirmation submits that token to revise or the explicit retained revision to assignHistoricalTarget. Competing edits require review again.
+
+OccurrenceActivityPage observes watchOccurrenceProgress per exact goal and slot. The snapshot supplies target, actual and attained. Quantity history supplies correction identities only. Integer percentages truncate for display and only the bar caps at 100%. Committed intervals remain the sole duration input. Global and target pickers can list saved IDs from target time history, active sessions and quantity entries. An exact owned reference resolves its series and occurrenceForEdit token without materialization. A history-only selection disables new activity even on an eligible slot. Reconciliation and corrections retain their independent repository checks. Date discovery, timer authority, scheduling, completion and SQLite v7 are unchanged.
+
+See the [local candidate record](development/milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | C-01 | 2026-12-12
+
+For goal creation, revision and historical assignment, TaskGoalsCubit passes a live authorization callback into the existing Drift transaction. The saved-target Cubit permanently closes its command gate on profile change. An occurrence child additionally checks its parent's selection. The repository captures the original owner before connection wait, then checks owner and supplied authority at transaction entry and after the awaited write and readback. Throwing inside the transaction rolls back the entire operation. Non-route callers retain ownership validation. No new-activity check applies to historical reconciliation.
+
+See [R1 evidence](development/milestones/7.6-C-R1.md).
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+Independent local acceptance covers Phase 7.6-C as corrected by R1, including C-01. Goal creation, revision and historical assignment use the existing Drift transaction. The initiating route can permanently revoke a pending write even if the same profile returns. The final authorization check occurs inside the transaction. Once committed, a write cannot be undone by closing a route.
+
+Historical reconciliation remains independent of new-activity eligibility. A retained skipped or cancelled slot can receive an explicit target where the repository permits it. The operation preserves the occurrence, progress and completion state. Schema v7 and the scheduling and timer authorities remain unchanged.
+
+[Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.

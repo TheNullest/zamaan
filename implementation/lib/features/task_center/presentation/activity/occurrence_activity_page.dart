@@ -6,6 +6,7 @@ import '../../domain/entities/task_goal.dart';
 import '../../domain/repositories/task_goal_repository.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
 import '../goals/quantity_input.dart';
+import '../goals/goal_details.dart';
 import '../goals/task_goals_cubit.dart';
 import '../history/time_history_cubit.dart';
 import '../history/views/history_view.dart';
@@ -115,7 +116,7 @@ final class OccurrenceActivityPage extends StatelessWidget {
                           repository: goals,
                           target: selection.target,
                         ),
-                        child: _QuantityActivity(
+                        child: _OccurrenceGoalActivity(
                           selection: selection,
                           goals: goals,
                           occurrenceGoals: occurrenceGoals,
@@ -124,7 +125,7 @@ final class OccurrenceActivityPage extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.add_chart),
                     label: const Text(
-                      'Record quantity / view quantity history',
+                      'View goals, reconcile targets & record quantity',
                     ),
                   ),
                   const Text(
@@ -168,11 +169,10 @@ final class _SelectionGuard extends StatelessWidget {
   );
 }
 
-/// Existing occurrence quantity goals and their exact retained activity.
-/// Goal creation, editing and historical target reconciliation belong to 7.6-C.
-final class _QuantityActivity extends StatelessWidget {
+/// Both goal kinds share the same exact occurrence context.
+final class _OccurrenceGoalActivity extends StatelessWidget {
   /// Receives existing repositories; the parent owns TaskGoalsCubit disposal.
-  const _QuantityActivity({
+  const _OccurrenceGoalActivity({
     required this.selection,
     required this.goals,
     required this.occurrenceGoals,
@@ -187,47 +187,69 @@ final class _QuantityActivity extends StatelessWidget {
   /// Source of committed S8 snapshots.
   final OccurrenceGoalRepository occurrenceGoals;
 
-  /// Renders only existing occurrence-scoped quantity goals, without creating
+  /// Renders existing occurrence-scoped goals, without creating
   /// a competing target or progress counter.
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Occurrence quantity')),
+    appBar: AppBar(title: const Text('Occurrence goals')),
     body: BlocBuilder<TaskGoalsCubit, TaskGoalsState>(
       builder: (context, state) {
         final matching = state.goals.where(
           (g) =>
               g.scope == TaskGoalScope.occurrence &&
-              g.value is QuantityGoalTarget,
+              g.ownerId == selection.schedule.ownerId &&
+              g.target == selection.target,
         );
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(selection.label),
-            if (state.loading) const LinearProgressIndicator(),
-            if (state.error case final error?)
-              Text(error, key: const ValueKey('goal-error')),
-            if (selection.error case final error?) Text(error),
-            TextButton(
-              onPressed: state.saving
-                  ? null
-                  : context.read<TaskGoalsCubit>().load,
-              child: const Text('Reload goals'),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(selection.label),
+                  Text('Occurrence ${selection.occurrence.id}'),
+                  if (state.loading || state.saving)
+                    const LinearProgressIndicator(),
+                  if (state.error case final error?)
+                    Text(error, key: const ValueKey('goal-error')),
+                  if (selection.error case final error?) Text(error),
+                  TextButton(
+                    onPressed: state.saving
+                        ? null
+                        : context.read<TaskGoalsCubit>().load,
+                    child: const Text('Reload goals'),
+                  ),
+                  if (!state.loading && matching.isEmpty)
+                    const Text(
+                      'Create per-occurrence goals from the saved task or subtask.',
+                    ),
+                  if (!state.loading &&
+                      !matching.any((g) => g.value is QuantityGoalTarget))
+                    const Text(
+                      'No existing occurrence quantity goal for this task or subtask.',
+                    ),
+                  for (final goal in matching)
+                    Card(
+                      key: ValueKey(goal.id),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _OccurrenceGoalCard(
+                          key: ValueKey(goal.id),
+                          selection: selection,
+                          goal: goal,
+                          units: state.units,
+                          saving: state.saving || state.loading,
+                          goals: goals,
+                          occurrenceGoals: occurrenceGoals,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-            if (!state.loading && matching.isEmpty)
-              const Text(
-                'No existing occurrence quantity goal for this task or subtask.',
-              ),
-            for (final goal in matching)
-              _QuantityCard(
-                key: ValueKey(goal.id),
-                selection: selection,
-                goal: goal,
-                units: state.units,
-                saving: state.saving,
-                goals: goals,
-                occurrenceGoals: occurrenceGoals,
-              ),
-          ],
+          ),
         );
       },
     ),
@@ -236,15 +258,15 @@ final class _QuantityActivity extends StatelessWidget {
 
 /// A committed snapshot paired with an independently read quantity history.
 /// The history is not used to compute attainment or progress.
-typedef _QuantityObservation = ({
+typedef _OccurrenceGoalObservation = ({
   OccurrenceGoalSnapshot snapshot,
   List<GoalProgressRecord> history,
 });
 
-/// One goal-specific subscription and one exact quantity input draft.
-final class _QuantityCard extends StatefulWidget {
+/// One goal-specific subscription and an optional quantity draft.
+final class _OccurrenceGoalCard extends StatefulWidget {
   /// Keys the draft by [goal] identity inside the fixed occurrence route.
-  const _QuantityCard({
+  const _OccurrenceGoalCard({
     super.key,
     required this.selection,
     required this.goal,
@@ -274,22 +296,27 @@ final class _QuantityCard extends StatefulWidget {
 
   /// Creates the local draft and stable stream subscription owner.
   @override
-  State<_QuantityCard> createState() => _QuantityCardState();
+  State<_OccurrenceGoalCard> createState() => _OccurrenceGoalCardState();
 }
 
 /// Retains the draft until a committed command succeeds and keeps a stable
 /// stream across unrelated widget rebuilds.
-final class _QuantityCardState extends State<_QuantityCard> {
+final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
   /// Exact decimal input, shared by new quantity and explicit signed corrections.
   final _amount = TextEditingController();
 
   /// Snapshot invalidation drives history refresh; no reads occur in build.
-  late final Stream<_QuantityObservation> _observations;
+  late Stream<_OccurrenceGoalObservation> _observations;
 
   /// Subscribes to the exact goal/slot. A history read failure is explicit.
   @override
   void initState() {
     super.initState();
+    _observe();
+  }
+
+  /// Replace only the subscription on retry so quantity input survives.
+  void _observe() {
     final goalId = widget.goal.id;
     final selection = widget.selection;
     final goals = widget.goals;
@@ -298,6 +325,12 @@ final class _QuantityCardState extends State<_QuantityCard> {
         .watchOccurrenceProgress(goalId, slotId)
         .asyncMap((snapshot) async {
           if (!selection.current) throw StateError('Selection revoked.');
+          if (snapshot.goalId != goalId || snapshot.occurrenceId != slotId) {
+            throw StateError('Occurrence changed.');
+          }
+          if (snapshot.progress is DurationProgress) {
+            return (snapshot: snapshot, history: <GoalProgressRecord>[]);
+          }
           final result = await goals.history(goalId);
           if (!selection.current) throw StateError('Selection revoked.');
           return (
@@ -330,25 +363,32 @@ final class _QuantityCardState extends State<_QuantityCard> {
   /// Renders authoritative progress and audit records. A bound snapshot uses
   /// its retained revision; unresolved history cannot record new quantity.
   @override
-  Widget build(BuildContext context) => StreamBuilder<_QuantityObservation>(
+  Widget build(
+    BuildContext context,
+  ) => StreamBuilder<_OccurrenceGoalObservation>(
     stream: _observations,
     builder: (context, observation) {
       if (observation.hasError) {
-        return const Text(
-          'Quantity activity unavailable. Reopen this occurrence.',
+        return TextButton(
+          onPressed: widget.saving ? null : () => setState(_observe),
+          child: const Text('Goal unavailable. Retry'),
         );
       }
       final value = observation.data;
       if (value == null) return const LinearProgressIndicator();
       final snapshot = value.snapshot;
       final progress = snapshot.progress;
-      if (progress is! QuantityProgress) {
-        return const Text('Quantity goal unavailable.');
+      final unit = progress is QuantityProgress
+          ? widget.units.where((u) => u.id == progress.unitId).firstOrNull
+          : null;
+      if (progress is QuantityProgress && unit == null) {
+        return const Text('Quantity unit unavailable.');
       }
-      final unit = widget.units
-          .where((u) => u.id == progress.unitId)
-          .firstOrNull;
-      if (unit == null) return const Text('Quantity unit unavailable.');
+      final actual = switch (progress) {
+        DurationProgress p => 'Saved time: ${elapsedLabel(p.value)}',
+        QuantityProgress p =>
+          'Recorded: ${formatQuantity(p.minorUnits, unit!.decimalPlaces)} ${unit.label}',
+      };
       final cubit = context.read<TaskGoalsCubit>();
       final disabled = widget.saving || !widget.selection.current;
       final goal = snapshot.target;
@@ -356,91 +396,127 @@ final class _QuantityCardState extends State<_QuantityCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Recorded: ${formatQuantity(progress.minorUnits, unit.decimalPlaces)} ${unit.label}',
+            progress is DurationProgress
+                ? 'Duration · Per occurrence'
+                : 'Quantity · Per occurrence',
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          if (snapshot.attribution == OccurrenceGoalAttribution.unresolved)
-            const Text(
-              'Historical target unresolved. New quantity requires reconciliation in a later goal-management workflow.',
+          Text(actual),
+          if (progress is DurationProgress)
+            const Text('Only saved intervals count. Running time is excluded.'),
+          if (snapshot.attribution == OccurrenceGoalAttribution.unresolved) ...[
+            const Text('Historical target unresolved. Attainment unknown.'),
+            if (progress is QuantityProgress)
+              const Text(
+                'Choose a target before recording new quantity. Corrections remain available.',
+              ),
+            GoalDetails(
+              goal: widget.goal,
+              unit: unit,
+              history: (
+                selection: widget.selection,
+                authority: widget.occurrenceGoals,
+                actual: actual,
+              ),
             ),
-          if (goal != null)
+          ],
+          if (goal != null) ...[
             Text(
               '${snapshot.attribution == OccurrenceGoalAttribution.bound ? 'Retained' : 'Preview'} target revision ${goal.revision}',
             ),
-          TextField(
-            key: const ValueKey('occurrence-quantity-amount'),
-            controller: _amount,
-            enabled: !disabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: 'Amount (${unit.label})'),
-          ),
-          FilledButton(
-            onPressed: disabled || !widget.selection.allowNew || goal == null
-                ? null
-                : () => _submit(
-                    (amount) => cubit.recordOccurrence(
-                      widget.selection,
-                      snapshot,
-                      amount,
-                      unit,
-                    ),
-                  ),
-            child: const Text('Record occurrence quantity'),
-          ),
-          const Divider(),
-          const Text('Quantity history'),
-          if (value.history.isEmpty) const Text('No recorded quantity yet.'),
-          for (final record in value.history)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      '${formatQuantity(record.delta, unit.decimalPlaces)} ${unit.label} · Revision ${record.goalRevision}',
-                    ),
-                    Text(
-                      'Recorded UTC: ${record.recordedAt.toUtc().toIso8601String()}',
-                    ),
-                    if (record.correctionOf case final original?)
-                      Text('Correction of $original'),
-                    if (record.correctionOf == null)
-                      Wrap(
-                        children: [
-                          TextButton(
-                            onPressed: disabled
-                                ? null
-                                : () => _submit(
-                                    (amount) => cubit.correctOccurrence(
-                                      widget.selection,
-                                      record,
-                                      amount,
-                                      unit,
-                                      subtract: false,
-                                    ),
-                                  ),
-                            child: const Text('Add correction amount'),
-                          ),
-                          TextButton(
-                            onPressed: disabled
-                                ? null
-                                : () => _submit(
-                                    (amount) => cubit.correctOccurrence(
-                                      widget.selection,
-                                      record,
-                                      amount,
-                                      unit,
-                                      subtract: true,
-                                    ),
-                                  ),
-                            child: const Text('Subtract correction amount'),
-                          ),
-                        ],
+            Text(targetLabel(goal.value, unit)),
+            if (snapshot.binding != null)
+              Text(
+                snapshot.binding!.source ==
+                        OccurrenceGoalBindingSource.historicalAssignment
+                    ? 'Bound by historical assignment'
+                    : 'Bound by first activity',
+              ),
+            goalMeter(
+              goal.value,
+              progress,
+              occurrenceAttained: snapshot.attained!,
+            ),
+          ],
+          if (unit != null) ...[
+            TextField(
+              key: const ValueKey('occurrence-quantity-amount'),
+              controller: _amount,
+              enabled: !disabled,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(labelText: 'Amount (${unit.label})'),
+            ),
+            FilledButton(
+              onPressed: disabled || !widget.selection.allowNew || goal == null
+                  ? null
+                  : () => _submit(
+                      (amount) => cubit.recordOccurrence(
+                        widget.selection,
+                        snapshot,
+                        amount,
+                        unit,
                       ),
-                  ],
+                    ),
+              child: const Text('Record occurrence quantity'),
+            ),
+            const Divider(),
+            const Text('Quantity history'),
+            if (value.history.isEmpty) const Text('No recorded quantity yet.'),
+            for (final record in value.history)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '${formatQuantity(record.delta, unit.decimalPlaces)} ${unit.label} · Revision ${record.goalRevision}',
+                      ),
+                      Text(
+                        'Recorded UTC: ${record.recordedAt.toUtc().toIso8601String()}',
+                      ),
+                      if (record.correctionOf case final original?)
+                        Text('Correction of $original'),
+                      if (record.correctionOf == null)
+                        Wrap(
+                          children: [
+                            TextButton(
+                              onPressed: disabled
+                                  ? null
+                                  : () => _submit(
+                                      (amount) => cubit.correctOccurrence(
+                                        widget.selection,
+                                        record,
+                                        amount,
+                                        unit,
+                                        subtract: false,
+                                      ),
+                                    ),
+                              child: const Text('Add correction amount'),
+                            ),
+                            TextButton(
+                              onPressed: disabled
+                                  ? null
+                                  : () => _submit(
+                                      (amount) => cubit.correctOccurrence(
+                                        widget.selection,
+                                        record,
+                                        amount,
+                                        unit,
+                                        subtract: true,
+                                      ),
+                                    ),
+                              child: const Text('Subtract correction amount'),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+          ],
         ],
       );
     },

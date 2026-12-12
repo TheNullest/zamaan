@@ -68,8 +68,12 @@ final class OccurrenceActivityPicker extends StatefulWidget {
     required this.loadTargets,
     required this.activityBuilder,
     this.fixedTarget,
+    this.loadHistory,
     this.clock = DateTime.now,
   });
+
+  /// Loads only IDs already linked to this exact saved work target.
+  final Future<List<String>> Function(WorkTarget)? loadHistory;
 
   /// Existing schedule intent and materialization authority.
   final ScheduleRepository repository;
@@ -128,6 +132,9 @@ final class _OccurrenceActivityPickerState
   /// Results for the current explicit query only.
   List<_OccurrenceChoice> _rows = const [];
 
+  /// Separate from day results so hidden rows cannot start activity.
+  List<String> _history = const [];
+
   /// Request and child-navigation guards.
   bool _loading = true, _opening = false, _searched = false, _revoked = false;
 
@@ -177,6 +184,7 @@ final class _OccurrenceActivityPickerState
       _revoked = true;
       _targets = const [];
       _rows = const [];
+      _history = const [];
     });
   }
 
@@ -222,9 +230,38 @@ final class _OccurrenceActivityPickerState
     ++_generation;
     setState(() {
       _rows = const [];
+      _history = const [];
       _searched = false;
       _error = null;
     });
+  }
+
+  /// Reads associations without materializing slots or filtering by eligibility.
+  Future<void> _saved() async {
+    final target = _target;
+    if (!_current || target == null || _loading || _opening) return;
+    final token = ++_generation;
+    setState(() {
+      _loading = true;
+      _searched = false;
+      _error = null;
+      _rows = const [];
+      _history = const [];
+    });
+    try {
+      final ids = await widget.loadHistory!(target);
+      if (!_current || token != _generation) return;
+      setState(() {
+        _history = ids;
+        if (ids.isEmpty) _error = 'No saved occurrence activity.';
+      });
+    } on Object {
+      if (_current && token == _generation) {
+        setState(() => _error = 'Saved activity unavailable. Retry.');
+      }
+    } finally {
+      if (_current && token == _generation) setState(() => _loading = false);
+    }
   }
 
   /// Searches one explicit day for the exact target and every supported series.
@@ -239,6 +276,7 @@ final class _OccurrenceActivityPickerState
     setState(() {
       _loading = true;
       _rows = const [];
+      _history = const [];
       _searched = false;
       _error = null;
     });
@@ -322,14 +360,14 @@ final class _OccurrenceActivityPickerState
     }
   }
 
-  /// Opens only the tapped committed row after comparing its exact placement.
+  /// Opens either a compared day result or an exact saved ID in history mode.
   /// Captures the current durable token for the subsequent atomic command gate.
-  Future<void> _open(_OccurrenceChoice choice) async {
-    if (!_current ||
-        _opening ||
-        _loading ||
-        !_rows.contains(choice) ||
-        choice.schedule.target != _target) {
+  Future<void> _open(_OccurrenceChoice? choice, {String? saved}) async {
+    final target = _target;
+    if (!_current || _opening || _loading || target == null) return;
+    if (choice == null
+        ? !_history.contains(saved)
+        : (!_rows.contains(choice) || choice.schedule.target != target)) {
       return;
     }
     setState(() {
@@ -338,9 +376,26 @@ final class _OccurrenceActivityPickerState
     });
     OccurrenceActivitySelection? selection;
     try {
+      // Resolve an explicit stored ID back to its own series. A hidden skip
+      // can be inspected but cannot pass the new-activity command gate.
+      var series = choice?.schedule;
+      if (series == null) {
+        final ref = await widget.authority.reference(target, saved!);
+        if (!_current || ref == null) throw StateError('Unavailable');
+        final definitions = (await widget.repository.forTarget(target))
+            .fold((f) => throw f, (v) => v);
+        series = definitions.singleWhere(
+          (s) =>
+              s.id == ref.scheduleId &&
+              s.target == target &&
+              s.ownerId == _owner &&
+              s.rule.time.shape != ScheduleShape.legacy,
+        );
+      }
+      if (!_current) return;
       final result = await widget.repository.occurrenceForEdit(
-        choice.schedule,
-        choice.row.id,
+        series,
+        saved ?? choice!.row.id,
       );
       if (!_current) {
         return;
@@ -350,24 +405,27 @@ final class _OccurrenceActivityPickerState
         (value) => value,
       );
       if (observed == null ||
-          observed.occurrence != choice.row ||
-          observed.occurrence.moved != choice.row.moved ||
-          (observed.exception != null &&
-              observed.exception!.destination == null)) {
+          observed.occurrence.id != (saved ?? choice!.row.id) ||
+          (choice != null &&
+              (observed.occurrence != choice.row ||
+                  observed.occurrence.moved != choice.row.moved ||
+                  (observed.exception != null &&
+                      observed.exception!.destination == null)))) {
         throw StateError(
           'Occurrence changed. Search again and select it explicitly.',
         );
       }
       final label = _targets
-          .singleWhere((option) => option.target == choice.schedule.target)
+          .singleWhere((option) => option.target == target)
           .label;
       final captured = OccurrenceActivitySelection(
         repository: widget.repository,
         authority: widget.authority,
         identity: widget.identity,
         observed: observed,
+        historyOnly: saved != null,
         label:
-            '$label · ${describeOccurrenceReference(OccurrenceActivityReference.fromOccurrence(choice.row))} · ${choice.row.state.name}',
+            '$label · ${describeOccurrenceReference(OccurrenceActivityReference.fromOccurrence(observed.occurrence))} · ${observed.occurrence.state.name}${observed.exception != null && observed.exception!.destination == null ? " · Skipped" : ""}',
       );
       selection = captured;
       if (!captured.current || !mounted) {
@@ -382,8 +440,11 @@ final class _OccurrenceActivityPickerState
       if (_current) {
         setState(() {
           _rows = const [];
+          _history = const [];
           _searched = false;
-          _error = 'Occurrence changed or is unavailable. Search again.';
+          _error = saved == null
+              ? 'Occurrence changed or is unavailable. Search again.'
+              : 'Saved occurrence unavailable. Retired and legacy slots cannot be opened.';
         });
       }
     } finally {
@@ -485,6 +546,13 @@ final class _OccurrenceActivityPickerState
               : _search,
           child: const Text('Find occurrences'),
         ),
+        if (widget.loadHistory != null)
+          TextButton(
+            onPressed: _loading || _opening || !_targetsReady || _target == null
+                ? null
+                : _saved,
+            child: const Text('Saved activity & historical targets'),
+          ),
         if (!_targetsReady && !_loading)
           TextButton(
             onPressed: _loadTargets,
@@ -496,7 +564,11 @@ final class _OccurrenceActivityPickerState
             _error!,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        if (!_searched && !_loading && _error == null)
+        if (_history.isNotEmpty)
+          const Text(
+            'Saved activity across all dates. Open a slot to review targets or correct records.',
+          ),
+        if (_history.isEmpty && !_searched && !_loading && _error == null)
           const Text('Choose a target and date to search.'),
         if (_searched && _rows.isEmpty)
           const Text(
@@ -518,10 +590,24 @@ final class _OccurrenceActivityPickerState
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: ListView.builder(
                   key: const ValueKey('activity-picker-list'),
-                  itemCount: _rows.length + 1,
+                  itemCount: _rows.length + _history.length + 1,
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return _searchForm(context);
+                    }
+                    if (_history.isNotEmpty) {
+                      final id = _history[index - 1];
+                      return ListTile(
+                        title: Text('Saved occurrence $id'),
+                        subtitle: OccurrenceActivityLabel(
+                          key: ValueKey(id),
+                          target: _target!,
+                          occurrenceId: id,
+                          readReference: widget.authority.reference,
+                        ),
+                        enabled: !_opening && !_loading,
+                        onTap: () => _open(null, saved: id),
+                      );
                     }
                     final choice = _rows[index - 1];
                     return ListTile(

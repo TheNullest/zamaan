@@ -1,7 +1,9 @@
-// Coordinates cumulative goal/unit/progress commands through repository contracts. Streams
+// Coordinates scoped goal/unit/progress commands through repository contracts. Streams
 // remain authoritative; generation/lifecycle guards reject stale callbacks.
 //
 import 'dart:async';
+
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
 import 'package:bloc/bloc.dart';
 import 'package:zamaan/core/error/exceptions/failure.dart';
@@ -31,6 +33,7 @@ class TaskGoalsState {
     Map<String, GoalProgressValue> progress = const {},
     this.loading = true,
     this.saving = false,
+    this.revoked = false,
     this.error,
   }) : goals = List.unmodifiable(goals),
        units = List.unmodifiable(units),
@@ -49,6 +52,9 @@ class TaskGoalsState {
   /// [saving]: Busy guard while awaiting a persisted mutation result.
   final bool loading, saving;
 
+  /// Terminal route state after losing the original profile.
+  final bool revoked;
+
   /// User-visible failure; failed writes retain editable input.
   final String? error;
 
@@ -63,6 +69,7 @@ class TaskGoalsState {
     String? error,
     bool clearError = false,
   }) => TaskGoalsState(
+    revoked: revoked,
     goals: goals ?? this.goals,
     units: units ?? this.units,
     progress: progress ?? this.progress,
@@ -72,19 +79,46 @@ class TaskGoalsState {
   );
 }
 
-/// Coordinates cumulative goal/unit/progress commands through repository contracts.
+/// Coordinates scoped goal/unit/progress commands through repository contracts.
 /// Streams remain authoritative; generation/lifecycle guards reject stale callbacks.
 class TaskGoalsCubit extends Cubit<TaskGoalsState> {
   /// Creates TaskGoalsCubit from its explicit dependencies and values. Construction starts
   /// the repository observations/initial load shown below; the owning provider must dispose
   /// it.
   ///
+  /// [identity] guards profile changes in production.
   /// [repository]: Injected persistence contract; workflows do not resolve it globally.
   /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
   /// record.
-  TaskGoalsCubit({required this.repository, required this.target})
-    : super(TaskGoalsState()) {
+  TaskGoalsCubit({
+    required this.repository,
+    required this.target,
+    CurrentUserProvider? identity,
+  }) : super(TaskGoalsState()) {
+    // Production routes capture the original profile once. Even a rapid
+    // away/back transition permanently invalidates pending edits.
+    final owner = identity?.userId;
+    _profiles = identity?.userChanges.listen(
+      (user) {
+        if (user?.id != owner) _revoke();
+      },
+      onError: (Object _) => _revoke(),
+      onDone: _revoke,
+    );
     load();
+  }
+
+  /// Production identity observation, cancelled with the route.
+  StreamSubscription<Object?>? _profiles;
+
+  /// Stops new commands and removes old-profile data immediately.
+  void _revoke() {
+    if (_closing || isClosed) return;
+    _closing = true;
+    ++_generation;
+    emit(TaskGoalsState(loading: false, revoked: true));
+    unawaited(_goals?.cancel());
+    unawaited(_cancelProgress());
   }
 
   /// Injected persistence contract; workflows do not resolve it globally.
@@ -113,6 +147,7 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
     // observations must not overwrite progress for the newer goal snapshot.
     final generation = ++_generation;
     await _goals?.cancel();
+    if (_closing || generation != _generation) return;
     await _cancelProgress();
     if (isClosed || _closing || generation != _generation) return;
     emit(state.copyWith(loading: true, clearError: true));
@@ -176,14 +211,21 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
     );
   }
 
+  /// The Cubit can be permanently revoked before Bloc finishes disposal.
+  bool _current() => !_closing && !isClosed;
+
   /// Serializes asynchronous mutation and clears busy state in finally; failure retains
-  /// editable input.
-  Future<bool> _save<T>(Future<EResult<T>> Function() action) async {
+  /// editable input. [routeCurrent] suppresses stale results when the parent
+  /// selection is revoked before its child Cubit is closed.
+  Future<bool> _save<T>(
+    Future<EResult<T>> Function() action, {
+    bool Function()? routeCurrent,
+  }) async {
     if (isClosed || _closing || state.loading || state.saving) return false;
     emit(state.copyWith(saving: true, clearError: true));
     try {
       final result = await action();
-      if (isClosed || _closing) return false;
+      if (!_current() || routeCurrent?.call() == false) return false;
       return result.fold<bool>((failure) {
         _failed(failure);
         return false;
@@ -196,28 +238,88 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
     }
   }
 
-  /// Parses positive whole minutes and persists a cumulative duration goal without
-  /// changing completion.
-  Future<bool> createDuration(String minutes) => _save(() {
+  /// Validates whole [minutes] before constructing a platform-safe duration.
+  DurationGoalTarget _duration(String minutes) {
     final amount = parseQuantity(minutes, 0);
     if (amount > 9007199254740991 ~/ Duration.microsecondsPerMinute) {
       throw ArgumentError('Duration exceeds the supported range.');
     }
-    return repository.create(
-      id: uuidGenerator,
-      target: target,
-      scope: TaskGoalScope.cumulative,
-      value: DurationGoalTarget(Duration(minutes: amount)),
+    return DurationGoalTarget(Duration(minutes: amount));
+  }
+
+  /// Parses an amount against immutable [goal] metadata for review and save.
+  GoalTarget replacement(TaskGoal goal, String amount) => switch (goal.value) {
+    DurationGoalTarget() => _duration(amount),
+    QuantityGoalTarget v => QuantityGoalTarget(
+      unitId: v.unitId,
+      minorUnits: parseQuantity(
+        amount,
+        state.units.singleWhere((u) => u.id == v.unitId).decimalPlaces,
+      ),
+    ),
+  };
+
+  /// Submits the original optimistic token, never rebasing a stale draft.
+  Future<bool> revise(TaskGoal goal, String amount) => _save(() {
+    if (!state.goals.contains(goal)) {
+      throw ArgumentError('Goal changed. Reload before editing.');
+    }
+    return repository.revise(
+      goal,
+      replacement(goal, amount),
+      current: _current,
     );
   });
 
-  /// Parses an exact decimal amount with unit precision and persists a cumulative quantity
+  /// Binds the explicitly reviewed retained revision. History is independent
+  /// of new activity eligibility. The repository checks conflicts atomically.
+  Future<bool> assign(
+    OccurrenceActivitySelection selection,
+    OccurrenceGoalRepository authority,
+    TaskGoal selected,
+  ) => _save(() {
+    if (!selection.current ||
+        selection.target != target ||
+        selected.target != target ||
+        selected.ownerId != selection.schedule.ownerId ||
+        !state.goals.any((g) => g.id == selected.id)) {
+      throw ArgumentError('Reload the selected occurrence and goal.');
+    }
+    // The parent selection owns permanent profile revocation. The child
+    // can also close independently while a binding write is in flight.
+    return authority.assignHistoricalTarget(
+      selected,
+      selection.occurrence.id,
+      current: () => _current() && selection.current,
+    );
+  }, routeCurrent: () => selection.current);
+
+  /// Creates one duration definition at the selected [scope].
+  Future<bool> createDuration(
+    String minutes, [
+    TaskGoalScope scope = TaskGoalScope.cumulative,
+  ]) => _save(() {
+    return repository.create(
+      id: uuidGenerator,
+      target: target,
+      scope: scope,
+      value: _duration(minutes),
+      current: _current,
+    );
+  });
+
+  /// Parses an exact decimal amount with unit precision and persists a scoped quantity
   /// goal.
-  Future<bool> createQuantity(String amount, QuantityUnit unit) => _save(
+  Future<bool> createQuantity(
+    String amount,
+    QuantityUnit unit, [
+    TaskGoalScope scope = TaskGoalScope.cumulative,
+  ]) => _save(
     () => repository.create(
       id: uuidGenerator,
       target: target,
-      scope: TaskGoalScope.cumulative,
+      scope: scope,
+      current: _current,
       value: QuantityGoalTarget(
         minorUnits: parseQuantity(amount, unit.decimalPlaces),
         unitId: unit.id,
@@ -227,24 +329,24 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
 
   /// Creates a named unit with explicit decimal precision, then reloads choices. Failure
   /// returns false and keeps the editor draft.
-  Future<bool> createUnit(String label, int decimalPlaces) async {
-    final saved = await _save(
-      () => repository.createUnit(
-        QuantityUnit(
-          id: uuidGenerator,
-          label: label,
-          decimalPlaces: decimalPlaces,
-        ),
+  Future<bool> createUnit(String label, int decimalPlaces) => _save(() async {
+    final result = await repository.createUnit(
+      QuantityUnit(
+        id: uuidGenerator,
+        label: label,
+        decimalPlaces: decimalPlaces,
       ),
     );
-    if (saved && !isClosed && !_closing) {
+    // Hold the save guard until choices refresh. A read failure after a
+    // successful commit must not invite a second insert of the same unit.
+    if (result.isRight() && !isClosed && !_closing) {
       final units = await repository.units();
       if (!isClosed && !_closing) {
         units.fold(_failed, (values) => emit(state.copyWith(units: values)));
       }
     }
-    return saved;
-  }
+    return result;
+  });
 
   /// Parses positive exact quantity input and records scoped progress; stale/mismatched
   /// goals fail without clearing input.
@@ -364,6 +466,7 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
     _closing = true;
     ++_generation;
     await Future.wait([
+      if (_profiles != null) _profiles!.cancel(),
       if (_goals != null) _goals!.cancel(),
       _cancelProgress(),
     ]);

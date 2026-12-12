@@ -287,3 +287,83 @@ The first installation guard stopped after approved new untracked paths were rep
 Three existing Drift multi-database warnings in each focused/full log remain unsuppressed. The 52 recorded raw-hash differences between live and isolated copies are unchanged; no cause or byte-domain equivalence is inferred. Windows native evidence covers the temporary SQLite background connection, nested rollback, binding retention, reopening and retained reference, not all platform plugins. Android, physical-device UX, complete Persian localization, broader native/manual scheduling and production durability remain separate release gates. The 16-series/2,000-row one-day picker limits fail explicitly rather than truncate.
 
 See [frozen execution review](manifests/7.6-B-R10-validated.json) for exact command arguments, archived hashes and source identities, and [closeout review](manifests/7.6-B-R10-reviewed.json) for installation metadata and final scope. No Flutter or Dart rerun during closeout.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+Local SDK execution on Windows. Initial analysis found 11 missing-brace diagnostics and one child argument ordering issue. Scoped Dart fixes cleared all 12. An exploratory duration route passed before the combined gates. The six-case subset also passed before final UI refinements. Only the final candidate counts follow. Counts overlap. B-R10's 392 full, 89 focused, six targeted and one native pass are inherited evidence.
+
+| Check | Local execution | Scope |
+|---|---|---|
+| Formatting | 11 files, zero changes on final no-write pass | Changed handwritten Dart |
+| Static analysis | No issues | Fatal informational diagnostics |
+| Targeted | 6 passed | Serial, three production-route cases plus three workflow cases |
+| Focused | 175 passed | Calendar, activity, goals, timers, history, materialization, editing and onboarding |
+| Full | 396 passed | Unit and widget tests, includes targeted and focused cases |
+| Windows | 1 passed | Temporary native SQLite file, rollback, attribution and reopen |
+
+Final commands from the canonical Flutter directory, all exit 0. PowerShell $paths comprised the following app-relative Dart paths. Each unit/widget process had a 300-second wall limit and Windows had 1200 seconds.
+
+```powershell
+$paths = @(
+  'integration_test/occurrence_activity_native_test.dart'
+  'lib/core/di/init_dependencies.dart'
+  'lib/features/task_center/presentation/activity/occurrence_activity_page.dart'
+  'lib/features/task_center/presentation/activity/occurrence_activity_picker.dart'
+  'lib/features/task_center/presentation/activity/occurrence_activity_selection.dart'
+  'lib/features/task_center/presentation/goals/goal_details.dart'
+  'lib/features/task_center/presentation/goals/task_goals_cubit.dart'
+  'lib/features/task_center/presentation/goals/task_goals_view.dart'
+  'lib/shared/presentation/navigation/occurrence_activity_composition.dart'
+  'test/features/task_center/calendar_occurrence_integration_cases.dart'
+  'test/features/task_center/task_goals_workflow_test.dart'
+)
+dart format $paths
+dart format --output=none --set-exit-if-changed $paths
+flutter analyze --no-pub --fatal-infos
+flutter test --no-pub -r expanded --concurrency=1 test/features/task_center/calendar_workspace_test.dart test/features/task_center/task_goals_workflow_test.dart --name "7.6-C|7.6-B R9 subtask goals|goal entry preserves"
+flutter test --no-pub -r expanded test/widget_test.dart test/features/task_center/calendar_workspace_test.dart test/features/task_center/task_goals_workflow_test.dart test/features/task_center/occurrence_goal_attribution_test.dart test/features/task_center/occurrence_activity_workflows_test.dart test/features/task_center/timer_workflow_test.dart test/features/task_center/timer_widgets_test.dart test/features/task_center/time_history_test.dart test/features/task_center/time_history_widgets_test.dart test/features/task_center/occurrence_materialization_test.dart test/features/task_center/occurrence_editor_test.dart
+flutter test --no-pub -r expanded
+flutter test --no-pub -r expanded -d windows integration_test/occurrence_activity_native_test.dart
+```
+
+See the [local candidate record](milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | C-01 | 2026-12-12
+
+Final R1 validation results and exact commands are recorded in the linked milestone. The first four-case probe failed on C as expected. All four passed after the guard. Adding the skipped-slot case produced five passes. Initial analysis reported one null-aware collection lint in the new test. It was corrected before the final gates. The external review ZIP retains each command's raw output and execution record.
+
+| Run | Result | Exit |
+|---|---|---|
+| probe | 4 failures on C | 1 |
+| guarded | 4 passed | 0 |
+| format | 4 formatted | 0 |
+| reg | 5 passed | 0 |
+| analyze | 1 info | 1 |
+| final-format | 4 files, 1 changed | 0 |
+| final-noWrite | 4 files, 0 changed | 0 |
+| final-reg | 5 passed | 0 |
+| final-analyze | no issues | 0 |
+| final-target | 6 passed | 0 |
+| final-focused | 180 passed | 0 |
+| final-full | 401 passed | 0 |
+| final-native | 1 passed | 0 |
+
+See [R1 evidence](milestones/7.6-C-R1.md).
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+Independent acceptance was granted for the local C/R1 source, integrity and developer-executed evidence, including C-01. The [frozen R1 record](milestones/7.6-C-R1.md) retains the commands and results. The four failures against the original implementation and the intermediate analyzer diagnostic remain verified historical evidence.
+
+| Accepted developer execution | Result |
+|---|---|
+| Full unit/widget suite | 401 passed |
+| Focused suite | 180 passed |
+| Targeted subset | 6 passed |
+| Dedicated C-01 cases | 5 passed |
+| Windows integration | 1 passed using isolated SQLite and reopen |
+| Analysis with fatal infos | No issues |
+| No-write formatting | 4 R1 Dart files, zero changes |
+
+The subsets overlap the full suite. No independent SDK rerun occurred. Closeout checked the R1 ZIP, all 57 checksum entries, 25 candidate files, 24 R1 manifest payloads and 13 log/record pairs. The reviewer also verified the original 20 C identities, 20 tracked baseline blobs and reconstructed raw identities, 20 patch post-images, five additions and recorded final source hashes. The focused and full logs each retain three Drift warnings. No live installation or recovery exercise occurred.
+
+[Reviewed integrity manifest](manifests/7.6-C-R1-reviewed.json). Publication remains pending.

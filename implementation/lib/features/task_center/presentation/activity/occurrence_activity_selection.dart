@@ -24,6 +24,7 @@ final class OccurrenceActivitySelection extends ChangeNotifier {
     required this.identity,
     required this.observed,
     required this.label,
+    this.historyOnly = false,
   }) {
     _profiles = identity.userChanges.listen(
       (user) {
@@ -44,6 +45,10 @@ final class OccurrenceActivitySelection extends ChangeNotifier {
 
   /// Atomic command authority sharing the application persistence connection.
   final OccurrenceActivityAuthority authority;
+
+  /// Exact saved-reference navigation allows reconciliation and corrections
+  /// without authorizing any new activity, even for an otherwise active row.
+  final bool historyOnly;
 
   /// Live profile authority, never a separate stored identity.
   final CurrentUserProvider identity;
@@ -83,6 +88,7 @@ final class OccurrenceActivitySelection extends ChangeNotifier {
   /// for the owning profile and repository-validated corrections stay available.
   bool get allowNew =>
       current &&
+      !historyOnly &&
       error == null &&
       occurrence.original != null &&
       occurrence.state != ScheduledOccurrenceState.cancelled &&

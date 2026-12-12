@@ -191,6 +191,41 @@ void main() {
           QuantityGoalTarget(minorUnits: 300, unitId: unit.id),
         ),
       );
+      // Simulate an older quantity entry without a binding on a second slot.
+      // Only this test's temporary database receives synthetic history.
+      final other = _value(
+        await schedules.create(
+          id: 'c-series',
+          target: target,
+          rule: RecurrenceRule.once(
+            calendar: calendar,
+            anchor: date,
+            time: const ScheduleTime.date(),
+          ),
+        ),
+      );
+      final historical = _value(
+        await schedules.materialize(
+          other,
+          MaterializationWindow(
+            from: DateTime.utc(2030, 1, 2),
+            until: DateTime.utc(2030, 1, 3),
+            civilFrom: ordinal,
+            civilUntil: ordinal + 1,
+          ),
+        ),
+      ).single;
+      await sl<ZamaanDatabase>().customStatement(
+        "INSERT INTO goal_progress VALUES ('old',?,?,1,?,250,NULL,0)",
+        [owner, quantity.id, historical.id],
+      );
+      final snapshots = sl<OccurrenceGoalRepository>();
+      expect(
+        _value(await snapshots.occurrenceProgress(quantity.id, historical.id))
+            .attained,
+        isNull,
+      );
+      _value(await snapshots.assignHistoricalTarget(quantity, historical.id));
       // Reconstruct the entire graph and use the exact same temporary file.
       await sl.reset();
       await init(
@@ -200,6 +235,17 @@ void main() {
       );
       expect(sl<CurrentUserProvider>().userId, owner);
       final reopenedGoals = sl<OccurrenceGoalRepository>();
+      // Explicit attribution and exact overachievement survive a full reopen.
+      final restored = _value(
+        await reopenedGoals.occurrenceProgress(quantity.id, historical.id),
+      );
+      expect(
+        restored.binding!.source,
+        OccurrenceGoalBindingSource.historicalAssignment,
+      );
+      expect(restored.target, quantity);
+      expect(restored.attained, isTrue);
+      expect((restored.progress as QuantityProgress).minorUnits, 250);
       final savedDuration = _value(
         await reopenedGoals.occurrenceProgress(duration.id, row.id),
       );

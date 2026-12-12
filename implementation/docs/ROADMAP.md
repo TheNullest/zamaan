@@ -249,3 +249,23 @@ Accepted locally after independently reviewed execution and guarded installation
 Developer-executed R10 evidence was independently reviewed: 392 full unit/widget passes (25 s), 89 focused passes (18 s), six targeted passes across four serial commands, one native Windows integration pass, zero analyzer issues, and no-write formatting of all 26 Dart files (zero changes). All 13 commands exited zero; 26 command-log hashes, seven native exit records and 37 formatted payload hashes matched. Targeted and focused counts overlap the full suite. No independent SDK rerun is claimed. The first installation guard stopped after approved new untracked paths were reported with the physical Windows `Implementation/` prefix. The corrected guard reconciles only approved aliases, without changing source bytes or weakening unrelated-path checks. The corrected local run passed disposable partial-write rehearsal, first installation, actual recovery of all 589 original identities (25 existing candidates restored, 12 new files removed), and final reinstallation of all 37 validated payloads. The 601 final live identities include 564 protected unchanged paths. All five index checkpoints match; the 73 published historical manifests, 13 A-R1 reviewed raw payloads, frozen R6/R8 manifests and both unrelated local files are preserved. Independent review matched the supplied journal and inventories; live bytes are evidenced by the local guard, not direct remote filesystem access.
 
 Three existing Drift multi-database warnings in each focused/full log remain unsuppressed. The 52 recorded raw-hash differences between live and isolated copies are unchanged; no cause or byte-domain equivalence is inferred. Windows native evidence covers the temporary SQLite background connection, nested rollback, binding retention, reopening and retained reference, not all platform plugins. Android, physical-device UX, complete Persian localization, broader native/manual scheduling and production durability remain separate release gates. The 16-series/2,000-row one-day picker limits fail explicitly rather than truncate.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+The published B-R10 checkpoint is 90d5c2287032ae2787722ede7c2584cf23523710 on feature/presentation-layer. This supersedes older publication-pending notes. C1–C5 are implemented locally, covering scoped creation, immutable revision review, both occurrence cards, attainment and explicit reconciliation. Independent acceptance and Git authorization remain open. No later milestone or future capability started.
+
+See the [local candidate record](development/milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | C-01 | 2026-12-12
+
+C-01 has a local transactional correction and regression evidence for historical assignment and definition writes. R1 supersedes C for review. The original C milestone and integrity manifest remain frozen. No later milestone started.
+
+See [R1 evidence](development/milestones/7.6-C-R1.md).
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+Phase 7.6-C is independently accepted locally through R1. C1–C5 deliver scoped goals, immutable revision review, occurrence progress and attainment, and explicit historical reconciliation. C-01 is confirmed, remediated and accepted. Source, integrity and developer-executed evidence review are complete. Publication requires separate authorization. Earlier pending-review entries remain historical.
+
+No later milestone was started. Release and device prerequisites remain open. FV-FOCUS-01, FV-MEASURE-01/02, FV-CHALLENGE-01, FV-GAME-01/02, FV-BANK-01, FV-ANALYTICS-01 and FV-AI-01 retain their existing scope. Optional FV-AI-01 remains for the second major release or later, with offline processing preferred and deterministic domain authority preserved.
+
+[Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.

@@ -1,0 +1,139 @@
+{
+  "milestone": "7.6-C",
+  "status": "local candidate, SDK execution only",
+  "branch": "feature/presentation-layer",
+  "baselineCommit": "90d5c2287032ae2787722ede7c2584cf23523710",
+  "baselineTree": "05e4e69f228487955f1ddfdd2341a48a24aaf229",
+  "protection": {
+    "tracked": 601,
+    "unchangedTracked": 584,
+    "unrelated": [
+      {
+        "path": "implementation/.vscode/launch.json",
+        "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+      },
+      {
+        "path": "pubspec.yaml",
+        "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+      }
+    ],
+    "algorithm": "SHA-256 of UTF-8 lines for unchanged tracked paths in ordinal order, each lowercase raw SHA-256, two spaces, repository path and LF",
+    "unchangedTrackedDigest": "f2ac637e588035d3d5fcdfa780e13fd9ab0defdc21f0557d9e9e5a000ea8849e"
+  },
+  "payloads": [
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "d0860eddd83decf9ae5c66ad621dea3558667be4",
+      "baselineSha256": "fa9b50bc374d1740d607495deb78c83dffc7ec148869b0d4570142af33faa176",
+      "sha256": "68cd08a667121a4d959e3afda79ad1f079623357a93bf0526360e9c0e094c3f0"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "3679795ea694ef41cb2327b28b8a692ba43544a9",
+      "baselineSha256": "1870d849dc127e052d00d4a627abf5b35a5bc92dd7b3f3cc08dc0751197d4ef4",
+      "sha256": "a4744327ac569a0799cfff58c04a970989c68d42c279c7a25fe1e89d4e4d5af0"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "68c38d68e2999e92233df3c27e399c3e8183eab2",
+      "baselineSha256": "f47525ed59a84719eeb4f7d796d4627c08afbcbe6d6d70b7bfc58bb12c2dcef9",
+      "sha256": "be31935ea01a2d93bd019328da7b4ecef4abb6cc4db3a3cf0b4d47b5372c88b0"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "3a9647324c2cd8d5e0ee7334390893532e707ce3",
+      "baselineSha256": "7cd6915a3102560799916a8aacd9edca7522abfd036c8960a86bc9b9928f31b9",
+      "sha256": "1da466bf820734c4b2cde0d910c5d7a63843aafd51bb8cf9474b9a4a30f411e0"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "542ce8f4730383f8eac94393ad1fec8dba92e3c7",
+      "baselineSha256": "1901a3b77a2366292efee2e8829d9dc63a425a510c43539c07efe2b9577bd90f",
+      "sha256": "4007ee06197a94a0b050ad8a4831905015281cde52bc49e4cf1a93eedca5817e"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "5de8ed40ad4e5e9097b34c001b73aac4d4fb81be",
+      "baselineSha256": "2a8688aa385f0b19847b32f83291f8e0691e089ebfebb079e66f0ca9d9d7aff4",
+      "sha256": "c7b0136a3fb906f79d1c32ab72daf21d2ce31146bfd6351cc01a80584d7fd9fd"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "5c4b1c4ed6b14e5ada181ef144ef9b87c23a6aef",
+      "baselineSha256": "24579808070f123dd447a36c72e4b5910dd9f2ca3a1b162651fcc9dfbe8c857e",
+      "sha256": "10712c9ed35fb8fd91d34b56eb3362c8b6c59cfe7084f935f5d3e1b8a2417905"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.6-C.md",
+      "baselineBlob": null,
+      "baselineSha256": null,
+      "sha256": "97262a3c46f1b5534485c49d378f96408955809a7ae6e94dc13ec53c96bae049"
+    },
+    {
+      "path": "implementation/integration_test/occurrence_activity_native_test.dart",
+      "baselineBlob": "5fce660bb5f37b00a8dd6f8b3620c9e3b4bd09e0",
+      "baselineSha256": "8ea2573987541914e24b17a457c8ebcf0d3571d1ea8a403c7eba484cf53bceee",
+      "sha256": "8d22516001d9b1112796433141146f39f391dd7fff300d5d425322f1affd7e75"
+    },
+    {
+      "path": "implementation/lib/core/di/init_dependencies.dart",
+      "baselineBlob": "ca4a77367c6b865e9a26b486f7bb60bdf49f7995",
+      "baselineSha256": "317ae36950b9608fb0b1e48840414217dc822bd1780aa0afafe985d3905b7c3d",
+      "sha256": "f7d13aa33a161725e099fec6b4f854a62b9b56dc605f90bda0ce6bc60ed52d31"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+      "baselineBlob": "b24b1b572bae0c79dc28b42bf77feeb4e9e09dcf",
+      "baselineSha256": "30228f3a942ef888970de93956a209ad3f32ffc353189788535222dedd654a37",
+      "sha256": "c3d74bc16811f2103a5a9487bd8a81e39b7c855e49d9d4f6d04001b3cb628950"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+      "baselineBlob": "04478a7210fc418192dbbfd73c4ee1893a6a66d6",
+      "baselineSha256": "ac8bcd9e61fc3aa3c47da5afca1cbd35ac0cae2f61886cea5382ad2b64ae46ac",
+      "sha256": "40099850e53af42fff5b185bab51dc2dd269dadbe0c9beecf28481db53200757"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_selection.dart",
+      "baselineBlob": "99de9a3df2e4622c445f7b1e191a054e3d09b561",
+      "baselineSha256": "3f109235605cd8fb3ddf094b3e3bd7a4429ab2638859781050409b9b585728c8",
+      "sha256": "8bd2c181aee823742674ce58cce3ad76c4c6ffddc9a7abda74c3bec635ef1b09"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/goal_details.dart",
+      "baselineBlob": null,
+      "baselineSha256": null,
+      "sha256": "e50c5ff5bf70e32499362d76876ae6d8aa94bd4b5e2c4c9cfc718476620f3990"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+      "baselineBlob": "fbe3b0780b819084327fe4cad78952e5df877c62",
+      "baselineSha256": "0243e5ed997f9b3f7fd2058c69084f430439e1d2e677f482f7227c81fe9d8961",
+      "sha256": "57d762c2d03fa8f2d8a78cba8c0778885d4344b2b585cba00a44ecd14da9f158"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+      "baselineBlob": "bcdbd9909276335a561c43616cbb53c50036a1f1",
+      "baselineSha256": "c8c55490eb662658f318623bb53cf882f6ec28113346e46931262ca8db74580e",
+      "sha256": "2df0dd49c7ee3624c46bbffb0cde785c2eb9e1a1153acdb67c86484e8516fd0a"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+      "baselineBlob": "0d1329aa4dcc97e760e771db3375b01beb509506",
+      "baselineSha256": "5402a7e41a0e090043651c9db133f2ee3081c26735f430a81230c52d0061d70b",
+      "sha256": "1011a69d693474f327dc7f89302e56856d0d0eafc5921f983d959eef981f2dd6"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "baselineBlob": "b02504933461d96d0df51668cdd1d5d9ca8c9428",
+      "baselineSha256": "1ad35e1eda7e47aff2972c508c104aff73a8e784dbc7f07ec62c257ec2d66b1b",
+      "sha256": "c6514561d1c9c50d4801c81161160fc43e05277f04a2c1fa4d957c299cd3cd40"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_goals_workflow_test.dart",
+      "baselineBlob": "bd192617f1f9b44dcbe408a122713bdc4a3e4f4a",
+      "baselineSha256": "ecfbd43ba527fc71befe79cf42419a65562b5a52bc414fbdf927ef33c8c6236d",
+      "sha256": "ff9c9e1648e64221b7c4c861d939d0234ca43281645be6aa9b43787c986c051c"
+    }
+  ]
+}

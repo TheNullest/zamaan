@@ -95,6 +95,31 @@ class DriftTaskGoalRepository
             .toList(),
   );
 
+  /// Encloses a definition or historical assignment [write] in one existing
+  /// Drift transaction. Capture the owner before waiting for the connection.
+  /// [current] additionally detects an intervening route revocation even when
+  /// the same owner has returned. Direct repository callers retain owner checks.
+  EResultFuture<T> _goalWrite<T>(
+    bool Function()? current,
+    Future<T> Function() write,
+  ) => access.sql.attempt(() {
+    final owner = access.owner;
+    // Keep the final check inside the transaction. A failure returned after
+    // transaction completion could hide a committed binding or revision.
+    void requireCurrent() {
+      if (owner != access.owner || current?.call() == false) {
+        throw StateError('Goal access changed. Reopen the goal.');
+      }
+    }
+
+    return access.sql.transaction(() async {
+      requireCurrent();
+      final result = await write();
+      requireCurrent();
+      return result;
+    });
+  });
+
   /// Persists a new owned record and returns its identity/payload after success;
   /// validation/constraint failures remain explicit results.
   @override
@@ -103,56 +128,54 @@ class DriftTaskGoalRepository
     required WorkTarget target,
     required TaskGoalScope scope,
     required GoalTarget value,
-  }) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      await access.validateTarget(target);
-      await access.sql.write(
-        'INSERT INTO task_goals VALUES (?,?,?,?,?,?,1)',
-        [
-          id,
-          access.owner,
-          ...access.columns(target),
-          value.kind.name,
-          scope.name,
-        ],
-        {'task_goals'},
-      );
-      await _revision(id, 1, value);
-      return _get(id, 1);
-    }),
-  );
+    bool Function()? current,
+  }) => _goalWrite(current, () async {
+    await access.validateTarget(target);
+    await access.sql.write(
+      'INSERT INTO task_goals VALUES (?,?,?,?,?,?,1)',
+      [
+        id,
+        access.owner,
+        ...access.columns(target),
+        value.kind.name,
+        scope.name,
+      ],
+      {'task_goals'},
+    );
+    await _revision(id, 1, value);
+    return _get(id, 1);
+  });
 
   /// Appends a revision and advances its current pointer only when the supplied revision
   /// is current. Earlier targets/history remain.
   @override
   EResultFuture<TaskGoal> revise(
     TaskGoal goal,
-    GoalTarget value,
-  ) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      final stored = await _get(goal.id, goal.revision);
-      if (stored.ownerId != access.owner || stored.value.kind != value.kind) {
-        throw StateError('Goal kind and owner cannot change.');
+    GoalTarget value, {
+    bool Function()? current,
+  }) => _goalWrite(current, () async {
+    final stored = await _get(goal.id, goal.revision);
+    if (stored.ownerId != access.owner || stored.value.kind != value.kind) {
+      throw StateError('Goal kind and owner cannot change.');
+    }
+    if (stored.value case QuantityGoalTarget old) {
+      if (value is! QuantityGoalTarget || old.unitId != value.unitId) {
+        throw StateError(
+          'Changing units requires an explicit conversion/history policy.',
+        );
       }
-      if (stored.value case QuantityGoalTarget old) {
-        if (value is! QuantityGoalTarget || old.unitId != value.unitId) {
-          throw StateError(
-            'Changing units requires an explicit conversion/history policy.',
-          );
-        }
-      }
-      if (await access.sql.write(
-            'UPDATE task_goals SET current_revision=current_revision+1 WHERE id=? AND owner_id=? AND current_revision=?',
-            [goal.id, access.owner, goal.revision],
-            {'task_goals'},
-          ) !=
-          1) {
-        throw StateError('Goal changed. Reload before editing.');
-      }
-      await _revision(goal.id, goal.revision + 1, value);
-      return _get(goal.id, goal.revision + 1);
-    }),
-  );
+    }
+    if (await access.sql.write(
+          'UPDATE task_goals SET current_revision=current_revision+1 WHERE id=? AND owner_id=? AND current_revision=?',
+          [goal.id, access.owner, goal.revision],
+          {'task_goals'},
+        ) !=
+        1) {
+      throw StateError('Goal changed. Reload before editing.');
+    }
+    await _revision(goal.id, goal.revision + 1, value);
+    return _get(goal.id, goal.revision + 1);
+  });
 
   /// Reads current definitions for exactly one owned task/subtask.
   @override
@@ -478,20 +501,16 @@ class DriftTaskGoalRepository
   @override
   EResultFuture<OccurrenceGoalSnapshot> assignHistoricalTarget(
     TaskGoal selected,
-    String occurrenceId,
-  ) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      final owner = access.owner;
-      final stored = await _get(selected.id, selected.revision);
-      if (stored != selected) {
-        throw StateError('Historical target selection changed.');
-      }
-      await _bindings.assignHistorical(stored, occurrenceId);
-      final snapshot = await _occurrenceSnapshot(stored.id, occurrenceId);
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry assignment.');
-      }
-      return snapshot;
-    }),
-  );
+    String occurrenceId, {
+    bool Function()? current,
+  }) => _goalWrite(current, () async {
+    final stored = await _get(selected.id, selected.revision);
+    if (stored != selected) {
+      throw StateError('Historical target selection changed.');
+    }
+    await _bindings.assignHistorical(stored, occurrenceId);
+    // Historical validation permits retained skips and cancellations.
+    // No new activity or schedule edit is requested by this operation.
+    return _occurrenceSnapshot(stored.id, occurrenceId);
+  });
 }

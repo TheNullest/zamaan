@@ -193,3 +193,17 @@ Explicit target/occurrence selection is available from Calendar, task and subtas
 Developer-executed R10 evidence was independently reviewed: 392 full unit/widget passes (25 s), 89 focused passes (18 s), six targeted passes across four serial commands, one native Windows integration pass, zero analyzer issues, and no-write formatting of all 26 Dart files (zero changes). All 13 commands exited zero; 26 command-log hashes, seven native exit records and 37 formatted payload hashes matched. Targeted and focused counts overlap the full suite. No independent SDK rerun is claimed.
 
 This records implementation evidence against S8; it does not change S8 policy, approved requirements or future scope. Full goal management, attainment and historical reconciliation UI remain C.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+Local implementation evidence for FR-GOAL-01–03 and S8. Saved tasks and subtasks expose both initial scopes, fixed-unit quantity and whole-minute duration targets, immutable revision review and current cumulative comparisons. Per-occurrence cards distinguish preview, bound and unresolved activity. A retained revision must be explicitly chosen and confirmed before unresolved attainment is available. Saved history offers a separate corrections and reconciliation route. No new eligibility, conversion, completion or attribution policy.
+
+See the [local candidate record](development/milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+Implementation evidence for FR-GOAL-01–03 and S8 is independently accepted locally for Phase 7.6-C through R1, including C-01. Saved tasks and subtasks support one duration and one quantity definition across the available scopes. Revisions preserve historical targets. Unresolved progress remains visible without an attainment verdict until explicit assignment. Returning to the original profile cannot revive a revoked assignment. The historical workflow does not restore skipped or cancelled slots or authorize new activity. Goal attainment never changes completion.
+
+This records acceptance of existing behavior. Product policies, future capabilities and release prerequisites remain unchanged.
+
+[Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.

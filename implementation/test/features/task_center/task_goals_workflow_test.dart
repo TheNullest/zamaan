@@ -56,6 +56,102 @@ void main() {
     await database.close();
   });
 
+  // A competing writer advances the revision while a draft is open. Retain
+  // both amounts and permanently revoke the route on logout and return.
+  test(
+    '7.6-C stale revision and profile return cannot mutate a goal',
+    () async {
+      final cubit = TaskGoalsCubit(
+        repository: repository,
+        target: target,
+        identity: identity,
+      );
+      addTearDown(cubit.close);
+      await cubit.stream.firstWhere((s) => !s.loading);
+      final observed = cubit.stream.firstWhere((s) => s.goals.isNotEmpty);
+      expect(
+        await cubit.createDuration('10', TaskGoalScope.occurrence),
+        isTrue,
+      );
+      final original = (await observed).goals.single;
+      expect(await cubit.createDuration('5'), isFalse);
+      expect(
+        (await repository.revise(
+          original,
+          DurationGoalTarget(const Duration(minutes: 15)),
+        )).isRight(),
+        isTrue,
+      );
+      expect(await cubit.revise(original, '25'), isFalse);
+      final owner = identity.currentUser!;
+      final revoked = cubit.stream.firstWhere((s) => s.revoked);
+      await identity.setCurrentUser(null);
+      await identity.setCurrentUser(owner);
+      expect((await revoked).goals, isEmpty);
+      expect(await cubit.createUnit('stale', 1), isFalse);
+      expect(
+        (await repository.revisions(original.id)).getOrElse(() => []).length,
+        2,
+      );
+    },
+  );
+
+  // Exercise wrapping, exact precision and immutable quantity units with
+  // the real SQLite repository under a compact RTL host.
+  testWidgets('7.6-C quantity scope and fixed scale revision in compact RTL', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(340, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final unit = QuantityUnit(id: 'km', label: 'Kilometres', decimalPlaces: 2);
+    expect((await repository.createUnit(unit)).isRight(), isTrue);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(1.6)),
+            child: TaskGoalsView(
+              createCubit: () =>
+                  TaskGoalsCubit(repository: repository, target: target),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder control) async {
+      await tester.ensureVisible(control);
+      await tester.pumpAndSettle();
+      await tester.tap(control.hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byKey(const ValueKey('quantity-occurrence')));
+    final field = find.byKey(const ValueKey('quantity-target'));
+    await tester.enterText(field, '3.005');
+    await tap(find.text('Add quantity goal'));
+    expect(find.byKey(const ValueKey('goal-error')), findsOneWidget);
+    expect(tester.widget<TextField>(field).controller!.text, '3.005');
+    await tester.enterText(field, '3.05');
+    await tap(find.text('Add quantity goal'));
+    await tap(find.text('Target history & edit'));
+    await tester.enterText(find.byType(TextField).first, '4.20');
+    await tap(find.text('Review revision'));
+    await tap(find.text('Confirm revision'));
+    final goal = (await repository.forTarget(target))
+        .getOrElse(() => [])
+        .single;
+    expect(goal.scope, TaskGoalScope.occurrence);
+    expect(goal.value, QuantityGoalTarget(minorUnits: 420, unitId: unit.id));
+    expect(goal.revision, 2);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   test('decimal quantities remain exact and reject rounding or overflow', () {
     expect(parseQuantity('0.29', 2), 29);
     expect(parseQuantity('12.3', 3), 12300);

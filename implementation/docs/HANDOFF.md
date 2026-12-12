@@ -920,3 +920,27 @@ The first installation guard stopped after approved new untracked paths were rep
 Three existing Drift multi-database warnings in each focused/full log remain unsuppressed. The 52 recorded raw-hash differences between live and isolated copies are unchanged; no cause or byte-domain equivalence is inferred. Windows native evidence covers the temporary SQLite background connection, nested rollback, binding retention, reopening and retained reference, not all platform plugins. Android, physical-device UX, complete Persian localization, broader native/manual scheduling and production durability remain separate release gates. The 16-series/2,000-row one-day picker limits fail explicitly rather than truncate.
 
 Next: apply the documentation-only closeout, verify its exact publication inventory, obtain explicit publication authorization, and independently verify the new remote checkpoint before planning C. No source or SDK changes are required.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+Verified B-R10 at 90d5c2287032ae2787722ede7c2584cf23523710 on the local branch and live origin. Older B publication notes are historical. Review Goals on a saved task or subtask. Use Select occurrence activity for a date search or Saved activity & historical targets to inspect a retained ID. Open the goals action and choose a revision only for unresolved history. Confirm the slot, amount and retained revision. Corrections remain available, including at zero net progress. Return to eligible date discovery to add new activity.
+
+Review the local diff and raw manifest before independent acceptance. The initial analyzer reported flow-control braces and argument order, corrected before final validation. Dart formatting normalized the DI file to LF. No persistence changes, installation, recovery exercise or publication. Preserve the unrelated launch configuration and parent manifest.
+
+See the [local candidate record](development/milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | C-01 | 2026-12-12
+
+C-01 was reproduced against the frozen C implementation using controlled in-transaction profile events. Creation and revision also persisted despite revoked routes. R1 guards all three writes. Inspect the pre-fix probe and final SQLite assertions, including the skipped-slot test and the existing cancelled-slot correction route. The test deliberately delivers profile events inside the active Drift zone. It does not show that a separately queued logout on the same connection can overtake a transaction. Independent review and publication remain pending.
+
+See [R1 evidence](development/milestones/7.6-C-R1.md).
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+Phase 7.6-C through R1 and C-01 are independently accepted locally for source, integrity and reviewed developer execution evidence. This supersedes pending-review language in earlier records. Both original milestone records and both local manifests remain frozen. No independent SDK rerun, live installation or recovery exercise occurred for C/R1.
+
+The published feature/presentation-layer checkpoint remains 90d5c2287032ae2787722ede7c2584cf23523710. The external closeout inventory covers 26 paths under implementation/ including this documentation and the new reviewed manifest. It excludes the unrelated launch configuration and repository-root pubspec. Publication requires separate authorization. After authorization, compare the proposed scope and raw bytes with that inventory before staging. Retain the lowercase Git prefix and verify the remote after any authorized push.
+
+See [remaining limitations](development/KNOWN_ISSUES.md) for historical discovery cost, unavailable references, Drift warnings, manual accessibility and platform prerequisites.
+
+[Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.

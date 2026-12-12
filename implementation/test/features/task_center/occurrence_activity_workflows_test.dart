@@ -30,6 +30,33 @@ T right<T>(EResult<T> result) => result.fold(
   (value) => value,
 );
 
+/// Runs one awaited interleaving after a real SQLite write, while the
+/// repository still owns its transaction. No scheduling delays or fake rows.
+final class _AfterWrite extends SqlStore {
+  /// Hooks the first write declaring [table] on the fixture connection.
+  _AfterWrite(super.database, this.table, this.interrupt);
+
+  /// Target table whose pending insert must be rolled back.
+  final String table;
+
+  /// Runs inside Drift's transaction zone before returning the write result.
+  final Future<void> Function() interrupt;
+
+  /// Proves the interleaving finished even if the repository catches errors.
+  bool completed = false;
+
+  /// Persists the actual statement before handing control to the test.
+  @override
+  Future<int> write(String sql, List<Object?> args, Set<String> tables) async {
+    final count = await super.write(sql, args, tables);
+    if (!completed && tables.contains(table) && count == 1) {
+      await interrupt();
+      completed = true;
+    }
+    return count;
+  }
+}
+
 /// Seeds two explicit slots of one task and exercises the actual Cubits.
 void main() {
   late ZamaanDatabase db;
@@ -152,6 +179,203 @@ void main() {
     await identity.dispose();
     await db.close();
   });
+
+  /// Deliver real profile events in the transaction zone. A second queued
+  /// database writer would wait for commit and miss this exact boundary.
+  Future<void> switchBack() async {
+    final owner = identity.currentUser!;
+    await identity.setCurrentUser(null);
+    await identity.setCurrentUser(owner);
+  }
+
+  /// Seeds an occurrence definition without binding either slot.
+  Future<TaskGoal> definition() async => right(
+    await goals.create(
+      id: 'duration',
+      target: target,
+      scope: TaskGoalScope.occurrence,
+      value: DurationGoalTarget(const Duration(minutes: 10)),
+    ),
+  );
+
+  // Mirror the production occurrence route, where the parent selection owns
+  // profile observation. Interrupt the actual binding insert, then inspect
+  // committed SQLite rows independently of the presentation result.
+  for (final dispose in [false, true]) {
+    test(
+      'C-01 pending assignment rolls back on ${dispose ? "disposal" : "profile return"}',
+      () async {
+        right(
+          await time.recordManual(
+            sessionId: 'old',
+            target: target,
+            occurrenceId: 'a',
+            from: clock,
+            until: clock.add(const Duration(minutes: 12)),
+          ),
+        );
+        final goal = await definition();
+        final owner = identity.userId;
+        final cubit = TaskGoalsCubit(repository: goals, target: target);
+        final hook = _AfterWrite(
+          db,
+          'occurrence_goal_bindings',
+          dispose ? cubit.close : switchBack,
+        );
+        final pending = DriftTaskGoalRepository(
+          WorkRecordAccess(hook, identity),
+        );
+        try {
+          await readyGoals(cubit);
+          expect(a.current, isTrue);
+          final reported = await cubit.assign(a, pending, goal);
+          expect(hook.completed, isTrue);
+          expect(identity.userId, owner);
+          expect(dispose ? cubit.isClosed : !a.current, isTrue);
+          final bindings = await db
+              .customSelect('SELECT * FROM occurrence_goal_bindings')
+              .get();
+          expect(
+            bindings,
+            isEmpty,
+            reason: 'Revoked assignment reported success: $reported',
+          );
+          expect(reported, isFalse);
+          expect(await cubit.assign(a, goals, goal), isFalse);
+          final unchanged = right(await goals.occurrenceProgress(goal.id, 'a'));
+          expect(unchanged.attribution, OccurrenceGoalAttribution.unresolved);
+          expect(
+            (unchanged.progress as DurationProgress).value,
+            const Duration(minutes: 12),
+          );
+          expect(
+            (await db
+                    .customSelect(
+                      'SELECT occurrence_id FROM time_sessions WHERE id=\'old\'',
+                    )
+                    .getSingle())
+                .read<String>('occurrence_id'),
+            'a',
+          );
+        } finally {
+          if (!cubit.isClosed) await cubit.close();
+        }
+      },
+      timeout: const Timeout(Duration(seconds: 15)),
+    );
+  }
+
+  // A retained skip must still permit explicit history assignment. Seed
+  // legacy activity before the goal exists, then observe the actual skip.
+  test(
+    'C-01 skipped history accepts replay but rejects replacement and new work',
+    () async {
+      right(
+        await time.recordManual(
+          sessionId: 'old',
+          target: target,
+          occurrenceId: 'a',
+          from: clock,
+          until: clock.add(const Duration(minutes: 12)),
+        ),
+      );
+      final first = await definition();
+      final second = right(
+        await goals.revise(
+          first,
+          DurationGoalTarget(const Duration(minutes: 20)),
+        ),
+      );
+      await db.customStatement(
+        """INSERT INTO schedule_exceptions(schedule_id,nominal_key,owner_id,version,kind)
+      SELECT schedule_id,nominal_key,owner_id,1,'skip' FROM scheduled_occurrences WHERE id='a'""",
+      );
+      final retained = OccurrenceActivitySelection(
+        repository: schedules,
+        authority: authority,
+        identity: identity,
+        observed: right(await schedules.occurrenceForEdit(series, 'a')),
+        label: 'Retained skip',
+        historyOnly: true,
+      );
+      final cubit = TaskGoalsCubit(repository: goals, target: target);
+      try {
+        await readyGoals(cubit);
+        expect(retained.observed.exception, isNotNull);
+        expect(retained.allowNew, isFalse);
+        expect(await cubit.assign(retained, goals, first), isTrue);
+        expect(await cubit.assign(retained, goals, first), isTrue);
+        expect(await cubit.assign(retained, goals, second), isFalse);
+        final saved = right(await goals.occurrenceProgress(first.id, 'a'));
+        expect(saved.target, first);
+        expect(saved.attained, isTrue);
+        expect(
+          await db.customSelect('SELECT * FROM occurrence_goal_bindings').get(),
+          hasLength(1),
+        );
+        expect(
+          (await time.recordManual(
+            sessionId: 'blocked',
+            target: target,
+            occurrenceId: 'a',
+            from: clock,
+            until: clock.add(const Duration(minutes: 1)),
+          )).isLeft(),
+          isTrue,
+        );
+        expect(
+          await db
+              .customSelect(
+                "SELECT * FROM schedule_exceptions WHERE kind='skip'",
+              )
+              .get(),
+          hasLength(1),
+        );
+      } finally {
+        retained.dispose();
+        await cubit.close();
+      }
+    },
+    timeout: const Timeout(Duration(seconds: 15)),
+  );
+
+  // Check definition writes separately. The production saved-target Cubit
+  // observes identity itself and remains undisposed after permanent revocation.
+  for (final revise in [false, true]) {
+    test(
+      'C-01 profile return during ${revise ? "revision" : "creation"}',
+      () async {
+        final original = revise ? await definition() : null;
+        final hook = _AfterWrite(db, 'goal_revisions', switchBack);
+        final repository = DriftTaskGoalRepository(
+          WorkRecordAccess(hook, identity),
+        );
+        final cubit = TaskGoalsCubit(
+          repository: repository,
+          target: target,
+          identity: identity,
+        );
+        try {
+          await readyGoals(cubit);
+          final result = original == null
+              ? await cubit.createDuration('20')
+              : await cubit.revise(original, '20');
+          expect(hook.completed, isTrue);
+          expect(cubit.state.revoked, isTrue);
+          expect(cubit.isClosed, isFalse);
+          expect(result, isFalse);
+          expect(right(await goals.forTarget(target)), [?original]);
+          expect(
+            await db.customSelect('SELECT * FROM goal_revisions').get(),
+            hasLength(revise ? 1 : 0),
+          );
+        } finally {
+          await cubit.close();
+        }
+      },
+      timeout: const Timeout(Duration(seconds: 15)),
+    );
+  }
 
   test(
     'same-target switch distinguishes explicit slots and task-only activity',

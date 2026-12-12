@@ -118,8 +118,11 @@ Future<void> init({
   sl.registerSingleton<TaskGoalRepository>(goals);
   sl.registerSingleton<OccurrenceGoalRepository>(goals);
   sl.registerFactoryParam<TaskGoalsCubit, WorkTarget, void>(
-    (target, _) =>
-        TaskGoalsCubit(repository: sl<TaskGoalRepository>(), target: target),
+    (target, _) => TaskGoalsCubit(
+      identity: identity,
+      repository: sl<TaskGoalRepository>(),
+      target: target,
+    ),
   );
   sl.registerSingleton<ScheduleRepository>(
     DriftScheduleRepository(

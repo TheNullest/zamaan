@@ -109,3 +109,21 @@ This section supersedes earlier pending candidate and validation status; precedi
 | [7.6-B occurrence activity](milestones/7.6-B.md) | R10 locally accepted; 392 full, 89 focused, six targeted, one native Windows pass; guarded recovery verified; publication pending | `4a813e8f0a93f042255e91db9c63864b42839b34` |
 
 See [frozen R10 execution review](manifests/7.6-B-R10-validated.json) and [final reviewed closeout](manifests/7.6-B-R10-reviewed.json). Earlier candidate and pending records above are historical; this entry supersedes their current-status statements.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+B-R10 publication verified at 90d5c2287032ae2787722ede7c2584cf23523710. C1–C5 are a local candidate for independent acceptance. Git publication remains separately authorized.
+
+See the [local candidate record](milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | C-01 | 2026-12-12
+
+Local R1 candidate for C-01, based on the verified C candidate over B-R10. Original C evidence is preserved. Independent review and Git publication remain separate gates.
+
+See [R1 evidence](milestones/7.6-C-R1.md).
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+[Phase 7.6-C](milestones/7.6-C.md) and [R1](milestones/7.6-C-R1.md) are independently accepted locally at the source, integrity and reviewed execution-evidence levels. C-01 is resolved and accepted. This entry supersedes the pending-review status in both frozen records. The verified published branch remains at B-R10, 90d5c2287032ae2787722ede7c2584cf23523710. See [validation history](VALIDATION_HISTORY.md) and [known issues](KNOWN_ISSUES.md).
+
+[Reviewed integrity manifest](manifests/7.6-C-R1-reviewed.json). Publication remains pending.

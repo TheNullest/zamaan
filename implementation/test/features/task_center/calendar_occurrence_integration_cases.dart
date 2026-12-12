@@ -687,6 +687,191 @@ void _occurrenceIntegrationCases() {
     },
   );
 
+  // Create activity before defining a duration goal. Navigate back through
+  // production DI, revise the definition and reconcile the earlier work by ID.
+  testWidgets(
+    '7.6-C saved child duration requires explicit historical review',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      await _seedCalendar(_Storage());
+      try {
+        await _r9SeedChildSlot();
+        sl<GoRouter>().go(RoutePaths.tasks);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        Future<void> tap(String label) => _r9Tap(tester, find.text(label));
+        await tap('Design review');
+        await _r9Tap(tester, find.byTooltip('Subtask goals'));
+        await tap('Select occurrence activity');
+        final id = await _r9PickSlot(tester, 'r9-child');
+        await tap('Add time / view time history');
+        await tap('Add manual entry');
+        await tap('Save time');
+        for (var i = 0; i < 3; i++) {
+          await _r9Back(tester);
+        }
+        await _r9Tap(tester, find.byKey(const ValueKey('duration-occurrence')));
+        await tester.enterText(
+          find.byKey(const ValueKey('duration-target')),
+          '1',
+        );
+        await tap('Add duration goal');
+        await tap('Target history & edit');
+        await tester.enterText(find.byType(TextField).first, '120');
+        await tap('Review revision');
+        await tap('Confirm revision');
+        expect(find.text('Duration target: 120m 0s'), findsOneWidget);
+        await tap('Select occurrence activity');
+        await tap('Saved activity & historical targets');
+        await tap('Saved occurrence $id');
+        expect(
+          find.textContaining('New activity is unavailable'),
+          findsOneWidget,
+        );
+        await _r9Tap(
+          tester,
+          find.byKey(const ValueKey('occurrence-quantity-activity')),
+        );
+        expect(find.textContaining('Attainment unknown'), findsOneWidget);
+        await tap('Choose historical target');
+        expect(find.text('Confirm assignment'), findsNothing);
+        await tap('Revision 1 · 1m 0s');
+        await tap('Cancel');
+        final db = sl<ZamaanDatabase>();
+        expect(
+          await db.customSelect('SELECT * FROM occurrence_goal_bindings').get(),
+          isEmpty,
+        );
+        await tap('Choose historical target');
+        await tap('Revision 1 · 1m 0s');
+        await tap('Confirm assignment');
+        expect(find.text('Retained target revision 1'), findsOneWidget);
+        expect(find.textContaining('Target reached'), findsOneWidget);
+        expect(
+          (await db
+                  .customSelect(
+                    'SELECT occurrence_id FROM occurrence_goal_bindings',
+                  )
+                  .getSingle())
+              .read<String>('occurrence_id'),
+          id,
+        );
+        for (var i = 0; i < 5; i++) {
+          await _r9Back(tester);
+        }
+      } finally {
+        await _closeOccurrenceActivityFixture(tester);
+      }
+    },
+  );
+
+  // A synthetic pre-binding entry in this fixture's memory database survives
+  // a zero-net correction, failed assignment, retry and competing assignment.
+  testWidgets('7.6-C cancelled quantity history permits reconciliation only', (
+    tester,
+  ) async {
+    _wideOccurrenceViewport(tester);
+    await _seedCalendar(_Storage());
+    try {
+      await _r9SeedChildSlot();
+      final goals = sl<TaskGoalRepository>();
+      final unit = QuantityUnit(id: 'pages', label: 'pages');
+      expect((await goals.createUnit(unit)).isRight(), isTrue);
+      final original = (await goals.create(
+        id: 'c-pages',
+        target: WorkTarget.subtask('notes'),
+        scope: TaskGoalScope.occurrence,
+        value: QuantityGoalTarget(minorUnits: 2, unitId: unit.id),
+      )).fold((f) => throw f, (v) => v);
+      final revised = (await goals.revise(
+        original,
+        QuantityGoalTarget(minorUnits: 4, unitId: unit.id),
+      )).fold((f) => throw f, (v) => v);
+      sl<GoRouter>().go(RoutePaths.tasks);
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) => _r9Tap(tester, find.text(label));
+      await tap('Design review');
+      await _r9Tap(tester, find.byTooltip('Subtask goals'));
+      await tap('Select occurrence activity');
+      final id = await _r9PickSlot(tester, 'r9-child');
+      await _r9Back(tester);
+      final db = sl<ZamaanDatabase>();
+      await db.customStatement(
+        "INSERT INTO goal_progress VALUES ('old',?,?,1,?,3,NULL,0)",
+        [original.ownerId, original.id, id],
+      );
+      await db.customStatement(
+        "UPDATE scheduled_occurrences SET status='cancelled' WHERE id=?",
+        [id],
+      );
+      await tap('Saved activity & historical targets');
+      await tap('Saved occurrence $id');
+      await _r9Tap(
+        tester,
+        find.byKey(const ValueKey('occurrence-quantity-activity')),
+      );
+      expect(find.text('Recorded: 3 pages'), findsOneWidget);
+      final record = find.widgetWithText(
+        FilledButton,
+        'Record occurrence quantity',
+      );
+      expect(tester.widget<FilledButton>(record).onPressed, isNull);
+      await tester.enterText(
+        find.byKey(const ValueKey('occurrence-quantity-amount')),
+        '3',
+      );
+      await tap('Subtract correction amount');
+      expect(find.text('Recorded: 0 pages'), findsOneWidget);
+      expect(find.textContaining('Attainment unknown'), findsOneWidget);
+      await tap('Choose historical target');
+      await tap('Revision 2 (current) · 4 pages');
+      await db.customStatement(
+        "CREATE TEMP TRIGGER fail_binding BEFORE INSERT ON occurrence_goal_bindings BEGIN SELECT RAISE(ABORT,'test'); END",
+      );
+      await tap('Confirm assignment');
+      expect(find.byKey(const ValueKey('goal-error')), findsOneWidget);
+      expect(
+        await db.customSelect('SELECT * FROM occurrence_goal_bindings').get(),
+        isEmpty,
+      );
+      await db.customStatement('DROP TRIGGER fail_binding');
+      await tap('Confirm assignment');
+      expect(find.text('Retained target revision 2'), findsOneWidget);
+      expect(tester.widget<FilledButton>(record).onPressed, isNull);
+      final authority = sl<OccurrenceGoalRepository>();
+      expect(
+        (await authority.assignHistoricalTarget(revised, id)).isRight(),
+        isTrue,
+      );
+      expect(
+        (await authority.assignHistoricalTarget(original, id)).isLeft(),
+        isTrue,
+      );
+      final rows = (await goals.history(original.id))
+          .fold((f) => throw f, (v) => v);
+      expect(rows.length, 2);
+      expect(
+        rows.every((r) => r.goalRevision == 1 && r.occurrenceId == id),
+        isTrue,
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status FROM scheduled_occurrences WHERE schedule_id='r9-child'",
+                )
+                .getSingle())
+            .read<String>('status'),
+        'cancelled',
+      );
+      for (var i = 0; i < 5; i++) {
+        await _r9Back(tester);
+      }
+    } finally {
+      await _closeOccurrenceActivityFixture(tester);
+    }
+  });
+
   // Exercise the real saved-child timer dialog and its direct occurrence entry.
   // A sibling/parent or task-only association must never substitute for the
   // selected child slot, even through pause/resume and the return to its form.
@@ -774,7 +959,7 @@ void _occurrenceIntegrationCases() {
     }
   });
 
-  // Goal definition management remains a later milestone. Seed the existing
+  // Seed the existing
   // repository contract, then exercise the user-facing quantity workflow and
   // check exact signed minor units, retained revisions and child isolation.
   testWidgets('7.6-B R9 subtask goals record and correct retained quantity', (
@@ -831,6 +1016,7 @@ void _occurrenceIntegrationCases() {
       )).fold((failure) => throw failure, (value) => value);
       expect(snapshot.target!.revision, 1);
       expect((snapshot.progress as QuantityProgress).minorUnits, 125);
+      expect(find.text('Target reached · 125%'), findsOneWidget);
       final first = (await goals.history(child.id))
           .fold((failure) => throw failure, (value) => value.single);
       expect(first.occurrenceId, id);

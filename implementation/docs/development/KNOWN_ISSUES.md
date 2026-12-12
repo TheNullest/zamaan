@@ -125,3 +125,28 @@ This section supersedes earlier pending candidate and validation status; precedi
 The R1–R10 observed validation blockers and the initial Windows installation guard casing mismatch are resolved for the accepted candidate. The existing onboarding assertions were retained; R9 import ambiguity was corrected in the test libraries only. R10 executed successfully and corrected installation/recovery is reviewed. Three existing Drift multi-database warnings in each focused/full log remain unsuppressed. The 52 recorded raw-hash differences between live and isolated copies are unchanged; no cause or byte-domain equivalence is inferred. Windows native evidence covers the temporary SQLite background connection, nested rollback, binding retention, reopening and retained reference, not all platform plugins. Android, physical-device UX, complete Persian localization, broader native/manual scheduling and production durability remain separate release gates. The 16-series/2,000-row one-day picker limits fail explicitly rather than truncate.
 
 Unresolved historical target assignment and full occurrence goal management remain in C; no inferred target or automatic completion is authorized. Earlier issue entries are historical and are not erased.
+
+## 7.6-C | Goal management and historical targets | 2026-12-12
+
+The deferred goal UI and explicit historical assignment are implemented locally. Retired, opaque legacy and unavailable references cannot be opened through the structured editor. No automatic restoration or inferred mapping is offered. Saved-history discovery reads existing target histories and deduplicates IDs in memory. Large histories have no pagination or performance acceptance. Compact RTL and expanded widget coverage do not establish device accessibility or localization acceptance. No new product policy or migration is pending.
+
+See the [local candidate record](milestones/7.6-C.md) for scope, verification and remaining gates.
+
+## 7.6-C-R1 | C-01 | 2026-12-12
+
+C-01 reproduced under controlled interleaving. The original assignment retained a binding after profile return or child disposal. Definition writes also survived revocation. R1 checks permanent authorization in the write transaction and suppresses stale presentation success. The guard covers revocation observed through the final transactional check. It cannot undo a completed commit. Original C limitations remain. Independent acceptance pending.
+
+See [R1 evidence](milestones/7.6-C-R1.md).
+
+## 7.6-C-R1 | Independent local acceptance | 2026-12-12
+
+C-01 is confirmed, remediated and independently accepted locally in R1. Controlled SQLite tests verified rollback during revocation, including an away-and-back transition. The final guard cannot reverse an already committed operation. The controlled interleaving does not measure frequency in ordinary UI use.
+
+Remaining limitations apply to the accepted candidate.
+
+- Saved-history discovery reads target histories and deduplicates IDs in memory. Pagination and performance at large history sizes remain unverified. Retired, opaque legacy and unavailable references remain inaccessible through the structured editor. No schedule is implicitly restored.
+- Both the focused and full R1 logs retain three Drift warnings about multiple ZamaanDatabase instances. Sharing a QueryExecutor across instances risks races. The warnings alone do not establish that the executor was shared or that corruption occurred.
+- Manual keyboard, screen-reader, physical-device and broader RTL and large-text checks remain open. Complete Persian localization and Android device validation remain release prerequisites.
+- Windows evidence covers an isolated temporary SQLite database and reopening. Broader native plugin, scheduling and production durability checks remain open. No live C/R1 installation or recovery exercise occurred.
+
+[Reviewed integrity manifest](manifests/7.6-C-R1-reviewed.json). Publication remains pending.

@@ -26,11 +26,14 @@ abstract interface class TaskGoalRepository {
   /// record.
   /// [scope]: Cumulative progress or progress for one matching occurrence.
   /// [value]: Typed payload for the operation.
+  /// [current] lets a route permanently revoke a pending transaction.
+  /// Non-route callers may omit it. Ownership checks always apply.
   EResultFuture<TaskGoal> create({
     required String id,
     required WorkTarget target,
     required TaskGoalScope scope,
     required GoalTarget value,
+    bool Function()? current,
   });
 
   /// Appends a revision and advances its current pointer only when the supplied revision
@@ -38,7 +41,13 @@ abstract interface class TaskGoalRepository {
   ///
   /// [goal]: Stored goal/revision whose target and scope are validated before use.
   /// [value]: Typed payload for the operation.
-  EResultFuture<TaskGoal> revise(TaskGoal goal, GoalTarget value);
+  /// [current] must remain true through the final transactional check when
+  /// supplied. Revocation rolls back both the pointer and revision.
+  EResultFuture<TaskGoal> revise(
+    TaskGoal goal,
+    GoalTarget value, {
+    bool Function()? current,
+  });
 
   /// Reads current definitions for exactly one owned task/subtask.
   ///
@@ -110,8 +119,11 @@ abstract interface class OccurrenceGoalRepository {
 
   /// Explicitly selects a retained revision for existing historical activity.
   /// Matching replay is safe; an existing binding cannot be changed.
+  /// [current] guards the initiating route through the transaction when
+  /// supplied. It expresses authorization only, never new-activity eligibility.
   EResultFuture<OccurrenceGoalSnapshot> assignHistoricalTarget(
     TaskGoal selected,
-    String occurrenceId,
-  );
+    String occurrenceId, {
+    bool Function()? current,
+  });
 }
