@@ -1,7 +1,9 @@
 import 'package:zamaan/core/utils/typedef.dart';
 
+import '../../task_center/domain/entities/schedule/recurrence_rule.dart';
 import '../../task_center/domain/entities/schedule/schedule_definition.dart';
 import '../../task_center/domain/entities/schedule/schedule_edit.dart';
+import '../../task_center/domain/entities/work_target.dart';
 import '../domain/reminder_intent.dart';
 import '../domain/reminder_plan.dart';
 
@@ -28,6 +30,53 @@ abstract interface class ReminderRepository {
     ReminderOverride value, {
     required ReminderOverride expected,
   });
+}
+
+/// A reminder configuration and its inheritance source read in one snapshot.
+typedef OccurrenceReminderIntent = ({
+  ReminderOverride override,
+  List<ReminderDefinition> defaults,
+});
+
+/// Committed intent visible beside an exact calendar occurrence.
+enum ReminderMarker {
+  /// The occurrence uses configured schedule defaults.
+  inherited,
+
+  /// The occurrence has its own complete configuration.
+  customized,
+
+  /// The occurrence explicitly suppresses reminders.
+  disabled,
+}
+
+/// Owned editor workflows in addition to the portable intent commands.
+abstract interface class ReminderManagement implements ReminderRepository {
+  /// Saves the rule and any explicit configuration change in one transaction.
+  /// A null [definitions] preserves defaults, even after an unrelated edit;
+  /// an empty list explicitly clears them. [expected] guards reminder changes.
+  EResultFuture<ScheduleDefinition> saveSchedule({
+    required String owner,
+    required String id,
+    required WorkTarget target,
+    required ScheduleDefinition? original,
+    required RecurrenceRule rule,
+    required int civilToday,
+    required List<ReminderDefinition>? definitions,
+    required List<ReminderDefinition> expected,
+  });
+
+  /// Reads the explicit mode and inherited configuration for [occurrence].
+  EResultFuture<OccurrenceReminderIntent> occurrenceIntent(
+    OccurrenceEditState occurrence,
+  );
+
+  /// Watches configured intent for only the supplied [occurrenceIds] and
+  /// [owner]. This presentation query cannot materialize occurrences.
+  Stream<Map<String, ReminderMarker>> watchMarkers(
+    String owner,
+    List<String> occurrenceIds,
+  );
 }
 
 /// Highest scheduling precision presently available to this installation.
@@ -87,6 +136,13 @@ abstract interface class ReminderGateway {
 
   /// Cancels pending work for one [id]; a repeated cancellation is safe.
   Future<void> cancel(int id);
+}
+
+/// Optional route to system settings when a notification prompt cannot grant
+/// access, for example after permanent denial or a disabled channel.
+abstract interface class ReminderSettingsGateway {
+  /// Opens app notification settings after an explicit user action.
+  Future<void> openNotificationSettings();
 }
 
 /// Visible result categories for permission, scheduling and capacity feedback.

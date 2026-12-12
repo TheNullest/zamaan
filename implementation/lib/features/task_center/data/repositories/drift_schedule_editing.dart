@@ -1456,6 +1456,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
 
   /// Checks original coordinates, recurrence, temporal context and affected
   /// history before writing. Preview runs the same planner as confirmation.
+  /// [replacingDefaults] defers default validation to the combined write;
+  /// protections for exact occurrence overrides always apply in this plan.
   Future<_SeriesEditPlan> _planSeriesEdit(
     String owner,
     ScheduleDefinition current,
@@ -1464,11 +1466,14 @@ extension _ScheduleEditing on DriftScheduleRepository {
     OccurrenceEditState? observedCut,
     int? civilToday,
     bool reconcile,
-    String? historicalDeviceZone,
-  ) async {
+    String? historicalDeviceZone, {
+    bool replacingDefaults = false,
+  }) async {
     _validateEditDay(civilToday);
-    await ReminderSettingsSql(_sql)
-        .checkDefaults(owner, current.id, rule.time.shape);
+    if (!replacingDefaults) {
+      await ReminderSettingsSql(_sql)
+          .checkDefaults(owner, current.id, rule.time.shape);
+    }
     if (historicalDeviceZone != null &&
         (!isNamedScheduleZone(historicalDeviceZone) ||
             _timezones.lookup(historicalDeviceZone) == null)) {
@@ -1775,6 +1780,8 @@ extension _ScheduleEditing on DriftScheduleRepository {
   /// Only the confirmed workflow resolves matching pending projections now.
   /// [wholePreview] additionally binds the entire plan and captured context;
   /// direct commands and suffix tokens retain their original semantics.
+  /// [writeReminders] validates explicitly edited defaults against the final
+  /// segments and placements. A failure rolls back the entire revision.
   EResultFuture<ScheduleDefinition> _applySeriesEdit(
     ScheduleDefinition observed,
     RecurrenceRule rule,
@@ -1785,6 +1792,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
     bool reconcile,
     String? historicalDeviceZone, {
     ScheduleWholePreview? wholePreview,
+    Future<void> Function(ScheduleDefinition)? writeReminders,
   }) => _editAttempt(() async {
     final owner = access.owner;
     final current = await _checked(owner, observed, current: true);
@@ -1809,6 +1817,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
         civilToday,
         reconcile,
         historicalDeviceZone,
+        replacingDefaults: writeReminders != null,
       );
     } on ScheduleEditFailure catch (failure) {
       if ((confirmationToken == null && wholePreview == null) ||
@@ -1833,8 +1842,10 @@ extension _ScheduleEditing on DriftScheduleRepository {
     return _sql.transaction(() async {
       _expectEditOwner(owner);
       await _checked(owner, current, current: true);
-      await ReminderSettingsSql(_sql)
-          .checkDefaults(owner, current.id, rule.time.shape);
+      if (writeReminders == null) {
+        await ReminderSettingsSql(_sql)
+            .checkDefaults(owner, current.id, rule.time.shape);
+      }
       if (!_sameOccurrenceSnapshot(
         await _seriesRows(owner, current.id),
         plan.rows,
@@ -1878,6 +1889,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
         plan.retiring,
         plan.updating,
       );
+      await writeReminders?.call(plan.next);
       _expectEditOwner(owner);
       return plan.next;
     });

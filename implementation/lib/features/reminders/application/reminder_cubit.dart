@@ -109,20 +109,37 @@ final class ReminderCubit extends Cubit<ReminderReport> {
   /// replay of unchanged, acknowledged platform requests.
   Future<void> replenish() => _enqueue(materialize: true, replay: false);
 
+  /// Samples permission and scheduling capability without a prompt or write.
+  Future<ReminderCapability> readCapability() => gateway.capability();
+
+  /// Whether this adapter exposes an explicit OS settings action.
+  bool get canOpenSettings => gateway is ReminderSettingsGateway;
+
   /// Contextual permission action for UI handlers. Errors become workflow
   /// state. A subsequent refresh checks the actual capability after return.
-  Future<void> requestPermission({bool exact = false}) async {
+  /// [exact] selects the exact-alarm permission. [settings] selects ordinary
+  /// notification settings when the installed adapter supports them.
+  Future<void> requestPermission({
+    bool exact = false,
+    bool settings = false,
+  }) async {
     if (_prompting || _closing || identity.userId.isEmpty) return;
+    final owner = identity.userId;
+    final epoch = _epoch;
     _prompting = true;
     try {
-      if (exact) {
+      if (settings) {
+        if (gateway case final ReminderSettingsGateway adapter) {
+          await adapter.openNotificationSettings();
+        }
+      } else if (exact) {
         await gateway.requestExactAlarms();
       } else {
         await gateway.requestNotifications();
       }
       await refresh();
     } on Object {
-      if (!_closing) {
+      if (_current(owner, epoch)) {
         emit((
           state: ReminderDeliveryState.failed,
           exact: 0,

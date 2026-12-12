@@ -1,5 +1,13 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.7-B open checks (2026-12-12)
+
+- Independent review confirmed that API 36 and Build Tools 35.0.0/36.0.0 were absent and ADB listed no devices. APK and merged-manifest checks, notification delivery, permissions and settings, reboot, force-stop and extended closed-app operation remain open.
+- Windows intentionally reports unsupported reminder scheduling. The existing native Windows subtask editor hit-target defect was reproduced against the earlier baseline and was outside this execution.
+- Existing surrounding schedule and calendar copy still includes English strings in the Persian locale. Phase 7.7-B localizes the reminder controls, summaries and status. Reconciliation evidence is profile-wide. It cannot confirm delivery or individual request acceptance in an occurrence preview.
+
+[Phase 7.7-B evidence](milestones/7.7-B.md)
+
 ## Phase 7.7-A reminder platform gates (2026-12-12)
 
 - Android API 36 and a runtime device are absent in the validation environment. Native manifest/resource compilation, release packaging, exact and approximate alarm delivery, permission changes and force-stop/reboot behavior require device acceptance.

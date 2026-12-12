@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:zamaan/core/error/exceptions/local_exception.dart';
 import 'package:zamaan/core/utils/typedef.dart';
+import 'package:zamaan/features/reminders/application/occurrence_reminder_cubit.dart';
 import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
 import 'package:zamaan/features/reminders/application/reminder_cubit.dart';
 import 'package:zamaan/features/reminders/data/drift_reminder_repository.dart';
@@ -24,6 +27,43 @@ import 'package:zamaan/shared/domain/entities/user_entity.dart';
 /// Extracts successful results and fails at the exact rejected command.
 T _right<T>(EResult<T> result) =>
     result.fold((failure) => throw failure, (value) => value);
+
+/// Injects a failed read after a real SQLite commit, without affecting writes.
+final class _FailingReadManagement implements ReminderManagement {
+  /// Delegates durable occurrence edits to [repository].
+  _FailingReadManagement(this.repository);
+
+  /// Owns the fixture's committed occurrence intent.
+  final DriftReminderRepository repository;
+
+  /// Simulates transient failure of the post-commit observation.
+  bool rejectRead = false;
+
+  /// Reads authoritative intent unless the test has interrupted observation.
+  @override
+  EResultFuture<OccurrenceReminderIntent> occurrenceIntent(
+    OccurrenceEditState occurrence,
+  ) async => rejectRead
+      ? Left(
+          LocalException(
+            message: 'Read failed',
+            stackTrace: StackTrace.current,
+          ),
+        )
+      : await repository.occurrenceIntent(occurrence);
+
+  /// Commits the override through the normal guarded repository transaction.
+  @override
+  EResultFuture<void> replaceOverride(
+    OccurrenceEditState occurrence,
+    ReminderOverride value, {
+    required ReminderOverride expected,
+  }) => repository.replaceOverride(occurrence, value, expected: expected);
+
+  /// Any operation outside the Cubit's occurrence workflow fails the test.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// Mutable deterministic device zone for authoritative refresh tests.
 final class _Zone implements DeviceScheduleZoneProvider {
@@ -259,6 +299,192 @@ void main() {
     materialize: true,
   );
 
+  test(
+    'combined editor write rolls back both rule and settings on conflict',
+    () async {
+      final owner = identity.userId;
+      final today = CivilDate(2030, 1, 2).dayNumber(calendar);
+      final point = rule(
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      );
+      final date = rule(const ScheduleTime.date());
+
+      // A bad definition must leave neither a schedule shell nor defaults.
+      final rejected = await reminders.saveSchedule(
+        owner: owner,
+        id: 'editor',
+        target: child,
+        original: null,
+        rule: point,
+        civilToday: today,
+        definitions: [start, start],
+        expected: const [],
+      );
+      expect(rejected.isLeft(), isTrue);
+      expect(_right(await schedules.forTarget(child)), isEmpty);
+
+      final saved = _right(
+        await reminders.saveSchedule(
+          owner: owner,
+          id: 'editor',
+          target: child,
+          original: null,
+          rule: point,
+          civilToday: today,
+          definitions: [start],
+          expected: const [],
+        ),
+      );
+      expect(_right(await reminders.defaults(saved)), [start]);
+      expect(_right(await schedules.forTarget(task)), isEmpty);
+
+      final civil = ReminderDefinition(
+        ReminderTrigger.civilTime,
+        minutes: 550,
+        zone: 'UTC',
+      );
+      final offset = ReminderDefinition(
+        ReminderTrigger.beforeStart,
+        minutes: 10,
+      );
+      // A concurrent reminder update rejects the combined shape change after
+      // the rule work was attempted. The outer transaction rolls it back.
+      _right(
+        await reminders.replaceDefaults(saved, [offset], expected: [start]),
+      );
+      final stale = await reminders.saveSchedule(
+        owner: owner,
+        id: saved.id,
+        target: child,
+        original: saved,
+        rule: date,
+        civilToday: today,
+        definitions: [civil],
+        expected: [start],
+      );
+      expect(stale.isLeft(), isTrue);
+      expect(_right(await schedules.forTarget(child)), [saved]);
+      expect(_right(await reminders.defaults(saved)), [offset]);
+
+      final revised = _right(
+        await reminders.saveSchedule(
+          owner: owner,
+          id: saved.id,
+          target: child,
+          original: saved,
+          rule: date,
+          civilToday: today,
+          definitions: [civil],
+          expected: [offset],
+        ),
+      );
+      expect(revised.revision, saved.revision + 1);
+      expect(_right(await reminders.defaults(revised)), [civil]);
+      expect((await reminders.defaults(saved)).isLeft(), isTrue);
+      final staleNoop = await reminders.saveSchedule(
+        owner: owner,
+        id: saved.id,
+        target: child,
+        original: saved,
+        rule: point,
+        civilToday: today,
+        definitions: null,
+        expected: [offset],
+      );
+      expect(staleNoop.isLeft(), isTrue);
+    },
+  );
+
+  test('read-only occurrence and previous profile reject reminder writes', () async {
+    final schedule = await create(
+      'locked',
+      ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+    );
+    await defaults(schedule, [start]);
+    final request = (await plan()).desired.single;
+    final observed = _right(
+      await schedules.occurrenceForEdit(schedule, request.key.occurrence),
+    );
+    final inherited = _right(await reminders.occurrenceIntent(observed));
+    // A still-current placement token cannot authorize writes after it starts.
+    clock = request.instant;
+    final disabled = ReminderOverride(ReminderOverrideMode.disabled);
+    expect(
+      (await reminders.replaceOverride(
+        observed,
+        disabled,
+        expected: inherited.override,
+      )).isLeft(),
+      isTrue,
+    );
+    expect(
+      _right(await reminders.occurrenceIntent(observed)).override.mode,
+      ReminderOverrideMode.inherit,
+    );
+
+    await identity.setCurrentUser(null);
+    expect((await reminders.occurrenceIntent(observed)).isLeft(), isTrue);
+    final attempt = await reminders.saveSchedule(
+      owner: schedule.ownerId,
+      id: 'unexpected',
+      target: task,
+      original: null,
+      rule: schedule.rule,
+      civilToday: CivilDate(2030, 1, 2).dayNumber(calendar),
+      definitions: [start],
+      expected: const [],
+    );
+    expect(attempt.isLeft(), isTrue);
+  });
+
+  test(
+    'a failed post-save read requires reloading before another edit',
+    () async {
+      final schedule = await create(
+        'read-failure',
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      );
+      await defaults(schedule, [start]);
+      final item = (await plan()).desired.single;
+      final observed = _right(
+        await schedules.occurrenceForEdit(schedule, item.key.occurrence),
+      );
+      final management = _FailingReadManagement(reminders);
+      final cubit = OccurrenceReminderCubit(management, observed);
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      // The form's observed defaults can already be stale when the override
+      // commits. Never display them as current if the follow-up read fails.
+      final offset = ReminderDefinition(
+        ReminderTrigger.beforeStart,
+        minutes: 5,
+      );
+      _right(
+        await reminders.replaceDefaults(schedule, [offset], expected: [start]),
+      );
+      management.rejectRead = true;
+      await cubit.save(ReminderOverride(ReminderOverrideMode.disabled));
+      expect(
+        _right(await reminders.overrideFor(observed)).mode,
+        ReminderOverrideMode.disabled,
+      );
+      expect(cubit.state.saved, isTrue);
+      expect(cubit.state.failed, isTrue);
+      expect(cubit.state.intent, isNull);
+      await cubit.save(ReminderOverride(ReminderOverrideMode.inherit));
+      expect(
+        _right(await reminders.overrideFor(observed)).mode,
+        ReminderOverrideMode.disabled,
+      );
+
+      management.rejectRead = false;
+      await cubit.load();
+      expect(cubit.state.intent?.defaults, [offset]);
+      expect(cubit.state.intent?.override.mode, ReminderOverrideMode.disabled);
+    },
+  );
+
   test('explicit civil reminders follow DST gap and overlap rules', () {
     // The local minute is resolved on the effective civil day, with neither
     // process timezone nor synthetic midnight consulted.
@@ -418,6 +644,22 @@ void main() {
         await schedules.editOccurrence(moved, OccurrenceEditAction.skip),
       );
       expect((await plan()).desired, isEmpty);
+      // Only the stored skip decides eligibility, even if a caller supplies
+      // the correct version and placement with missing exception metadata.
+      final incomplete = OccurrenceEditState(
+        schedule: skipped.schedule,
+        occurrence: skipped.occurrence,
+        version: skipped.version,
+        exception: null,
+      );
+      expect(
+        (await reminders.replaceOverride(
+          incomplete,
+          ReminderOverride(ReminderOverrideMode.disabled),
+          expected: replacement,
+        )).isLeft(),
+        isTrue,
+      );
       final restored = _right(
         await schedules.editOccurrence(skipped, OccurrenceEditAction.restore),
       );

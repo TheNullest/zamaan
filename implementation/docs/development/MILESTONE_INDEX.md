@@ -1,5 +1,14 @@
 # Milestone index
 
+## Phase 7.7-B bilingual reminder management (2026-12-12)
+
+The independently reviewed [local implementation candidate](milestones/7.7-B.md)
+received a **CONDITIONAL PASS**. It includes English and
+Persian schedule and occurrence reminder editing, calendar markers, calculated
+trigger previews and contextual permission actions. See the [reviewed file
+inventory](manifests/7.7-B-reviewed.json) for exact working-byte identities. Native
+Android release gates and publication remain pending.
+
 ## Phase 7.7-A reminder engine (2026-12-12)
 
 Phase 7.7-A has a **CONDITIONAL PASS** recommendation for local source on the published Phase 7.6 closeout. The [acceptance review](milestones/7.7-A.md#consolidated-acceptance-review) and [final reviewed file inventory](manifests/7.7-A-acceptance-reviewed.json) record the corrections, executed tests and platform gates. The [original candidate manifest](manifests/7.7-A-reviewed.json) preserves the initial identities and results.

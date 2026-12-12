@@ -1,5 +1,22 @@
 # Zamaan implementation handoff
 
+## Phase 7.7-B bilingual reminder management (2026-12-12)
+
+The local candidate received a **CONDITIONAL PASS** in independent review. The verified 7.7-A
+baseline is `2221fe19625e06c41a4e43d4e41e518447517de2`. Schedule and occurrence
+editors now persist reminder intent, and the calendar shows configured intent.
+The reminder UI supports English and Persian, Gregorian and Jalali previews,
+and Simple and Advanced modes. Device status distinguishes accepted scheduling
+requests from delivery.
+
+The review corrected post-save read recovery, skipped-occurrence write
+authority and mobile reminder action sizes. Independent validation and the
+earlier Windows unsupported-capability run are recorded separately. Native
+Android compilation and device behavior remain open. The existing Windows
+subtask editor hit-target issue remains a separate baseline defect. Publication
+and Integrated Acceptance require separate authorization.
+[Validation and file inventory](development/milestones/7.7-B.md)
+
 ## Phase 7.7-A reminder engine (2026-12-12)
 
 The live `feature/presentation-layer` ref at `0f0655507fc23585c0582aed17a0ece6ccc6e06b` verifies that the Phase 7.6 documentation closeout is published. The earlier publication-pending notes describe the local review stage. Phase 7.7-A adds reminder intent, deterministic planning, recovery and an Android adapter. See the [milestone record](development/milestones/7.7-A.md), [policy register](REQUIREMENTS.md#approved-phase-77-reminder-policy-2026-12-12) and [AD-26](adr/026-reminder-reconciliation.md) for validation, limitations and the next gates.

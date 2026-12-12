@@ -288,14 +288,22 @@ class DriftScheduleRepository implements ScheduleRepository {
           .toList();
 
   /// Creates the stable schedule, first rule and unbounded segment together.
+  /// [expectedOwner] fences an editor to its opening profile. [writeReminders]
+  /// adds only local reminder writes and must throw to roll back on failure.
   @override
   EResultFuture<ScheduleDefinition> create({
     required String id,
     required WorkTarget target,
     required RecurrenceRule rule,
+    String? expectedOwner,
+    Future<void> Function(ScheduleDefinition)? writeReminders,
   }) => _sql.attempt(() async {
     final owner = access.owner;
     return _sql.transaction(() async {
+      if (expectedOwner != null) {
+        if (owner != expectedOwner) throw StateError('The profile changed.');
+        _expectEditOwner(owner);
+      }
       if (id.isEmpty) throw ArgumentError('A schedule requires an ID.');
       // The target FK checks existence and owner. Any failed child constraint
       // rolls back the initial schedule row.
@@ -315,22 +323,27 @@ class DriftScheduleRepository implements ScheduleRepository {
       await _insertSegment(
         ScheduleSegment(definition: definition, originRevision: 1),
       );
+      await writeReminders?.call(definition);
       return definition;
     });
   });
 
   /// Replaces editable segments; unsafe historical correspondence is rejected.
+  /// An explicit [writeReminders] validates and writes replacement defaults in
+  /// the revision transaction after the final segment shapes are known.
   @override
   EResultFuture<ScheduleDefinition> revise(
     ScheduleDefinition schedule,
     RecurrenceRule rule, {
     int? civilToday,
     String? historicalDeviceZone,
+    Future<void> Function(ScheduleDefinition)? writeReminders,
   }) => _revise(
     schedule,
     rule,
     civilToday: civilToday,
     historicalDeviceZone: historicalDeviceZone,
+    writeReminders: writeReminders,
   );
 
   /// Cuts at the original slot, even if an exception moved its placement.
@@ -362,6 +375,32 @@ class DriftScheduleRepository implements ScheduleRepository {
     _expectEditOwner(owner);
     return state;
   });
+
+  /// Reuses scheduling's eligibility guard for exact reminder override writes.
+  /// The calling reminder transaction has already checked the observed token.
+  /// Read skip status from the committed row, which can still be planned.
+  Future<void> checkReminderEdit(OccurrenceEditState observed) async {
+    final item = observed.occurrence;
+    final row = await _loadOccurrence(observed.schedule.ownerId, item.id);
+    if (row.readNullable<String>('exception_kind') == 'skip') {
+      throw StateError('The skipped occurrence is read-only.');
+    }
+    final now = access.clock();
+    final day = CivilDate(
+      now.year,
+      now.month,
+      now.day,
+    ).dayNumber(ScheduleCalendar.gregorian);
+    _expectEditable(
+      row,
+      item,
+      _editTime(
+        day,
+        floating: item.placement.shape == ScheduleShape.date,
+        sample: now,
+      ),
+    );
+  }
 
   /// Resolves and commits one [action] with the [observed] comparison tokens.
   @override
@@ -448,6 +487,7 @@ class DriftScheduleRepository implements ScheduleRepository {
   /// Routes the definition commands and confirmed edit workflow through the
   /// same revision, segment and identity transaction. Only the confirmed
   /// workflow requests immediate resolution of matching pending projections.
+  /// [writeReminders] optionally commits replacement defaults with the rule.
   EResultFuture<ScheduleDefinition> _revise(
     ScheduleDefinition schedule,
     RecurrenceRule rule, {
@@ -457,6 +497,7 @@ class DriftScheduleRepository implements ScheduleRepository {
     int? civilToday,
     bool reconcile = false,
     String? historicalDeviceZone,
+    Future<void> Function(ScheduleDefinition)? writeReminders,
   }) => _applySeriesEdit(
     schedule,
     rule,
@@ -466,6 +507,7 @@ class DriftScheduleRepository implements ScheduleRepository {
     civilToday,
     reconcile,
     historicalDeviceZone,
+    writeReminders: writeReminders,
   );
 
   /// Current revision query. The UI replaces subscriptions on profile change.

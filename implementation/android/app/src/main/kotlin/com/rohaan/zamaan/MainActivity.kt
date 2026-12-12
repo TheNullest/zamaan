@@ -3,15 +3,19 @@
 //
 package com.rohaan.zamaan
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.TimeZone
 
-/** Hosts Flutter and exposes Android's named timezone without offset fallback. */
+/** Hosts Flutter, exposes Android's named timezone, and opens notification settings on request. */
 class MainActivity : FlutterActivity() {
     /**
-     * Binds discovery to [flutterEngine] after the normal plugin registration.
+     * Binds discovery and explicit settings actions to [flutterEngine] after plugin registration.
      * Each call samples Android's default timezone ID without caching it in
      * the activity. Dart validates the name against its offline rules.
      */
@@ -27,5 +31,30 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zamaan/reminder_settings")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "openNotifications") {
+                    result.notImplemented()
+                } else {
+                    try {
+                        openNotificationSettings()
+                        result.success(null)
+                    } catch (error: RuntimeException) {
+                        result.error("settings_unavailable", "Could not open notification settings.", null)
+                    }
+                }
+            }
+    }
+
+    /** Opens the current app's notification page, with the app page on Android 7. */
+    private fun openNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", packageName, null))
+        }
+        startActivity(intent)
     }
 }

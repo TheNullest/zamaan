@@ -2,6 +2,8 @@
 
 ## Phase 7.7 reminder management
 
+Phase 7.7-B received a **CONDITIONAL PASS** in independent local acceptance. It adds English and Persian reminder editing to saved task and subtask schedules, occurrence overrides and calculated previews to occurrence details, and configured-intent markers to the calendar. Native Android compilation and notification behavior remain release gates. Publication and Integrated Acceptance are separately authorized steps. [Phase 7.7-B evidence](development/milestones/7.7-B.md)
+
 7.7-A implements the engine, intent persistence, device reconciliation and app lifecycle on the published Phase 7.6 closeout. See the [milestone evidence](development/milestones/7.7-A.md) for verification and platform prerequisites. Phase 7.7-B covers the separately authorized bilingual editing and capability UI. Native Android notification acceptance and any supported Windows packaging remain release gates. [Approved policies](REQUIREMENTS.md#approved-phase-77-reminder-policy-2026-12-12)
 
 The consolidated 7.7-A review recommends **CONDITIONAL PASS** for a separately authorized local source checkpoint. Native Android build and delivery remain release gates. [Acceptance review](development/milestones/7.7-A.md#consolidated-acceptance-review)

@@ -6,6 +6,9 @@ import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 
+import '../../../../reminders/application/reminder_contracts.dart';
+import '../../../../reminders/presentation/reminder_scope.dart';
+import '../../../../reminders/presentation/reminder_text.dart';
 import '../../../domain/entities/schedule/recurrence_rule.dart';
 import '../../../domain/entities/schedule/schedule_definition.dart';
 import '../../../domain/entities/schedule/schedule_edit.dart';
@@ -74,6 +77,13 @@ final class _CalendarViewState extends State<CalendarView> {
   /// One outstanding editor push per workspace, including its opening frame.
   bool _editorOpen = false;
 
+  /// Reminders observe the accepted calendar output without invalidating or
+  /// rematerializing it. Scope changes drop the previous marker snapshot.
+  (CalendarRows, String, ReminderManagement)? _markerScope;
+
+  /// Reused across width, display calendar and presentation mode changes.
+  Stream<Map<String, ReminderMarker>>? _markers;
+
   /// Sole owner of civil selection and query controls.
   CalendarNavigation get nav => cubit.navigation;
 
@@ -110,7 +120,7 @@ final class _CalendarViewState extends State<CalendarView> {
               ),
               child: LayoutBuilder(
                 builder: (context, box) =>
-                    _workspace(context, state, box.maxWidth),
+                    _withReminderMarkers(context, state, box.maxWidth),
               ),
             ),
           ),
@@ -119,11 +129,56 @@ final class _CalendarViewState extends State<CalendarView> {
     ),
   );
 
+  /// Queries the existing bounded calendar window in one read. Between owners
+  /// or query windows, no old marker data is rendered for a new snapshot.
+  Widget _withReminderMarkers(
+    BuildContext context,
+    CalendarResult state,
+    double width,
+  ) {
+    final scope = ReminderScope.maybeOf(context);
+    final owner = nav.owner;
+    if (scope == null ||
+        owner == null ||
+        scope.identity.userId != owner ||
+        state is! CalendarRows ||
+        state.rows.isEmpty) {
+      _markerScope = null;
+      _markers = null;
+      return _workspace(context, state, width, const {}, false);
+    }
+    final key = (state, owner, scope.repository);
+    if (_markerScope != key) {
+      _markerScope = key;
+      _markers = scope.repository.watchMarkers(owner, [
+        for (final row in state.rows) row.id,
+      ]);
+    }
+    return StreamBuilder<Map<String, ReminderMarker>>(
+      stream: _markers,
+      builder: (context, snapshot) => _workspace(
+        context,
+        state,
+        width,
+        snapshot.connectionState == ConnectionState.active
+            ? snapshot.data ?? const {}
+            : const {},
+        snapshot.connectionState == ConnectionState.active && snapshot.hasError,
+      ),
+    );
+  }
+
   /// Keep dense occurrence lists lazy on both sides of the layout breakpoint.
   /// Use the actual padded width so large type never forces a narrow split.
   /// Compact calendar insets retain the seven minimum-width date targets.
   /// Keep failed-query recovery ahead of the potentially tall date matrix.
-  Widget _workspace(BuildContext context, CalendarResult state, double width) {
+  Widget _workspace(
+    BuildContext context,
+    CalendarResult state,
+    double width,
+    Map<String, ReminderMarker> markers,
+    bool markerFailure,
+  ) {
     final workspace = EditorSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,7 +197,7 @@ final class _CalendarViewState extends State<CalendarView> {
         ],
       ),
     );
-    final agenda = _agenda(context, state);
+    final agenda = _agenda(context, state, markers, markerFailure);
     // The split decision uses the usable width, not the outer window.
     if (width - 2 * ZamaanDesign.space >=
         ZamaanDesign.splitWidth * MediaQuery.textScalerOf(context).scale(1)) {
@@ -377,6 +432,7 @@ final class _CalendarViewState extends State<CalendarView> {
     final identity = widget.identity;
     final clock = nav.clock;
     final owner = definition.ownerId;
+    final displayCalendar = nav.calendar;
     _editorOpen = true;
     // Cover the async scope read and the interval before the editor subscribes.
     // Even an away-and-back profile transition permanently revokes this push.
@@ -431,6 +487,7 @@ final class _CalendarViewState extends State<CalendarView> {
               title: source.title,
               identity: identity,
               clock: clock,
+              displayCalendar: displayCalendar,
             );
           },
         ),
@@ -642,7 +699,12 @@ final class _CalendarViewState extends State<CalendarView> {
       );
 
   /// A selected day includes carry-in ranges; agenda shows each window row once.
-  List<Widget> _agenda(BuildContext context, CalendarResult state) {
+  List<Widget> _agenda(
+    BuildContext context,
+    CalendarResult state,
+    Map<String, ReminderMarker> markers,
+    bool markerFailure,
+  ) {
     final all = nav.visiblePage == CalendarPage.agenda;
     final heading = all ? 'Week agenda' : 'Selected day';
     final rows = state is CalendarRows
@@ -654,6 +716,7 @@ final class _CalendarViewState extends State<CalendarView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(heading, style: Theme.of(context).textTheme.titleLarge),
+            if (markerFailure) Text(ReminderText.markerFailed.of(context)),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -725,6 +788,7 @@ final class _CalendarViewState extends State<CalendarView> {
               source: source,
               nav: nav,
               showDate: all,
+              reminder: markers[row.id],
               onOpen: source.definition == null || row.original == null
                   ? null
                   : () => unawaited(_openRowEditor(state, row, series: false)),

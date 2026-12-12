@@ -6,6 +6,8 @@ import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 
+import '../../../reminders/presentation/occurrence_reminders.dart';
+import '../../../reminders/presentation/reminder_scope.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/schedule/schedule_definition.dart';
 import '../../domain/entities/schedule/schedule_edit.dart';
@@ -22,6 +24,7 @@ final class OccurrenceEditor extends StatefulWidget {
   /// Pins [schedule], [occurrenceId], [title] and [identity] to this route.
   /// [clock] must share the repository's civil-time context. [edits] is the
   /// existing application workflow, not a second repository or cache.
+  /// [displayCalendar] affects reminder dates only.
   const OccurrenceEditor({
     super.key,
     required this.edits,
@@ -31,6 +34,7 @@ final class OccurrenceEditor extends StatefulWidget {
     required this.identity,
     required this.clock,
     this.restoreOnly = false,
+    this.displayCalendar,
   });
 
   /// Application service injected at the composition boundary.
@@ -54,6 +58,9 @@ final class OccurrenceEditor extends StatefulWidget {
   /// Restricts discovery-route entry to restoring an active skip. If the skip
   /// disappears before observation/reload, no general edit is authorized.
   final bool restoreOnly;
+
+  /// Captured calendar preference, independent from the stored rule calendar.
+  final ScheduleCalendar? displayCalendar;
 
   /// Allocates one draft and command owner per route.
   @override
@@ -406,6 +413,8 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
       final advanced = preferences?.mode == DisplayMode.advanced;
       final owned = _owned;
       final submitting = state.phase == ScheduleEditPhase.submitting;
+      final reminders = ReminderScope.maybeOf(context);
+      final observed = state.observed;
       return PopScope(
         canPop: !owned || !submitting,
         child: Scaffold(
@@ -440,9 +449,15 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                           final width = (box.maxWidth - 2 * ZamaanDesign.space)
                               .clamp(0.0, double.infinity)
                               .toDouble();
-                          final wide =
+                          final moveVisible =
                               _moving &&
                               _draft != null &&
+                              (observed == null || !_skipped(observed)) &&
+                              state.phase != ScheduleEditPhase.committed;
+                          final reminderVisible =
+                              reminders != null && observed != null;
+                          final wide =
+                              (moveVisible || reminderVisible) &&
                               width >=
                                   ZamaanDesign.splitWidth *
                                       MediaQuery.textScalerOf(context).scale(1);
@@ -467,11 +482,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                                     preferences,
                                   ),
                                 ),
-                                if (_moving &&
-                                    _draft != null &&
-                                    (state.observed == null ||
-                                        !_skipped(state.observed!)) &&
-                                    state.phase != ScheduleEditPhase.committed)
+                                if (moveVisible)
                                   SizedBox(
                                     width: right,
                                     child: _form(advanced, _canChange),
@@ -482,6 +493,26 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                                   SizedBox(
                                     width: width,
                                     child: _confirmation(state.proposal!),
+                                  ),
+                                if (reminderVisible)
+                                  SizedBox(
+                                    width: moveVisible ? width : right,
+                                    child: OccurrenceReminders(
+                                      key: ObjectKey(observed),
+                                      scope: reminders,
+                                      observed: observed,
+                                      calendar:
+                                          _route.displayCalendar ??
+                                          observed.schedule.rule.calendar,
+                                      editable:
+                                          !_route.restoreOnly &&
+                                          !moveVisible &&
+                                          !_readOnly(observed) &&
+                                          (state.phase ==
+                                                  ScheduleEditPhase.ready ||
+                                              state.phase ==
+                                                  ScheduleEditPhase.committed),
+                                    ),
                                   ),
                               ],
                             ),

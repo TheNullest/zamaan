@@ -14,7 +14,7 @@ final class ReminderLifecycle extends StatefulWidget {
     required this.child,
   });
 
-  /// Shared workflow used by startup, resume and future reminder UI.
+  /// Shared workflow used by startup, resume and contextual reminder controls.
   final ReminderCubit cubit;
 
   /// Application surface using the same profile and storage.

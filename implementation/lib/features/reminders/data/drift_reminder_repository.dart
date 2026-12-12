@@ -10,6 +10,7 @@ import '../../task_center/domain/entities/schedule/materialization_window.dart';
 import '../../task_center/domain/entities/schedule/recurrence_rule.dart';
 import '../../task_center/domain/entities/schedule/schedule_definition.dart';
 import '../../task_center/domain/entities/schedule/schedule_edit.dart';
+import '../../task_center/domain/entities/work_target.dart';
 import '../../task_center/domain/services/schedule_temporal_resolver.dart';
 import '../application/reminder_contracts.dart';
 import '../domain/reminder_intent.dart';
@@ -19,7 +20,7 @@ import 'reminder_settings_sql.dart';
 /// Owns portable settings and device journal operations on the application
 /// connection. Uses [DriftScheduleRepository] as the sole projection authority.
 final class DriftReminderRepository
-    implements ReminderRepository, ReminderReconciliationStore {
+    implements ReminderManagement, ReminderReconciliationStore {
   /// Injects shared [access], authoritative [schedules] and offline [resolver].
   DriftReminderRepository(this.access, this.schedules, this.resolver)
     : _settings = ReminderSettingsSql(access.sql);
@@ -137,6 +138,126 @@ final class DriftReminderRepository
     }),
   );
 
+  /// Coordinates strict reminder compare-and-swap with the schedule write.
+  /// The schedule repository keeps temporal preflight outside the transaction.
+  @override
+  EResultFuture<ScheduleDefinition> saveSchedule({
+    required String owner,
+    required String id,
+    required WorkTarget target,
+    required ScheduleDefinition? original,
+    required RecurrenceRule rule,
+    required int civilToday,
+    required List<ReminderDefinition>? definitions,
+    required List<ReminderDefinition> expected,
+  }) async {
+    /// Validates and writes an explicit replacement in the schedule transaction.
+    Future<void> write(ScheduleDefinition saved) async {
+      await _checkOwner(owner);
+      if (definitions != null) {
+        final result = await replaceDefaults(
+          saved,
+          definitions,
+          expected: expected,
+        );
+        // A Left here must escape the outer schedule transaction as well.
+        result.fold((failure) => throw failure, (_) {});
+      }
+    }
+
+    if (owner.isEmpty || (original != null && original.ownerId != owner)) {
+      return access.sql.attempt(
+        () async => throw StateError('The profile changed.'),
+      );
+    }
+    if (original == null) {
+      return schedules.create(
+        id: id,
+        target: target,
+        rule: rule,
+        expectedOwner: owner,
+        writeReminders: write,
+      );
+    }
+    if (original.id != id || original.target != target) {
+      return access.sql.attempt(
+        () async => throw StateError('The schedule changed.'),
+      );
+    }
+    if (original.rule == rule) {
+      return access.sql.attempt(() async {
+        if (definitions == null) {
+          await _checkSchedule(original);
+        } else {
+          await write(original);
+        }
+        return original;
+      });
+    }
+    return schedules.revise(
+      original,
+      rule,
+      civilToday: civilToday,
+      writeReminders: definitions == null ? null : write,
+    );
+  }
+
+  /// Reads exact stable intent and its schedule defaults in one owned snapshot.
+  @override
+  EResultFuture<OccurrenceReminderIntent> occurrenceIntent(
+    OccurrenceEditState occurrence,
+  ) => access.sql.attempt(
+    () => access.sql.transaction(() async {
+      final owner = await _checkOccurrence(occurrence);
+      return (
+        override: await _settings.overrideFor(owner, occurrence.occurrence.id),
+        defaults: ReminderSettingsSql.decode(
+          await _settings.defaults(owner, occurrence.schedule.id),
+        ),
+      );
+    }),
+  );
+
+  /// Reads reminder markers independently of the calendar materializer.
+  /// JSON binds visible IDs using one parameter even for a large agenda.
+  @override
+  Stream<Map<String, ReminderMarker>> watchMarkers(
+    String owner,
+    List<String> occurrenceIds,
+  ) => access.sql
+      .select(
+        '''
+    SELECT o.id, r.mode FROM json_each(?) j
+    JOIN scheduled_occurrences o ON o.id=j.value AND o.owner_id=? AND o.retired=0
+    LEFT JOIN reminder_schedule_settings d ON d.schedule_id=o.schedule_id AND d.owner_id=o.owner_id
+    LEFT JOIN reminder_occurrence_settings r ON r.occurrence_id=o.id AND r.owner_id=o.owner_id
+    WHERE (d.configuration IS NOT NULL OR r.mode IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM local_profile_selection WHERE singleton_id=1 AND profile_id=o.owner_id)
+    ''',
+        [jsonEncode(occurrenceIds), owner],
+        {
+          'local_profile_selection',
+          'scheduled_occurrences',
+          'reminder_schedule_settings',
+          'reminder_occurrence_settings',
+        },
+      )
+      .watch()
+      .map(
+        (rows) => access.identity.userId != owner
+            ? const {}
+            : {
+                for (final row in rows)
+                  row.read<String>('id'): switch (row.readNullable<String>(
+                    'mode',
+                  )) {
+                    'disabled' => ReminderMarker.disabled,
+                    'replace' => ReminderMarker.customized,
+                    _ => ReminderMarker.inherited,
+                  },
+              },
+      );
+
   /// Commits defaults only if current schedule authority and observed settings
   /// match. Existing eligible moved placements are checked before inheritance.
   @override
@@ -242,6 +363,7 @@ final class DriftReminderRepository
       for (final definition in next) {
         definition.instant(item.placement, resolver);
       }
+      await schedules.checkReminderEdit(occurrence);
       await _checkOwner(owner);
       if (value.mode == ReminderOverrideMode.inherit) {
         await access.sql.write(

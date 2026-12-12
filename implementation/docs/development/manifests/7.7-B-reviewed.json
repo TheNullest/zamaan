@@ -1,0 +1,276 @@
+{
+    "milestone":  "7.7-B bilingual reminder management",
+    "date":  "2026-12-12",
+    "repository":  "TheNullest/zamaan",
+    "branch":  "feature/presentation-layer",
+    "status":  "Independently reviewed local candidate, conditional pass and pending publication authorization",
+    "baseline":  {
+                     "head":  "2221fe19625e06c41a4e43d4e41e518447517de2",
+                     "upstream":  "2221fe19625e06c41a4e43d4e41e518447517de2",
+                     "remote":  "2221fe19625e06c41a4e43d4e41e518447517de2",
+                     "tree":  "ac452bea37fd172fbf389419a5fc9dc9c049a477",
+                     "schemaVersion":  8,
+                     "recordedUnitWidgetPasses":  429,
+                     "recordedFocusedReminderPasses":  28
+                 },
+    "validation":  {
+                       "unitWidgetPasses":  434,
+                       "focusedReminderPasses":  33,
+                       "nativeWindowsPasses":  1,
+                       "analysis":  "No issues",
+                       "formattedDartPaths":  25,
+                       "formattingChanges":  0,
+                       "nativeAndroid":  "Not run. API 36 and Build Tools 35.0.0/36.0.0 absent. ADB found no devices."
+                   },
+    "screenshots":  [
+                        {
+                            "filename":  "schedule-reminders-en-mobile.png",
+                            "width":  390,
+                            "height":  844,
+                            "sha256":  "06abe229efa92b09af084f9a00a2cff2501213ecc5d1b7afc92d0d9895b34cca",
+                            "evidence":  "Rendered widget screenshot, visually inspected, stored outside Git"
+                        },
+                        {
+                            "filename":  "occurrence-reminders-fa-desktop.png",
+                            "width":  1280,
+                            "height":  900,
+                            "sha256":  "6f72570129cb8853af8c583f53b63761a976b617436bcf897530e200251f1ef4",
+                            "evidence":  "Rendered widget screenshot, visually inspected, stored outside Git"
+                        }
+                    ],
+    "inventory":  [
+                      {
+                          "path":  "implementation/android/app/src/main/kotlin/com/rohaan/zamaan/MainActivity.kt",
+                          "status":  "modified",
+                          "baselineGitBlob":  "7c49302379740857c616cfd296433ddfdaf80a92",
+                          "workingSha256":  "311ea75d4d31e08fc59b29faf82accd8c8dbbca99f0ee7f93071bd0de078c3a6"
+                      },
+                      {
+                          "path":  "implementation/docs/adr/026-reminder-reconciliation.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "d576407dbfb40f6239bdd21620a7b7d3af1a1c9d",
+                          "workingSha256":  "604974924f7fd927d94c058befff8a3ec03c8ea5a38191d478b6bb50b3cb974a"
+                      },
+                      {
+                          "path":  "implementation/docs/ARCHITECTURE.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "b639164ce4c4de49839633a16d36788f66819acd",
+                          "workingSha256":  "33394894c55da427e9eb7b07f22d35a8d141585cade871530afeea15fb75eef3"
+                      },
+                      {
+                          "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "421bfb181ed4d1e5ac46c028a05468c290ef30cc",
+                          "workingSha256":  "3a746b453f6680bcbd2c088eb579e9e544aeb1570c8342dedfe124e1e9d50160"
+                      },
+                      {
+                          "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "c07b8d005a7194f9a86949a9c08f9418bec7e1e6",
+                          "workingSha256":  "aaff840f3387dd5c6c8a285f543d575abf32862ff265818d94200d83ac916877"
+                      },
+                      {
+                          "path":  "implementation/docs/development/milestones/7.7-B.md",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "80e3335f0b488be8265d26309cdeb4a1fce6d438c4d9b17e99684afe2c17f071"
+                      },
+                      {
+                          "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "16ff162d7bb6c6f74f594254ebf6b52c8b2c5064",
+                          "workingSha256":  "c634b0ed5b9b530e06fcf219caf097329543023cf96757b5cc2b3e025a3cdc66"
+                      },
+                      {
+                          "path":  "implementation/docs/HANDOFF.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "ac2a6e07cb566d159624d9afecd00128a3dc777c",
+                          "workingSha256":  "88a6a7ea1c521412fb717528df542eba28815d0c6d65251cb5706a2c5138ee6f"
+                      },
+                      {
+                          "path":  "implementation/docs/ROADMAP.md",
+                          "status":  "modified",
+                          "baselineGitBlob":  "65ecc7cc49b705d278980364b0ff4314f6192c27",
+                          "workingSha256":  "cbc7e12769ad89c8ff9067484d519a2c1c26792f3379e58047701404748baa57"
+                      },
+                      {
+                          "path":  "implementation/lib/core/di/init_dependencies.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "5de467f09c8ad10b3d1a4c3b01569141e12ce455",
+                          "workingSha256":  "5cc2674e5390d4037a3cff6fd1408083b781641aa633911c5dd5f1df300f9288"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/application/occurrence_reminder_cubit.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "40d4ded4e7de71704f8ae621be91a73bd6d5273b5105aebc14cdfaf2ffea62c4"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/application/reminder_contracts.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "ef8d889b7a67e5a56101bfa7956a135261dcdf22",
+                          "workingSha256":  "5f61e2235c89ed18c2518049cf5cacef7cb8bb2b1144b661eb5643fe734bf2a9"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/application/reminder_cubit.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "344a10282fee179bf9d464e4292571a18fa83e36",
+                          "workingSha256":  "f8d722808cc3a48697c2c821c11a83dba466665a8be1885dfac142200ca0b98a"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/data/drift_reminder_repository.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "f65954463c01ffa3158161bfc094f0607ffef7db",
+                          "workingSha256":  "aeb6a64eb6288b0b58496be040a0095a167a616fb261735eaf34e5d942d54141"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/data/platform_reminder_gateway.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "2e7793e0001e448c0117c2044083e0c59191d8aa",
+                          "workingSha256":  "23668c660b04a8dae625dc664d12120d8afdbd60238e1dc5f11c924a16b14cd7"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/domain/reminder_preview.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "b237ab0ec7b1e5e1e3e9a9349cec0af27a1b8d1ac75bed8f04d14edc63ef62b5"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/occurrence_reminders.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "94e4663475c02b56028d5721863974e3ce05dffaca55ef7e99dac1c22865f27d"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/reminder_definitions.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "33a3fb5e65f59a97384bca28f415882e0961b39d11cc2997351656628e23c338"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/reminder_lifecycle.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "2f99f41447eb9e3b02adfdc6175904d2b7bc8511",
+                          "workingSha256":  "886276bfe7498b27f13ef56dd889746dadf7679e0d9631b2c29ea2c5265c3560"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/reminder_scope.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "9681141734f195babff13acf9abc67117cac92e236c9d635211a86d047b5c826"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/reminder_status.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "432ade1612e17a79f625e31dfa9c45ba1bcbb17b127b0163a763328a6955af84"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/reminder_text.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "419b0b36ce0d1f2a66eb78118c15abd51f5b807c88b4aec16f9933083011aa37"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_editing.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "37fb56fc92cbe92f9124eb83811e257da4ae8e72",
+                          "workingSha256":  "862e52808cc0d94a09c637025f27a38073b99d41043f7f63c010e53e9bc9b3a9"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "39e006dca23ed6cb20c92caed7ba4a3b31b57750",
+                          "workingSha256":  "775ec24ed7166d216514427c27300e8134fd33c64675dc8791b1c5bdc07dc188"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "f0eb03117f9c7c0d73d21ace2da6b784895123ad",
+                          "workingSha256":  "315261bdb37c6644bf139fa695aac2004c5cbeb700d1cb1243faba8cf03fdf80"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "3e7958187cafefcab0bb54e6611283cf0fc90ac1",
+                          "workingSha256":  "71afb82c0b99ef8fbe48bdf6eff18302f2ac3fa8bb717c65693d1d1373200f6d"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "be3b4bdc8c8f1dcd0c7f913482ce7187b977f2bf",
+                          "workingSha256":  "3bdbe95c5699ef50dbdcf24a37b1d13de273f1faaf0eaf54dc3cd1d55182c254"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/scheduling/occurrence_editor.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "b181664432f49b275ce044c07bc574c9df208259",
+                          "workingSha256":  "e31c2b93543526636ccfb85a5af0297e32cb9a85c5efa6619aaf3b0a7dd33b5a"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "a9fbcb8dbf7f706d3992ef0a637b7f1119dfd1a2",
+                          "workingSha256":  "476b7ea4c457d0a1b479214964bcf13e0748c9dfeda527c732e74cb1b6dad9f8"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_editor_cubit.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "23e2d63cfdd9466b6397fe84e5a3d88c20ac9fb2",
+                          "workingSha256":  "5a925974674c25d9963572d8f3fff31abcfad1bcfeda1918ca59d0b418848ff8"
+                      },
+                      {
+                          "path":  "implementation/lib/features/task_center/presentation/scheduling/schedule_section.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "70be33704db3bf89cb25471161878a10a169ddcf",
+                          "workingSha256":  "af17c3cacd8cf5c8396613c7d0e0cb578d48bf761ec6f8fc1a3a1bb03b2d6366"
+                      },
+                      {
+                          "path":  "implementation/lib/main.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "585d491ab3f5b5359f48148096970daa97ab4003",
+                          "workingSha256":  "2cb9e041b48bbddced9439953bb6e1cc33df44c368aa7bf482bf1ef21930d99f"
+                      },
+                      {
+                          "path":  "implementation/test/features/reminders/reminder_engine_test.dart",
+                          "status":  "modified",
+                          "baselineGitBlob":  "2489fd47b627cf0f1eea477f76293d70384b2a4b",
+                          "workingSha256":  "e17ea97409cd108d27b8d628bd6348a7dfc36e0c1fcde669b2dd1cc7c265bbac"
+                      },
+                      {
+                          "path":  "implementation/test/features/reminders/reminder_management_widgets_test.dart",
+                          "status":  "added",
+                          "baselineGitBlob":  null,
+                          "workingSha256":  "bc472c1ed383327799d81bc59fa287d8b8be882664f813aafccaed1cfaac9259"
+                      }
+                  ],
+    "independentReview": {
+        "status":  "CONDITIONAL PASS for the local candidate. Native Android release gates and Git authorization remain open.",
+        "baselineVerified":  true,
+        "originalManifestSha256":  "4ac1221fc176cd140bc962ac4ecf2dbb7319b1ae93974b002e098f30b8d2619f",
+        "candidatePathCount":  35,
+        "unitWidgetPasses":  435,
+        "focusedReminderPasses":  34,
+        "analyzedWithoutIssues":  true,
+        "formattedDartPaths":  25,
+        "formattingChanges":  0,
+        "renderedWidgetHashesMatchImplementationEvidence":  true,
+        "nativeWindows":  "Reviewed the earlier developer-executed capability log. No native rerun.",
+        "nativeAndroid":  "No native run. API 36 and Build Tools 35.0.0/36.0.0 confirmed absent. ADB found no devices.",
+        "supersededWorkingHashes":  {
+                                        "implementation/docs/development/KNOWN_ISSUES.md":  "a61698cbe19ae43e8f6a7a3423ee8918ad43a365cd778dd51cb96a6cf044bf18",
+                                        "implementation/docs/development/MILESTONE_INDEX.md":  "373bd5a4179aaf9eeae8491054713ad862047d13b9dfda967f144b08c14d3575",
+                                        "implementation/docs/development/milestones/7.7-B.md":  "2c61ff6a3c04d202515db6b3b3f1f8941ca0996c38b741f338f348fa2a1288da",
+                                        "implementation/docs/development/VALIDATION_HISTORY.md":  "ae9920e1d5b782c669d0fe570697ba0e286227559b02042ed8f7c4c4780dfcff",
+                                        "implementation/docs/HANDOFF.md":  "561db198a70c05163565ccfc1dbc1833f3f03f2cc6b117d40bfe6e1b5818364c",
+                                        "implementation/docs/ROADMAP.md":  "e960c98c5d761e75cd8a75d2eb99679d48beffdfe9a72945d8c77f672b7b4f4f",
+                                        "implementation/lib/features/reminders/application/occurrence_reminder_cubit.dart":  "31d29307496eb8d602076c2d107fe3c86102103835b6692dbcf94887c917b0a6",
+                                        "implementation/lib/features/reminders/presentation/occurrence_reminders.dart":  "41985a16b4884ca3343e07a67f0360109564ddc587a410299b2a0a5a44d38ff8",
+                                        "implementation/lib/features/reminders/presentation/reminder_definitions.dart":  "0dc1abaa6a151a282f7b8956df3868147587d6f5ba803822dc1b76cab5f062d9",
+                                        "implementation/lib/features/task_center/data/repositories/drift_schedule_repository.dart":  "01ffddd779d36244230a5f313128e8491401212633abe13ba315386273c4cb35",
+                                        "implementation/test/features/reminders/reminder_engine_test.dart":  "fbe1eda26850ba0f9772fc998dcda1670a2f916f05c48738081a3dae7dd6c6f1",
+                                        "implementation/test/features/reminders/reminder_management_widgets_test.dart":  "1f300e4c252a5a8e9551e0e9de18d0ff3f04b8b873e65c80dd40f74f9cb9a5cf"
+                                    }
+    },
+    "inventorySelfExclusion":  "This manifest is the 35th candidate path and is not included in its own digest."
+}

@@ -133,6 +133,10 @@ Future<void> init({
     ),
   );
   const timezones = IanaScheduleTimezones();
+  const reminderResolver = ScheduleTemporalResolver(
+    timezones: timezones,
+    deviceTimezoneId: null,
+  );
   final schedules = DriftScheduleRepository(
     access,
     timezones: timezones,
@@ -142,12 +146,11 @@ Future<void> init({
   final reminders = DriftReminderRepository(
     access,
     schedules,
-    const ScheduleTemporalResolver(
-      timezones: timezones,
-      deviceTimezoneId: null,
-    ),
+    reminderResolver,
   );
+  sl.registerSingleton<ScheduleTemporalResolver>(reminderResolver);
   sl.registerSingleton<ReminderRepository>(reminders);
+  sl.registerSingleton<ReminderManagement>(reminders);
   sl.registerLazySingleton<ReminderCubit>(
     () => ReminderCubit(
       reminders,

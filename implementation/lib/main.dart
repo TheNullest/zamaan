@@ -2,8 +2,12 @@
 // workaround.
 //
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
 import 'package:zamaan/features/reminders/application/reminder_cubit.dart';
 import 'package:zamaan/features/reminders/presentation/reminder_lifecycle.dart';
+import 'package:zamaan/features/reminders/presentation/reminder_scope.dart';
+import 'package:zamaan/features/task_center/domain/services/schedule_temporal_resolver.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart' show init, sl;
@@ -99,8 +103,8 @@ class MyApp extends StatelessWidget {
   /// [key]: Optional Flutter widget identity.
   const MyApp({super.key});
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Provides routed editors with localized Material controls, display mode and
+  /// the shared reminder dependencies. Routes own their drafts and commands.
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
@@ -109,9 +113,17 @@ class MyApp extends StatelessWidget {
       routerConfig: appRouter,
       theme: ZamaanDesign.light,
       darkTheme: ZamaanDesign.dark,
-      builder: (context, child) => DisplayModeScope(
-        preferences: sl<DisplayPreferences>(),
-        child: child!,
+      supportedLocales: const [Locale('en'), Locale('fa')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => ReminderScope(
+        repository: sl<ReminderManagement>(),
+        worker: sl<ReminderCubit>(),
+        resolver: sl<ScheduleTemporalResolver>(),
+        identity: sl<CurrentUserProvider>(),
+        child: DisplayModeScope(
+          preferences: sl<DisplayPreferences>(),
+          child: child!,
+        ),
       ),
     );
   }

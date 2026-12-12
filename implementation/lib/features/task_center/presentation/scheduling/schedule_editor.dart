@@ -3,6 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 
+import '../../../reminders/domain/reminder_intent.dart';
+import '../../../reminders/presentation/reminder_definitions.dart';
+import '../../../reminders/presentation/reminder_scope.dart';
+import '../../../reminders/presentation/reminder_status.dart';
+import '../../../reminders/presentation/reminder_text.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/work_target.dart';
 import 'recurrence_fields.dart';
@@ -38,6 +43,10 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   /// Starts contextual validation on first Save; later edits update live.
   bool _submitted = false;
 
+  /// Explicitly changed reminder definitions, retained across shape/mode changes
+  /// and failed saves. Null preserves the observed persisted configuration.
+  List<ReminderDefinition>? _reminderDraft;
+
   /// Ensures a controller map is always initialized before the route can dispose.
   @override
   void initState() {
@@ -61,15 +70,20 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
     super.dispose();
   }
 
-  /// Enables validation and sends only a complete immutable rule to the Cubit.
+  /// Validates both drafts before a single atomic save via the route Cubit.
   void _save() {
     final cubit = context.read<ScheduleEditorCubit>();
-    if (cubit.state.saving) return;
+    final defaults = cubit.state.defaults;
+    if (!_canMutate() ||
+        defaults == null ||
+        !remindersFitShape(_reminderDraft ?? defaults, _draft.shape)) {
+      return;
+    }
     setState(() => _submitted = true);
     final validation = _draft.validate();
     if (validation.rule case final rule?) {
       FocusScope.of(context).unfocus();
-      cubit.save(rule);
+      cubit.save(rule, definitions: _reminderDraft);
     } else if (validation.fields.keys.any(
           (f) =>
               f == ScheduleField.zone ||
@@ -113,12 +127,62 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   bool _canMutate() {
     if (!mounted) return false;
     final state = context.read<ScheduleEditorCubit>().state;
-    return !state.saving && !state.saved;
+    return !state.saving && !state.saved && !state.revoked;
   }
 
   /// Refreshes validation and the summary after a raw edit. Picker results
   /// use the same path as control edits; layout and disclosure do not.
   void _draftChanged() => setState(() {});
+
+  /// Displays the persisted configuration alongside unsaved rule changes.
+  /// No specific delivery time is asserted without an effective occurrence.
+  Widget _reminders(
+    BuildContext context,
+    ScheduleSaveState status,
+    ReminderScope scope,
+  ) {
+    final cubit = context.read<ScheduleEditorCubit>();
+    final defaults = status.defaults;
+    return EditorSection(
+      title: ReminderText.reminders.of(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (status.loadFailed) ...[
+            Text(ReminderText.loadFailed.of(context)),
+            TextButton(
+              onPressed: cubit.loadReminders,
+              child: Text(ReminderText.reload.of(context)),
+            ),
+          ] else if (defaults == null)
+            LinearProgressIndicator(
+              semanticsLabel: ReminderText.loading.of(context),
+            )
+          else ...[
+            Text(
+              (cubit.original == null || _reminderDraft != null
+                      ? ReminderText.draft
+                      : ReminderText.intent)
+                  .of(context),
+            ),
+            ReminderDefinitions(
+              shape: _draft.shape,
+              definitions: _reminderDraft ?? defaults,
+              resolver: scope.resolver,
+              onChanged: status.saving || status.saved
+                  ? null
+                  : (next) {
+                      if (_canMutate()) setState(() => _reminderDraft = next);
+                    },
+            ),
+            if ((_reminderDraft ?? defaults).isNotEmpty)
+              Text(ReminderText.schedulePreview.of(context)),
+          ],
+          ReminderStatus(worker: scope.worker),
+        ],
+      ),
+    );
+  }
 
   /// Renders the same inputs in one column or two based on space and type scale.
   /// The profile preference only changes which advanced controls are disclosed.
@@ -130,6 +194,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
     listener: (context, _) => Navigator.of(context).pop(),
     builder: (context, status) {
       final original = context.read<ScheduleEditorCubit>().original;
+      final reminders = ReminderScope.maybeOf(context);
       final preferences = DisplayModeScope.watch(context);
       final advanced = preferences?.mode == DisplayMode.advanced;
       final details = advanced || _expanded;
@@ -138,6 +203,14 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
           ? validation.fields
           : const <ScheduleField, String>{};
       final theme = Theme.of(context);
+      if (status.revoked) {
+        return Scaffold(
+          body: SafeArea(
+            child: Center(child: Text(ReminderText.profileChanged.of(context))),
+          ),
+          appBar: AppBar(),
+        );
+      }
       // Keep input widgets mounted during a save, but prevent further edits or
       // back-navigation until the matching persistence result has arrived.
       return PopScope(
@@ -264,13 +337,10 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                                     onDraftChanged: _draftChanged,
                                   ),
                                 ],
-                                const SizedBox(height: ZamaanDesign.space),
-                                Text(
-                                  'Saves the rule only. No occurrence previews, time-zone resolution, occurrence edits or series splits yet.',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
+                                if (reminders != null) ...[
+                                  const SizedBox(height: ZamaanDesign.space),
+                                  _reminders(context, status, reminders),
+                                ],
                               ],
                             ),
                           ),
@@ -288,7 +358,9 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (status.error ??
+                if ((status.reminderSaveFailed
+                            ? ReminderText.scheduleFailed.of(context)
+                            : status.error) ??
                         preferences?.error ??
                         (_submitted
                             ? validation.message ??
@@ -318,7 +390,15 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                       child: const Text('Cancel'),
                     ),
                     FilledButton(
-                      onPressed: status.saving ? null : _save,
+                      onPressed:
+                          status.saving ||
+                              status.defaults == null ||
+                              !remindersFitShape(
+                                _reminderDraft ?? status.defaults!,
+                                _draft.shape,
+                              )
+                          ? null
+                          : _save,
                       child: Text(status.saving ? 'Saving…' : 'Save schedule'),
                     ),
                   ],

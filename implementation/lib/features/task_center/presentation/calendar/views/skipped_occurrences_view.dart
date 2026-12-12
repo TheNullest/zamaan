@@ -259,6 +259,7 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
               identity: _route.identity,
               clock: _route.clock,
               restoreOnly: true,
+              displayCalendar: _route.calendar,
             );
           },
         ),

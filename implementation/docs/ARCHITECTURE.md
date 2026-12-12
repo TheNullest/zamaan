@@ -1,5 +1,23 @@
 # Architecture
 
+## Phase 7.7-B reminder management candidate
+
+Schedule forms keep reminder drafts alongside the rule. An explicit reminder
+change runs a compare-and-swap inside the existing schedule transaction. The
+schedule repository completes temporal preflight before writing and validates
+replacement defaults against the final segments and inherited moves before
+commit. The occurrence editor uses the saved occurrence token and scheduling's
+read-only guard. Its preview applies the shared reminder definition to the
+committed effective placement, then formats the result in the selected display
+calendar. A move changes the placement used by the preview while preserving the
+stable occurrence's override.
+
+The calendar reads reminder markers for IDs in its accepted query window. The
+marker stream has no materialization side effects. The application-owned
+`ReminderCubit` remains the only coordinator for device operations. Editors
+surface localized capability and profile-wide reconciliation results. Platform
+settings open only through explicit user actions. [AD-26](adr/026-reminder-reconciliation.md)
+
 ## Phase 7.7-A reminder engine
 
 The reminder feature writes portable schedule defaults and exact occurrence overrides through `ReminderRepository`. Schema v8 adds these two owned tables and a separate device journal. The materialization path reuses scheduling for recurrence, timezone refresh and effective placement. The reminder planner consumes those committed facts and the shared wall-minute resolver. The application-owned `ReminderCubit` serializes platform effects, revalidates the selected profile and occurrence snapshot, and compensates stale requests. Inputs and committed placements independently signal reconciliation; only input changes and lifecycle refresh request new materialization. [AD-26](adr/026-reminder-reconciliation.md)

@@ -293,6 +293,7 @@ class _OccurrenceTile extends StatelessWidget {
   /// [showDate] includes the civil start in a multi-day list. [onOpen] is
   /// absent for opaque legacy records, whose stored details remain visible.
   /// [onEditSeries] opens a separate route only for structured series context.
+  /// [reminder] describes committed configuration for this exact row.
   const _OccurrenceTile({
     super.key,
     required this.row,
@@ -301,6 +302,7 @@ class _OccurrenceTile extends StatelessWidget {
     required this.showDate,
     required this.onOpen,
     required this.onEditSeries,
+    required this.reminder,
   });
 
   /// Persisted execution state and effective boundaries.
@@ -320,6 +322,9 @@ class _OccurrenceTile extends StatelessWidget {
 
   /// Opens series editing without triggering the occurrence action.
   final VoidCallback? onEditSeries;
+
+  /// Portable reminder intent marker, independent of platform acceptance.
+  final ReminderMarker? reminder;
 
   /// Use Gregorian explicitly if a carry-in endpoint exceeds Jalali coverage.
   String _date(int day) =>
@@ -439,7 +444,7 @@ class _OccurrenceTile extends StatelessWidget {
     );
   }
 
-  /// Shared visible timing and target details for interactive and legacy rows.
+  /// Shared timing, target details and optional configured reminder intent.
   Widget _content(BuildContext context, String details) {
     final theme = Theme.of(context);
     return Column(
@@ -466,6 +471,26 @@ class _OccurrenceTile extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        if (reminder case final marker?)
+          Wrap(
+            spacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(
+                marker == ReminderMarker.disabled
+                    ? Icons.notifications_off_outlined
+                    : Icons.notifications_outlined,
+                size: 16,
+              ),
+              Text(switch (marker) {
+                ReminderMarker.inherited => ReminderText.inherited.of(context),
+                ReminderMarker.customized => ReminderText.customized.of(
+                  context,
+                ),
+                ReminderMarker.disabled => ReminderText.disabled.of(context),
+              }, style: theme.textTheme.bodySmall),
+            ],
+          ),
       ],
     );
   }

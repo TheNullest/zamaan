@@ -7,7 +7,8 @@ import '../application/reminder_contracts.dart';
 
 /// Adapts the pinned plugin only on Android. Other targets expose explicit
 /// unsupported capability until their installation and cancellation are verified.
-final class PlatformReminderGateway implements ReminderGateway {
+final class PlatformReminderGateway
+    implements ReminderGateway, ReminderSettingsGateway {
   /// Owns the lazy plugin initialization for this installation.
   PlatformReminderGateway();
 
@@ -16,6 +17,9 @@ final class PlatformReminderGateway implements ReminderGateway {
 
   /// Namespace marker for filtering native pending requests without private data.
   static const _prefix = 'zamaan.reminder/v1/';
+
+  /// Contextual app settings handler supplied by the normal Android activity.
+  static const _settings = MethodChannel('zamaan/reminder_settings');
 
   /// Plugin facade initialized on the first Android operation only.
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -95,6 +99,13 @@ final class PlatformReminderGateway implements ReminderGateway {
     if (await capability() == ReminderCapability.approximate) {
       await (await _android()).requestExactAlarmsPermission();
     }
+  }
+
+  /// Opens notification settings only on the supported Android target. The
+  /// app lifecycle observes any capability change once the user returns.
+  @override
+  Future<void> openNotificationSettings() async {
+    if (_supported) await _settings.invokeMethod<void>('openNotifications');
   }
 
   /// Returns engine-owned pending IDs from the plugin cache. A cache entry is

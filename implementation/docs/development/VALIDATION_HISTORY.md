@@ -1,5 +1,20 @@
 # Validation history
 
+## Phase 7.7-B bilingual reminder management (2026-12-12)
+
+Local execution on the implementation candidate passed 434 unit/widget tests,
+including 33 reminder cases. The native Windows capability test passed once,
+excluding teardown. Analysis and no-write formatting passed. English mobile and
+Persian desktop widget screenshots were rendered and visually inspected. Native
+Android gates remain open. [Commands, results and evidence limits](milestones/7.7-B.md)
+
+Independent review reproduced two authority failures and a compact hit-target
+failure before fixing them. The corrected candidate passed 435 unit/widget
+cases, including 34 focused reminder cases, clean analysis and no-write format
+on all 25 Dart paths. It reproduced both widget screenshot hashes. The native
+Windows result above was corroborated from the developer log. No native test was
+rerun during this review. [Independent execution](milestones/7.7-B.md#independent-acceptance-review)
+
 ## Phase 7.7-A reminder engine (2026-12-12)
 
 See the [initial implementation results](milestones/7.7-A.md#initial-implementation-validation) and [consolidated review results](milestones/7.7-A.md#review-validation). The 99 focused baseline results belong to unchanged preflight. Native SQLite reopen and Windows unsupported-capability verification are distinct from Android delivery.

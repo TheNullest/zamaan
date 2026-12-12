@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
+import '../../../reminders/presentation/reminder_scope.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/schedule/schedule_definition.dart';
 import '../../domain/entities/work_target.dart';
@@ -58,12 +59,16 @@ class _ScheduleSectionState extends State<ScheduleSection> {
       widget.repository.watchForTarget(widget.target);
 
   /// Gives the editor a fixed revision snapshot, independent of later stream
-  /// updates. The route owns its Cubit and releases it on return.
+  /// updates. The route owns its Cubit and obtains composed reminder commands
+  /// for the same profile and target.
   Future<void> _open([ScheduleDefinition? definition]) async {
     if (_editorOpen || !widget.enabled) return;
     _editorOpen = true;
     final target = widget.target;
     final repository = widget.repository;
+    final reminders = ReminderScope.maybeOf(context);
+    final clock = reminders?.worker.clock ?? DateTime.now;
+    final owner = reminders?.identity.userId;
     try {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
@@ -72,9 +77,12 @@ class _ScheduleSectionState extends State<ScheduleSection> {
               target: target,
               repository: repository,
               original: definition,
-              clock: DateTime.now,
+              clock: clock,
+              reminders: reminders?.repository,
+              identity: reminders?.identity,
+              expectedOwner: owner,
             ),
-            child: ScheduleEditor(today: DateTime.now()),
+            child: ScheduleEditor(today: clock()),
           ),
         ),
       );
