@@ -1,0 +1,147 @@
+{
+    "checkpoint":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+    "branch":  "feature/presentation-layer",
+    "source_archive":  "Zamaan-Navigation-Source-20261213-104637.zip; accepted TimeHistory R3 retained; Organization R3 smoke test source, installed digest verified locally",
+    "status":  "developer-host validation passed; visual review and publication pending",
+    "hash_domain":  "exact local file bytes (SHA-256), not Git object IDs",
+    "validation":  [
+                       {
+                           "step":  "format-candidate",
+                           "command":  "dart format \u003cexternal candidate\u003e [lib/features/task_center/presentation/goals/task_goals_view.dart, lib/features/task_center/presentation/goals/goal_details.dart, test/features/task_center/task_goals_workflow_test.dart, test/widget_test.dart]",
+                           "exit_code":  0,
+                           "seconds":  0.834,
+                           "log_sha256":  "dce2e0503c020b258ba1255ebbc9d0730eff6b8400368f593571a44cd978d529",
+                           "stdout_file":  "format-candidate.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-candidate.stderr.txt"
+                       },
+                       {
+                           "step":  "format-check",
+                           "command":  "dart format --output=none --set-exit-if-changed lib/features/task_center/presentation/goals/task_goals_view.dart lib/features/task_center/presentation/goals/goal_details.dart test/features/task_center/task_goals_workflow_test.dart test/widget_test.dart",
+                           "exit_code":  0,
+                           "seconds":  0.895,
+                           "log_sha256":  "7bb8050e41a39a859547048f7bd721bbcc6d4f7b14270a6854deddb3516f15cf",
+                           "stdout_file":  "format-check.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-check.stderr.txt"
+                       },
+                       {
+                           "step":  "analyze",
+                           "command":  "flutter analyze --no-pub",
+                           "exit_code":  0,
+                           "seconds":  3.66,
+                           "log_sha256":  "a3f904a547cd289b2d56f3e56f53ffb9e9e80b342a82dcda8ea3413d22332de6",
+                           "stdout_file":  "analyze.stdout.txt",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "analyze.stderr.txt"
+                       },
+                       {
+                           "step":  "app-smoke",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/widget_test.dart",
+                           "exit_code":  0,
+                           "seconds":  7.842,
+                           "log_sha256":  "6ee5749c60b62571ca2b7048ccf480172fb2645d2af8185df7dd418520d29a4c",
+                           "stdout_file":  "app-smoke.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "app-smoke.stderr.txt"
+                       },
+                       {
+                           "step":  "goal-workflows",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/task_center/task_goals_workflow_test.dart",
+                           "exit_code":  0,
+                           "seconds":  6.162,
+                           "log_sha256":  "2185689fdb9c59ae814ef3b17fa0d358007cfc8f4efdcfe59f9bd3a67cbeaa4d",
+                           "stdout_file":  "goal-workflows.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "goal-workflows.stderr.txt"
+                       },
+                       {
+                           "step":  "occurrence-goal-attribution",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/task_center/occurrence_goal_attribution_test.dart",
+                           "exit_code":  0,
+                           "seconds":  4.356,
+                           "log_sha256":  "5c1490ad13661d6e6fad5b73dd09882cb5e6d6a6a4195359f04af2b1ce7d9f0c",
+                           "stdout_file":  "occurrence-goal-attribution.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "occurrence-goal-attribution.stderr.txt"
+                       },
+                       {
+                           "step":  "occurrence-activity-workflows",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/task_center/occurrence_activity_workflows_test.dart",
+                           "exit_code":  0,
+                           "seconds":  3.957,
+                           "log_sha256":  "b0d090210b93476b99a0e03b31ddc737c95862fe7253de209dc4bca35a0815a3",
+                           "stdout_file":  "occurrence-activity-workflows.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "occurrence-activity-workflows.stderr.txt"
+                       },
+                       {
+                           "step":  "calendar-widgets",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/task_center/calendar_workspace_test.dart",
+                           "exit_code":  0,
+                           "seconds":  25.514,
+                           "log_sha256":  "c7e1b97680fb2e540465002c4c7a50fcefd1a820203404c379078d368970e335",
+                           "stdout_file":  "calendar-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "calendar-widgets.stderr.txt"
+                       }
+                   ],
+    "paths":  [
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+                      "original_sha256":  "2df0dd49c7ee3624c46bbffb0cde785c2eb9e1a1153acdb67c86484e8516fd0a",
+                      "installed_sha256":  "991523cbdfaa2f37fbb46ccf6b80e70d26f6094fff71fd05db41344e5e79d521"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/goals/goal_details.dart",
+                      "original_sha256":  "e50c5ff5bf70e32499362d76876ae6d8aa94bd4b5e2c4c9cfc718476620f3990",
+                      "installed_sha256":  "5259c184cee5dcc43675bc43a9afc8226b35020fb9ab2f9894ba368842834f6f"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/task_goals_workflow_test.dart",
+                      "original_sha256":  "ff9c9e1648e64221b7c4c861d939d0234ca43281645be6aa9b43787c986c051c",
+                      "installed_sha256":  "2567dba42373c15a5e7422afcb12f483aad5938187301ddd392f8afd5a62827d"
+                  },
+                  {
+                      "path":  "implementation/test/widget_test.dart",
+                      "original_sha256":  "c95684466a87438c4fc118eb963cc880f8428b5f4bffbb849cb77068819b0277",
+                      "installed_sha256":  "94012a30adaf862b748bfc7ca9d1aa95eb233cf28984ad935ec1fc09be76e1bd"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/goals-workspace-redesign.md",
+                      "original_sha256":  null,
+                      "installed_sha256":  "50c7dd3a7bd36154f8bfc0d5fc91909248ca1413c5822d540c7a1f8a95a3a175"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "original_sha256":  "c0d4d70fd01a0ca926b8911f8fddc5f59054aee442912f4fea924759de1b18c3",
+                      "installed_sha256":  "ed048c2259ccdbe8125fcd99d7eb04762546fe535ec7a8d77030a8a9811dd7d7"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "original_sha256":  "5e79671090b69c61f1d1f88934cab0c81746cf22bfd96ed23dc595cbd00581dd",
+                      "installed_sha256":  "9183495cf27366a4457675f99f0620d0dbce89e1d95e5b610fd25153b01dc3b5"
+                  },
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "original_sha256":  "877af7eb2d78ac5a5102478cc9da2bb071ede6a8eab8fbbd71ee17a7340ccabd",
+                      "installed_sha256":  "a797d7e312c9e22ba0b30d45477e3c1fc2ff1d1447f071d99b4bfdbfe05fe895"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "original_sha256":  "a8dd718435c8b75db671452c070a4c984056b6fa9c6c7c36df8ae5c036de1cc1",
+                      "installed_sha256":  "965d3a6c905746497642af00143f05bc9a15434318a7519e2a4b7df5638b566e"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "original_sha256":  "fd36b20b93310f7a58eb69eb6902399accdbb7eff1093034c92195bf76e78423",
+                      "installed_sha256":  "9a9556af771553fa592a54dc12ba98aa14e3140413b0be341cea8048a1b00620"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "original_sha256":  "dfaf6aeec736231e78abe72eb7f0f8246d54454ed97cc7973d7d7db9228bf159",
+                      "installed_sha256":  "4c8f8597217a7a6a134d972ad3e8ac5183ab01fa32f618846bc4528ffca015d0"
+                  }
+              ],
+    "manifest_self":  "Excluded from own hash inventory; external receipt records it."
+}

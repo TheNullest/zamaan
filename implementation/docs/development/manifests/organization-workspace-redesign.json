@@ -1,0 +1,147 @@
+{
+    "checkpoint":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+    "branch":  "feature/presentation-layer",
+    "source_archive":  "Zamaan-Navigation-Source-20261213-104637.zip plus installed navigation R2",
+    "status":  "developer-host validation passed; visual review and publication pending",
+    "hash_domain":  "exact local file bytes (SHA-256), not Git object IDs",
+    "validation":  [
+                       {
+                           "step":  "format-candidate",
+                           "command":  "dart format \u003cexternal candidate\u003e [lib/features/task_center/presentation/organization/organization_view.dart, lib/shared/presentation/home/widgets/task_creation_scope.dart, lib/shared/presentation/home/screens/home_screen.dart, lib/features/task_center/presentation/tasks/views/today_tasks_view.dart, test/widget_test.dart, test/features/task_center/organization_widgets_test.dart]",
+                           "exit_code":  0,
+                           "seconds":  0.848,
+                           "log_sha256":  "6c038507804965b41a5bf632256d5d5ea98bd131668530b5c7e73e5c6e8b7f04",
+                           "stdout_file":  "format-candidate.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-candidate.stderr.txt"
+                       },
+                       {
+                           "step":  "format-check",
+                           "command":  "dart format --output=none --set-exit-if-changed lib/features/task_center/presentation/organization/organization_view.dart lib/shared/presentation/home/widgets/task_creation_scope.dart lib/shared/presentation/home/screens/home_screen.dart lib/features/task_center/presentation/tasks/views/today_tasks_view.dart test/widget_test.dart test/features/task_center/organization_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  0.93,
+                           "log_sha256":  "e7ef019decd411c978bd04811872b0dc34136161a3c7f441020b882f9e7526d7",
+                           "stdout_file":  "format-check.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-check.stderr.txt"
+                       },
+                       {
+                           "step":  "analyze",
+                           "command":  "flutter analyze --no-pub",
+                           "exit_code":  0,
+                           "seconds":  3.755,
+                           "log_sha256":  "a3f904a547cd289b2d56f3e56f53ffb9e9e80b342a82dcda8ea3413d22332de6",
+                           "stdout_file":  "analyze.stdout.txt",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "analyze.stderr.txt"
+                       },
+                       {
+                           "step":  "creation-ownership",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 --plain-name \"task creation has one owner across adaptive layouts\" test/widget_test.dart",
+                           "exit_code":  0,
+                           "seconds":  6.248,
+                           "log_sha256":  "657b3779de50fe0343cbfc884ef77ff6f98dfd7f53d1f5afad1e809a247432f4",
+                           "stdout_file":  "creation-ownership.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "creation-ownership.stderr.txt"
+                       },
+                       {
+                           "step":  "app-smoke",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/widget_test.dart",
+                           "exit_code":  0,
+                           "seconds":  7.973,
+                           "log_sha256":  "47eede2c9ec1bf2cbea40173483051c83240579ea8b583ccf63e35318f71b0e8",
+                           "stdout_file":  "app-smoke.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "app-smoke.stderr.txt"
+                       },
+                       {
+                           "step":  "navigation-widgets",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/shared/adaptive_home_navigation_test.dart",
+                           "exit_code":  0,
+                           "seconds":  6.082,
+                           "log_sha256":  "38ad76d09c8c590ce69522eb9051d3d592171315465e675223ba2865b1f1ba0b",
+                           "stdout_file":  "navigation-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "navigation-widgets.stderr.txt"
+                       },
+                       {
+                           "step":  "focused-widgets",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s test/features/task_center/calendar_workspace_test.dart test/features/task_center/dashboard_widgets_test.dart test/features/task_center/task_form_workspace_test.dart test/features/task_center/organization_widgets_test.dart test/features/task_center/time_history_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  25.81,
+                           "log_sha256":  "8f379e87aef193395fffb233494ae9e1d63a5a00e9882f5edbc1ab47d8c6f1a4",
+                           "stdout_file":  "focused-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "focused-widgets.stderr.txt"
+                       }
+                   ],
+    "paths":  [
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/organization/organization_view.dart",
+                      "original_sha256":  "2137d6a754680190ed8c0cacf8c0beb50006707232d43f12df13d3ee2c2ab123",
+                      "installed_sha256":  "9f4b258794ed462ba6487308e75dd7f88ed18fcf9170078fb459f7da18979096"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/widgets/task_creation_scope.dart",
+                      "original_sha256":  null,
+                      "installed_sha256":  "4b28815a093f7c0f7783c15dfa9516a95e7f95112b02f0a8dcf4ddeeb853cb77"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+                      "original_sha256":  "5b1a240eae99b1b874009c1ac61a2dfb5cca42723e3e8fabbd2c9b26e180a61c",
+                      "installed_sha256":  "15e733d7c90a4eae2f83509eeb0a81b8bdc1560090b2c1eaa189d03f6780b168"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+                      "original_sha256":  "c6a3bdefa85babb6b56315c53933aed94aaddf59b5133a79aeda51db3ba8edd3",
+                      "installed_sha256":  "3d63dfc1fc8f9644fc4d5f3930bcb65b6252f82f23c34624c0b091188d49207f"
+                  },
+                  {
+                      "path":  "implementation/test/widget_test.dart",
+                      "original_sha256":  "50c5d001b20ca0356dfc263959152949d54e9aa629bc689a70a9bbbed9d2d465",
+                      "installed_sha256":  "c95684466a87438c4fc118eb963cc880f8428b5f4bffbb849cb77068819b0277"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/organization_widgets_test.dart",
+                      "original_sha256":  "9219be14176da7edbc3060995d4633deca37097e2ea3ca649c8407f166f335dd",
+                      "installed_sha256":  "845a2afa16ccaa6a4f600ef62d50da4a283bc1b486a366d03147b9a6d665d8e9"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/organization-workspace-redesign.md",
+                      "original_sha256":  null,
+                      "installed_sha256":  "00a140ecabe9a09dcb5162bda78f2889f5b1117c931452019e854f11880b1f12"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "original_sha256":  "6a044574769b5e59ff4e14d83e011b792ca4299a1f1ca4ec526c7533e4c58c70",
+                      "installed_sha256":  "04d4042dfdd896465edb34212bc92600e0dcf555b4e0187fdb472fef3b76c91d"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "original_sha256":  "392a197b891061ae8c92d24dffb7781c3e6e7fa20ee8e2d2e2a522b91ac8aef0",
+                      "installed_sha256":  "c7ac8195b6b9199ecd7b7733321b4128e3ce255fc52f46c9bc64d2dd3d4840be"
+                  },
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "original_sha256":  "df72a9532f69c13eb721aa4a69b530a6e202d9723a0ee8ccb754825bd1827eca",
+                      "installed_sha256":  "4186381fe42cd922a2af1b27fe0b2e4103a6fdd8288c8e2b7aab9a478e0f7771"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "original_sha256":  "a35c536f969b7cb406ddd4b88b2aa29b9e4da1633f2bd2ac48c282d4940801f5",
+                      "installed_sha256":  "f12a2d57ad6691a2cfc4158232558190a3954492f25d64862414d43f604c8e10"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "original_sha256":  "2ac3aef9f02b80f0e5b0e762cd3deb6597e44a5015c4e7a01b4228f42cb00e49",
+                      "installed_sha256":  "244d07f7ea43804466e2c12c39c76696fc401437ab19101785760633ce69cc78"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "original_sha256":  "7cbcef5aea6a2e509e595895760fadb695c09e3e7e802063c141eb23885e661f",
+                      "installed_sha256":  "0ffd874c9672c51b9207ece8f7e9647256b63673a16c55b4c8a6186cd5d433c8"
+                  }
+              ],
+    "manifest_self":  "Excluded from own hash inventory; external receipt records it."
+}

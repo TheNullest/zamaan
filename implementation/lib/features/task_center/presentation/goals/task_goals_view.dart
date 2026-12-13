@@ -4,6 +4,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
 import 'quantity_input.dart';
 import 'goal_details.dart';
@@ -84,12 +85,15 @@ class _GoalsFormState extends State<_GoalsForm> {
     ValueChanged<TaskGoalScope> change,
   ) => Wrap(
     spacing: 8,
+    runSpacing: 4,
     children: [
       for (final scope in TaskGoalScope.values)
         ChoiceChip(
           key: ValueKey('$kind-${scope.name}'),
           label: Text(
-            scope == TaskGoalScope.cumulative ? 'Cumulative' : 'Per occurrence',
+            scope == TaskGoalScope.cumulative
+                ? goalText(context, 'Cumulative', 'تجمعی')
+                : goalText(context, 'Per occurrence', 'برای هر رخداد'),
           ),
           selected: selected == scope,
           onSelected: busy ? null : (_) => setState(() => change(scope)),
@@ -107,8 +111,8 @@ class _GoalsFormState extends State<_GoalsForm> {
     super.dispose();
   }
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Renders a bounded, single-scroll adaptive workspace. The same view-owned
+  /// controllers and revision widgets survive viewport changes.
   @override
   Widget build(
     BuildContext context,
@@ -117,7 +121,15 @@ class _GoalsFormState extends State<_GoalsForm> {
       if (state.revoked) {
         return Scaffold(
           appBar: AppBar(),
-          body: const Center(child: Text("Profile changed. Reopen goals.")),
+          body: Center(
+            child: Text(
+              goalText(
+                context,
+                'Profile changed. Reopen goals.',
+                'نمایه تغییر کرده است. اهداف را دوباره باز کنید.',
+              ),
+            ),
+          ),
         );
       }
       final cubit = context.read<TaskGoalsCubit>();
@@ -126,10 +138,10 @@ class _GoalsFormState extends State<_GoalsForm> {
           state.units.firstOrNull;
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Goals'),
+          title: Text(goalText(context, 'Goals', 'اهداف')),
           actions: [
             IconButton(
-              tooltip: 'Refresh goals',
+              tooltip: goalText(context, 'Refresh goals', 'تازه‌سازی اهداف'),
               onPressed: state.saving || state.loading ? null : cubit.load,
               icon: const Icon(Icons.refresh),
             ),
@@ -139,191 +151,420 @@ class _GoalsFormState extends State<_GoalsForm> {
             ? const Center(child: CircularProgressIndicator())
             : Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (widget.openOccurrence != null)
-                          FilledButton.tonalIcon(
-                            key: const ValueKey('goals-select-occurrence'),
-                            onPressed: state.saving
-                                ? null
-                                : () => widget.openOccurrence!(
-                                    context,
-                                    cubit.target,
+                  constraints: const BoxConstraints(
+                    maxWidth: ZamaanDesign.editorWidth,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final scale =
+                          MediaQuery.textScalerOf(context).scale(14) / 14;
+                      final split =
+                          constraints.maxWidth >=
+                          ZamaanDesign.splitWidth * scale;
+                      final hasCreation = state.goals.length < 2;
+                      final contentWidth = (constraints.maxWidth - 32)
+                          .clamp(0.0, ZamaanDesign.editorWidth)
+                          .toDouble();
+                      final twoColumns = split && hasCreation;
+                      final panelWidth = twoColumns
+                          ? (contentWidth - 24) / 2
+                          : contentWidth;
+                      final theme = Theme.of(context);
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            EditorSection(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    goalText(
+                                      context,
+                                      'Goal workspace',
+                                      'فضای اهداف',
+                                    ),
+                                    style: theme.textTheme.headlineSmall,
                                   ),
-                            icon: const Icon(Icons.event_available),
-                            label: const Text('Select occurrence activity'),
-                          ),
-                        const Text(
-                          'Cumulative goals',
-                          style: TextStyle(fontSize: 20),
-                        ),
-                        const Text(
-                          'Progress accumulates across this task or subtask. '
-                          'Reaching a goal does not complete the task.',
-                        ),
-                        const Text(
-                          'Per occurrence compares each scheduled slot independently.',
-                        ),
-                        if (state.goals.isEmpty)
-                          const Text(
-                            'No goals yet. Choose a scope for each target.',
-                          ),
-                        if (state.saving) const LinearProgressIndicator(),
-                        if (state.error != null)
-                          Text(
-                            state.error!,
-                            key: const ValueKey('goal-error'),
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        for (final goal in state.goals)
-                          _goalCard(context, state, goal),
-                        if (!state.goals.any(
-                          (g) => g.value is DurationGoalTarget,
-                        )) ...[
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Duration goal',
-                            style: TextStyle(fontSize: 18),
-                          ),
-                          _scope(
-                            'duration',
-                            _timeScope,
-                            state.saving,
-                            (v) => _timeScope = v,
-                          ),
-                          TextField(
-                            key: const ValueKey('duration-target'),
-                            controller: _minutes,
-                            enabled: !state.saving,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Duration target (whole minutes)',
-                            ),
-                          ),
-                          FilledButton(
-                            onPressed: state.saving
-                                ? null
-                                : () => cubit.createDuration(
-                                    _minutes.text,
-                                    _timeScope,
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    goalText(
+                                      context,
+                                      '${state.goals.length} of 2 goals configured',
+                                      '${state.goals.length} از ۲ هدف تنظیم شده',
+                                    ),
                                   ),
-                            child: const Text('Add duration goal'),
-                          ),
-                        ],
-                        if (!state.goals.any(
-                          (g) => g.value is QuantityGoalTarget,
-                        )) ...[
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Quantity goal',
-                            style: TextStyle(fontSize: 18),
-                          ),
-                          _scope(
-                            'quantity',
-                            _countScope,
-                            state.saving,
-                            (v) => _countScope = v,
-                          ),
-                          if (state.units.isEmpty)
-                            const Text(
-                              'Create a unit to set a quantity target.',
-                            ),
-                          if (state.units.isNotEmpty) ...[
-                            DropdownButton<String>(
-                              isExpanded: true,
-                              itemHeight: null,
-                              value: selected?.id,
-                              items: state.units
-                                  .map(
-                                    (unit) => DropdownMenuItem(
-                                      value: unit.id,
-                                      child: Text(
-                                        '${unit.label} (${unit.decimalPlaces} decimals)',
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    goalText(
+                                      context,
+                                      'Progress accumulates across this task or subtask. Reaching a goal does not complete the task.',
+                                      'پیشرفت تجمعی برای همین کار یا زیرکار محاسبه می‌شود. رسیدن به هدف، کار را تکمیل نمی‌کند.',
+                                    ),
+                                  ),
+                                  Text(
+                                    goalText(
+                                      context,
+                                      'Per occurrence compares each scheduled slot independently.',
+                                      'هدف هر رخداد برای هر نوبت زمان‌بندی‌شده جداگانه بررسی می‌شود.',
+                                    ),
+                                  ),
+                                  if (widget.openOccurrence != null) ...[
+                                    const SizedBox(height: 8),
+                                    FilledButton.tonalIcon(
+                                      key: const ValueKey(
+                                        'goals-select-occurrence',
+                                      ),
+                                      onPressed: state.saving
+                                          ? null
+                                          : () => widget.openOccurrence!(
+                                              context,
+                                              cubit.target,
+                                            ),
+                                      icon: const Icon(Icons.event_available),
+                                      label: Text(
+                                        goalText(
+                                          context,
+                                          'Select occurrence activity',
+                                          'انتخاب فعالیت رخداد',
+                                        ),
                                       ),
                                     ),
-                                  )
-                                  .toList(),
-                              onChanged: state.saving
-                                  ? null
-                                  : (value) => setState(() => _unitId = value),
-                            ),
-                            TextField(
-                              key: const ValueKey('quantity-target'),
-                              controller: _quantity,
-                              enabled: !state.saving,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              decoration: const InputDecoration(
-                                labelText: 'Quantity target',
+                                  ],
+                                ],
                               ),
                             ),
-                            FilledButton(
-                              onPressed: state.saving || selected == null
-                                  ? null
-                                  : () => cubit.createQuantity(
-                                      _quantity.text,
-                                      selected,
-                                      _countScope,
-                                    ),
-                              child: const Text('Add quantity goal'),
+                            const SizedBox(height: 12),
+                            if (state.saving) const LinearProgressIndicator(),
+                            if (state.error != null)
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  state.error!,
+                                  key: const ValueKey('goal-error'),
+                                  style: TextStyle(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                            // Both panels keep their position in this Flex across width changes.
+                            // No Cubit, revision token or draft controller is recreated by resizing.
+                            Flex(
+                              key: const ValueKey('goals-responsive-layout'),
+                              direction: twoColumns
+                                  ? Axis.horizontal
+                                  : Axis.vertical,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: panelWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (state.goals.isEmpty)
+                                        EditorSection(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Icon(
+                                                Icons.flag_outlined,
+                                                color:
+                                                    theme.colorScheme.primary,
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                goalText(
+                                                  context,
+                                                  'No goals yet. Choose a scope for each target.',
+                                                  'هنوز هدفی ندارید. برای هر هدف دامنه‌ای انتخاب کنید.',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      for (final goal in state.goals)
+                                        _goalCard(context, state, goal),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: twoColumns ? 24 : 0,
+                                  height: twoColumns ? 0 : 12,
+                                ),
+                                SizedBox(
+                                  width: hasCreation ? panelWidth : 0,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (!state.goals.any(
+                                        (g) => g.value is DurationGoalTarget,
+                                      ))
+                                        EditorSection(
+                                          key: const ValueKey(
+                                            'duration-creation-panel',
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              Text(
+                                                goalText(
+                                                  context,
+                                                  'Duration goal',
+                                                  'هدف زمانی',
+                                                ),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium,
+                                              ),
+                                              const SizedBox(height: 8),
+                                              _scope(
+                                                'duration',
+                                                _timeScope,
+                                                state.saving,
+                                                (v) => _timeScope = v,
+                                              ),
+                                              TextField(
+                                                key: const ValueKey(
+                                                  'duration-target',
+                                                ),
+                                                controller: _minutes,
+                                                enabled: !state.saving,
+                                                keyboardType:
+                                                    TextInputType.number,
+                                                decoration: InputDecoration(
+                                                  labelText: goalText(
+                                                    context,
+                                                    'Duration target (whole minutes)',
+                                                    'مدت هدف (دقیقهٔ کامل)',
+                                                  ),
+                                                ),
+                                              ),
+                                              FilledButton(
+                                                onPressed: state.saving
+                                                    ? null
+                                                    : () =>
+                                                          cubit.createDuration(
+                                                            _minutes.text,
+                                                            _timeScope,
+                                                          ),
+                                                child: Text(
+                                                  goalText(
+                                                    context,
+                                                    'Add duration goal',
+                                                    'افزودن هدف زمانی',
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                      if (!state.goals.any(
+                                            (g) =>
+                                                g.value is DurationGoalTarget,
+                                          ) &&
+                                          !state.goals.any(
+                                            (g) =>
+                                                g.value is QuantityGoalTarget,
+                                          ))
+                                        const SizedBox(height: 12),
+                                      if (!state.goals.any(
+                                        (g) => g.value is QuantityGoalTarget,
+                                      ))
+                                        EditorSection(
+                                          key: const ValueKey(
+                                            'quantity-creation-panel',
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              Text(
+                                                goalText(
+                                                  context,
+                                                  'Quantity goal',
+                                                  'هدف مقداری',
+                                                ),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium,
+                                              ),
+                                              const SizedBox(height: 8),
+                                              _scope(
+                                                'quantity',
+                                                _countScope,
+                                                state.saving,
+                                                (v) => _countScope = v,
+                                              ),
+                                              if (state.units.isEmpty)
+                                                Text(
+                                                  goalText(
+                                                    context,
+                                                    'Create a unit to set a quantity target.',
+                                                    'برای تعیین هدف مقداری، یک واحد بسازید.',
+                                                  ),
+                                                ),
+                                              if (state.units.isNotEmpty) ...[
+                                                DropdownButton<String>(
+                                                  isExpanded: true,
+                                                  itemHeight: null,
+                                                  value: selected?.id,
+                                                  items: state.units
+                                                      .map(
+                                                        (
+                                                          unit,
+                                                        ) => DropdownMenuItem(
+                                                          value: unit.id,
+                                                          child: Text(
+                                                            goalText(
+                                                              context,
+                                                              '${unit.label} (${unit.decimalPlaces} decimals)',
+                                                              '${unit.label} (${unit.decimalPlaces} رقم اعشار)',
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      )
+                                                      .toList(),
+                                                  onChanged: state.saving
+                                                      ? null
+                                                      : (value) => setState(
+                                                          () => _unitId = value,
+                                                        ),
+                                                ),
+                                                TextField(
+                                                  key: const ValueKey(
+                                                    'quantity-target',
+                                                  ),
+                                                  controller: _quantity,
+                                                  enabled: !state.saving,
+                                                  keyboardType:
+                                                      const TextInputType.numberWithOptions(
+                                                        decimal: true,
+                                                      ),
+                                                  decoration: InputDecoration(
+                                                    labelText: goalText(
+                                                      context,
+                                                      'Quantity target',
+                                                      'مقدار هدف',
+                                                    ),
+                                                  ),
+                                                ),
+                                                FilledButton(
+                                                  onPressed:
+                                                      state.saving ||
+                                                          selected == null
+                                                      ? null
+                                                      : () => cubit
+                                                            .createQuantity(
+                                                              _quantity.text,
+                                                              selected,
+                                                              _countScope,
+                                                            ),
+                                                  child: Text(
+                                                    goalText(
+                                                      context,
+                                                      'Add quantity goal',
+                                                      'افزودن هدف مقداری',
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                              // The section decoration would otherwise obscure ListTile ink.
+                                              Material(
+                                                type: MaterialType.transparency,
+                                                child: ExpansionTile(
+                                                  title: Text(
+                                                    goalText(
+                                                      context,
+                                                      'Create a measurement unit',
+                                                      'ساخت واحد اندازه‌گیری',
+                                                    ),
+                                                  ),
+                                                  initiallyExpanded:
+                                                      state.units.isEmpty,
+                                                  children: [
+                                                    TextField(
+                                                      key: const ValueKey(
+                                                        'unit-name',
+                                                      ),
+                                                      controller: _unitName,
+                                                      enabled: !state.saving,
+                                                      decoration:
+                                                          InputDecoration(
+                                                            labelText: goalText(
+                                                              context,
+                                                              'Unit name (e.g. pages, km)',
+                                                              'نام واحد (مانند صفحه، کیلومتر)',
+                                                            ),
+                                                          ),
+                                                    ),
+                                                    DropdownButton<int>(
+                                                      isExpanded: true,
+                                                      itemHeight: null,
+                                                      value: _decimalPlaces,
+                                                      items: List.generate(
+                                                        7,
+                                                        (i) => DropdownMenuItem(
+                                                          value: i,
+                                                          child: Text(
+                                                            goalText(
+                                                              context,
+                                                              '$i decimal places',
+                                                              '$i رقم اعشار',
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      onChanged: state.saving
+                                                          ? null
+                                                          : (value) => setState(
+                                                              () =>
+                                                                  _decimalPlaces =
+                                                                      value!,
+                                                            ),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: state.saving
+                                                          ? null
+                                                          : () async {
+                                                              if (await cubit.createUnit(
+                                                                    _unitName
+                                                                        .text,
+                                                                    _decimalPlaces,
+                                                                  ) &&
+                                                                  mounted) {
+                                                                _unitName
+                                                                    .clear();
+                                                              }
+                                                            },
+                                                      child: Text(
+                                                        goalText(
+                                                          context,
+                                                          'Save unit',
+                                                          'ذخیرهٔ واحد',
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
-                          ExpansionTile(
-                            title: const Text('Create a measurement unit'),
-                            initiallyExpanded: state.units.isEmpty,
-                            children: [
-                              TextField(
-                                key: const ValueKey('unit-name'),
-                                controller: _unitName,
-                                enabled: !state.saving,
-                                decoration: const InputDecoration(
-                                  labelText: 'Unit name (e.g. pages, km)',
-                                ),
-                              ),
-                              DropdownButton<int>(
-                                isExpanded: true,
-                                itemHeight: null,
-                                value: _decimalPlaces,
-                                items: List.generate(
-                                  7,
-                                  (i) => DropdownMenuItem(
-                                    value: i,
-                                    child: Text('$i decimal places'),
-                                  ),
-                                ),
-                                onChanged: state.saving
-                                    ? null
-                                    : (value) => setState(
-                                        () => _decimalPlaces = value!,
-                                      ),
-                              ),
-                              TextButton(
-                                onPressed: state.saving
-                                    ? null
-                                    : () async {
-                                        if (await cubit.createUnit(
-                                              _unitName.text,
-                                              _decimalPlaces,
-                                            ) &&
-                                            mounted) {
-                                          _unitName.clear();
-                                        }
-                                      },
-                                child: const Text('Save unit'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -339,38 +580,92 @@ class _GoalsFormState extends State<_GoalsForm> {
               .where((u) => u.id == (goal.value as QuantityGoalTarget).unitId)
               .firstOrNull
         : null;
-    final label =
-        '${goal.value is DurationGoalTarget ? "Duration" : "Quantity"} target: ${targetLabel(goal.value, unit)}';
+    final amount = targetLabel(goal.value, unit, context: context);
+    final label = goal.value is DurationGoalTarget
+        ? goalText(context, 'Duration target: $amount', 'هدف زمانی: $amount')
+        : goalText(context, 'Quantity target: $amount', 'هدف مقداری: $amount');
     return Card(
       key: ValueKey(goal.id),
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Theme.of(context).colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ZamaanDesign.radius),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  goal.value is DurationGoalTarget
+                      ? Icons.timer_outlined
+                      : Icons.flag_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
             Text(
-              'Current revision ${goal.revision} · ${goal.scope == TaskGoalScope.cumulative ? "Cumulative" : "Per occurrence"}',
+              goalText(
+                context,
+                'Current revision ${goal.revision} · ${goal.scope == TaskGoalScope.cumulative ? "Cumulative" : "Per occurrence"}',
+                'نسخهٔ فعلی ${goal.revision} · ${goal.scope == TaskGoalScope.cumulative ? "تجمعی" : "برای هر رخداد"}',
+              ),
             ),
             if (goal.value is DurationGoalTarget || unit != null)
               GoalDetails(key: ValueKey(goal.id), goal: goal, unit: unit),
             if (goal.scope == TaskGoalScope.occurrence)
-              const Text(
-                'Per-occurrence goal. Select a scheduled occurrence to record quantity or view its activity.',
+              Text(
+                goalText(
+                  context,
+                  'Per-occurrence goal. Select a scheduled occurrence to record quantity or view its activity.',
+                  'هدف هر رخداد. برای ثبت مقدار یا مشاهدهٔ فعالیت، یک رخداد زمان‌بندی‌شده را انتخاب کنید.',
+                ),
               )
             else ...[
               Text(switch (value) {
-                DurationProgress p => 'Recorded time: ${elapsedLabel(p.value)}',
+                DurationProgress p => goalText(
+                  context,
+                  'Recorded time: ${elapsedLabel(p.value)}',
+                  'زمان ثبت‌شده: ${elapsedLabel(p.value, context: context)}',
+                ),
                 QuantityProgress p =>
                   unit == null
-                      ? 'Unit unavailable'
-                      : 'Progress: ${formatQuantity(p.minorUnits, unit.decimalPlaces)} ${unit.label}',
-                _ => 'Loading progress...',
+                      ? goalText(
+                          context,
+                          'Unit unavailable',
+                          'واحد در دسترس نیست',
+                        )
+                      : goalText(
+                          context,
+                          'Progress: ${formatQuantity(p.minorUnits, unit.decimalPlaces)} ${unit.label}',
+                          'پیشرفت: ${formatQuantity(p.minorUnits, unit.decimalPlaces)} ${unit.label}',
+                        ),
+                _ => goalText(
+                  context,
+                  'Loading progress...',
+                  'در حال بارگیری پیشرفت…',
+                ),
               }),
               if (value != null) goalMeter(goal.value, value),
               if (goal.value is DurationGoalTarget)
-                const Text(
-                  'Derived from saved time records. Running segments count when paused or stopped.',
+                Text(
+                  goalText(
+                    context,
+                    'Derived from saved time records. Running segments count when paused or stopped.',
+                    'از زمان‌های ذخیره‌شده محاسبه می‌شود. زمان فعال پس از مکث یا توقف محاسبه می‌شود.',
+                  ),
                 ),
               if (unit != null) ...[
                 TextField(
@@ -381,7 +676,11 @@ class _GoalsFormState extends State<_GoalsForm> {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Add progress (${unit.label})',
+                    labelText: goalText(
+                      context,
+                      'Add progress (${unit.label})',
+                      'افزودن پیشرفت (${unit.label})',
+                    ),
                   ),
                 ),
                 FilledButton(
@@ -397,7 +696,9 @@ class _GoalsFormState extends State<_GoalsForm> {
                             _progress.clear();
                           }
                         },
-                  child: const Text('Record progress'),
+                  child: Text(
+                    goalText(context, 'Record progress', 'ثبت پیشرفت'),
+                  ),
                 ),
               ],
             ],

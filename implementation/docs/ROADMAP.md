@@ -12,12 +12,29 @@
   implemented. The format and capacity remain provisional until representative
   Android and release measurements. [Engine evidence](development/milestones/7.8-B.md)
 - **7.8-C — Bilingual Recovery Interfaces and Integrated Acceptance.**
-  Independent engineering CONDITIONAL PASS for the local candidate with
-  Settings and fresh-install recovery, startup guidance, Windows file
-  selection and installation-scoped outcomes. Git publication requires
-  separate authorization. Production recovery, Android release and
-  Android–Windows interchange remain gated. Web stays a feasibility target.
+  Published at `13fb3fe8a4a0825a16adcefb8999c8504913affa` after independent
+  engineering CONDITIONAL PASS with Settings and fresh-install recovery,
+  startup guidance, Windows file selection and installation-scoped outcomes.
+  That checkpoint left Android release, Android–Windows interchange and
+  production recovery pending. Web stays a feasibility target.
   [Integrated evidence](development/milestones/7.8-C.md#consolidated-independent-acceptance)
+- **7.8-D — Android readiness and recovery release qualification.**
+  Local toolchain alignment, independent recovery reference vector and
+  Windows profile measurements through 45,000 added history records.
+  Evaluation debug and both release APKs built. Release package and backup
+  rule checks passed. The API 34 emulator verified recovery through Android
+  Files and synthetic Windows–Android archive interchange in both directions.
+  Engineering **CONDITIONAL PASS**. Android release acceptance stays **OPEN**.
+  Production activation and format approval remain gated.
+  [Qualification and remaining gates](development/milestones/7.8-D.md)
+
+- **7.8-E — Physical Device & Production Recovery Qualification.**
+  **BLOCKED** for qualification closeout. Host regressions and all three APK
+  builds passed. API 34 emulator and Windows checks cover exact Unicode
+  exchange. Remaining gates include physical devices, reminders, cloud
+  providers, backup and OEM transfer, performance, security and production
+  signing. Android release acceptance stays **OPEN** and production recovery
+  stays **GATED**. [Qualification record](development/milestones/7.8-E.md)
 
 [Design review evidence](development/milestones/7.8-A.md)
 
@@ -315,3 +332,79 @@ No later milestone was started. Release and device prerequisites remain open. FV
 ## Phase 7.6 Integrated Acceptance (2026-12-12)
 
 Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. A-R1, B-R10 and C-R1 are published. The [integrated milestone](development/milestones/7.6-IA.md) supersedes the earlier candidate, deferral and publication-pending status. Documentation publication requires separate authorization. Production release gates and approved future scope are recorded in the integrated milestone.
+
+## Task and subtask visual refresh
+
+The local candidate follows the Dashboard and Calendar styling and retains
+the existing task and scheduling workflows. Scoped widget and Windows
+validation passed. [Milestone evidence](development/milestones/task-editor-redesign.md)
+
+## Adaptive home navigation — scoped 7.11 presentation increment
+
+The Dashboard, Calendar and task/subtask editor refreshes remain local. The
+adaptive home navigation candidate adds shared matte mobile, rail and desktop
+navigation without changing indexed route ownership. See [milestone evidence](development/milestones/adaptive-home-navigation.md)
+for the execution status. Final interaction, native accessibility, page-level
+refinement and publication remain separate. Phase 7.8 physical-device and
+production recovery prerequisites remain open.
+
+## Organization workspace redesign
+
+Implemented locally with scoped developer-host verification: project/category/tag
+cards, responsive organization controls and single task creation action per
+workspace. [Evidence](development/milestones/organization-workspace-redesign.md).
+Full consolidated and native visual acceptance remain open. Next proposed user-facing
+increment: time tracking and history presentation.
+
+## Time tracking and history workspace redesign
+
+Implemented locally with scoped developer-host verification: responsive grouped
+history, date/association filters, visible closed-record duration sum, localized
+manual and correction presentation and larger retained-timer controls. Date
+input remains Gregorian; Jalali is a display choice. [Evidence](development/milestones/time-history-redesign.md).
+Native visual and full consolidated acceptance remain open. Next proposed
+user-facing increment: Goals and Progress.
+
+## Goals and progress workspace redesign
+
+Implemented locally with scoped developer-host verification: adaptive goal
+management, separate creation panels, localized controls and accessible
+progress. [Evidence](development/milestones/goals-workspace-redesign.md).
+Native visual and consolidated regression acceptance remain open. Next proposed
+user-facing increment: reports and analytics within approved first-release scope.
+
+## Basic reports workspace
+
+Implemented locally with scoped developer-host verification: basic saved-time
+reporting, English/Persian, responsive panels, date windows, exact association
+links and standalone records. [Evidence](development/milestones/reports-workspace.md).
+Next proposed interface increment: Settings. Advanced analytics remains future
+scope; native visual and consolidated regression acceptance remain open.
+
+## Settings workspace redesign
+
+Implemented locally with scoped developer-host verification: profile, appearance
+and data sections, adaptive layout, English/Persian settings copy and explicit
+Simple/Advanced choices. [Evidence](development/milestones/settings-workspace.md).
+Next: recovery interface refinement and consolidated integration acceptance.
+
+## Recovery workspace refinement
+
+Implemented locally with scoped developer-host verification. Backup and restore
+controls now reside with their respective explanatory sections. The next step
+is consolidated acceptance of the redesigned workspaces before publication.
+[Evidence](development/milestones/recovery-workspace.md).
+
+## Integrated UI regression localization correction
+
+Full unit/widget regression passed on the locally installed UI workspaces; recovery-native excluded. Next: integrated native visual review and authorized publication. [Evidence](development/milestones/ui-integrated-regression.md).
+
+## Phase 7.11 — consolidated UI/UX closeout (2026-12-13)
+
+Local engineering acceptance PASS (498 unit/widget passes, recovery-native excluded,
+clean static analysis); user accepted current visual quality for now. See
+[7.11](development/milestones/7.11.md). Defer additional visual polish. Preserve
+all previously approved first-release and future requirements. Next: separately
+authorized publication of the reviewed local checkpoint, then outstanding
+release preparation under the existing roadmap. Android release acceptance and
+production recovery activation remain separate gates.

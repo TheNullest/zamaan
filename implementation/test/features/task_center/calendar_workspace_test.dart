@@ -213,20 +213,24 @@ Future<void> _close(WidgetTester tester) async {
   await closed;
 }
 
-/// Renders the real branch without a debug banner; only viewport, scale and
-/// brightness vary. The same worker survives every rebuild in the scenario.
+/// Renders the real branch with the app locales and test-selected theme and
+/// text scale. The same worker survives every rebuild in the scenario.
 Widget _host(
   CalendarCubit cubit,
   GlobalKey key, {
   bool light = false,
   double scale = 1,
   bool rtl = false,
+  Locale locale = const Locale('en'),
 }) {
   final theme = light ? ZamaanDesign.light : ZamaanDesign.dark;
   return RepaintBoundary(
     key: key,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: locale,
+      supportedLocales: zamaanLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: _output.isEmpty
           ? theme
           : theme.copyWith(
@@ -235,7 +239,7 @@ Widget _host(
       builder: (context, child) => DisplayModeScope(
         preferences: sl<DisplayPreferences>(),
         child: Directionality(
-          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: rtl ? TextDirection.rtl : Directionality.of(context),
           child: MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),
@@ -285,6 +289,7 @@ void main() {
             expect(find.text('View occurrence'), findsWidgets);
             expect(find.text('Edit series'), findsWidgets);
             expect(find.text('4 occurrences'), findsOneWidget);
+            expect(find.text('Today’s agenda'), findsOneWidget);
             expect(
               find.text('month'),
               mode == DisplayMode.advanced ? findsOneWidget : findsNothing,
@@ -308,6 +313,7 @@ void main() {
               widget.properties.selected == false,
         );
         expect(todayMarker, findsOneWidget);
+        expect(find.text('Selected day'), findsOneWidget);
         nav.today();
         await tester.pumpAndSettle();
         expect(find.text('Review interview notes'), findsOneWidget);
@@ -380,6 +386,66 @@ void main() {
         await tester.pump();
         expect(FocusManager.instance.primaryFocus?.context, isNotNull);
         expect(tester.takeException(), isNull);
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'Persian Calendar changes date systems and keeps the selected civil day',
+    (tester) async {
+      final cubit = await _setup(_Storage());
+      final nav = cubit.navigation;
+      final preferences = sl<DisplayPreferences>();
+      final surface = GlobalKey();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      try {
+        await _fonts(tester);
+        // Change the representation through the rendered menu. The agenda
+        // should keep its effective placements and the same absolute date.
+        await tester.pumpWidget(
+          _host(cubit, surface, locale: const Locale('fa')),
+        );
+        await tester.pumpAndSettle();
+        final day = nav.day;
+        expect(find.text('برنامهٔ امروز'), findsOneWidget);
+        expect(find.text('۴ رخداد'), findsOneWidget);
+        await tester.tap(find.byTooltip('نوع تقویم'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('جلالی'));
+        await tester.pumpAndSettle();
+        expect(nav.day, day);
+        expect(nav.calendar, ScheduleCalendar.jalali);
+        final date = find.text('\u2066۱۴۰۸-۱۰-۱۳\u2069');
+        expect(date, findsOneWidget);
+        expect(Directionality.of(tester.element(date)), TextDirection.rtl);
+        await _capture(tester, surface, 'mobile-simple-jalali-persian');
+
+        await tester.tap(find.byTooltip('روز بعد'));
+        await tester.pumpAndSettle();
+        expect(nav.day, day + 1);
+        expect(find.text('روز انتخاب‌شده'), findsOneWidget);
+        // The overnight fixture is still present on the following civil day.
+        expect(find.text('۱ رخداد'), findsOneWidget);
+        await tester.tap(find.text('امروز'));
+        await tester.pumpAndSettle();
+        expect(nav.day, day);
+
+        // Verify the same agenda next to the daily bands on a wide RTL host.
+        await preferences.setMode(DisplayMode.advanced);
+        tester.view.physicalSize = const Size(1280, 900);
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ChoiceChip, 'روز'));
+        await tester.pumpAndSettle();
+        expect(nav.visiblePage, CalendarPage.day);
+        expect(find.text('رخدادهای زمان‌دار'), findsOneWidget);
+        expect(find.text('۴ رخداد'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _capture(tester, surface, 'desktop-day-jalali-persian');
       } finally {
         await _close(tester);
       }

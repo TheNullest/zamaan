@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_editor.dart';
+import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
 
 import 'occurrence_activity_composition.dart';
@@ -38,15 +39,9 @@ class TabConfig {
     required this.path,
   });
 
-  // Helper to convert a Widget constructor into a WidgetBuilder
-  /// Adapts a no-argument widget constructor to WidgetBuilder; construction happens when
-  /// the route builds.
-  static WidgetBuilder _builder<T extends Widget>(T Function() constructor) {
-    return (_) => constructor();
-  }
-
   /// Builds persistent destinations with factories bound to [services].
-  /// Order determines navigation branch indices.
+  /// Order determines navigation branch indices. Tasks receives the same
+  /// calendar engine with an explicit seven-day dashboard preview window.
   static List<TabConfig> forWorkspace(
     GetIt services,
     OccurrenceActivityComposition activities,
@@ -57,6 +52,7 @@ class TabConfig {
       viewBuilder: (_) => TasksView(
         tasks: services<TaskEditor>(),
         timer: services<TimerCubit>(),
+        createCalendar: () => services<CalendarCubit>(param1: 7),
         openOccurrence: activities.open,
         readReference: activities.reference,
       ),
@@ -102,7 +98,10 @@ class TabConfig {
     TabConfig(
       path: RoutePaths.reports,
       details: TabDetails(icon: Icons.bar_chart_outlined, label: 'Reports'),
-      viewBuilder: _builder(ReportsView.new),
+      viewBuilder: (_) => ReportsView(
+        repository: services<TimeTrackingRepository>(),
+        identity: services<CurrentUserProvider>(),
+      ),
     ),
   ];
 }

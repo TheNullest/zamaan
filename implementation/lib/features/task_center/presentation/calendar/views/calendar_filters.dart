@@ -17,7 +17,15 @@ Future<void> _openFilters(
         listenable: nav,
         builder: (context, _) => nav.owner == owner && nav.advanced
             ? _FilterForm(initial: nav.filters)
-            : const SafeArea(child: Text('Selection changed. Close filters.')),
+            : SafeArea(
+                child: Text(
+                  _calendarText(
+                    context,
+                    'Selection changed. Close filters.',
+                    'انتخاب تغییر کرده است. فیلترها را ببندید.',
+                  ),
+                ),
+              ),
       ),
     ),
   );
@@ -47,6 +55,7 @@ class _FilterFormState extends State<_FilterForm> {
   /// Labels remain readable at large scales; deleted choices can be cleared.
   Widget _picker(
     String name,
+    String unrestricted,
     String? value,
     Map<String, String> items,
     ValueChanged<String?> change,
@@ -57,13 +66,19 @@ class _FilterFormState extends State<_FilterForm> {
       DropdownButton<String>(
         isExpanded: true,
         value: value,
-        hint: Text('All ${name.toLowerCase()}'),
+        hint: Text(unrestricted),
         items: [
-          DropdownMenuItem<String>(child: Text('All ${name.toLowerCase()}')),
+          DropdownMenuItem<String>(child: Text(unrestricted)),
           if (value != null && !items.containsKey(value))
             DropdownMenuItem(
               value: value,
-              child: const Text('Unavailable selection'),
+              child: Text(
+                _calendarText(
+                  context,
+                  'Unavailable selection',
+                  'انتخاب در دسترس نیست',
+                ),
+              ),
             ),
           for (final e in items.entries)
             DropdownMenuItem(
@@ -87,20 +102,25 @@ class _FilterFormState extends State<_FilterForm> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Organization filters',
+              _calendarText(
+                context,
+                'Organization filters',
+                'فیلترهای سازمان‌دهی',
+              ),
               style: Theme.of(context).textTheme.titleLarge,
             ),
             if (s.error != null) ...[
               Text(s.error!),
               TextButton(
                 onPressed: context.read<OrganizationCubit>().load,
-                child: const Text('Retry'),
+                child: Text(_calendarText(context, 'Retry', 'تلاش دوباره')),
               ),
             ] else if (s.loading)
               const LinearProgressIndicator()
             else ...[
               _picker(
-                'Projects',
+                _calendarText(context, 'Projects', 'پروژه‌ها'),
+                _calendarText(context, 'All projects', 'همهٔ پروژه‌ها'),
                 draft.project,
                 {for (final e in s.projects) e.id: e.title},
                 (v) => draft = (
@@ -110,7 +130,8 @@ class _FilterFormState extends State<_FilterForm> {
                 ),
               ),
               _picker(
-                'Categories',
+                _calendarText(context, 'Categories', 'دسته‌ها'),
+                _calendarText(context, 'All categories', 'همهٔ دسته‌ها'),
                 draft.category,
                 {for (final e in s.categories) e.id: e.title},
                 (v) => draft = (
@@ -120,7 +141,8 @@ class _FilterFormState extends State<_FilterForm> {
                 ),
               ),
               _picker(
-                'Tags',
+                _calendarText(context, 'Tags', 'برچسب‌ها'),
+                _calendarText(context, 'All tags', 'همهٔ برچسب‌ها'),
                 draft.tag,
                 {for (final e in s.tags) e.id: e.title},
                 (v) => draft = (
@@ -131,7 +153,9 @@ class _FilterFormState extends State<_FilterForm> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, draft),
-                child: const Text('Apply filters'),
+                child: Text(
+                  _calendarText(context, 'Apply filters', 'اعمال فیلترها'),
+                ),
               ),
             ],
           ],

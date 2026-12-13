@@ -1,5 +1,36 @@
 # Validation history
 
+## Phase 7.8-E physical device and production recovery qualification (2026-12-13)
+
+E verified all 11 starting payloads and 29 external Phase 7.8-D evidence
+hashes. Fresh execution passed 44 focused and 480 full unit/widget cases,
+no-write formatting and analysis, all three APK builds and package checks,
+and both native Windows profile workloads. Seven native process cases
+passed in the combined run. The remaining case timed out and passed a
+targeted retry. The independent archive vector and Unicode interchange
+checks passed at the recorded Windows and API 34 emulator scope.
+Physical and external approval gates remain open.
+[Executed commands, scope and evidence](milestones/7.8-E.md)
+
+## Phase 7.8-D Android readiness and recovery qualification (2026-12-12 to 2026-12-13)
+
+Independent runs passed 44 focused and 480 full unit/widget cases, clean
+analysis, scoped formatting, an OpenSSL/Node Unicode vector, and one Windows
+profile integration case at each of two workload sizes. The larger restored
+45,000 linked time-history records. API 36 stand-alone source resources
+linked and all three exclusion sets were present in the compiled resources.
+The evaluation debug and both release APK builds completed. Both release APKs
+passed signature, identity and packaged backup-rule checks. The API 34
+emulator verified ordinary onboarding and gated recovery, evaluation picker
+cancellation and confirmed restore, force-stop timer continuity, Android
+publication with readback, and exact reminder delivery with the process closed.
+Reopening the app reinstalled the same eligible request after a cold start
+and after a force-stop. After exact access was removed, Android registered an
+approximate request. The Jalali calendar showed both persisted occurrences.
+A Windows engine opened and durably restored the Android archive. Physical
+release validation remains open.
+[Commands, performance and Android disposition](milestones/7.8-D.md)
+
 ## Phase 7.8-C bilingual recovery (2026-12-12)
 
 Independent engineering CONDITIONAL PASS. A new widget regression reproduced
@@ -458,3 +489,54 @@ The subsets overlap the full suite. No independent SDK rerun occurred. Closeout 
 ## Phase 7.6 Integrated Acceptance (2026-12-12)
 
 Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The audit independently verified all 13 available C-R1 log and execution-record pairs and the published source identities. All SDK executions remain attributed to the developer. The closeout reused the accepted evidence with no SDK rerun, and C/R1 had no live installation or recovery exercise. The [integrated validation table](milestones/7.6-IA.md#validation-and-integrity) preserves the overlapping categories and separate Windows integration results.
+
+## Task and subtask visual refresh (2026-12-13)
+
+25 focused widget cases, three child-route widget cases and one targeted
+native Windows integration case passed. [Executed checks](milestones/task-editor-redesign.md)
+
+## Adaptive home navigation
+
+Developer-host format, analysis and focused widget commands exited 0. Full regression was not requested; run it before consolidated publication. See [exact commands and evidence limits](milestones/adaptive-home-navigation.md). Native visual/accessibility and physical-device gates remain open.
+
+## Organization workspace redesign
+
+Developer-host format, analysis and focused widget commands exited 0. Full regression was not requested; run it before consolidated publication. See [commands and evidence limits](milestones/organization-workspace-redesign.md).
+
+## Time tracking and history workspace redesign
+
+Developer-host format, analysis and scoped history/timer/routed widget commands exited 0. Full regression was not requested; run it before consolidated publication. See [commands and evidence limits](milestones/time-history-redesign.md).
+
+## Goals and progress workspace redesign
+
+Developer-host format, analysis and scoped goal/occurrence/routed commands exited 0. Full regression was not requested; run it before consolidated publication. See [commands and evidence limits](milestones/goals-workspace-redesign.md).
+
+## Basic reports workspace
+
+Developer-host format, analysis and scoped reports/history/navigation commands exited 0. Full regression was not requested; run it before consolidated publication. See [commands and evidence limits](milestones/reports-workspace.md).
+
+## Settings workspace redesign
+
+Developer-host format, analysis and scoped settings/profile/recovery commands exited 0. Full regression was not requested; run it before consolidated publication. See [commands and evidence limits](milestones/settings-workspace.md).
+
+## Recovery workspace refinement
+
+Developer-host format, analysis and scoped recovery/settings/smoke commands exited 0. Full regression was not requested; run it before consolidated publication. See [commands and evidence limits](milestones/recovery-workspace.md).
+
+## Integrated UI regression localization correction
+
+The prior full-regression capture reported 497 successful and one unsuccessful visible test. A localized calendar finder correction was applied and the targeted reminder test, reminder suite, static analysis and full regression exited 0 on the developer host. [Evidence](milestones/ui-integrated-regression.md).
+
+## Phase 7.11 consolidated acceptance (2026-12-13)
+
+Developer-host integrated run: `flutter analyze --no-pub` reported zero
+issues. `flutter test --no-pub --reporter json --exclude-tags recovery-native`
+passed 498 visible cases, 0 unsuccessful, 0 skipped events; successful runner
+completion reported. Final stdout digest recorded by the host:
+`8492df0caf39c60b9e79c5de6252292845baab1a445a6901e4b5bd652fedf746`.
+The prior failed full-run capture (497/498) remains historical, not the final
+successful log. The host's final log identity and command result were checked
+against the installed manifest and closeout export, not independently rerun.
+The user accepted the current visual quality for now; no exhaustive native
+matrix is claimed. [Consolidated record](milestones/7.11.md). Documentation
+closeout does not modify executable files or perform new SDK validation.

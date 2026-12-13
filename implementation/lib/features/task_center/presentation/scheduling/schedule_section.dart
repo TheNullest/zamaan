@@ -91,59 +91,99 @@ class _ScheduleSectionState extends State<ScheduleSection> {
     }
   }
 
-  /// Shows each committed rule with a separate edit action; legacy schedules
-  /// without trustworthy original slots are visible but read-only.
+  /// Keeps Add schedule above the reactive rows so stream updates cannot move
+  /// its hit target while the user is revealing it in the parent scroll view.
   @override
-  Widget build(BuildContext context) => EditorSection(
-    title: widget.target.kind == WorkTargetKind.task
-        ? 'Task schedules'
-        : 'Subtask schedules',
-    child: StreamBuilder<List<ScheduleDefinition>>(
-      stream: _definitions,
-      builder: (context, snapshot) {
-        final records = snapshot.data;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (snapshot.hasError)
-              const Text('Could not load schedules.')
-            else if (records == null)
-              const LinearProgressIndicator()
-            else if (records.isEmpty)
-              const Text('No schedules yet')
-            else
-              for (final schedule in records)
-                ListTile(
-                  key: ValueKey(schedule.id),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(describeSchedule(schedule.rule)),
-                  subtitle: Text(
-                    schedule.rule.time.shape == ScheduleShape.legacy
-                        ? 'Legacy schedule · Read-only'
-                        : 'Revision ${schedule.revision}',
-                  ),
-                  trailing: schedule.rule.time.shape == ScheduleShape.legacy
-                      ? const Icon(Icons.lock_outline)
-                      : IconButton(
-                          tooltip: 'Edit schedule',
-                          onPressed: widget.enabled
-                              ? () => _open(schedule)
-                              : null,
-                          icon: const Icon(Icons.edit_outlined),
-                        ),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final persian = Localizations.maybeLocaleOf(context)?.languageCode == 'fa';
+    final child = widget.target.kind == WorkTargetKind.subtask;
+    return EditorSection(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  child
+                      ? (persian ? 'برنامه‌های زیرکار' : 'Subtask schedules')
+                      : (persian ? 'برنامه‌های کار' : 'Task schedules'),
+                  style: theme.textTheme.titleMedium,
                 ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                onPressed: widget.enabled ? () => _open() : null,
-                icon: const Icon(Icons.add),
-                label: const Text('Add schedule'),
               ),
-            ),
-          ],
-        );
-      },
-    ),
-  );
+              OutlinedButton.icon(
+                key: ValueKey(('add-schedule', widget.target)),
+                onPressed: widget.enabled ? () => _open() : null,
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(persian ? 'افزودن برنامه' : 'Add schedule'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          StreamBuilder<List<ScheduleDefinition>>(
+            stream: _definitions,
+            builder: (context, snapshot) {
+              final records = snapshot.data;
+              final muted = theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              );
+              if (snapshot.hasError) {
+                return Text(
+                  persian
+                      ? 'بارگیری برنامه‌ها ممکن نیست.'
+                      : 'Could not load schedules.',
+                );
+              }
+              if (records == null) return const LinearProgressIndicator();
+              if (records.isEmpty) {
+                return Text(
+                  persian ? 'هنوز برنامه‌ای ثبت نشده است' : 'No schedules yet',
+                  style: muted,
+                );
+              }
+              // Legacy definitions remain visible and read-only; the existing
+              // editor receives a captured version only for structured rules.
+              return Column(
+                children: [
+                  for (final schedule in records)
+                    ListTile(
+                      key: ValueKey(schedule.id),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.event_outlined, size: 20),
+                      title: Text(describeSchedule(schedule.rule)),
+                      subtitle: Text(
+                        schedule.rule.time.shape == ScheduleShape.legacy
+                            ? (persian
+                                  ? 'برنامهٔ قدیمی · فقط خواندنی'
+                                  : 'Legacy schedule · Read-only')
+                            : (persian ? 'نسخهٔ ' : 'Revision ') +
+                                  MaterialLocalizations.of(context)
+                                      .formatDecimal(schedule.revision),
+                      ),
+                      trailing: schedule.rule.time.shape == ScheduleShape.legacy
+                          ? const Icon(Icons.lock_outline)
+                          : IconButton(
+                              tooltip: persian
+                                  ? 'ویرایش برنامه'
+                                  : 'Edit schedule',
+                              onPressed: widget.enabled
+                                  ? () => _open(schedule)
+                                  : null,
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }

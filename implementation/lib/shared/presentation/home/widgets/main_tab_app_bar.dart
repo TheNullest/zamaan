@@ -1,37 +1,42 @@
-// Shared main tab app bar utilities limited to the explicit operations below; no remote or
-// persistence workflow is implied.
-//
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/shared/presentation/home/widgets/settings_action_scope.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
-/// Shared AppBar used by every top-level tab (Tasks, Projects, Calendar,
-/// History, Reports). Keeps the Settings action consistent everywhere,
-/// per the earlier decision: Settings is reached via a title-bar button,
-/// not a 6th bottom-nav destination.
+/// Shared top-level toolbar; owns Settings only when side navigation does not.
 class MainTabAppBar extends StatelessWidget implements PreferredSizeWidget {
-  /// Creates MainTabAppBar from its explicit dependencies and values.
-  ///
-  /// [title]: Human-readable name validated by the owning workflow/repository.
-  /// [key]: Optional Flutter widget identity.
+  /// Presents [title] using the active locale; accepts already localized titles.
   const MainTabAppBar({required this.title, super.key});
 
-  /// Human-readable name validated by the owning workflow/repository.
+  /// The branch-provided display title, never a route or persistence key.
   final String title;
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Localizes titles and observes responsive Settings ownership.
   @override
   Widget build(BuildContext context) {
+    final persian = Localizations.maybeLocaleOf(context)?.languageCode == 'fa';
+    final heading = persian
+        ? switch (title) {
+            'Tasks' => 'کارها',
+            'Projects' => 'پروژه‌ها',
+            'Organize' => 'سازمان‌دهی',
+            'Calendar' => 'تقویم',
+            'Time history' => 'تاریخچهٔ زمان',
+            'Reports' => 'گزارش‌ها',
+            _ => title,
+          }
+        : title;
     return AppBar(
-      title: Text(title),
-      actionsPadding: EdgeInsets.symmetric(horizontal: 10),
+      title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actionsPadding: const EdgeInsets.symmetric(horizontal: 10),
       actions: [
-        IconButton(
-          icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Settings',
-          onPressed: () => context.push(RoutePaths.settings),
-        ),
+        if (!SettingsActionScope.shellOwns(context))
+          IconButton(
+            key: const ValueKey('toolbar-settings'),
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: persian ? 'تنظیمات' : 'Settings',
+            onPressed: () => context.push(RoutePaths.settings),
+          ),
       ],
     );
   }

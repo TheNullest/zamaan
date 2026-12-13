@@ -1,0 +1,107 @@
+{
+    "checkpoint":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+    "branch":  "feature/presentation-layer",
+    "source_archive":  "Zamaan-Navigation-Source-20261213-104637.zip",
+    "status":  "developer-host full unit/widget regression passed; native visual review and publication pending",
+    "hash_domain":  "exact local file bytes (SHA-256), not Git object IDs",
+    "validation":  [
+                       {
+                           "step":  "format-candidate",
+                           "command":  "dart format \u003cexternal candidate\u003e [test/features/reminders/reminder_management_widgets_test.dart]",
+                           "exit_code":  0,
+                           "seconds":  0.784,
+                           "log_sha256":  "1685974b88bd671112e17334bdc2abb8ef350e01ae026547459ec7a8307375ec",
+                           "stdout_file":  "format-candidate.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-candidate.stderr.txt"
+                       },
+                       {
+                           "step":  "format-check",
+                           "command":  "dart format --output=none --set-exit-if-changed test/features/reminders/reminder_management_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  0.749,
+                           "log_sha256":  "1685974b88bd671112e17334bdc2abb8ef350e01ae026547459ec7a8307375ec",
+                           "stdout_file":  "format-check.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-check.stderr.txt"
+                       },
+                       {
+                           "step":  "analyze",
+                           "command":  "flutter analyze --no-pub",
+                           "exit_code":  0,
+                           "seconds":  5.829,
+                           "log_sha256":  "e5035bc41e7c93a5eeb2e930c4f8750abd0df762e72de30e64c15995efdd6c48",
+                           "stdout_file":  "analyze.stdout.txt",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "analyze.stderr.txt"
+                       },
+                       {
+                           "step":  "persian-reminder",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 --plain-name \"Persian desktop calendar shows inherited, disabled and custom Jalali previews\" test/features/reminders/reminder_management_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  7.999,
+                           "log_sha256":  "ae64dc3c63482eaba1e7bcd531c74cd96f697a3357217607b1c7127a646ae887",
+                           "stdout_file":  "persian-reminder.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "persian-reminder.stderr.txt"
+                       },
+                       {
+                           "step":  "reminder-widgets",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/reminders/reminder_management_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  9.343,
+                           "log_sha256":  "b8a1e54b8a8620e9c315753e743d30e27dffc8b9b26c9457f4e8591d019a206b",
+                           "stdout_file":  "reminder-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "reminder-widgets.stderr.txt"
+                       },
+                       {
+                           "step":  "full-regression",
+                           "command":  "flutter test --no-pub --reporter json --exclude-tags recovery-native",
+                           "exit_code":  0,
+                           "seconds":  60.097,
+                           "log_sha256":  "8492df0caf39c60b9e79c5de6252292845baab1a445a6901e4b5bd652fedf746",
+                           "stdout_file":  "full-regression.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "full-regression.stderr.txt"
+                       }
+                   ],
+    "paths":  [
+                  {
+                      "path":  "implementation/test/features/reminders/reminder_management_widgets_test.dart",
+                      "original_sha256":  "bc472c1ed383327799d81bc59fa287d8b8be882664f813aafccaed1cfaac9259",
+                      "installed_sha256":  "7333d75462f9ee20d5cd4339a656fbaf5c306212f88cde0ae3f9aa6a7e2a1925"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/ui-integrated-regression.md",
+                      "original_sha256":  null,
+                      "installed_sha256":  "e0db89831b7a6cba2e4ccc76f60bb03b1514e461dae5bb153ffae7ac2accfcc1"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "original_sha256":  "ca83232d82970ddd8d5c6f2ba861eb54bc8cb4984d4d50fa63af351ac102f5a1",
+                      "installed_sha256":  "3f05091891f56965a3836b02c14feb2f15646869a4df82bc56c6713b63407cb8"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "original_sha256":  "102bb95e5294fe9add91692e08f42e69f2b1839dfe409bb4c5b4fd280607f7ea",
+                      "installed_sha256":  "07629c860b4d4c0b07fc622242732d17ffcfcb2752ed1880e68bcf34c9249f17"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "original_sha256":  "e3ebba1893a904dcde23257fb85d70e33fa58bc81ad9ddc6d14c41bfcc0f265c",
+                      "installed_sha256":  "31bb2f0f1eb3f30915c4f994cf1b74af130228fadc7aa7a3863bd453ecb8456f"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "original_sha256":  "fc5cada49d1e3e52c0e15129aa9d600cb713f8084b1e5db2427d112f6e29afa6",
+                      "installed_sha256":  "c9b18563a01d791731ba8437a5b9df15dfa47e1f21a45a91ec95a250be9b13f9"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "original_sha256":  "b5eda2022d658bbfdb715251fe1c9934b0e66dd37c512f2f28a25bcbc61a8a69",
+                      "installed_sha256":  "c4d0817528f72d6ca4d724248b355958cd02b831f67052d84e377a864ee2d77d"
+                  }
+              ],
+    "manifest_self":  "Excluded from own hash inventory; external receipt records it."
+}

@@ -1,0 +1,76 @@
+{
+    "milestone":  "Dashboard visual redesign",
+    "baseline":  {
+                     "branch":  "feature/presentation-layer",
+                     "head":  "13fb3fe8a4a0825a16adcefb8999c8504913affa"
+                 },
+    "provenance":  "Local raw working-file bytes after implementation and source review",
+    "files":  [
+                  {
+                      "path":  "implementation/lib/core/di/init_dependencies.dart",
+                      "change":  "modified",
+                      "bytes":  21001,
+                      "rawSha256":  "ca04da5f62a7539b8814e1ed03761871c89118df5656aa38de1e9386399d6061"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/calendar/calendar_cubit.dart",
+                      "change":  "modified",
+                      "bytes":  8501,
+                      "rawSha256":  "47275ada410f18fcc108e2f4d78801f656f49a26dd30b43717e51bfcad4a0e74"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/calendar/calendar_navigation.dart",
+                      "change":  "modified",
+                      "bytes":  11817,
+                      "rawSha256":  "fde1a7c68b9bdc19cfab01361d0de8de95d726a74e1d4990ebca751844d1999e"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/dashboard_agenda.dart",
+                      "change":  "added",
+                      "bytes":  11734,
+                      "rawSha256":  "291206fc28752dfb46d4bd7ea71baa9afa12c86897b450632f056482f20ff710"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+                      "change":  "modified",
+                      "bytes":  18331,
+                      "rawSha256":  "7369dcc7e3cc2166cf2a3ffffbf7e1ceb7110edf5a4999d2876796cbde57f290"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+                      "change":  "modified",
+                      "bytes":  26015,
+                      "rawSha256":  "4809599763400497779737c87667f77464fb39b00c1d4fbbfd712cd1e2c0002e"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+                      "change":  "modified",
+                      "bytes":  7452,
+                      "rawSha256":  "a69dbe5d151d37c236ed856ce5611e4dd3f5db618955b63c370c716b7cc21181"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/widgets/nav_bar_item.dart",
+                      "change":  "modified",
+                      "bytes":  5622,
+                      "rawSha256":  "21c8b3749e1bd5f971b4127799a368d01190337df6717eb8dcae11eb89f14eea"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/navigation/tab_config.dart",
+                      "change":  "modified",
+                      "bytes":  5223,
+                      "rawSha256":  "4ddfd13b9b232de343ee5f739d6cd5d8dedf018884894bd0979e7f2c48d5ce26"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+                      "change":  "modified",
+                      "bytes":  52048,
+                      "rawSha256":  "ecccc2958420c44f2755381f33fa3afe07f8344e6cb9c03db7a0bf047fddb051"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/dashboard_widgets_test.dart",
+                      "change":  "added",
+                      "bytes":  12253,
+                      "rawSha256":  "4b39c0f177ad1ff7a84e0911b5b9a95af97aa9396cc7f9cde12318888be466b6"
+                  }
+              ]
+}

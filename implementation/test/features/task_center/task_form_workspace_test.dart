@@ -1,0 +1,235 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:zamaan/core/di/init_dependencies.dart';
+import 'package:zamaan/core/services/flutter/secure_storage.dart';
+import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/presentation/scheduling/schedule_draft.dart';
+import 'package:zamaan/main.dart';
+import 'package:zamaan/shared/domain/entities/user_entity.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+
+/// Test-local preferences, independent of OS storage.
+class _Storage implements FlutterSecureStorageWrapper {
+  /// Recorded values for this fixture.
+  final values = <String, String>{};
+
+  /// Reads a fixture value.
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  /// Updates a fixture value.
+  @override
+  Future<void> write({required String key, required String value}) async {
+    values[key] = value;
+  }
+}
+
+/// Output path for opt-in Flutter widget captures.
+const _output = String.fromEnvironment('ZAMAAN_TASK_FORM_CAPTURES');
+
+/// Exercises the routed editor with synthetic task and child records.
+void main() {
+  testWidgets('task and subtask editor workspace', (tester) async {
+    await _loadFonts(tester);
+    final db = ZamaanDatabase(NativeDatabase.memory());
+    await init(database: db, preferenceStorage: _Storage());
+    final profile = UserEntity.createLocal(
+      displayName: 'Task workspace tester',
+    );
+    await sl<UserRepository>().createLocalUser(profile);
+    try {
+      await db.customStatement(
+        "INSERT INTO tasks(id,owner_id,title,description,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Plan the research brief','Review the notes and outline the next round.',0,1,'high','in_progress',0)",
+        [profile.id],
+      );
+      for (final (id, name, status) in [
+        ('child', 'Review the interview notes', 'done'),
+        ('outline', 'Draft the research outline', 'pending'),
+      ]) {
+        await db.customStatement(
+          "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) VALUES (?,?,'task',?,'medium',?,0)",
+          [id, profile.id, name, status],
+        );
+      }
+      final surface = GlobalKey();
+      final router = sl<GoRouter>();
+      router.go(RoutePaths.taskFormEdit('task'));
+      for (final (name, size) in [
+        ('desktop', const Size(1440, 1000)),
+        ('mobile', const Size(390, 844)),
+      ]) {
+        await tester.binding.setSurfaceSize(size);
+        await tester.pumpWidget(_app(router, surface));
+        await tester.pumpAndSettle();
+        await _capture(tester, surface, '$name-task');
+        final child = find.byKey(const ValueKey('schedule-subtask-child'));
+        await tester.scrollUntilVisible(
+          child,
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await _capture(tester, surface, '$name-subtask');
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+        await tester.pumpAndSettle();
+      }
+
+      // A short viewport recreates the conditions of the Windows report.
+      // Reveal the actionable button itself, then compare it with the footer.
+      await tester.binding.setSurfaceSize(const Size(800, 540));
+      await tester.pumpAndSettle();
+      final title = find.byKey(const ValueKey('task-title'));
+      await tester.enterText(title, 'Unsaved parent draft');
+      final add = find.byKey(
+        ValueKey(('add-schedule', WorkTarget.subtask('child'))),
+      );
+      final scroll = find
+          .descendant(
+            of: find.byKey(const PageStorageKey('task-editor-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(add, 150, scrollable: scroll);
+      await Scrollable.ensureVisible(tester.element(add), alignment: .5);
+      await tester.pumpAndSettle();
+      expect(add.hitTestable(), findsOneWidget);
+      expect(
+        tester.getRect(add).bottom,
+        lessThan(tester.getRect(find.text('Save task')).top),
+      );
+      await tester.tap(add.hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.text('Subtask schedule'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey(ScheduleField.date)),
+        '2030-04-04',
+      );
+      await tester.tap(find.text('Save schedule').hitTestable());
+      await tester.pumpAndSettle();
+
+      // The child-only schedule becomes visible while the parent title remains
+      // an unsaved draft, including after changing mode, locale and width.
+      final schedule = find.byKey(const ValueKey('schedule-subtask-child'));
+      await tester.scrollUntilVisible(schedule, 150, scrollable: scroll);
+      expect(
+        find.descendant(
+          of: schedule,
+          matching: find.textContaining('2030-04-04'),
+        ),
+        findsOneWidget,
+      );
+      await sl<DisplayPreferences>().setMode(DisplayMode.advanced);
+      await tester.binding.setSurfaceSize(const Size(320, 670));
+      await tester.pumpWidget(
+        _app(router, surface, locale: const Locale('fa'), scale: 1.5),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('ویرایش کار'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('ویرایش کار'))),
+        TextDirection.rtl,
+      );
+      await tester.drag(scroll, const Offset(0, 2400));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(of: title, matching: find.byType(EditableText)),
+            )
+            .controller
+            .text,
+        'Unsaved parent draft',
+      );
+      expect(tester.takeException(), isNull);
+      await _capture(tester, surface, 'mobile-persian-advanced');
+    } finally {
+      await tester.binding.setSurfaceSize(null);
+      await tester.pumpWidget(const SizedBox.shrink());
+      final closed = tester.runAsync(sl.reset);
+      await tester.pumpAndSettle();
+      await tester.pump(Duration.zero);
+      await closed;
+    }
+  });
+}
+
+/// Hosts the production routes with the same theme and preference scope.
+Widget _app(
+  GoRouter router,
+  GlobalKey key, {
+  Locale locale = const Locale('en'),
+  double scale = 1,
+}) {
+  final theme = ZamaanDesign.dark;
+  return RepaintBoundary(
+    key: key,
+    child: MaterialApp.router(
+      routerConfig: router,
+      debugShowCheckedModeBanner: false,
+      theme: _output.isEmpty
+          ? theme
+          : theme.copyWith(
+              textTheme: theme.textTheme.apply(fontFamily: 'Segoe UI'),
+            ),
+      locale: locale,
+      supportedLocales: zamaanLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => DisplayModeScope(
+        preferences: sl<DisplayPreferences>(),
+        child: MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Installs system and Material fonts for optional Windows captures.
+Future<void> _loadFonts(WidgetTester tester) async {
+  if (_output.isEmpty) return;
+  await tester.runAsync(() async {
+    final font = await File(
+      "${Platform.environment['WINDIR']}/Fonts/segoeui.ttf",
+    ).readAsBytes();
+    await (FontLoader(
+      'Segoe UI',
+    )..addFont(Future.value(ByteData.sublistView(font)))).load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  });
+}
+
+/// Saves engine-rendered PNG pixels outside the repository.
+Future<void> _capture(
+  WidgetTester tester,
+  GlobalKey surface,
+  String name,
+) async {
+  if (_output.isEmpty) return;
+  await tester.runAsync(() async {
+    final boundary =
+        surface.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage();
+    try {
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      await Directory(_output).create(recursive: true);
+      await File('$_output/$name.png').writeAsBytes(png.buffer.asUint8List());
+    } finally {
+      image.dispose();
+    }
+  });
+}

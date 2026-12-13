@@ -1,0 +1,122 @@
+{
+    "checkpoint":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+    "branch":  "feature/presentation-layer",
+    "source_archive":  "Zamaan-Navigation-Source-20261213-104637.zip",
+    "status":  "developer-host validation passed; visual review and publication pending",
+    "hash_domain":  "exact local file bytes (SHA-256), not Git object IDs",
+    "validation":  [
+                       {
+                           "step":  "format-candidate",
+                           "command":  "dart format \u003cexternal candidate\u003e [lib/shared/presentation/home/screens/home_screen.dart, lib/shared/presentation/home/widgets/nav_bar_item.dart, lib/shared/presentation/home/widgets/main_tab_app_bar.dart, test/shared/adaptive_home_navigation_test.dart, test/features/task_center/calendar_occurrence_integration_cases.dart]",
+                           "exit_code":  0,
+                           "seconds":  1.027,
+                           "log_sha256":  "457dcf2bdcb5bb154ecc0b3b0a2b9c8be3960d0216f2ee82e82f59e7869d6651",
+                           "stdout_file":  "format-candidate.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-candidate.stderr.txt"
+                       },
+                       {
+                           "step":  "format-check",
+                           "command":  "dart format --output=none --set-exit-if-changed lib/shared/presentation/home/screens/home_screen.dart lib/shared/presentation/home/widgets/nav_bar_item.dart lib/shared/presentation/home/widgets/main_tab_app_bar.dart test/shared/adaptive_home_navigation_test.dart test/features/task_center/calendar_occurrence_integration_cases.dart",
+                           "exit_code":  0,
+                           "seconds":  1.017,
+                           "log_sha256":  "a222e7c8eb15f9ba7436b4c3de009ba317001248477883d3e469429f62b7df59",
+                           "stdout_file":  "format-check.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-check.stderr.txt"
+                       },
+                       {
+                           "step":  "analyze",
+                           "command":  "flutter analyze --no-pub",
+                           "exit_code":  0,
+                           "seconds":  6.052,
+                           "log_sha256":  "87ae3c27ccab67e884028ad1d3eb7222ccdea858604a14f4079b7cf6ce170637",
+                           "stdout_file":  "analyze.stdout.txt",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "analyze.stderr.txt"
+                       },
+                       {
+                           "step":  "navigation-widgets",
+                           "command":  "flutter test --no-pub --reporter json --concurrency=1 test/shared/adaptive_home_navigation_test.dart",
+                           "exit_code":  0,
+                           "seconds":  6.083,
+                           "log_sha256":  "81f6be23c65965c2166ce1c88b4f170eadac3dd89b8865de3f9e7f8cb7c4c8c1",
+                           "stdout_file":  "navigation-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "navigation-widgets.stderr.txt"
+                       },
+                       {
+                           "step":  "focused-widgets",
+                           "command":  "flutter test --no-pub --reporter json test/widget_test.dart test/features/task_center/calendar_workspace_test.dart test/features/task_center/dashboard_widgets_test.dart test/features/task_center/task_form_workspace_test.dart test/features/task_center/organization_widgets_test.dart test/features/task_center/time_history_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  27.274,
+                           "log_sha256":  "194e7a500e1406c6c2eaff49306c279a812e7789ea28bf0d9f08b1eb9741f6d3",
+                           "stdout_file":  "focused-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "focused-widgets.stderr.txt"
+                       }
+                   ],
+    "paths":  [
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+                      "original_sha256":  "a69dbe5d151d37c236ed856ce5611e4dd3f5db618955b63c370c716b7cc21181",
+                      "installed_sha256":  "5b1a240eae99b1b874009c1ac61a2dfb5cca42723e3e8fabbd2c9b26e180a61c"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/widgets/nav_bar_item.dart",
+                      "original_sha256":  "21c8b3749e1bd5f971b4127799a368d01190337df6717eb8dcae11eb89f14eea",
+                      "installed_sha256":  "951f14f4b606d0a48a118b0ca4481b379059c95cf612416ad6b1e0c0199fe79f"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/widgets/main_tab_app_bar.dart",
+                      "original_sha256":  "f4295bd2985df945c52edae243c2f04ea45ab6a87698ea86785a019d57c95622",
+                      "installed_sha256":  "8616efd6e004933e42bf79f414cdff9ca7fd84cdce00355b5cb143da18ba16eb"
+                  },
+                  {
+                      "path":  "implementation/test/shared/adaptive_home_navigation_test.dart",
+                      "original_sha256":  null,
+                      "installed_sha256":  "4a656f040bb120a19c14fc438bd0d69e87ddecaffb484cf6b85a087a363747ee"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+                      "original_sha256":  "ecccc2958420c44f2755381f33fa3afe07f8344e6cb9c03db7a0bf047fddb051",
+                      "installed_sha256":  "51ebb454b3fce9fe0f0e73f3ca550350327161a921b47fe0b7ced541ee8ba7ad"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "original_sha256":  "2b306da8989c4468579f558a2c3aefbc262fe5e9736239bb075719fb7ee071aa",
+                      "installed_sha256":  "6a044574769b5e59ff4e14d83e011b792ca4299a1f1ca4ec526c7533e4c58c70"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "original_sha256":  "a0c98eb32f98482ce15ed0120c66785dd4ab153f0871ff54bbbe7763c6bfcc46",
+                      "installed_sha256":  "392a197b891061ae8c92d24dffb7781c3e6e7fa20ee8e2d2e2a522b91ac8aef0"
+                  },
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "original_sha256":  "0bc1b80ef9c917c144c74e923a8f2abfc408c74547a08d010b99a51ed7722baf",
+                      "installed_sha256":  "df72a9532f69c13eb721aa4a69b530a6e202d9723a0ee8ccb754825bd1827eca"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/adaptive-home-navigation.md",
+                      "original_sha256":  null,
+                      "installed_sha256":  "9f2d1cafb2d1e16d3dfdcffadd860283f1d6be0c4bae385844fbd16dde4fa463"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "original_sha256":  "fd8e5f88f3bb10ab13e5bc3ab3972bb1704ec11697103d7c13e6e58da07a3765",
+                      "installed_sha256":  "a35c536f969b7cb406ddd4b88b2aa29b9e4da1633f2bd2ac48c282d4940801f5"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "original_sha256":  "b856ce139a6dd1bd667ddcc204c7931b062f2cf8f2f520ac9e2b0d561d61ba40",
+                      "installed_sha256":  "2ac3aef9f02b80f0e5b0e762cd3deb6597e44a5015c4e7a01b4228f42cb00e49"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "original_sha256":  "92cc5360c4a5aa506b1fed599b214d107127ccee5965a99bc28599a6f7677e0b",
+                      "installed_sha256":  "7cbcef5aea6a2e509e595895760fadb695c09e3e7e802063c141eb23885e661f"
+                  }
+              ],
+    "manifest_self":  "Excluded from own hash inventory; external receipt records it."
+}

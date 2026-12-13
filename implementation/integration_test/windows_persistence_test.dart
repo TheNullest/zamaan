@@ -633,15 +633,22 @@ void main() {
         await tester.pumpAndSettle();
         sl<GoRouter>().push('${RoutePaths.taskForm}?id=task');
         await tester.pumpAndSettle();
-        final childSection = find.byKey(const ValueKey('schedule-subtask-child'));
-        await tester.scrollUntilVisible(
-          childSection,
-          180,
-          scrollable: find.byType(Scrollable).first,
+        // Reveal the actionable child button inside the editor viewport. The
+        // schedule section can extend past the footer in a short window.
+        final add = find.byKey(
+          ValueKey(('add-schedule', WorkTarget.subtask('child'))),
         );
-        final add = find.descendant(of: childSection, matching: find.text('Add schedule'));
-        await tester.ensureVisible(add);
-        await tester.tap(add);
+        final editorScroll = find
+            .descendant(
+              of: find.byKey(const PageStorageKey('task-editor-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(add, 180, scrollable: editorScroll);
+        await Scrollable.ensureVisible(tester.element(add), alignment: .5);
+        await tester.pumpAndSettle();
+        expect(add.hitTestable(), findsOneWidget);
+        await tester.tap(add.hitTestable());
         await tester.pumpAndSettle();
         expect(find.text('Subtask schedule'), findsOneWidget);
         await tester.tap(find.text('Simple Mode'));

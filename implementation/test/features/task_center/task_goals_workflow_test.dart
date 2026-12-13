@@ -287,7 +287,9 @@ void main() {
         find.byKey(const ValueKey('duration-target')),
         '30',
       );
-      await tester.tap(find.text('Add duration goal'));
+      await tester.ensureVisible(find.text('Add duration goal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add duration goal').hitTestable());
       await tester.pumpAndSettle();
       expect(find.text('Duration target: 30m 0s'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const ValueKey('unit-name')));
@@ -330,6 +332,16 @@ void main() {
       await tester.tap(find.text('Record progress'));
       await tester.pumpAndSettle();
       expect(find.text('Progress: 12 pages'), findsOneWidget);
+      // Actual achievement remains 120%, while the accessible bar is full.
+      expect(find.text('Target reached · 120%'), findsOneWidget);
+      final fullMeter = find.byWidgetPredicate(
+        (widget) =>
+            widget is LinearProgressIndicator &&
+            widget.semanticsValue == '100%',
+      );
+      expect(fullMeter, findsOneWidget);
+      expect(tester.widget<LinearProgressIndicator>(fullMeter).value, 1.0);
+      expect(tester.takeException(), isNull);
       expect(
         tester
             .widget<TextField>(find.byKey(const ValueKey('quantity-progress')))
@@ -344,6 +356,56 @@ void main() {
             .read<String>('status_code'),
         'pending',
       );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
+
+  // Real locale, dark theme and viewport changes exercise one retained draft.
+  // The target stays uncommitted throughout resizing; the repository is isolated.
+  testWidgets(
+    'goal workspace preserves draft across Persian adaptive layouts',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          supportedLocales: const [Locale('en'), Locale('fa')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: ThemeData.dark(),
+          home: TaskGoalsView(
+            createCubit: () =>
+                TaskGoalsCubit(repository: repository, target: target),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey('duration-target'));
+      final layout = find.byKey(const ValueKey('goals-responsive-layout'));
+      expect(tester.widget<Flex>(layout).direction, Axis.vertical);
+      expect(Directionality.of(tester.element(field)), TextDirection.rtl);
+      expect(find.text('افزودن هدف زمانی'), findsOneWidget);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '17');
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1280, 900);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Flex>(layout).direction, Axis.horizontal);
+      expect(tester.widget<TextField>(field).controller!.text, '17');
+      final save = find.text('افزودن هدف زمانی');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save.hitTestable());
+      await tester.pumpAndSettle();
+      final saved = (await repository.forTarget(target))
+          .getOrElse(() => [])
+          .single;
+      expect(saved.value, DurationGoalTarget(const Duration(minutes: 17)));
+      expect(find.textContaining('هدف زمانی: '), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },

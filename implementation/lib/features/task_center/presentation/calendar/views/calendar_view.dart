@@ -12,6 +12,7 @@ import '../../../../reminders/presentation/reminder_text.dart';
 import '../../../domain/entities/schedule/recurrence_rule.dart';
 import '../../../domain/entities/schedule/schedule_definition.dart';
 import '../../../domain/entities/schedule/schedule_edit.dart';
+import '../../../domain/entities/work_target.dart';
 import '../../../domain/repositories/occurrence_activity_authority.dart';
 import '../../../domain/repositories/schedule_repository.dart';
 import '../../../domain/usecases/schedule/schedule_edits.dart';
@@ -103,9 +104,10 @@ final class _CalendarViewState extends State<CalendarView> {
   }
 
   /// Observe both navigation-only changes and committed query snapshots.
+  /// The app bar keeps the shared Settings route and follows the current locale.
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const MainTabAppBar(title: 'Calendar'),
+    appBar: MainTabAppBar(title: _calendarText(context, 'Calendar', 'تقویم')),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: nav,
@@ -115,8 +117,9 @@ final class _CalendarViewState extends State<CalendarView> {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                // The calendar has two independent content panes on desktop.
-                maxWidth: 1440,
+                // Match the dashboard's bounded width while keeping two
+                // independently scrolling panes on desktop.
+                maxWidth: 1220,
               ),
               child: LayoutBuilder(
                 builder: (context, box) =>
@@ -197,12 +200,19 @@ final class _CalendarViewState extends State<CalendarView> {
         ],
       ),
     );
-    final agenda = _agenda(context, state, markers, markerFailure);
-    // The split decision uses the usable width, not the outer window.
-    if (width - 2 * ZamaanDesign.space >=
-        ZamaanDesign.splitWidth * MediaQuery.textScalerOf(context).scale(1)) {
+    // At 780 dp the left pane still fits seven 48 dp dates after insets.
+    // Scaled text needs additional room for the neighboring agenda.
+    final split = width - 48 >= 732 * MediaQuery.textScalerOf(context).scale(1);
+    final agenda = _agenda(
+      context,
+      state,
+      markers,
+      markerFailure,
+      pinHeader: split,
+    );
+    if (split) {
       return Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -222,7 +232,7 @@ final class _CalendarViewState extends State<CalendarView> {
         ),
         ...agenda.map(
           (s) => SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             sliver: s,
           ),
         ),
@@ -230,97 +240,134 @@ final class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  /// Page controls change navigation only; month steps use actual month lengths.
+  /// Groups the page title, civil navigation and display controls. The same
+  /// commands remain reachable when the toolbar wraps at large text sizes.
   Widget _controls(BuildContext context) {
+    final theme = Theme.of(context);
     final date = nav.selected;
     final page = nav.visiblePage;
-    final unit = _pageName(page);
     final previous = nav.step(-1);
     final next = nav.step(1);
-    final months = nav.calendar == ScheduleCalendar.jalali
-        ? _jalaliMonths
-        : _gregorianMonths;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${months[date.month - 1]} ${date.year}',
-          style: Theme.of(context).textTheme.headlineSmall,
+    final unit = _pageName(context, page);
+    final calendar = PopupMenuButton<ScheduleCalendar>(
+      tooltip: _calendarText(context, 'Display calendar', 'نوع تقویم'),
+      enabled: !nav.busy,
+      onSelected: (value) => nav.display(value, nav.page),
+      itemBuilder: (context) => [
+        for (final value in ScheduleCalendar.values)
+          PopupMenuItem(
+            value: value,
+            enabled:
+                nav.day >= value.firstDayNumber &&
+                nav.day <= value.lastDayNumber,
+            child: Text(_calendarName(context, value, menu: true)),
+          ),
+      ],
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(ZamaanDesign.radius),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            IconButton(
-              tooltip: 'Previous $unit',
-              onPressed: previous == null
-                  ? null
-                  : () => nav.navigate(previous - nav.day),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            TextButton(onPressed: nav.today, child: const Text('Today')),
-            IconButton(
-              tooltip: 'Next $unit',
-              onPressed: next == null
-                  ? null
-                  : () => nav.navigate(next - nav.day),
-              icon: const Icon(Icons.chevron_right),
-            ),
-            PopupMenuButton<ScheduleCalendar>(
-              tooltip: 'Display calendar',
-              enabled: !nav.busy,
-              onSelected: (c) => nav.display(c, nav.page),
-              itemBuilder: (_) => [
-                for (final c in ScheduleCalendar.values)
-                  PopupMenuItem(
-                    value: c,
-                    enabled:
-                        nav.day >= c.firstDayNumber &&
-                        nav.day <= c.lastDayNumber,
-                    child: Text(c.name),
-                  ),
-              ],
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 14,
-                ),
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      nav.calendar == ScheduleCalendar.jalali
-                          ? 'Jalali'
-                          : 'Gregorian',
-                    ),
-                    // A Material icon avoids dependence on a font's arrow glyph.
-                    const Icon(Icons.arrow_drop_down),
-                  ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            children: [
+              Text(_calendarName(context, nav.calendar)),
+              const Icon(Icons.expand_more, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+    final dateNavigation = Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        IconButton.outlined(
+          tooltip: _calendarText(context, 'Previous $unit', '$unit قبل'),
+          onPressed: previous == null
+              ? null
+              : () => nav.navigate(previous - nav.day),
+          icon: const Icon(Icons.chevron_left),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          onPressed: nav.today,
+          child: Text(_calendarText(context, 'Today', 'امروز')),
+        ),
+        IconButton.outlined(
+          tooltip: _calendarText(context, 'Next $unit', '$unit بعد'),
+          onPressed: next == null ? null : () => nav.navigate(next - nav.day),
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final title = Semantics(
+              header: true,
+              child: Text(
+                _monthHeading(context, date, nav.calendar),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-          ],
+            );
+            // Keep the title and calendar selector from competing for width
+            // when a translated title or accessibility scaling needs two lines.
+            return constraints.maxWidth <
+                    290 * MediaQuery.textScalerOf(context).scale(1)
+                ? Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [title, calendar],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 8),
+                      calendar,
+                    ],
+                  );
+          },
         ),
-        if (nav.advanced)
+        const SizedBox(height: 8),
+        dateNavigation,
+        if (nav.advanced) ...[
+          const SizedBox(height: 8),
           Wrap(
-            spacing: 4,
+            spacing: 6,
+            runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (final p in [
+              for (final value in [
                 CalendarPage.day,
                 CalendarPage.week,
                 CalendarPage.calendar,
                 CalendarPage.agenda,
               ])
                 ChoiceChip(
-                  label: Text(_pageName(p)),
-                  selected: page == p,
+                  label: Text(_pageName(context, value)),
+                  selected: page == value,
                   onSelected: nav.busy
                       ? null
-                      : (_) => nav.display(nav.calendar, p),
+                      : (_) => nav.display(nav.calendar, value),
                 ),
               IconButton(
-                tooltip: 'Organization filters',
+                tooltip: _calendarText(
+                  context,
+                  'Organization filters',
+                  'فیلترهای سازمان‌دهی',
+                ),
                 isSelected:
                     nav.filters != (project: null, category: null, tag: null),
                 onPressed: () =>
@@ -328,7 +375,17 @@ final class _CalendarViewState extends State<CalendarView> {
                 icon: const Icon(Icons.filter_list),
               ),
               IconButton(
-                tooltip: nav.descending ? 'Sort ascending' : 'Sort descending',
+                tooltip: nav.descending
+                    ? _calendarText(
+                        context,
+                        'Sort ascending',
+                        'مرتب‌سازی صعودی',
+                      )
+                    : _calendarText(
+                        context,
+                        'Sort descending',
+                        'مرتب‌سازی نزولی',
+                      ),
                 onPressed: () => nav.sortDescending(!nav.descending),
                 icon: Icon(
                   nav.descending ? Icons.arrow_upward : Icons.arrow_downward,
@@ -336,23 +393,43 @@ final class _CalendarViewState extends State<CalendarView> {
               ),
             ],
           ),
+        ],
         if (!nav.advanced && page == CalendarPage.day)
-          TextButton(
-            onPressed: nav.restoreWindow,
-            child: const Text('Return to month'),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: nav.restoreWindow,
+              child: Text(
+                _calendarText(context, 'Return to month', 'بازگشت به ماه'),
+              ),
+            ),
           ),
         if (nav.preferenceError case final error?) ...[
-          Text(error),
+          Text(_calendarText(context, error, 'تنظیم تقویم در دسترس نیست.')),
           TextButton(
             onPressed: nav.retryPreferences,
-            child: const Text('Reload calendar preference'),
+            child: Text(
+              _calendarText(
+                context,
+                'Reload calendar preference',
+                'بارگیری دوبارهٔ تنظیم تقویم',
+              ),
+            ),
           ),
         ],
         if (nav.preferences?.error case final error?) ...[
-          Text(error),
+          Text(
+            _calendarText(context, error, 'تنظیم حالت نمایش در دسترس نیست.'),
+          ),
           TextButton(
             onPressed: nav.preferences!.retry,
-            child: const Text('Reload display mode'),
+            child: Text(
+              _calendarText(
+                context,
+                'Reload display mode',
+                'بارگیری دوبارهٔ حالت نمایش',
+              ),
+            ),
           ),
         ],
       ],
@@ -675,7 +752,11 @@ final class _CalendarViewState extends State<CalendarView> {
             Semantics(
               header: true,
               child: Text(
-                'Calendar unavailable',
+                _calendarText(
+                  context,
+                  'Calendar unavailable',
+                  'تقویم در دسترس نیست',
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -684,12 +765,18 @@ final class _CalendarViewState extends State<CalendarView> {
               children: [
                 TextButton(
                   onPressed: cubit.refresh,
-                  child: const Text('Retry'),
+                  child: Text(_calendarText(context, 'Retry', 'تلاش دوباره')),
                 ),
                 if (nav.span > 1)
                   TextButton(
                     onPressed: nav.narrow,
-                    child: const Text('Load selected day'),
+                    child: Text(
+                      _calendarText(
+                        context,
+                        'Load selected day',
+                        'بارگیری روز انتخاب‌شده',
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -699,125 +786,187 @@ final class _CalendarViewState extends State<CalendarView> {
       );
 
   /// A selected day includes carry-in ranges; agenda shows each window row once.
+  /// Cards keep the repository's existing order and are built lazily.
+  /// [pinHeader] keeps the date and controls visible in the desktop pane.
   List<Widget> _agenda(
     BuildContext context,
     CalendarResult state,
     Map<String, ReminderMarker> markers,
-    bool markerFailure,
-  ) {
+    bool markerFailure, {
+    required bool pinHeader,
+  }) {
+    final theme = Theme.of(context);
     final all = nav.visiblePage == CalendarPage.agenda;
-    final heading = all ? 'Week agenda' : 'Selected day';
+    final today = nav.day == _ordinal(nav.clock());
+    final heading = all
+        ? _calendarText(context, 'Week agenda', 'برنامهٔ هفته')
+        : today
+        ? _calendarText(context, 'Today’s agenda', 'برنامهٔ امروز')
+        : _calendarText(context, 'Selected day', 'روز انتخاب‌شده');
     final rows = state is CalendarRows
-        ? state.ordered(nav).where((r) => all || _covers(r, nav.day)).toList()
+        ? state
+              .ordered(nav)
+              .where((row) => all || _covers(row, nav.day))
+              .toList()
         : const <ScheduleOccurrence>[];
-    return [
-      SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(heading, style: Theme.of(context).textTheme.titleLarge),
-            if (markerFailure) Text(ReminderText.markerFailed.of(context)),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  all
-                      ? '${nav.selected.coordinate} – ${nav.calendar.dateFromDayNumber(nav.first + nav.span - 1).coordinate}'
-                      : nav.selected.coordinate,
-                  style: Theme.of(context).textTheme.titleMedium,
+    final date = _civilLabel(context, nav.selected);
+    final period = all
+        ? '$date – ${_civilLabel(context, nav.calendar.dateFromDayNumber(nav.first + nav.span - 1))}'
+        : date;
+    final filtered = nav.filters != (project: null, category: null, tag: null);
+    final header = EditorSection(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    heading,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-                if (nav.visiblePage != CalendarPage.day) ...[
-                  IconButton(
-                    tooltip: 'Previous day',
-                    onPressed: nav.day > nav.calendar.firstDayNumber
-                        ? () => nav.navigate(-1)
-                        : null,
-                    icon: const Icon(Icons.chevron_left),
+              ),
+              if (state is CalendarRows) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _CalendarBadge(
+                      text: _occurrenceCount(context, rows.length),
+                    ),
                   ),
-                  IconButton(
-                    tooltip: 'Next day',
-                    onPressed: nav.day < nav.calendar.lastDayNumber
-                        ? () => nav.navigate(1)
-                        : null,
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
+                ),
               ],
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            period,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-            if (state is CalendarRows)
-              Text(
-                "${rows.length} ${rows.length == 1 ? 'occurrence' : 'occurrences'}",
-                style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            children: [
+              if (nav.visiblePage != CalendarPage.day) ...[
+                IconButton(
+                  tooltip: _calendarText(context, 'Previous day', 'روز قبل'),
+                  onPressed: nav.day > nav.calendar.firstDayNumber
+                      ? () => nav.navigate(-1)
+                      : null,
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                IconButton(
+                  tooltip: _calendarText(context, 'Next day', 'روز بعد'),
+                  onPressed: nav.day < nav.calendar.lastDayNumber
+                      ? () => nav.navigate(1)
+                      : null,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+              // Skipped rows stay reachable without entering normal day counts.
+              TextButton.icon(
+                onPressed: nav.owner == null
+                    ? null
+                    : () => unawaited(_openSkipped()),
+                icon: const Icon(Icons.history, size: 20),
+                label: Text(
+                  _calendarText(
+                    context,
+                    'Skipped occurrences',
+                    'رخدادهای ردشده',
+                  ),
+                ),
               ),
-            // Available in both modes and on query failure. It does not
-            // contribute a hidden row to agenda membership or day counts.
-            TextButton.icon(
-              onPressed: nav.owner == null
-                  ? null
-                  : () => unawaited(_openSkipped()),
-              icon: const Icon(Icons.history),
-              label: const Text('Skipped occurrences'),
+            ],
+          ),
+          if (markerFailure) Text(ReminderText.markerFailed.of(context)),
+          if (state is CalendarLoading)
+            LinearProgressIndicator(
+              semanticsLabel: _calendarText(
+                context,
+                'Loading occurrences',
+                'در حال بارگیری رخدادها',
+              ),
             ),
-            if (state is CalendarLoading)
-              const LinearProgressIndicator(
-                semanticsLabel: 'Loading occurrences',
+          if (state is CalendarRows && rows.isEmpty) ...[
+            const Divider(),
+            Text(
+              filtered
+                  ? _calendarText(
+                      context,
+                      'No matching occurrences',
+                      'رخداد مطابق فیلترها پیدا نشد',
+                    )
+                  : _calendarText(
+                      context,
+                      'No occurrences',
+                      'رخدادی ثبت نشده است',
+                    ),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-            if (state is CalendarRows && rows.isEmpty)
-              if (nav.filters !=
-                  (project: null, category: null, tag: null)) ...[
-                const Text('No matching occurrences'),
-                TextButton(
+            ),
+            if (filtered)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
                   onPressed: () =>
                       nav.filter((project: null, category: null, tag: null)),
-                  child: const Text('Clear filters'),
+                  child: Text(
+                    _calendarText(context, 'Clear filters', 'پاک کردن فیلترها'),
+                  ),
                 ),
-              ] else
-                const Text('No occurrences'),
+              ),
           ],
-        ),
+        ],
       ),
+    );
+    return [
+      if (pinHeader)
+        PinnedHeaderSliver(
+          child: ColoredBox(
+            color: theme.scaffoldBackgroundColor,
+            child: header,
+          ),
+        )
+      else
+        SliverToBoxAdapter(child: header),
       if (state is CalendarRows)
         SliverList.builder(
           itemCount: rows.length,
           itemBuilder: (context, index) {
             final row = rows[index];
             final source = state.sources[row.scheduleId]!;
-            final tile = _OccurrenceTile(
+            final structured =
+                source.definition != null && row.original != null;
+            return _OccurrenceTile(
               key: ValueKey(('calendar-row', row.id)),
               row: row,
               source: source,
               nav: nav,
               showDate: all,
               reminder: markers[row.id],
-              onOpen: source.definition == null || row.original == null
-                  ? null
-                  : () => unawaited(_openRowEditor(state, row, series: false)),
+              onOpen: structured
+                  ? () => unawaited(_openRowEditor(state, row, series: false))
+                  : null,
               onEditSeries:
-                  source.definition == null ||
-                      row.original == null ||
-                      source.definition!.rule.time.shape == ScheduleShape.legacy
-                  ? null
-                  : () => unawaited(_openRowEditor(state, row, series: true)),
-            );
-            if (widget.activityBuilder == null ||
-                source.definition == null ||
-                row.original == null) {
-              return tile;
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                tile,
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    key: ValueKey(('occurrence-activity', row.id)),
-                    onPressed: () => unawaited(_openActivity(state, row)),
-                    icon: const Icon(Icons.timer_outlined),
-                    label: const Text('Occurrence activity'),
-                  ),
-                ),
-              ],
+                  structured &&
+                      source.definition!.rule.time.shape != ScheduleShape.legacy
+                  ? () => unawaited(_openRowEditor(state, row, series: true))
+                  : null,
+              onActivity: structured && widget.activityBuilder != null
+                  ? () => unawaited(_openActivity(state, row))
+                  : null,
             );
           },
         ),

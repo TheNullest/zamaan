@@ -1,129 +1,129 @@
-// Shared nav bar item utilities limited to the explicit operations below; no remote or
-// persistence workflow is implied.
-//
-import 'package:material_ui/material_ui.dart' hide AnimatedIcon;
-import 'package:zamaan/shared/presentation/home/widgets/animated_nav_bar_icon.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/presentation/navigation/tab_config.dart';
 
-/// Shared nav bar item utilities limited to the explicit operations below; no remote or
-/// persistence workflow is implied.
+/// Visual disclosure of a destination, independent of branch identity.
+enum NavItemLayout {
+  /// Stacked icon and label in a bounded bottom-bar slot.
+  compact,
+
+  /// Icon with a complete tooltip and accessible name on intermediate widths.
+  iconOnly,
+
+  /// Leading icon and label in a full-width sidebar row.
+  horizontal,
+}
+
+/// Flat, keyboard-focusable navigation control used by each shell layout.
 class NavBarItem extends StatelessWidget {
-  /// Creates NavBarItem from its explicit dependencies and values.
-  ///
-  /// [key]: Optional Flutter widget identity.
+  /// Uses [destination] for presentation and [onTap] for router-owned selection.
   const NavBarItem({
     super.key,
     required this.destination,
     required this.isSelected,
     required this.onTap,
+    this.layout = NavItemLayout.compact,
+    this.tooltip,
   });
 
-  /// Retained destination component of this nav bar item value.
+  /// Localized icon and complete destination name.
   final TabDetails destination;
 
-  /// Retained is selected component of this nav bar item value.
+  /// Whether this destination represents the current branch.
   final bool isSelected;
 
-  /// Retained on tap component of this nav bar item value.
+  /// Existing navigation command; does not mutate business data.
   final VoidCallback onTap;
 
-  /// Renders a bounded destination with a full tooltip and accessible label.
-  /// Ellipsis changes only the visual label, never its navigation identity.
+  /// Presentation chosen by the containing shell, not the user display mode.
+  final NavItemLayout layout;
+
+  /// Optional distinct tooltip for a shortcut that is not a branch.
+  final String? tooltip;
+
+  /// Uses semantic theme colors and a flat selected surface. Visual truncation
+  /// never removes the complete tooltip, accessible name or hit surface.
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final selectedColor = colorScheme.primary;
-    final unselectedColor = colorScheme.onSurfaceVariant;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final accent = theme.brightness == Brightness.dark
+        ? scheme.secondary
+        : scheme.primary;
+    final color = isSelected ? accent : scheme.onSurfaceVariant;
+    final radius = BorderRadius.circular(12);
+    final horizontal = layout == NavItemLayout.horizontal;
+    final icon = Icon(destination.icon, size: 24, color: color);
+    final label = Text(
+      destination.label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      textAlign: horizontal ? TextAlign.start : TextAlign.center,
+      style:
+          (horizontal ? theme.textTheme.labelLarge : theme.textTheme.labelSmall)
+              ?.copyWith(
+                color: color,
+                height: 1.2,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+    );
 
     return Semantics(
+      label: destination.label,
       selected: isSelected,
       button: true,
       child: Tooltip(
-        message: destination.label,
+        message: tooltip ?? destination.label,
         excludeFromSemantics: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          splashColor: selectedColor.withValues(alpha: 0.1),
-          highlightColor: Colors.transparent,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeInOutCubic,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: isSelected
-                  ? selectedColor.withValues(alpha: 0.12)
-                  : Colors.transparent,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOutCubic,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: selectedColor.withValues(alpha: 0.3),
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                            ),
-                          ]
-                        : [],
-                  ),
-                  child: AnimatedNavBarIcon(
-                    icon: destination.icon,
-                    color: isSelected ? selectedColor : unselectedColor,
-                    size: 26,
-                    duration: const Duration(milliseconds: 250),
-                  ),
+        child: Material(
+          color: isSelected ? scheme.secondaryContainer : Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            focusColor: accent.withValues(alpha: 0.16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontal ? 12 : 4,
+                  vertical: 6,
                 ),
-                const SizedBox(height: 4),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 250),
-                  style: TextStyle(
-                    color: isSelected ? selectedColor : unselectedColor,
-                    fontSize: 11,
-                    height: 1.2,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                    letterSpacing: isSelected ? 0.5 : 0.0,
-                  ),
-                  child: Text(
-                    destination.label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                if (isSelected)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOutCubic,
-                    margin: const EdgeInsets.only(top: 4),
-                    height: 3,
-                    width: 18,
-                    decoration: BoxDecoration(
-                      color: selectedColor,
-                      borderRadius: BorderRadius.circular(2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: selectedColor.withValues(alpha: 0.5),
-                          blurRadius: 6,
-                          spreadRadius: 1,
+                child: ExcludeSemantics(
+                  child: switch (layout) {
+                    NavItemLayout.horizontal => Row(
+                      children: [
+                        icon,
+                        const SizedBox(width: 12),
+                        Expanded(child: label),
+                        if (isSelected) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.circle, size: 8, color: accent),
+                        ],
+                      ],
+                    ),
+                    NavItemLayout.iconOnly => Center(child: icon),
+                    NavItemLayout.compact => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon,
+                        const SizedBox(height: 4),
+                        label,
+                        const SizedBox(height: 4),
+                        Container(
+                          height: 3,
+                          width: 18,
+                          decoration: BoxDecoration(
+                            color: isSelected ? accent : Colors.transparent,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ],
                     ),
-                  )
-                else
-                  const SizedBox(height: 6),
-              ],
+                  },
+                ),
+              ),
             ),
           ),
         ),

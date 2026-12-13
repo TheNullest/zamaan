@@ -28,106 +28,153 @@ class TaskAssignments extends StatelessWidget {
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<OrganizationCubit, OrganizationState>(
-        builder: (context, state) {
-          if (state.loading) {
-            return Column(
-              children: [
-                if (state.error == null)
-                  const LinearProgressIndicator()
-                else
-                  Text(state.error!),
-                if (state.error != null)
-                  TextButton(
-                    onPressed: context.read<OrganizationCubit>().load,
-                    child: const Text('Retry assignments'),
-                  ),
-              ],
-            );
-          }
-          final form = context.read<TaskFormCubit>();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<OrganizationCubit, OrganizationState>(
+    builder: (context, state) {
+      final theme = Theme.of(context);
+      if (state.loading) {
+        return Column(
+          children: [
+            if (state.error == null)
+              const LinearProgressIndicator()
+            else
+              Text(state.error!),
+            if (state.error != null)
+              TextButton(
+                onPressed: context.read<OrganizationCubit>().load,
+                child: Text(_text(context, 'Retry assignments', 'تلاش دوباره')),
+              ),
+          ],
+        );
+      }
+      final form = context.read<TaskFormCubit>();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text('Organization', style: TextStyle(fontSize: 18)),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    _text(context, 'Organization', 'سازمان‌دهی'),
+                    style: theme.textTheme.titleMedium,
                   ),
-                  TextButton(
-                    onPressed: enabled
-                        ? () => context.push(RoutePaths.organization)
-                        : null,
-                    child: const Text('Manage'),
-                  ),
-                ],
+                ),
               ),
-              _single('Project', task.projectId, [
-                for (final p in state.projects) (id: p.id, title: p.title),
-              ], form.assignProject),
-              _single('Category', task.categoryId, [
-                for (final c in state.categories) (id: c.id, title: c.title),
-              ], form.assignCategory),
-              const Text('Tags'),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final tag in state.tags)
-                    FilterChip(
-                      key: ValueKey('assign-tag-${tag.id}'),
-                      label: Text(tag.title),
-                      selected: task.fixedTagIds.contains(tag.id),
-                      onSelected: enabled
-                          ? (selected) => form.assignTag(tag.id, selected)
-                          : null,
-                    ),
-                  // A deleted draft selection is retained until the user explicitly removes it.
-                  for (final id in task.fixedTagIds.where(
-                    (id) => !state.tags.any((t) => t.id == id),
-                  ))
-                    InputChip(
-                      label: const Text('Unavailable tag'),
-                      onDeleted: enabled
-                          ? () => form.assignTag(id, false)
-                          : null,
-                    ),
-                ],
+              TextButton(
+                onPressed: enabled
+                    ? () => context.push(RoutePaths.organization)
+                    : null,
+                child: Text(_text(context, 'Manage', 'مدیریت')),
               ),
-              if (state.tags.isEmpty)
-                const Text('No tags yet. Create one in Manage.'),
-              const Text('Subtasks inherit this task\'s project and category.'),
             ],
-          );
-        },
+          ),
+          _single(context, 'project', task.projectId, [
+            for (final p in state.projects) (id: p.id, title: p.title),
+          ], form.assignProject),
+          _single(context, 'category', task.categoryId, [
+            for (final c in state.categories) (id: c.id, title: c.title),
+          ], form.assignCategory),
+          const SizedBox(height: 8),
+          Text(_text(context, 'Tags', 'برچسب‌ها')),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final tag in state.tags)
+                FilterChip(
+                  key: ValueKey('assign-tag-${tag.id}'),
+                  label: Text(tag.title),
+                  selected: task.fixedTagIds.contains(tag.id),
+                  onSelected: enabled
+                      ? (selected) => form.assignTag(tag.id, selected)
+                      : null,
+                ),
+              // A deleted draft selection is retained until the user explicitly removes it.
+              for (final id in task.fixedTagIds.where(
+                (id) => !state.tags.any((t) => t.id == id),
+              ))
+                InputChip(
+                  label: Text(
+                    _text(context, 'Unavailable tag', 'برچسب در دسترس نیست'),
+                  ),
+                  onDeleted: enabled ? () => form.assignTag(id, false) : null,
+                ),
+            ],
+          ),
+          if (state.tags.isEmpty)
+            Text(
+              _text(
+                context,
+                'No tags yet. Create one in Manage.',
+                'هنوز برچسبی ثبت نشده است. در بخش مدیریت یکی ایجاد کنید.',
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            _text(
+              context,
+              "Subtasks inherit this task's project and category.",
+              'زیرکارها پروژه و دستهٔ این کار را به ارث می‌برند.',
+            ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       );
+    },
+  );
 
   /// Renders an optional assignment, retaining an unavailable selection until explicitly
-  /// cleared.
+  /// cleared. [field] is the stable assignment key, independent of locale.
   Widget _single(
-    String label,
+    BuildContext context,
+    String field,
     String? selected,
     List<({String id, String title})> options,
     void Function(String?) assign,
   ) => Row(
     children: [
-      SizedBox(width: 80, child: Text(label)),
+      SizedBox(
+        width: 80,
+        child: Text(
+          field == 'project'
+              ? _text(context, 'Project', 'پروژه')
+              : _text(context, 'Category', 'دسته'),
+        ),
+      ),
       Expanded(
         child: DropdownButton<String>(
-          key: ValueKey('assign-${label.toLowerCase()}'),
+          key: ValueKey('assign-$field'),
           isExpanded: true,
           value: selected ?? '',
           items: [
             DropdownMenuItem(
               value: '',
-              child: Text('No ${label.toLowerCase()}'),
+              child: Text(
+                _text(
+                  context,
+                  'No $field',
+                  field == 'project' ? 'بدون پروژه' : 'بدون دسته',
+                ),
+              ),
             ),
             for (final option in options)
               DropdownMenuItem(value: option.id, child: Text(option.title)),
             if (selected != null && !options.any((o) => o.id == selected))
               DropdownMenuItem(
                 value: selected,
-                child: Text('Unavailable ${label.toLowerCase()}'),
+                child: Text(
+                  _text(
+                    context,
+                    'Unavailable $field',
+                    field == 'project'
+                        ? 'پروژه در دسترس نیست'
+                        : 'دسته در دسترس نیست',
+                  ),
+                ),
               ),
           ],
           onChanged: enabled
@@ -137,4 +184,10 @@ class TaskAssignments extends StatelessWidget {
       ),
     ],
   );
+
+  /// Localizes labels without changing assignment keys or option values.
+  String _text(BuildContext context, String english, String persian) =>
+      Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+      ? persian
+      : english;
 }

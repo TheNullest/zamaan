@@ -51,6 +51,12 @@ create-only publication. Evaluation preferences are process-local. Ordinary
 builds show a release-gate explanation, and web shows a runtime limitation.
 [7.8-C evidence](development/milestones/7.8-C.md)
 
+Phase 7.8-D aligns the Android runner with Flutter 3.50's minimum Android
+toolchain and Java/Kotlin 17 bytecode. Android evaluation still requires both
+the distinct package ID and the compile-time slot. The Windows profile probe
+uses the native recovery boundaries and a disposable installation to measure
+the existing workflow with linked time history. [7.8-D evidence](development/milestones/7.8-D.md)
+
 ## Phase 7.7 reminder management
 
 Schedule forms keep reminder drafts alongside the rule. An explicit reminder
@@ -664,3 +670,75 @@ Historical reconciliation remains independent of new-activity eligibility. A ret
 ## Phase 7.6 Integrated Acceptance (2026-12-12)
 
 Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The [integrated traceability and review](development/milestones/7.6-IA.md) confirms exact occurrence identity, committed progress authority and independent completion. It confirms the single application database, route-owned occurrence selection and final transactional revocation checks for goal definition writes and historical assignment. Earlier publication-pending notes describe the local review stage.
+
+## Adaptive home navigation — presentation candidate (2026-12-13)
+
+The shared HomeScreen selects bottom navigation, an icon rail or a labeled
+sidebar from its available width. The existing GoRouter indexed shell remains
+in one stable body slot across viewport changes. The navigation item and toolbar
+own localized labels, focusable controls and semantic colors only. Routes,
+branch state, workflow ownership and persistence continue to belong to the
+existing composition. The breakpoints are candidate presentation choices;
+no domain or platform-release contract changes. [Scope and validation](development/milestones/adaptive-home-navigation.md).
+
+## Organization workspace redesign
+
+TaskCreationScope is an inherited presentation-only value from HomeScreen's
+actual adaptive layout. The Tasks branch uses it to suppress its contextual
+creation control when the shell owns the same route. Retained navigators are
+not remounted. OrganizationView continues to delegate reads and writes to
+OrganizationCubit; cards, translations and layout do not change persistence.
+
+## Time tracking and history workspace redesign
+
+HistoryFilter is a route-local view-only restriction over the immutable observed
+TimeHistoryCubit snapshot, keyed by effective local start date and exact
+WorkTarget identity. Sorting and grouping never alter records. The arithmetic
+sum is labeled as closed matching records with overlaps counted, not unique
+elapsed time. HistoryView retains one existing Cubit and delegates timer actions,
+manual entry and correction to their existing authorities. The opt-in prominent
+TimerOverview layout does not add a counter or change timer semantics.
+
+## Goals and progress workspace redesign
+
+TaskGoalsView retains its route-owned TaskGoalsCubit and draft controllers.
+A stable Flex with bounded panels changes direction at the responsive
+breakpoint without introducing a second state owner. GoalDetails retains
+revision review and explicit historical selection; the shared meter uses
+existing exact comparison and snapshot verdicts. Locale and styling are
+presentation-only. No schema, write authority or completion policy changes.
+
+## Basic reports workspace
+
+The existing Reports branch receives the workspace TimeTrackingRepository and
+CurrentUserProvider at composition. A read-only observation and pure
+presentation projection reuse History date and duration helpers. Identity
+revocation removes old rows; retry replaces the stream. No new persistence,
+write authority, unique elapsed-time rule or goal calculation.
+
+## Settings workspace redesign
+
+The existing LocalProfileScreen retains its own draft and delegates profile
+writes to UserRepository. DisplayModeScope remains the presentation preference
+source; settings mode choices commit through DisplayPreferences. Theme and
+locale are informational; startup retains recovery navigation and access policy.
+SettingsActionScope shares the actual shell-side ownership decision with both
+page toolbars, keeping compact and standalone Settings access. No new
+persistence, permission or remote-account authority.
+
+## Recovery workspace refinement
+
+RecoveryScreen groups the existing overview actions in separate EditorSections,
+using the existing responsive column layout. Startup and RecoveryCubit retain
+all availability and workflow authority; no new state, data, route or capability.
+
+## Phase 7.11 presentation integration closeout (2026-12-13)
+
+The adaptive HomeScreen keeps one stable indexed navigation shell. Task and
+Settings action scopes are presentation-only ownership signals. The dashboard,
+calendar, editors, organization, history, goal, report, settings and recovery
+workspace changes preserve existing workflow/persistence authority. Report and
+history totals remain arithmetic sums of closed records, not unique elapsed
+time. See [7.11 acceptance](development/milestones/7.11.md). The earlier Android
+toolchain changes retain their Phase 7.8-D/E provenance and conditional
+qualification; this presentation closeout does not qualify production recovery.

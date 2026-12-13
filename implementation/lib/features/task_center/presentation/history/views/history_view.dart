@@ -1,10 +1,13 @@
-// Shows original segments, effective intervals and every correction. Displays overlap
-// warnings without choosing an aggregate overlap total.
+// Presents owner-scoped effective records, original segments and correction audits.
+// View-only filters never change timer, history or occurrence authority.
 //
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
+
+import '../history_filters.dart';
 
 import '../time_history_cubit.dart';
 import '../time_entry_editor.dart';
@@ -13,8 +16,8 @@ import '../../tasks/views/timer_controls.dart';
 import '../../activity/occurrence_activity_label.dart';
 import '../../activity/occurrence_activity_picker.dart';
 
-/// Shows original segments, effective intervals and every correction. Displays overlap
-/// warnings without choosing an aggregate overlap total.
+/// Presents effective history and its original/correction audit. Local display
+/// filters and arithmetic summaries do not modify any saved records.
 class HistoryView extends StatelessWidget {
   /// Creates HistoryView from its explicit dependencies and values.
   ///
@@ -106,6 +109,13 @@ class _HistoryContentState extends State<_HistoryContent> {
   /// Prevents opening concurrent editor dialogs while options load.
   bool _opening = false;
 
+  /// View-local restrictions and calendar display choice; never persisted as
+  /// business data or applied to timer commands.
+  HistoryFilter _filter = const HistoryFilter();
+
+  /// Expansion identities survive a responsive layout change or list filtering.
+  final Set<String> _expanded = {};
+
   /// Applies a draft transformation while editable, or opens the component draft dialog;
   /// persistence is deferred to save.
   Future<void> _edit([TimeHistoryEntry? entry]) async {
@@ -129,6 +139,7 @@ class _HistoryContentState extends State<_HistoryContent> {
               options: options,
               fixedTarget: cubit.target,
               correcting: entry,
+              jalaliDisplay: _filter.jalali,
             ),
           );
           if (selection == null) return editor;
@@ -137,11 +148,17 @@ class _HistoryContentState extends State<_HistoryContent> {
             builder: (_, child) => selection.current
                 ? child!
                 : AlertDialog(
-                    content: const Text('Profile changed. Close this editor.'),
+                    content: Text(
+                      historyText(
+                        dialog,
+                        'Profile changed. Close this editor.',
+                        'نمایه تغییر کرده است. این ویرایشگر را ببندید.',
+                      ),
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialog),
-                        child: const Text('Close'),
+                        child: Text(historyText(dialog, 'Close', 'بستن')),
                       ),
                     ],
                   ),
@@ -152,8 +169,14 @@ class _HistoryContentState extends State<_HistoryContent> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Unable to load time-entry options. Please retry.'),
+          SnackBar(
+            content: Text(
+              historyText(
+                context,
+                'Unable to load time-entry options. Please retry.',
+                'بارگیری گزینه‌های ثبت زمان ممکن نیست. دوباره تلاش کنید.',
+              ),
+            ),
           ),
         );
       }
@@ -162,182 +185,492 @@ class _HistoryContentState extends State<_HistoryContent> {
     }
   }
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Opens a cancellable filter draft against the observed, scoped snapshot.
+  Future<void> _changeFilters(TimeHistoryState state) async {
+    final cubit = context.read<TimeHistoryCubit>();
+    final result = await showHistoryFilters(
+      context: context,
+      current: _filter,
+      entries: state.entries,
+      scoped: cubit.target != null || cubit.selection != null,
+    );
+    if (!mounted ||
+        result == null ||
+        cubit.isClosed ||
+        cubit.selection?.current == false) {
+      return;
+    }
+    setState(() => _filter = result);
+  }
+
+  /// Translates only history-owned labels; repository errors and saved text
+  /// retain their original meaning and are not rewritten.
+  String _text(String english, String persian) =>
+      historyText(context, english, persian);
+
+  /// Renders a bounded, scrollable history. Wide windows separate the activity
+  /// panel from records; compact windows use one content scroll. The existing
+  /// Cubit, timer, correction editor and occurrence contracts remain unchanged.
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: widget.embedded
-        ? const MainTabAppBar(title: 'Time history')
-        : AppBar(title: const Text('Time history')),
+        ? MainTabAppBar(title: _text('Time history', 'تاریخچهٔ زمان'))
+        : AppBar(title: Text(_text('Time history', 'تاریخچهٔ زمان'))),
     body: BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
       builder: (context, state) {
-        final result = state.lastResult;
-        final selection = context.read<TimeHistoryCubit>().selection;
-        return Column(
-          children: [
-            if (selection != null)
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text('Selected occurrence: ${selection.label}'),
-              ),
-            if (widget.timer != null)
-              TimerOverview(
-                timer: widget.timer!,
-                target: context.read<TimeHistoryCubit>().target,
-                occurrenceId: selection?.occurrence.id,
-                canAct: selection == null ? null : () => selection.current,
-                readReference: widget.readReference,
-              ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed:
-                          state.loading ||
-                              state.saving ||
-                              _opening ||
-                              selection?.allowNew == false
-                          ? null
-                          : () => _edit(),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add manual entry'),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Refresh history',
-                    onPressed: state.saving
-                        ? null
-                        : context.read<TimeHistoryCubit>().load,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ],
-              ),
-            ),
-            if (selection == null && widget.openOccurrence != null)
-              TextButton.icon(
-                key: const ValueKey('history-select-occurrence'),
-                onPressed: state.saving || _opening
-                    ? null
-                    : () => widget.openOccurrence!(
-                        context,
-                        context.read<TimeHistoryCubit>().target,
-                      ),
-                icon: const Icon(Icons.event_available),
-                label: const Text('Select occurrence activity'),
-              ),
-            if (result != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  result.overlappingSegmentIds.isEmpty
-                      ? 'Time saved.'
-                      : 'Saved with overlaps: ${result.overlappingSegmentIds.length} other record(s). Overlapping intervals were retained.',
-                  key: const ValueKey('time-save-result'),
-                ),
-              ),
-            if (state.error != null)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  state.error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Durations are shown per record. Overlapping records are not combined into a total here.',
-              ),
-            ),
-            Expanded(
-              child: state.loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : state.entries.isEmpty
-                  ? const Center(child: Text('No time records yet.'))
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
-                      children: [
-                        for (final entry in state.entries)
-                          Card(
-                            child: ExpansionTile(
-                              key: ValueKey('time-record-${entry.original.id}'),
-                              title: Text(entry.targetLabel),
-                              subtitle: Column(
-                                mainAxisSize: MainAxisSize.min,
+        final cubit = context.read<TimeHistoryCubit>();
+        final rows = _filter.apply(state.entries, DateTime.now());
+        return SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1360),
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  final wide =
+                      bounds.maxWidth >=
+                      900 * MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final panel = _activityPanel(state, rows, cubit);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _toolbar(state, cubit),
+                      Expanded(
+                        child: wide
+                            ? Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    '${entry.source.name} | ${entry.duration == null ? "Running" : "${entry.duration!.inSeconds} seconds"}\n${_instant(entry.startsAt)}',
-                                  ),
-                                  if (entry.occurrenceId case final id?)
-                                    if (selection != null)
-                                      Text('Occurrence: ${selection.label}')
-                                    else if (entry.target != null)
-                                      OccurrenceActivityLabel(
-                                        target: entry.target!,
-                                        occurrenceId: id,
-                                        readReference: widget.readReference,
-                                      ),
-                                ],
-                              ),
-                              childrenPadding: const EdgeInsets.all(12),
-                              expandedCrossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Effective: ${_instant(entry.startsAt)} to ${entry.endsAt == null ? "Running" : _instant(entry.endsAt!)}',
-                                ),
-                                Text(
-                                  entry.occurrenceId != null
-                                      ? 'Association: selected occurrence (retained)'
-                                      : entry.target == null
-                                      ? 'Standalone entry'
-                                      : 'Task only',
-                                ),
-                                Text(
-                                  'Original: ${entry.original.startsAt.toIso8601String()} to ${entry.original.endsAt?.toIso8601String() ?? "Open"}',
-                                ),
-                                for (final correction in entry.corrections)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      'Correction ${correction.revision}: ${correction.startsAt.toIso8601String()} to ${correction.endsAt.toIso8601String()}\n'
-                                      '${correction.reason}\nRecorded ${correction.createdAt.toIso8601String()}',
+                                  SizedBox(
+                                    width: 320,
+                                    child: ListView(
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                            16,
+                                            4,
+                                            8,
+                                            24,
+                                          ),
+                                      children: [panel],
                                     ),
                                   ),
-                                if (!entry.canCorrect)
-                                  const Text(
-                                    'Stop this session before correcting its history.',
-                                  ),
-                                TextButton.icon(
-                                  onPressed:
-                                      !entry.canCorrect ||
-                                          state.saving ||
-                                          _opening
-                                      ? null
-                                      : () => _edit(entry),
-                                  icon: const Icon(Icons.edit_outlined),
-                                  label: const Text('Correct record'),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
+                                  Expanded(child: _records(state, rows, cubit)),
+                                ],
+                              )
+                            : _records(state, rows, cubit, leading: panel),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ],
+          ),
         );
       },
     ),
   );
 
-  /// Formats the stored instant in the device zone with localized date/time text and an
-  /// explicit UTC offset.
+  /// Keeps creation, filtering and refresh reachable without covering records.
+  /// Filters only change the visible list, never the default write target.
+  Widget _toolbar(TimeHistoryState state, TimeHistoryCubit cubit) {
+    final selection = cubit.selection;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed:
+                  state.loading ||
+                      state.saving ||
+                      _opening ||
+                      selection?.allowNew == false ||
+                      selection?.current == false
+                  ? null
+                  : () => _edit(),
+              icon: const Icon(Icons.add),
+              label: Text(_text('Add manual entry', 'ثبت دستی زمان')),
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('history-filter-action'),
+            tooltip: _text('History filters', 'فیلترهای تاریخچه'),
+            isSelected: _filter.restricted,
+            selectedIcon: const Icon(Icons.filter_alt),
+            icon: const Icon(Icons.filter_list),
+            onPressed:
+                state.saving ||
+                    _opening ||
+                    state.loading ||
+                    selection?.current == false
+                ? null
+                : () => _changeFilters(state),
+          ),
+          IconButton(
+            tooltip: _text('Refresh history', 'تازه‌سازی تاریخچه'),
+            onPressed: state.saving ? null : cubit.load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Activity controls and summary are independent of record filtering. The
+  /// arithmetic sum describes visible closed rows, not unique elapsed time.
+  Widget _activityPanel(
+    TimeHistoryState state,
+    List<TimeHistoryEntry> rows,
+    TimeHistoryCubit cubit,
+  ) {
+    final theme = Theme.of(context);
+    final selection = cubit.selection;
+    final result = state.lastResult;
+    final closed = rows.where((row) => row.duration != null).length;
+    final count = MaterialLocalizations.of(context).formatDecimal(rows.length);
+    final closedCount = MaterialLocalizations.of(context).formatDecimal(closed);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (selection != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              '${_text('Selected occurrence:', 'رخداد انتخاب‌شده:')} ${selection.label}',
+            ),
+          ),
+        if (widget.timer != null)
+          TimerOverview(
+            timer: widget.timer!,
+            target: cubit.target,
+            occurrenceId: selection?.occurrence.id,
+            canAct: selection == null ? null : () => selection.current,
+            readReference: widget.readReference,
+            bilingual: true,
+            prominent: true,
+          ),
+        if (selection == null && widget.openOccurrence != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('history-select-occurrence'),
+              onPressed: state.saving || _opening
+                  ? null
+                  : () => widget.openOccurrence!(context, cubit.target),
+              icon: const Icon(Icons.event_available),
+              label: Text(
+                _text('Select occurrence activity', 'انتخاب فعالیت رخداد'),
+              ),
+            ),
+          ),
+        if (result != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              result.overlappingSegmentIds.isEmpty
+                  ? _text('Time saved.', 'زمان ذخیره شد.')
+                  : _text(
+                      'Saved with overlaps: ${result.overlappingSegmentIds.length} other record(s). Overlapping intervals were retained.',
+                      'با هم‌پوشانی ذخیره شد: ${result.overlappingSegmentIds.length} رکورد دیگر. بازه‌های هم‌پوشان حفظ شدند.',
+                    ),
+              key: const ValueKey('time-save-result'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+        if (state.error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              state.error!,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        EditorSection(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    historyPeriodLabel(context, _filter.period),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    _text(
+                      '$count records · $closedCount closed',
+                      '$count رکورد · $closedCount بسته',
+                    ),
+                  ),
+                  if (_filter.restricted)
+                    TextButton(
+                      onPressed: state.saving
+                          ? null
+                          : () => setState(
+                              () => _filter = HistoryFilter(
+                                jalali: _filter.jalali,
+                              ),
+                            ),
+                      child: Text(_text('Clear filters', 'پاک کردن فیلترها')),
+                    ),
+                ],
+              ),
+              if (_filter.period == HistoryPeriod.custom &&
+                  _filter.range != null)
+                Text(
+                  '${historyDateLabel(context, _filter.range!.start, _filter.jalali)} – ${historyDateLabel(context, _filter.range!.end, _filter.jalali)}',
+                ),
+              if (_filter.target != null || _filter.standaloneOnly)
+                Text(
+                  _filter.standaloneOnly
+                      ? _text('Standalone records', 'رکوردهای مستقل')
+                      : state.entries
+                                .where(
+                                  (entry) => entry.target == _filter.target,
+                                )
+                                .firstOrNull
+                                ?.targetLabel ??
+                            _text('Selected target', 'فعالیت انتخاب‌شده'),
+                ),
+              Text(
+                state.loading ? '—' : historyClosedDuration(rows),
+                key: const ValueKey('history-closed-duration'),
+                style: theme.textTheme.headlineSmall,
+              ),
+              Text(
+                _text(
+                  'Sum of closed records · overlaps counted · not unique time',
+                  'جمع رکوردهای بسته · با احتساب هم‌پوشانی · نه زمان یکتا',
+                ),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Displays newest effective start dates first. The list builds records
+  /// lazily, preserving row identity and the audit expansion across filters.
+  Widget _records(
+    TimeHistoryState state,
+    List<TimeHistoryEntry> rows,
+    TimeHistoryCubit cubit, {
+    Widget? leading,
+  }) {
+    final theme = Theme.of(context);
+    return CustomScrollView(
+      key: const PageStorageKey('time-history-records'),
+      slivers: [
+        if (leading != null)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+            sliver: SliverToBoxAdapter(child: leading),
+          ),
+        if (state.loading)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          )
+        else if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.history,
+                    size: 36,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    state.entries.isEmpty
+                        ? _text(
+                            'No time records yet.',
+                            'هنوز رکورد زمانی وجود ندارد.',
+                          )
+                        : _text(
+                            'No records match these filters.',
+                            'رکوردی با این فیلترها منطبق نیست.',
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
+            sliver: SliverList.builder(
+              itemCount: rows.length,
+              itemBuilder: (context, index) {
+                final entry = rows[index];
+                final date = DateUtils.dateOnly(entry.startsAt.toLocal());
+                final startsDay =
+                    index == 0 ||
+                    !DateUtils.isSameDay(
+                      date,
+                      rows[index - 1].startsAt.toLocal(),
+                    );
+                return Column(
+                  key: ValueKey(('history-row', entry.original.id)),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (startsDay)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          4,
+                          8,
+                          4,
+                          6,
+                        ),
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            historyDateLabel(
+                              context,
+                              entry.startsAt,
+                              _filter.jalali,
+                            ),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                      ),
+                    _record(entry, state, cubit),
+                  ],
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// A record's original identity, effective interval, exact association and
+  /// every retained correction remain available. No history is shortened.
+  Widget _record(
+    TimeHistoryEntry entry,
+    TimeHistoryState state,
+    TimeHistoryCubit cubit,
+  ) {
+    final theme = Theme.of(context);
+    final selection = cubit.selection;
+    final duration = entry.duration;
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surface,
+      margin: const EdgeInsets.only(bottom: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ZamaanDesign.radius),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: ExpansionTile(
+        key: ValueKey('time-record-${entry.original.id}'),
+        initiallyExpanded: _expanded.contains(entry.original.id),
+        onExpansionChanged: (expanded) {
+          if (expanded) {
+            _expanded.add(entry.original.id);
+          } else {
+            _expanded.remove(entry.original.id);
+          }
+        },
+        title: Text(entry.targetLabel, style: theme.textTheme.titleMedium),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              children: [
+                Text(
+                  duration == null
+                      ? _text('Running', 'در حال اجرا')
+                      : formatTimerDuration(duration),
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(
+                  entry.source == TimeRecordSource.manual
+                      ? _text('Manual', 'دستی')
+                      : _text('Timer', 'زمان‌سنج'),
+                ),
+                if (entry.corrections.isNotEmpty)
+                  Text(_text('Corrected', 'اصلاح‌شده')),
+              ],
+            ),
+            Text(_instant(entry.startsAt)),
+            if (entry.occurrenceId case final id?)
+              if (selection != null)
+                Text('${_text('Occurrence:', 'رخداد:')} ${selection.label}')
+              else if (entry.target != null)
+                OccurrenceActivityLabel(
+                  target: entry.target!,
+                  occurrenceId: id,
+                  readReference: widget.readReference,
+                ),
+          ],
+        ),
+        childrenPadding: const EdgeInsets.all(12),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${_text('Effective:', 'مؤثر:')} ${_instant(entry.startsAt)} ${_text('to', 'تا')} ${entry.endsAt == null ? _text('Running', 'در حال اجرا') : _instant(entry.endsAt!)}',
+          ),
+          Text(
+            entry.occurrenceId != null
+                ? _text(
+                    'Association: selected occurrence (retained)',
+                    'ارتباط: رخداد انتخاب‌شده (حفظ شده)',
+                  )
+                : entry.target == null
+                ? _text('Standalone entry', 'ثبت مستقل')
+                : _text('Task only', 'فقط وظیفه'),
+          ),
+          Text(
+            '${_text('Original:', 'اصلی:')} ${entry.original.startsAt.toIso8601String()} ${_text('to', 'تا')} ${entry.original.endsAt?.toIso8601String() ?? _text('Open', 'باز')}',
+          ),
+          for (final correction in entry.corrections)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                '${_text('Correction', 'اصلاح')} ${correction.revision}: ${correction.startsAt.toIso8601String()} ${_text('to', 'تا')} ${correction.endsAt.toIso8601String()}\n${correction.reason}\n${_text('Recorded', 'ثبت‌شده')} ${correction.createdAt.toIso8601String()}',
+              ),
+            ),
+          if (!entry.canCorrect)
+            Text(
+              _text(
+                'Stop this session before correcting its history.',
+                'پیش از اصلاح تاریخچه، این جلسه را پایان دهید.',
+              ),
+            ),
+          TextButton.icon(
+            onPressed:
+                !entry.canCorrect ||
+                    state.saving ||
+                    _opening ||
+                    selection?.current == false
+                ? null
+                : () => _edit(entry),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(_text('Correct record', 'اصلاح رکورد')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Formats a stored instant in the selected display calendar, with the
+  /// actual local time and UTC offset. Changing the label does not change it.
   String _instant(DateTime instant) {
     final value = instant.toLocal();
     final locale = MaterialLocalizations.of(context);
-    return '${locale.formatMediumDate(value)} ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(value), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))} ${offsetLabel(value)}';
+    return '${historyDateLabel(context, instant, _filter.jalali)} ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(value), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))} ${offsetLabel(value)}';
   }
 }

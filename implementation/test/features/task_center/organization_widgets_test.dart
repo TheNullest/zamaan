@@ -89,6 +89,50 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  // Render the actual organization view at compact RTL and desktop widths,
+  // and persist a record using the translated controls.
+  testWidgets('organization workspace supports compact Persian and resize', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 740);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fa'),
+        supportedLocales: const [Locale('en'), Locale('fa')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: OrganizationView(createCubit: () => sl<OrganizationCubit>()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final create = find.byKey(const ValueKey('create-project'));
+    expect(Directionality.of(tester.element(create)), TextDirection.rtl);
+    expect(create.hitTestable(), findsOneWidget);
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('organization-title')),
+      'پروژه آزمایشی',
+    );
+    await tester.tap(find.text('ذخیره'));
+    await tester.pumpAndSettle();
+    expect(find.text('پروژه آزمایشی'), findsOneWidget);
+    expect(find.byTooltip('ویرایش پروژه').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('حذف پروژه').hitTestable(), findsOneWidget);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(find.text('پروژه آزمایشی'), findsOneWidget);
+    expect(
+      (await sl<ProjectRepository>().get()).getOrElse(() => []).single.title,
+      'پروژه آزمایشی',
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('failed organization saves retain input for retry', (
     tester,
   ) async {
@@ -222,7 +266,12 @@ void main() {
             .value,
         project.id,
       );
-      await tester.tap(find.text('Manage'));
+      // The responsive layout can place Organization below the task tools.
+      final manage = find.text('Manage');
+      await tester.ensureVisible(manage);
+      await tester.pumpAndSettle();
+      expect(manage.hitTestable(), findsOneWidget);
+      await tester.tap(manage.hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Delete project'));
       await tester.pumpAndSettle();

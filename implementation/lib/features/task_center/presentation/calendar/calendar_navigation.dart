@@ -31,12 +31,15 @@ typedef CalendarFilters = ({String? project, String? category, String? tag});
 /// Does not cache business records or execute scheduling commands.
 final class CalendarNavigation extends ChangeNotifier {
   /// Reads profile preferences from [storage]; [clock] supplies local today.
+  /// [initialSpan] is the explicit day count for hosts without [preferences].
   CalendarNavigation(
     this.storage,
     CurrentUserProvider identity,
     this.clock, {
     this.preferences,
+    this.initialSpan = 1,
   }) {
+    RangeError.checkValueInInterval(initialSpan, 1, 31, 'initialSpan');
     preferences?.addListener(_modeChanged);
     _profiles = identity.userChanges.listen((user) => _selectOwner(user?.id));
     _selectOwner(identity.currentUser?.id);
@@ -45,6 +48,9 @@ final class CalendarNavigation extends ChangeNotifier {
   /// When supplied by the route, enables aligned workspace windows. Low-level
   /// consumers can still request explicit E1 spans through [showDays].
   final DisplayPreferences? preferences;
+
+  /// Explicit window size restored when the observed profile changes.
+  final int initialSpan;
 
   /// Whether advanced controls and their stored page are currently effective.
   bool get advanced => preferences?.mode == DisplayMode.advanced;
@@ -151,8 +157,8 @@ final class CalendarNavigation extends ChangeNotifier {
           CalendarPage.day => 1,
         };
 
-  /// Start with a single day; larger windows are chosen by the presentation.
-  int _span = 1;
+  /// Explicit window size for bounded consumers of the calendar projection.
+  late int _span = initialSpan;
 
   /// Requests up to one month of days without enlarging engine work budgets.
   /// Dense pages may still fail explicitly and be retried with a smaller span.
@@ -224,7 +230,7 @@ final class CalendarNavigation extends ChangeNotifier {
     if (_owner == next && _generation != 0) return;
     _owner = next;
     _singleDay = false;
-    _span = 1;
+    _span = initialSpan;
     final token = ++_generation;
     _calendar = ScheduleCalendar.gregorian;
     _page = CalendarPage.calendar;

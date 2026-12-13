@@ -215,7 +215,8 @@ final class CalendarCubit extends Cubit<CalendarResult> {
     _worker = null;
   }
 
-  /// Revoke publication before cancelling streams or awaiting storage work.
+  /// Revokes publication and starts both subscription cancellations before
+  /// awaiting storage work, so a hidden dashboard detaches both observers.
   @override
   Future<void> close() async {
     _closing = true;
@@ -224,8 +225,10 @@ final class CalendarCubit extends Cubit<CalendarResult> {
     _pending = null;
     navigation.removeListener(_changed);
     navigation.dispose();
-    await _inputs?.cancel();
-    await _rows?.cancel();
+    await Future.wait([
+      if (_inputs case final inputs?) inputs.cancel(),
+      if (_rows case final rows?) rows.cancel(),
+    ]);
     await _worker;
     await super.close();
   }

@@ -1,0 +1,173 @@
+{
+    "milestone":  "7.8-D Android readiness and recovery release qualification",
+    "qualificationDates":  [
+                               "2026-12-12",
+                               "2026-12-13"
+                           ],
+    "engineeringRecommendation":  "CONDITIONAL PASS",
+    "androidReleaseAcceptance":  "OPEN",
+    "productionRecoveryAcceptance":  "GATED",
+    "proposedCommit":  "build(android): qualify the recovery evaluation toolchain",
+    "baseline":  {
+                     "repository":  "TheNullest/zamaan",
+                     "branch":  "feature/presentation-layer",
+                     "head":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+                     "tree":  "6cac6bb8fb9920cd8fbe09eb0f39678e6ec75321",
+                     "upstream":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+                     "liveRemote":  "13fb3fe8a4a0825a16adcefb8999c8504913affa"
+                 },
+    "independentlyExecuted":  {
+                                  "flutter":  "3.50.1",
+                                  "dart":  "3.14.0",
+                                  "focusedRecoveryPassed":  44,
+                                  "fullUnitWidgetPassed":  480,
+                                  "analyzerIssues":  0,
+                                  "scopedDartFormattingChanges":  0,
+                                  "windowsProfileIntegrationCasesPassed":  2,
+                                  "independentArchiveVector":  "PASS",
+                                  "androidApi36SourceResourceLink":  "PASS",
+                                  "mergedReleaseManifestsPassed":  2,
+                                  "androidBuild":  {
+                                                       "evaluationDebug":  "PASS",
+                                                       "evaluationRelease":  "PASS",
+                                                       "ordinaryRelease":  "PASS"
+                                                   },
+                                  "androidRuntime":  {
+                                                         "api":  34,
+                                                         "deviceClass":  "isolated x86-64 emulator",
+                                                         "ordinaryReleaseIsolation":  "PASS",
+                                                         "freshOnboarding":  "PASS",
+                                                         "evaluationPickerCancel":  "PASS",
+                                                         "windowsToAndroidRestore":  "PASS",
+                                                         "androidPublicationReadback":  "PASS",
+                                                         "androidToWindowsRestoreAndSQLiteIntegrity":  "PASS",
+                                                         "exactUnicodeAcrossAndroidAndWindows":  "PENDING",
+                                                         "timerForceStopReopen":  "PASS",
+                                                         "scheduleCalendarGregorianAndJalali":  "PASS",
+                                                         "notificationAndExactPermission":  "PASS",
+                                                         "exactDeliveryProcessClosed":  "PASS",
+                                                         "coldStartAndForceStopAlarmReconciliation":  "PASS with recorded AVD restart workaround",
+                                                         "approximateAlarmRegistration":  "PASS",
+                                                         "approximateDelivery":  "PENDING",
+                                                         "physicalCloudBackupAndOemTransfer":  "PENDING",
+                                                         "androidFloorPerformance":  "PENDING"
+                                                     }
+                              },
+    "preservedUnrelatedRawSha256":  {
+                                        "implementation/android/gradle.properties":  "5539cf5f17c53900a72cf0065e450f0a8ba5b929dd2b364724c1296d0285d9dc",
+                                        "implementation/.vscode/launch.json":  "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+                                        "pubspec.yaml":  "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+                                    },
+    "files":  [
+                  {
+                      "path":  "implementation/android/app/build.gradle.kts",
+                      "change":  "modified",
+                      "baselineGitBlob":  "619e1de693c47456351018d2a8407e7845894dda",
+                      "candidateRawBytes":  2291,
+                      "candidateRawSha256":  "867fa43d752e6bb47e3be8a5962c22fb7d8d89e1402dc53299b2dbbeb9aecb9c"
+                  },
+                  {
+                      "path":  "implementation/android/gradle/wrapper/gradle-wrapper.properties",
+                      "change":  "modified",
+                      "baselineGitBlob":  "e4ef43fb98df49e4a065ae4c2777f54463bf65b7",
+                      "candidateRawBytes":  349,
+                      "candidateRawSha256":  "38f4653c216c56e41285b6f190f904153ef1ab219709842cc37fbd97941a6334"
+                  },
+                  {
+                      "path":  "implementation/android/settings.gradle.kts",
+                      "change":  "modified",
+                      "baselineGitBlob":  "5563f82e967055a23fcd525dd30202375bceda5b",
+                      "candidateRawBytes":  997,
+                      "candidateRawSha256":  "7eb1de90a2e4a784f7424b05216149406134451be787cea3bfe9b1d19a0648ba"
+                  },
+                  {
+                      "path":  "implementation/integration_test/recovery_windows_test.dart",
+                      "change":  "modified",
+                      "baselineGitBlob":  "10d2f06694656b345a0d1a0b620f8230e5b46837",
+                      "candidateRawBytes":  13309,
+                      "candidateRawSha256":  "feec77e8ead21685e79bb83bb800bdda25be293f6b261f4969c8959976511fff"
+                  },
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "change":  "modified",
+                      "baselineGitBlob":  "cedf1440c45d6f17e8de88aa3b4b8acc741f8c2a",
+                      "candidateRawBytes":  55069,
+                      "candidateRawSha256":  "0bc1b80ef9c917c144c74e923a8f2abfc408c74547a08d010b99a51ed7722baf"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "change":  "modified",
+                      "baselineGitBlob":  "54858e318b5f4817521dbac7caea364a3b10bd47",
+                      "candidateRawBytes":  89568,
+                      "candidateRawSha256":  "55a6a4c17e7548a467273bbe874951d06c29dddb70226c2494397c9f79238572"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "change":  "modified",
+                      "baselineGitBlob":  "b32ff57e01c34c8cb81bc32aabecc228b2e049ac",
+                      "candidateRawBytes":  37950,
+                      "candidateRawSha256":  "6303913b30ee03f203af6f588b313e9ae4c9da0c32907b97669a9b2db885e0f4"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "change":  "modified",
+                      "baselineGitBlob":  "dd5c0c389b3575de9da8e6ae1e8bd1ce0496f538",
+                      "candidateRawBytes":  31343,
+                      "candidateRawSha256":  "7b081176c11c3471ce2059ed803bd04b7a28148f225f308856f17bfff4d0580e"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "change":  "modified",
+                      "baselineGitBlob":  "673be327eae0e7ee991d1e7c775cfee7c96b43e6",
+                      "candidateRawBytes":  19900,
+                      "candidateRawSha256":  "e3e75a7d9cb76d2832b377cf6ce80a4b3b4fc70071fecd1a97d163f90648756c"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "change":  "modified",
+                      "baselineGitBlob":  "1afe77d966ef5341eab7069352401704cf3f12f9",
+                      "candidateRawBytes":  46957,
+                      "candidateRawSha256":  "299d12455ff7bf311b925dc2f0046f739b443672b4e68d5214d78c5dade4c070"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/7.8-D.md",
+                      "change":  "added",
+                      "baselineGitBlob":  null,
+                      "candidateRawBytes":  26359,
+                      "candidateRawSha256":  "0d19d499edc009cd17644015888c5ef3c243e3fe9a1b67100fca79f5c55f9745"
+                  }
+              ],
+    "integrityNotes":  "Git baseline blobs are object IDs. Candidate SHA-256 values cover exact working bytes. The manifest excludes its own bytes. External artifact and log hashes identify local evidence; the contents are outside the repository.",
+    "localEvidenceSha256":  {
+                                "final-analyze.log":  "894816087dfdf16e323be23e4cc3b373e1e70a9ff20b13b65440c6ace25ac73a",
+                                "focused.jsonl":  "0c6ca8c774296eda58cfe99a7a93f2a42f898b5b28953bcf957b24026d3dfda1",
+                                "full.jsonl":  "a962c3d50e7d08e037aeb62455a30e4a12117de1a324b68a54847f8eabffa923",
+                                "windows-profile-0.log":  "d0ae020b2afbf5e67f87cc379c2acc5ccee633e400344c06c55c6c5c367c4de8",
+                                "windows-profile-15000.log":  "348ef68134534dc577fd145c9d7ebaba0ebd4f534b94a01226d2eb1da67efdf2",
+                                "candidate-gradle-version.log":  "9de8393b5425e69149ecdf70dcd262b115e071fbc7aef1b8d685124877c5f906",
+                                "evaluation-release-main-manifest-r2.log":  "2bef5505a8ba9136c0948ae68f71713b0050b2fedf1e31f67b5ec20e129d8fac",
+                                "ordinary-release-main-manifest-r2.log":  "a415b49142041f88b584d4368212f6a5f4d50cb855ce9fa83337f966af84dea3",
+                                "evaluation-release-merged.xml":  "310970b54faa80d8db6744bee5c1bb2d90a180ed1ce8a70a4d8ba48626ce1e8a",
+                                "ordinary-release-merged.xml":  "8707ea2a651f6353a2de9b5a905f73bf7ea7192c5c9972c99df99f6345af90a9",
+                                "ordinary-release-NG.xml.txt":  "0e8048989e4824936ad7a044332d39237cd08e21cd8d7ccd213155a3b27c013b",
+                                "ordinary-release-m2.xml.txt":  "1b8669f42a3ed658199a6255c2a4e2edcff4c27704504827ea8a22c338cc06d3",
+                                "evaluation-release-NG.xml.txt":  "0e8048989e4824936ad7a044332d39237cd08e21cd8d7ccd213155a3b27c013b",
+                                "evaluation-release-m2.xml.txt":  "1b8669f42a3ed658199a6255c2a4e2edcff4c27704504827ea8a22c338cc06d3",
+                                "candidate-android-debug-r17.log":  "ffa9708aa79850c4a135b0c81d8cdbe6d006adbc5104d7294b6fff8810b15abc",
+                                "candidate-android-release-r16.log":  "67be362c8c6fa49824e1b853678046aedbd92cd6ab3870696e908d176b8def4e",
+                                "candidate-android-production.log":  "9ca74cdfb5fcb4624911e205b83568ed03255309eac456b115e30ef4a02e5abb",
+                                "evaluation-debug.apk":  "8856efa50e38d3e4ed9b5dca90e589a75c2642c96b07e3155ba09cd5e16fc819",
+                                "evaluation-release.apk":  "92b3047ad261314803da92b510a0983cc45ed94c8df4caf383168304d2980074",
+                                "ordinary-release.apk":  "0c2e47eaa533362917460c0683f01237b1fc9357e72e465bc1bac7ec04e9d8a8",
+                                "windows-interchange/benchmark.zamaan":  "9b7f8b4f130b0d0c641ad6db8a8badeebae2127efac2e9d3cdb2e387f60800d8",
+                                "android-interchange.zamaan":  "ce1ce2d55f81b1ecd1a934601972db6f6a1941cd78ebfde97099759e3fd59b93",
+                                "android-to-windows-import.log":  "eeba35308474d1961660dbe24b8335a26b5ad0b14321865d0094136d82379c5f",
+                                "android-to-windows-sqlite.log":  "04213d1a14b79d84c44802dee877b180ce74267ad7d1e6e2b12585d49be55b0a",
+                                "android-scheduled-reminder.txt":  "7d380830f4fc47bdc17c56f72ff67028e14f9278165ca63f6f486fd56ead1e8a",
+                                "independent-archive-vector.log":  "4faffda3597f5fd11157d9b6b50672485b7e4cd0916c7fa25501badc2e312261",
+                                "android-delivered-reminder.txt":  "cd7401e533bc84d343ea5693d954bb378970351ba332e84ca413d6498e162e19",
+                                "android-reboot-reminder.txt":  "8b770f957d8d92ced621f027a4ee51ac424eff330614b5a4e6f2ac844d3e6916",
+                                "android-approximate-reminder.txt":  "09183f845a2e7ae25bff9e1ef54908772570bf9052302b430a8fefb78ec2e1f3",
+                                "android-jalali-calendar.txt":  "4a2f5896809e2956e6f695f371da72c26ca9351b4ca8ac0372de160dc0b56209"
+                            }
+}

@@ -378,8 +378,13 @@ void main() {
           const Size(1280, 900),
           const Locale('fa'),
         );
-        await _tap(tester, find.byTooltip('Display calendar'));
-        await _tap(tester, find.text('jalali'));
+        // The redesigned toolbar uses the interface locale, independently
+        // of the calendar selected for the displayed civil date.
+        await _tap(tester, find.byTooltip('نوع تقویم'));
+        await _tap(
+          tester,
+          find.widgetWithText(PopupMenuItem<ScheduleCalendar>, 'جلالی'),
+        );
         final inherited = find.text(ReminderText.inherited.persian);
         expect(inherited, findsOneWidget);
         expect(Directionality.of(tester.element(inherited)), TextDirection.rtl);

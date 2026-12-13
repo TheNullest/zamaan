@@ -4,6 +4,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zamaan/shared/domain/enums/task_status.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
+import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_state.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
@@ -85,178 +88,503 @@ class TaskFormView extends StatelessWidget {
         }
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: Text(taskId == null ? 'New task' : 'Edit task')),
-        // Timer and organization controls must not move the primary save action
-        // beyond a lazy viewport. The same awaited editor command is retained.
-        bottomNavigationBar: state is TaskFormLoaded
-            ? SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: FilledButton(
-                    onPressed: state.isSaving
-                        ? null
-                        : context.read<TaskFormCubit>().saveTask,
-                    child: Text(state.isSaving ? 'Saving…' : 'Save task'),
-                  ),
-                ),
-              )
-            : null,
-        body: switch (state) {
-          TaskFormLoaded s => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              TextFormField(
-                key: const ValueKey('task-title'),
-                initialValue: s.task.title,
-                enabled: !s.isSaving,
-                decoration: const InputDecoration(labelText: 'Title'),
-                onChanged: context.read<TaskFormCubit>().updateTitle,
-              ),
-              TextFormField(
-                initialValue: s.task.description,
-                enabled: !s.isSaving,
-                decoration: const InputDecoration(labelText: 'Description'),
-                onChanged: context.read<TaskFormCubit>().updateDescription,
-              ),
-              const SizedBox(height: 16),
-              if (!s.task.isNew && timer != null)
-                TargetTimerControls(
-                  timer: timer!,
-                  target: WorkTarget.task(s.task.id),
-                  openOccurrence: s.isSaving ? null : openOccurrence,
-                  readReference: readReference,
-                ),
-              if (!s.task.isNew && openHistory != null)
-                TextButton.icon(
-                  onPressed: s.isSaving
-                      ? null
-                      : () => openHistory!(WorkTarget.task(s.task.id)),
-                  icon: const Icon(Icons.history),
-                  label: const Text('Task time history'),
-                ),
-              TaskAssignments(task: s.task, enabled: !s.isSaving),
-              const SizedBox(height: 16),
-              if (!s.task.isNew && openGoals != null)
-                TextButton.icon(
-                  onPressed: s.isSaving
-                      ? null
-                      : () => openGoals!(WorkTarget.task(s.task.id)),
-                  icon: const Icon(Icons.flag_outlined),
-                  label: const Text('Task goals'),
-                ),
-              if (!s.task.isNew && schedules != null) ...[
-                const SizedBox(height: 12),
-                ScheduleSection(
-                  key: ValueKey('schedule-task-${s.task.id}'),
-                  target: WorkTarget.task(s.task.id),
-                  repository: schedules!,
-                  enabled: !s.isSaving,
-                ),
-              ],
-              for (var i = 0; i < s.subtasks.length; i++) ...[
-                Row(
-                  key: ValueKey(s.subtasks[i].id),
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        initialValue: s.subtasks[i].title,
-                        enabled: !s.isSaving,
-                        decoration: const InputDecoration(
-                          labelText: 'Subtask title',
-                        ),
-                        onChanged: (v) =>
-                            context.read<TaskFormCubit>().updateSubtask(i, v),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Subtask timer',
-                      onPressed:
-                          s.isSaving || s.subtasks[i].isNew || timer == null
-                          ? null
-                          : () => showDialog<void>(
-                              context: context,
-                              builder: (dialog) => AlertDialog(
-                                title: Text(s.subtasks[i].title),
-                                scrollable: true,
-                                content: TargetTimerControls(
-                                  timer: timer!,
-                                  target: WorkTarget.subtask(s.subtasks[i].id),
-                                  openOccurrence: openOccurrence,
-                                  readReference: readReference,
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(dialog),
-                                    child: const Text('Close'),
-                                  ),
-                                ],
-                              ),
-                            ),
-                      icon: const Icon(Icons.timer_outlined),
-                    ),
-                    IconButton(
-                      tooltip: 'Subtask time history',
-                      onPressed:
-                          s.isSaving ||
-                              s.subtasks[i].isNew ||
-                              openHistory == null
-                          ? null
-                          : () => openHistory!(
-                              WorkTarget.subtask(s.subtasks[i].id),
-                            ),
-                      icon: const Icon(Icons.history),
-                    ),
-                    IconButton(
-                      tooltip: 'Subtask goals',
-                      onPressed:
-                          s.isSaving || s.subtasks[i].isNew || openGoals == null
-                          ? null
-                          : () => openGoals!(
-                              WorkTarget.subtask(s.subtasks[i].id),
-                            ),
-                      icon: const Icon(Icons.flag_outlined),
-                    ),
-                    IconButton(
-                      tooltip: 'Remove subtask',
-                      onPressed: s.isSaving
-                          ? null
-                          : () =>
-                                context.read<TaskFormCubit>().removeSubtask(i),
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                  ],
-                ),
-                if (!s.subtasks[i].isNew && schedules != null)
-                  Padding(
-                    key: ValueKey('schedule-subtask-${s.subtasks[i].id}'),
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 12,
-                      bottom: 8,
-                    ),
-                    child: ScheduleSection(
-                      target: WorkTarget.subtask(s.subtasks[i].id),
-                      repository: schedules!,
-                      enabled: !s.isSaving,
-                    ),
-                  ),
-              ],
-              TextButton(
-                onPressed: s.isSaving
-                    ? null
-                    : context.read<TaskFormCubit>().addSubtask,
-                child: const Text('Add subtask'),
-              ),
-              if (s.error != null)
-                Text(
-                  s.error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-            ],
+        appBar: AppBar(
+          title: Text(
+            taskId == null
+                ? _editorText(context, 'New task', 'کار جدید')
+                : _editorText(context, 'Edit task', 'ویرایش کار'),
           ),
+        ),
+        body: switch (state) {
+          TaskFormLoaded draft => _editor(context, draft),
           TaskFormError e => Center(child: Text(e.message)),
           _ => const Center(child: CircularProgressIndicator()),
         },
       ),
     ),
   );
+
+  /// Reserves actual layout space for Save. Scroll-to-reveal uses the same
+  /// bounded viewport the user sees, even with a short window or open keyboard.
+  Widget _editor(BuildContext context, TaskFormLoaded draft) {
+    final theme = Theme.of(context);
+    final form = context.read<TaskFormCubit>();
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1188),
+                child: ListView(
+                  key: const PageStorageKey('task-editor-scroll'),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  children: [
+                    _overview(context, draft),
+                    const SizedBox(height: 24),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        _editorText(context, 'Subtasks', 'زیرکارها'),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (draft.subtasks.isEmpty)
+                      EditorSection(
+                        child: Text(
+                          _editorText(
+                            context,
+                            'No subtasks yet.',
+                            'هنوز زیرکاری ثبت نشده است.',
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    for (var index = 0; index < draft.subtasks.length; index++)
+                      _subtaskCard(context, draft, index),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton.icon(
+                        onPressed: draft.isSaving ? null : form.addSubtask,
+                        icon: const Icon(Icons.add),
+                        label: Text(
+                          _editorText(context, 'Add subtask', 'افزودن زیرکار'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: Center(
+              heightFactor: 1,
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 1188),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (draft.error case final error?)
+                      Text(
+                        error,
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FilledButton.icon(
+                        onPressed: draft.isSaving ? null : form.saveTask,
+                        icon: const Icon(Icons.check),
+                        label: Text(
+                          draft.isSaving
+                              ? _editorText(context, 'Saving…', 'در حال ذخیره…')
+                              : _editorText(context, 'Save task', 'ذخیرهٔ کار'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Places task details and tools beside organization and schedules when
+  /// space allows. Resizing changes widths without moving fields to new parents.
+  Widget _overview(BuildContext context, TaskFormLoaded draft) {
+    final theme = Theme.of(context);
+    final task = draft.task;
+    final target = WorkTarget.task(task.id);
+    final form = context.read<TaskFormCubit>();
+    final saved = !task.isNew;
+    final advanced =
+        DisplayModeScope.watch(context)?.mode == DisplayMode.advanced;
+    final status = _EditorStatus(
+      status: task.taskStatus,
+      priority: advanced && saved
+          ? _editorText(
+              context,
+              task.priority.name,
+              task.priority.nameInPersian,
+            )
+          : null,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 16.0;
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        // Match the dashboard's 780 dp entry point after the editor insets.
+        final wide = box.maxWidth >= 748 * scale;
+        final mainWidth = wide ? (box.maxWidth - gap) * .56 : box.maxWidth;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            SizedBox(
+              width: mainWidth,
+              child: EditorSection(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            _editorText(context, 'Task details', 'جزئیات کار'),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (saved) status,
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const ValueKey('task-title'),
+                      initialValue: task.title,
+                      enabled: !draft.isSaving,
+                      decoration: InputDecoration(
+                        labelText: _editorText(context, 'Title', 'عنوان'),
+                      ),
+                      onChanged: form.updateTitle,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      initialValue: task.description,
+                      enabled: !draft.isSaving,
+                      minLines: 2,
+                      maxLines: 5,
+                      decoration: InputDecoration(
+                        labelText: _editorText(
+                          context,
+                          'Description',
+                          'توضیحات',
+                        ),
+                      ),
+                      onChanged: form.updateDescription,
+                    ),
+                    if (saved) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          if (openGoals != null)
+                            TextButton.icon(
+                              onPressed: draft.isSaving
+                                  ? null
+                                  : () => openGoals!(target),
+                              icon: const Icon(Icons.flag_outlined),
+                              label: Text(
+                                _editorText(
+                                  context,
+                                  'Task goals',
+                                  'هدف‌های کار',
+                                ),
+                              ),
+                            ),
+                          if (openHistory != null)
+                            TextButton.icon(
+                              onPressed: draft.isSaving
+                                  ? null
+                                  : () => openHistory!(target),
+                              icon: const Icon(Icons.history),
+                              label: Text(
+                                _editorText(
+                                  context,
+                                  'Task time history',
+                                  'تاریخچهٔ زمان کار',
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (timer != null) ...[
+                        const Divider(),
+                        TargetTimerControls(
+                          timer: timer!,
+                          target: target,
+                          bilingual: true,
+                          openOccurrence: draft.isSaving
+                              ? null
+                              : openOccurrence,
+                          readReference: readReference,
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(
+              width: wide ? box.maxWidth - gap - mainWidth : box.maxWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (saved && schedules != null) ...[
+                    ScheduleSection(
+                      key: ValueKey('schedule-task-${task.id}'),
+                      target: target,
+                      repository: schedules!,
+                      enabled: !draft.isSaving,
+                    ),
+                    const SizedBox(height: gap),
+                  ],
+                  EditorSection(
+                    child: TaskAssignments(
+                      task: task,
+                      enabled: !draft.isSaving,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Keeps each child's title, status and actions in one keyed card. Schedule
+  /// navigation uses the saved child identity and leaves the parent draft open.
+  Widget _subtaskCard(BuildContext context, TaskFormLoaded draft, int index) {
+    final child = draft.subtasks[index];
+    final target = WorkTarget.subtask(child.id);
+    final form = context.read<TaskFormCubit>();
+    final theme = Theme.of(context);
+    final canOpen = !draft.isSaving && !child.isNew;
+    final advanced =
+        DisplayModeScope.watch(context)?.mode == DisplayMode.advanced;
+    return Padding(
+      key: ValueKey(child.id),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: EditorSection(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.subdirectory_arrow_right,
+                  color: theme.colorScheme.secondary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    child.isNew
+                        ? _editorText(context, 'New subtask', 'زیرکار جدید')
+                        : _editorText(context, 'Subtask', 'زیرکار'),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                IconButton(
+                  tooltip: _editorText(context, 'Remove subtask', 'حذف زیرکار'),
+                  onPressed: draft.isSaving
+                      ? null
+                      : () => form.removeSubtask(index),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+              ],
+            ),
+            TextFormField(
+              initialValue: child.title,
+              enabled: !draft.isSaving,
+              decoration: InputDecoration(
+                labelText: _editorText(
+                  context,
+                  'Subtask title',
+                  'عنوان زیرکار',
+                ),
+              ),
+              onChanged: (value) => form.updateSubtask(index, value),
+            ),
+            if (!child.isNew) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _EditorStatus(
+                  status: child.status,
+                  priority: advanced
+                      ? _editorText(
+                          context,
+                          child.priority.name,
+                          child.priority.nameInPersian,
+                        )
+                      : null,
+                ),
+              ),
+              Wrap(
+                spacing: 4,
+                children: [
+                  if (timer != null)
+                    Tooltip(
+                      message: _editorText(
+                        context,
+                        'Subtask timer',
+                        'زمان‌سنج زیرکار',
+                      ),
+                      child: TextButton.icon(
+                        onPressed: canOpen
+                            ? () => _openSubtaskTimer(
+                                context,
+                                child.title,
+                                target,
+                              )
+                            : null,
+                        icon: const Icon(Icons.timer_outlined),
+                        label: Text(_editorText(context, 'Timer', 'زمان‌سنج')),
+                      ),
+                    ),
+                  if (openHistory != null)
+                    Tooltip(
+                      message: _editorText(
+                        context,
+                        'Subtask time history',
+                        'تاریخچهٔ زمان زیرکار',
+                      ),
+                      child: TextButton.icon(
+                        onPressed: canOpen ? () => openHistory!(target) : null,
+                        icon: const Icon(Icons.history),
+                        label: Text(
+                          _editorText(context, 'Time history', 'تاریخچهٔ زمان'),
+                        ),
+                      ),
+                    ),
+                  if (openGoals != null)
+                    Tooltip(
+                      message: _editorText(
+                        context,
+                        'Subtask goals',
+                        'هدف‌های زیرکار',
+                      ),
+                      child: TextButton.icon(
+                        onPressed: canOpen ? () => openGoals!(target) : null,
+                        icon: const Icon(Icons.flag_outlined),
+                        label: Text(_editorText(context, 'Goals', 'هدف‌ها')),
+                      ),
+                    ),
+                ],
+              ),
+              if (schedules != null)
+                ScheduleSection(
+                  key: ValueKey('schedule-subtask-${child.id}'),
+                  target: target,
+                  repository: schedules!,
+                  enabled: canOpen,
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Opens the existing timer controls for one saved child without saving
+  /// the parent form or creating a second timer workflow.
+  Future<void> _openSubtaskTimer(
+    BuildContext context,
+    String title,
+    WorkTarget target,
+  ) => showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(title),
+      scrollable: true,
+      content: TargetTimerControls(
+        timer: timer!,
+        target: target,
+        bilingual: true,
+        openOccurrence: openOccurrence,
+        readReference: readReference,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: Text(_editorText(context, 'Close', 'بستن')),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Selects editor copy using locale independently of direction or theme.
+String _editorText(BuildContext context, String english, String persian) =>
+    Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+    ? persian
+    : english;
+
+/// Read-only status marker for a task or one of its child records.
+class _EditorStatus extends StatelessWidget {
+  /// [status] reflects the current workflow record. [priority] is optional
+  /// Advanced-mode context and never changes completion.
+  const _EditorStatus({required this.status, this.priority});
+
+  /// Stored lifecycle state.
+  final TaskStatus status;
+
+  /// Optional localized priority label.
+  final String? priority;
+
+  /// Pairs completion state with a distinct icon and a visible label.
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final complete = status == TaskStatus.done || status == TaskStatus.doneLate;
+    final english = switch (status) {
+      TaskStatus.inProgress => 'In progress',
+      TaskStatus.doneLate => 'Done late',
+      _ => status.name,
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Icon(
+              complete ? Icons.task_alt : Icons.circle_outlined,
+              size: 16,
+              color: theme.colorScheme.secondary,
+            ),
+            Text(
+              [
+                _editorText(context, english, status.nameInPersian),
+                ?priority,
+              ].join(' · '),
+              style: theme.textTheme.labelMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

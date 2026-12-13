@@ -99,9 +99,14 @@ Future<void> _closeOccurrenceActivityFixture(WidgetTester tester) async {
 /// reason to invoke its callback directly.
 Future<void> _r9Reveal(WidgetTester tester, Finder control) async {
   if (control.evaluate().isEmpty) {
+    final dashboard = find.byKey(
+      const PageStorageKey('tasks-dashboard-scroll'),
+    );
     final scroll = find
         .descendant(
-          of: find.byType(ListView),
+          of: dashboard.evaluate().isNotEmpty
+              ? dashboard
+              : find.byType(ListView),
           matching: find.byType(Scrollable),
         )
         .first;
@@ -117,6 +122,12 @@ Future<void> _r9Reveal(WidgetTester tester, Finder control) async {
   await tester.pumpAndSettle();
   expect(control.hitTestable(), findsOneWidget);
 }
+
+/// Selects the editor entry even when the schedule preview repeats its title.
+Finder _dashboardTaskTitle(String id, String title) => find.descendant(
+  of: find.byKey(ValueKey(('dashboard-task', id))),
+  matching: find.text(title),
+);
 
 /// Activates a visible production control and verifies the resulting frame.
 Future<void> _r9Tap(WidgetTester tester, Finder control) async {
@@ -579,10 +590,7 @@ void _occurrenceIntegrationCases() {
         final entry = find.byKey(
           const ValueKey(('task-occurrence-activity', 'brief')),
         );
-        expect(entry, findsOneWidget);
-        await tester.ensureVisible(entry);
-        await tester.tap(entry.hitTestable());
-        await tester.pumpAndSettle();
+        await _r9Tap(tester, entry);
         expect(find.text('Select occurrence'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('activity-picker-target')),
@@ -700,7 +708,7 @@ void _occurrenceIntegrationCases() {
         await tester.pumpWidget(const MyApp());
         await tester.pumpAndSettle();
         Future<void> tap(String label) => _r9Tap(tester, find.text(label));
-        await tap('Design review');
+        await _r9Tap(tester, _dashboardTaskTitle('review', 'Design review'));
         await _r9Tap(tester, find.byTooltip('Subtask goals'));
         await tap('Select occurrence activity');
         final id = await _r9PickSlot(tester, 'r9-child');
@@ -791,7 +799,7 @@ void _occurrenceIntegrationCases() {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
       Future<void> tap(String label) => _r9Tap(tester, find.text(label));
-      await tap('Design review');
+      await _r9Tap(tester, _dashboardTaskTitle('review', 'Design review'));
       await _r9Tap(tester, find.byTooltip('Subtask goals'));
       await tap('Select occurrence activity');
       final id = await _r9PickSlot(tester, 'r9-child');
@@ -885,7 +893,7 @@ void _occurrenceIntegrationCases() {
       sl<GoRouter>().go(RoutePaths.tasks);
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
-      await _r9Tap(tester, find.text('Design review'));
+      await _r9Tap(tester, _dashboardTaskTitle('review', 'Design review'));
       await _r9Tap(tester, find.byTooltip('Subtask timer'));
       final dialog = find.byType(AlertDialog);
       expect(dialog, findsOneWidget);
@@ -953,7 +961,26 @@ void _occurrenceIntegrationCases() {
       await _r9Tap(tester, find.widgetWithText(TextButton, 'Close'));
       expect(find.text('Edit task'), findsOneWidget);
       await _r9Back(tester);
-      expect(find.byType(BottomAppBar), findsOneWidget);
+      // This fixture returns to Tasks at 1280 logical pixels. The adaptive
+      // shell uses its labeled sidebar here, not the compact bottom bar.
+      final sidebar = find.byKey(const ValueKey('home-sidebar'));
+      expect(sidebar, findsOneWidget);
+      expect(find.byType(BottomAppBar), findsNothing);
+      expect(
+        sl<GoRouter>().routeInformationProvider.value.uri.path,
+        RoutePaths.tasks,
+      );
+      final tasks = find.byKey(const ValueKey(('home-nav', RoutePaths.tasks)));
+      expect(tasks, findsOneWidget);
+      expect(find.ancestor(of: tasks, matching: sidebar), findsOneWidget);
+      final tapTarget = find.descendant(
+        of: tasks,
+        matching: find.byType(InkWell),
+      );
+      expect(tapTarget, findsOneWidget);
+      expect(tester.widget<InkWell>(tapTarget).onTap, isNotNull);
+      expect(tapTarget.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
     } finally {
       await _closeOccurrenceActivityFixture(tester);
     }
@@ -991,7 +1018,7 @@ void _occurrenceIntegrationCases() {
       sl<GoRouter>().go(RoutePaths.tasks);
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
-      await _r9Tap(tester, find.text('Design review'));
+      await _r9Tap(tester, _dashboardTaskTitle('review', 'Design review'));
       await _r9Tap(tester, find.byTooltip('Subtask goals'));
       expect(find.text('Quantity target: 1.00 R9 pages'), findsOneWidget);
       expect(find.text('Quantity target: 9.00 R9 pages'), findsNothing);

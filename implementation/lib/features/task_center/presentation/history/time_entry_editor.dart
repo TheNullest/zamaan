@@ -7,6 +7,7 @@ import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 
 import 'time_history_cubit.dart';
+import 'history_filters.dart';
 
 /// Typed time target option callback/result shape keeping dependencies and return values
 /// explicit.
@@ -30,6 +31,7 @@ class TimeEntryEditor extends StatefulWidget {
     this.correcting,
     this.initialFrom,
     this.initialUntil,
+    this.jalaliDisplay = false,
   });
 
   /// Display choices; their identities are revalidated on save.
@@ -44,6 +46,9 @@ class TimeEntryEditor extends StatefulWidget {
   /// [initialFrom]: Optional initial start instant for the manual draft.
   /// [initialUntil]: Optional initial end instant for the manual draft.
   final DateTime? initialFrom, initialUntil;
+
+  /// Optional read-only Jalali preview; date selection and writes stay Gregorian.
+  final bool jalaliDisplay;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -105,6 +110,10 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     super.dispose();
   }
 
+  /// Localized editor-owned copy; repository errors remain intact.
+  String _text(String english, String persian) =>
+      historyText(context, english, persian);
+
   /// Collects Gregorian device-local input, rejecting normalized nonexistent times and
   /// preserving cancelled selections.
   Future<void> _pick(bool start, bool date) async {
@@ -156,7 +165,10 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     if (!mounted) return;
     setState(() {
       if (next == null) {
-        _error = 'That local time does not exist in the device timezone. Choose another time.';
+        _error = _text(
+          'That local time does not exist in the device timezone. Choose another time.',
+          'این زمان محلی در منطقهٔ زمانی دستگاه وجود ندارد. زمان دیگری انتخاب کنید.',
+        );
       } else {
         if (start) {
           _from = next;
@@ -175,7 +187,12 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     if (minutes == null ||
         minutes <= 0 ||
         minutes > 9007199254740991 ~/ Duration.microsecondsPerMinute) {
-      setState(() => _error = 'Enter a positive duration in whole minutes.');
+      setState(
+        () => _error = _text(
+          'Enter a positive duration in whole minutes.',
+          'مدت‌زمان مثبت را به دقیقهٔ کامل وارد کنید.',
+        ),
+      );
       return;
     }
     try {
@@ -185,7 +202,12 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         _error = null;
       });
     } on ArgumentError {
-      setState(() => _error = 'Duration is outside the supported date range.');
+      setState(
+        () => _error = _text(
+          'Duration is outside the supported date range.',
+          'مدت‌زمان خارج از محدودهٔ تاریخ پشتیبانی‌شده است.',
+        ),
+      );
     }
   }
 
@@ -198,8 +220,14 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         (widget.correcting != null && _reason.text.trim().isEmpty)) {
       setState(
         () => _error = widget.correcting != null && _reason.text.trim().isEmpty
-            ? 'A correction reason is required.'
-            : 'End must be after start.',
+            ? _text(
+                'A correction reason is required.',
+                'دلیل اصلاح الزامی است.',
+              )
+            : _text(
+                'End must be after start.',
+                'زمان پایان باید پس از شروع باشد.',
+              ),
       );
       return;
     }
@@ -228,8 +256,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
       child: AlertDialog(
         title: Text(
           widget.correcting == null
-              ? 'Manual time entry'
-              : 'Correct time record',
+              ? _text('Manual time entry', 'ثبت دستی زمان')
+              : _text('Correct time record', 'اصلاح رکورد زمان'),
         ),
         content: SizedBox(
           width: 440,
@@ -238,19 +266,27 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Gregorian dates in the device timezone. Review UTC offsets below; saved instants use UTC.',
+                Text(
+                  _text(
+                    'Gregorian dates in the device timezone. Review UTC offsets below; saved instants use UTC.',
+                    'تاریخ‌ها میلادی و در منطقهٔ زمانی دستگاه هستند. اختلاف با UTC را بررسی کنید؛ زمان‌ها با UTC ذخیره می‌شوند.',
+                  ),
                 ),
+                const SizedBox(height: 8),
                 if (widget.correcting == null && widget.fixedTarget == null)
                   DropdownButton<WorkTarget>(
                     key: const ValueKey('time-target'),
                     isExpanded: true,
                     value: _target,
-                    hint: const Text('Standalone (no task)'),
+                    hint: Text(
+                      _text('Standalone (no task)', 'مستقل (بدون وظیفه)'),
+                    ),
                     items: [
-                      const DropdownMenuItem<WorkTarget>(
+                      DropdownMenuItem<WorkTarget>(
                         value: null,
-                        child: Text('Standalone (no task)'),
+                        child: Text(
+                          _text('Standalone (no task)', 'مستقل (بدون وظیفه)'),
+                        ),
                       ),
                       for (final option in widget.options)
                         DropdownMenuItem(
@@ -269,21 +305,36 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
                             .where((o) => o.target == _target)
                             .firstOrNull
                             ?.label ??
-                        'Selected task/subtask',
+                        _text(
+                          'Selected task/subtask',
+                          'وظیفه یا زیروظیفهٔ انتخاب‌شده',
+                        ),
                   ),
                 if (context.read<TimeHistoryCubit>().selection
                     case final selection?)
-                  Text('Occurrence: ${selection.label}'),
+                  Text('${_text('Occurrence:', 'رخداد:')} ${selection.label}'),
                 if (widget.correcting?.occurrenceId case final occurrenceId?)
-                  Text('Original occurrence: $occurrenceId'),
+                  Text(
+                    '${_text('Original occurrence:', 'رخداد اصلی:')} $occurrenceId',
+                  ),
                 if (widget.correcting == null &&
                     context.read<TimeHistoryCubit>().selection == null)
-                  const Text(
-                    'This entry is task-only or standalone. For linked activity, use Select occurrence activity before adding time.',
+                  Text(
+                    _text(
+                      'This entry is task-only or standalone. For linked activity, use Select occurrence activity before adding time.',
+                      'این ثبت فقط برای وظیفه یا به‌صورت مستقل است. برای فعالیت مرتبط، ابتدا رخداد را انتخاب کنید.',
+                    ),
                   ),
                 _dateRow('Start', _from, true, state.saving),
                 _dateRow('End', _until, false, state.saving),
-                Text('Elapsed: ${_until.difference(_from).inSeconds} seconds'),
+                Text(
+                  _text(
+                    'Elapsed: ${_until.difference(_from).inSeconds} seconds',
+                    'مدت: ${_until.difference(_from).inSeconds} ثانیه',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -292,32 +343,43 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
                         controller: _minutes,
                         enabled: !state.saving,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Duration (whole minutes)',
+                        decoration: InputDecoration(
+                          labelText: _text(
+                            'Duration (whole minutes)',
+                            'مدت (دقیقهٔ کامل)',
+                          ),
                         ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: state.saving ? null : _applyDuration,
-                      child: const Text('Apply duration'),
+                    Flexible(
+                      child: TextButton(
+                        onPressed: state.saving ? null : _applyDuration,
+                        child: Text(_text('Apply duration', 'اعمال مدت')),
+                      ),
                     ),
                   ],
                 ),
                 if (widget.correcting != null) ...[
-                  const Text(
-                    'Original times and previous corrections will be retained. Task and occurrence associations are unchanged.',
+                  Text(
+                    _text(
+                      'Original times and previous corrections will be retained. Task and occurrence associations are unchanged.',
+                      'زمان‌های اصلی و اصلاحات قبلی حفظ می‌شوند. ارتباط وظیفه و رخداد تغییر نمی‌کند.',
+                    ),
                   ),
                   TextField(
                     key: const ValueKey('correction-reason'),
                     controller: _reason,
                     enabled: !state.saving,
-                    decoration: const InputDecoration(
-                      labelText: 'Correction reason',
+                    decoration: InputDecoration(
+                      labelText: _text('Correction reason', 'دلیل اصلاح'),
                     ),
                   ),
                 ],
-                const Text(
-                  'Overlaps are allowed. A warning appears after saving if another recorded interval overlaps.',
+                Text(
+                  _text(
+                    'Overlaps are allowed. A warning appears after saving if another recorded interval overlaps.',
+                    'هم‌پوشانی مجاز است. در صورت هم‌پوشانی با بازهٔ دیگری، پس از ذخیره هشدار نمایش داده می‌شود.',
+                  ),
                 ),
                 if (_error != null || (_submitted && state.error != null))
                   Text(
@@ -334,18 +396,23 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         actions: [
           TextButton(
             onPressed: state.saving ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(_text('Cancel', 'انصراف')),
           ),
           FilledButton(
             onPressed: state.saving ? null : _save,
-            child: Text(state.saving ? 'Saving...' : 'Save time'),
+            child: Text(
+              state.saving
+                  ? _text('Saving...', 'در حال ذخیره…')
+                  : _text('Save time', 'ذخیرهٔ زمان'),
+            ),
           ),
         ],
       ),
     ),
   );
 
-  /// Renders localized date/time controls, offset and selected UTC instant.
+  /// Renders Gregorian input controls, optional Jalali preview, actual UTC
+  /// offset and selected instant without converting the draft through text.
   Widget _dateRow(String label, DateTime value, bool start, bool saving) {
     final localizations = MaterialLocalizations.of(context);
     return Column(
@@ -353,7 +420,7 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
       children: [
         Row(
           children: [
-            Text(label),
+            Text(start ? _text('Start', 'شروع') : _text('End', 'پایان')),
             Expanded(
               child: TextButton(
                 key: ValueKey('${label.toLowerCase()}-date'),
@@ -361,20 +428,27 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
                 child: Text(localizations.formatMediumDate(value)),
               ),
             ),
-            TextButton(
-              key: ValueKey('${label.toLowerCase()}-time'),
-              onPressed: saving ? null : () => _pick(start, false),
-              child: Text(
-                localizations.formatTimeOfDay(
-                  TimeOfDay.fromDateTime(value),
-                  alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
-                    context,
+            Flexible(
+              child: TextButton(
+                key: ValueKey('${label.toLowerCase()}-time'),
+                onPressed: saving ? null : () => _pick(start, false),
+                child: Text(
+                  localizations.formatTimeOfDay(
+                    TimeOfDay.fromDateTime(value),
+                    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                      context,
+                    ),
                   ),
                 ),
               ),
             ),
           ],
         ),
+        if (widget.jalaliDisplay)
+          Text(
+            historyDateLabel(context, value, true),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         Text(
           '${value.timeZoneName} ${offsetLabel(value)} | ${value.toUtc().toIso8601String()}',
           style: Theme.of(context).textTheme.bodySmall,

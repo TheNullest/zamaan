@@ -1,5 +1,46 @@
 # Outstanding evidence and engineering issues
 
+## Phase 7.8-E release gates
+
+- No physical Android device was attached. Minimum API 24 compatibility,
+  representative floor and modern hardware, reminders under platform lifecycle
+  and permission changes, closed-app delivery, and physical recovery memory
+  and latency remain unqualified.
+- Local Android Files checks ran on API 34. Cloud and interrupted providers,
+  cloud backup/restore, device-to-device migration and OEM transfer still
+  require supported devices and synthetic account/provider setup.
+- Three fresh APKs passed packaging checks using cached, verified dependencies.
+  The primary Google Maven probe still returned HTTP 404. A reliable uncached
+  build path and managed production signing remain open.
+- The evaluation envelope and Unicode test evidence are ready for security
+  review. Production dependency, cryptographic parameters, version and
+  compatibility policy, capacity and activation still require approval.
+
+[Current qualification evidence](milestones/7.8-E.md)
+
+## Phase 7.8-D release gates
+
+- The host's primary Google download endpoints returned HTTP 404. All three
+  APKs built in isolation using verified pinned artifacts. Routine developer
+  builds still need reliable Google Maven and Android SDK access. Flutter
+  warns about future tool minimums and built-in Kotlin migration.
+- Windows profile measurements cover the 500-task workload and an added
+  45,000 time-history records. Android floor-device duration, working set,
+  responsiveness and accessibility still require native measurements.
+- The independent archive vector covers the evaluation framing and exact
+  Unicode password bytes. Retain the dependency sign-off, production format
+  and resource approval gates. The emulator's Android Files provider and
+  ASCII cross-platform exchange passed. Alternate providers, Unicode input
+  on Android, physical-device cloud backup and OEM transfer remain open.
+- The headless API 34 emulator exited during some release launches. A cold
+  restart without snapshots and with Vulkan emulation disabled recovered
+  access and reproduced reminder reconciliation on reopen. The release
+  posted one exact reminder and registered an approximate alarm. Confirm
+  release startup, approximate delivery and extended closed-app behavior on
+  supported hardware.
+
+[Current qualification evidence](milestones/7.8-D.md)
+
 ## Phase 7.8-C bilingual recovery
 
 - Resolved in independent review. An unchanged-looking safety success could
@@ -263,3 +304,82 @@ Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7
 - Deferred comment corrections in `lib/features/task_center/domain/repositories/task_goal_repository.dart` (`create` describes a nullable standalone target) and `lib/features/task_center/data/repositories/work_record_access.dart` (`validateOccurrence` could state retired-row rejection explicitly) require no source change for this closeout.
 
 The [integrated milestone](milestones/7.6-IA.md) records the controlled concurrency evidence boundary, open policies and release prerequisites.
+
+## Task editor follow-up (2026-12-13)
+
+The earlier Windows child Add schedule miss passed the targeted native
+regression after the viewport and control placement changes. Physical
+mobile acceptance remains open. [Evidence](milestones/task-editor-redesign.md)
+
+## Adaptive home navigation — outstanding checks
+
+Real desktop visual/keyboard and screen-reader operation, physical mobile
+rendering and release testing remain open. The Reports route is still a
+placeholder. No recovery activation or release prerequisite is waived by the
+navigation candidate. See [milestone](milestones/adaptive-home-navigation.md).
+
+## Organization workspace redesign
+
+Native visual and accessibility checks, full consolidated regression, and
+physical-device release gates remain open as applicable. Existing repository
+error copy is unchanged. Organization search and Settings action ownership
+were not expanded in this milestone.
+
+## Time tracking and history workspace redesign
+
+Native visual and accessibility checks, representative large-history
+performance, full consolidated regression, and physical-device release gates
+remain open. History filters are transient and select effective starts rather
+than clipping durations. No unique-time aggregation or profile-wide overlap
+policy is introduced. Gregorian date input is retained; Jalali previews are
+read-only. Existing repository errors and occurrence reference labels are
+unchanged.
+
+## Goals and progress workspace redesign
+
+Native visual and accessibility checks, full consolidated regression and
+physical-device release gates remain open. The existing goal route is scoped
+to the selected task/subtask; no global goal management or new aggregation
+is introduced. Repository errors and remaining occurrence page labels retain
+their existing language behavior.
+
+## Basic reports workspace
+
+Native visual/accessibility and full consolidated regression remain open.
+Full history observation capacity and scheduled midnight refresh have not been
+qualified. The report sums closed records with overlaps separately; it is not
+a unique elapsed-time or cross-goal achievement report. Release and recovery
+activation restrictions remain unchanged.
+
+## Settings workspace redesign
+
+Native visual/accessibility and full consolidated regression remain open.
+Theme and locale follow the existing app/platform configuration; no new
+selection preference is implemented. Repository error localization remains
+outside this increment. Release and recovery activation
+restrictions remain unchanged.
+
+## Recovery workspace refinement
+
+All independent release/crypto/capacity/Android physical-device gates and
+production recovery restrictions remain open. Native visual review and
+consolidated regression remain separate acceptance evidence.
+
+## Integrated UI regression localization correction
+
+The stale English calendar finder in the Persian reminder regression is resolved by the developer-host rerun. Native visual acceptance and all existing recovery, security and Android release restrictions remain open.
+
+## Phase 7.11 consolidated disposition (2026-12-13)
+
+The earlier pending integrated unit/widget regression entries are resolved
+for the tested scope (498 passes; recovery-native excluded). The current
+visual quality was accepted by the user; further visual refinement is
+deferred. Exhaustive native accessibility, physical-device and release
+qualification are not implied. Preserve the 7.8-E gates: physical API
+coverage and performance, longer reminder operation and approximate
+delivery, cloud/provider and OEM transfer, reliable dependency reproduction,
+independent security and production framing/compatibility/capacity approval,
+managed signing and production activation. No changes to these policies.
+Basic history/report aggregation, Gregorian date entry, system-controlled
+theme/locale and remaining localization limitations retain their earlier
+scope. Publication remains pending.

@@ -1,0 +1,538 @@
+{
+    "milestone":  "7.8-E Physical Device \u0026 Production Recovery Qualification",
+    "date":  "2026-12-13",
+    "status":  {
+                   "engineering":  "BLOCKED",
+                   "androidRelease":  "OPEN",
+                   "productionRecovery":  "GATED and disabled",
+                   "productionSigning":  "OPEN"
+               },
+    "baseline":  {
+                     "repository":  "TheNullest/zamaan",
+                     "branch":  "feature/presentation-layer",
+                     "head":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+                     "tree":  "6cac6bb8fb9920cd8fbe09eb0f39678e6ec75321",
+                     "upstream":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+                     "liveRemote":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+                     "stagedFiles":  0
+                 },
+    "phaseDStart":  {
+                        "manifestPath":  "implementation/docs/development/manifests/7.8-D-candidate.json",
+                        "manifestRawSha256":  "4a79bd44dbe81073a0bdaf27648f407caa1f0a88bcfa96f7c27499a28ba1dd63",
+                        "payloadsVerifiedAtStart":  11,
+                        "archivedEvidenceIdentitiesVerified":  30,
+                        "unchangedPayloads":  [
+                                                  {
+                                                      "path":  "implementation/android/app/build.gradle.kts",
+                                                      "rawBytes":  2291,
+                                                      "rawSha256":  "867fa43d752e6bb47e3be8a5962c22fb7d8d89e1402dc53299b2dbbeb9aecb9c"
+                                                  },
+                                                  {
+                                                      "path":  "implementation/android/gradle/wrapper/gradle-wrapper.properties",
+                                                      "rawBytes":  349,
+                                                      "rawSha256":  "38f4653c216c56e41285b6f190f904153ef1ab219709842cc37fbd97941a6334"
+                                                  },
+                                                  {
+                                                      "path":  "implementation/android/settings.gradle.kts",
+                                                      "rawBytes":  997,
+                                                      "rawSha256":  "7eb1de90a2e4a784f7424b05216149406134451be787cea3bfe9b1d19a0648ba"
+                                                  },
+                                                  {
+                                                      "path":  "implementation/integration_test/recovery_windows_test.dart",
+                                                      "rawBytes":  13309,
+                                                      "rawSha256":  "feec77e8ead21685e79bb83bb800bdda25be293f6b261f4969c8959976511fff"
+                                                  },
+                                                  {
+                                                      "path":  "implementation/docs/ARCHITECTURE.md",
+                                                      "rawBytes":  55069,
+                                                      "rawSha256":  "0bc1b80ef9c917c144c74e923a8f2abfc408c74547a08d010b99a51ed7722baf"
+                                                  },
+                                                  {
+                                                      "path":  "implementation/docs/development/milestones/7.8-D.md",
+                                                      "rawBytes":  26359,
+                                                      "rawSha256":  "0d19d499edc009cd17644015888c5ef3c243e3fe9a1b67100fca79f5c55f9745"
+                                                  }
+                                              ],
+                        "preservedUnrelatedRawSha256":  {
+                                                            "implementation/android/gradle.properties":  "5539cf5f17c53900a72cf0065e450f0a8ba5b929dd2b364724c1296d0285d9dc",
+                                                            "implementation/.vscode/launch.json":  "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88",
+                                                            "pubspec.yaml":  "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+                                                        }
+                    },
+    "independentlyExecuted":  {
+                                  "flutter":  "3.50.1",
+                                  "dart":  "3.14.0",
+                                  "formatFiles":  26,
+                                  "formatChanges":  0,
+                                  "analyzerIssues":  0,
+                                  "focusedUnitWidgetPassed":  44,
+                                  "fullUnitWidgetPassed":  480,
+                                  "windowsProcess":  {
+                                                         "initialPassed":  7,
+                                                         "initialTimeout":  1,
+                                                         "targetedRetryPassed":  1
+                                                     },
+                                  "windowsProfileApplicationPassed":  2,
+                                  "windowsUnicodeProfileApplicationPassed":  3,
+                                  "knownArchiveVector":  "PASS",
+                                  "exactPasswordReferenceArchivesPassed":  6,
+                                  "androidApkBuildsPassed":  3,
+                                  "androidMergedAndPackagedManifestChecksPassed":  3,
+                                  "androidEmulator":  {
+                                                          "api":  34,
+                                                          "installedEvaluationApk":  "Phase 7.8-D archived evaluation release, installed SHA-256 verified",
+                                                          "unicodeAndroidToWindowsRestoresPassed":  2,
+                                                          "unicodeWindowsToAndroidRestoresPassed":  2,
+                                                          "largeArchiveReview":  "PASS, 3,035,467 bytes and 45,502 portable records",
+                                                          "verifiedOutputRoots":  [
+                                                                                      "Downloads",
+                                                                                      "internal-storage Documents"
+                                                                                  ],
+                                                          "physicalAndroidDevices":  0
+                                                      }
+                              },
+    "open":  {
+                 "physical":  [
+                                  "Android API 24 and representative floor-spec",
+                                  "modern Android API 36 or newer",
+                                  "physical reminder and lifecycle scenarios",
+                                  "physical recovery capacity and performance"
+                              ],
+                 "providers":  [
+                                   "cloud-backed providers",
+                                   "provider interruption and permission failures",
+                                   "physical cloud backup and device transfer",
+                                   "OEM migration"
+                               ],
+                 "release":  [
+                                 "uncached access to full Google dependencies",
+                                 "independent security review",
+                                 "production archive, KDF, resource and compatibility approvals",
+                                 "managed production signing and Android release approval",
+                                 "separate production activation and Git publication authorization"
+                             ]
+             },
+    "phaseEFiles":  [
+                        {
+                            "path":  "implementation/docs/HANDOFF.md",
+                            "change":  "modified",
+                            "baselineGitBlob":  "54858e318b5f4817521dbac7caea364a3b10bd47",
+                            "phaseDBytes":  89568,
+                            "phaseDRawSha256":  "55a6a4c17e7548a467273bbe874951d06c29dddb70226c2494397c9f79238572",
+                            "insertedByteOffset":  33,
+                            "insertedByteCount":  795,
+                            "candidateRawBytes":  90363,
+                            "candidateRawSha256":  "abd653624d2ff541a3df05a4fd26cb6a177723530ca0a217a08c805dfa181b5a"
+                        },
+                        {
+                            "path":  "implementation/docs/ROADMAP.md",
+                            "change":  "modified",
+                            "baselineGitBlob":  "b32ff57e01c34c8cb81bc32aabecc228b2e049ac",
+                            "phaseDBytes":  37950,
+                            "phaseDRawSha256":  "6303913b30ee03f203af6f588b313e9ae4c9da0c32907b97669a9b2db885e0f4",
+                            "insertedByteOffset":  1940,
+                            "insertedByteCount":  517,
+                            "candidateRawBytes":  38467,
+                            "candidateRawSha256":  "8ec0c9697bf1a5edaaad49c6ea406a75eccc07af82bef226adeff254716f9cc9"
+                        },
+                        {
+                            "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                            "change":  "modified",
+                            "baselineGitBlob":  "dd5c0c389b3575de9da8e6ae1e8bd1ce0496f538",
+                            "phaseDBytes":  31343,
+                            "phaseDRawSha256":  "7b081176c11c3471ce2059ed803bd04b7a28148f225f308856f17bfff4d0580e",
+                            "insertedByteOffset":  47,
+                            "insertedByteCount":  998,
+                            "candidateRawBytes":  32341,
+                            "candidateRawSha256":  "6c434d547023f0d680206524561d072486015f7e4836a14b62eb618c2657b477"
+                        },
+                        {
+                            "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                            "change":  "modified",
+                            "baselineGitBlob":  "673be327eae0e7ee991d1e7c775cfee7c96b43e6",
+                            "phaseDBytes":  19900,
+                            "phaseDRawSha256":  "e3e75a7d9cb76d2832b377cf6ce80a4b3b4fc70071fecd1a97d163f90648756c",
+                            "insertedByteOffset":  19,
+                            "insertedByteCount":  492,
+                            "candidateRawBytes":  20392,
+                            "candidateRawSha256":  "1940b329cfa4cb4262eeab8c649d5cd12fa564f22167064d1f5fc4ba477d3194"
+                        },
+                        {
+                            "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                            "change":  "modified",
+                            "baselineGitBlob":  "1afe77d966ef5341eab7069352401704cf3f12f9",
+                            "phaseDBytes":  46957,
+                            "phaseDRawSha256":  "299d12455ff7bf311b925dc2f0046f739b443672b4e68d5214d78c5dade4c070",
+                            "insertedByteOffset":  22,
+                            "insertedByteCount":  693,
+                            "candidateRawBytes":  47650,
+                            "candidateRawSha256":  "940eafd3e1c700584a8d930f09ed62da8101ddcf2827ff853501b13b5ecb7c52"
+                        },
+                        {
+                            "path":  "implementation/docs/development/milestones/7.8-E.md",
+                            "change":  "added",
+                            "baselineGitBlob":  null,
+                            "candidateRawBytes":  18192,
+                            "candidateRawSha256":  "df1e01a7414635ee86abdb9314642545ce053cf1b985988c311388c16bc0e2bb"
+                        }
+                    ],
+    "manifestPath":  "implementation/docs/development/manifests/7.8-E-qualification.json",
+    "externalEvidence":  [
+                             {
+                                 "name":  "78e-android-composed.zamaan",
+                                 "bytes":  2257,
+                                 "sha256":  "9526780670e93e1f10b1eb8e937692869917cdd3c9873fad4a049d21c97b0dbd"
+                             },
+                             {
+                                 "name":  "78e-android-decomposed.zamaan",
+                                 "bytes":  2257,
+                                 "sha256":  "279a885e3eae00314cdfef785f8b7f1efcb7c85b1ba9f972fb6deffb972560ce"
+                             },
+                             {
+                                 "name":  "78e-windows-composed.zamaan",
+                                 "bytes":  868,
+                                 "sha256":  "74a4225cd287dc28ca63e5f0e4231667bf7d60b9089e4d1c073c1d1f9a921ac1"
+                             },
+                             {
+                                 "name":  "78e-windows-decomposed.zamaan",
+                                 "bytes":  876,
+                                 "sha256":  "ba20be78e7d5032b4918634c169843ef2bfed2be6df5600d1c6e6163434cc6be"
+                             },
+                             {
+                                 "name":  "78e-windows-large.zamaan",
+                                 "bytes":  3035467,
+                                 "sha256":  "79db85d625266cbc19497081a68209c10a00c02f87570491407630d4351895be"
+                             },
+                             {
+                                 "name":  "78e-windows-ui-composed.zamaan",
+                                 "bytes":  45976,
+                                 "sha256":  "6b1689fc3a93174c23889b010db18d71bd364cec0050c376da7d37b555c477d6"
+                             },
+                             {
+                                 "name":  "78e-windows-ui-decomposed.zamaan",
+                                 "bytes":  45976,
+                                 "sha256":  "0e14fd3ee9a07a684342d15f3fadd60cdccc1f19f9f2e797b06ccfc2f32df45f"
+                             },
+                             {
+                                 "name":  "analyze.log",
+                                 "bytes":  964,
+                                 "sha256":  "ab84f1dff9d11c29710a2f11a77e289da21de5997032fdc5888cbd1e573159f4"
+                             },
+                             {
+                                 "name":  "android-api34-observations.json",
+                                 "bytes":  3381,
+                                 "sha256":  "63dd32220a9c266e0bd3905634071f05d83a702925d49479e65cf0e0972c9662"
+                             },
+                             {
+                                 "name":  "android-pub.log",
+                                 "bytes":  2620,
+                                 "sha256":  "6c3ca3e68291e27d8c7778dcb73849dd23c29a14900f1d81348d1960718e0697"
+                             },
+                             {
+                                 "name":  "apk-inspection.json",
+                                 "bytes":  2084,
+                                 "sha256":  "4cef9f770ed53222f5d07b95be5260496c0cbcd5221448ce135664ed5bb13218"
+                             },
+                             {
+                                 "name":  "evaluation-debug.apk",
+                                 "bytes":  180409845,
+                                 "sha256":  "4615203a44a0ad133e0bf76fe86884018f2eeff6007656d347847fb4862d933a"
+                             },
+                             {
+                                 "name":  "evaluation-debug-archived-badging.log",
+                                 "bytes":  9718,
+                                 "sha256":  "9e6eabe27af6e2658fca9ee2ae808832fdaf244a32081c0efbd0177befa1981d"
+                             },
+                             {
+                                 "name":  "evaluation-debug-archived-manifest.log",
+                                 "bytes":  18338,
+                                 "sha256":  "09235ca09db85cd59d6c6dea141f04f6373c30c28650b1413733a0f56f60ade9"
+                             },
+                             {
+                                 "name":  "evaluation-debug-archived-signature.log",
+                                 "bytes":  1946,
+                                 "sha256":  "ecc184f2dfd4600f04cc04ef20b252891655918eaba720390a84f9ca6bed283f"
+                             },
+                             {
+                                 "name":  "evaluation-debug-badging.log",
+                                 "bytes":  9718,
+                                 "sha256":  "9e6eabe27af6e2658fca9ee2ae808832fdaf244a32081c0efbd0177befa1981d"
+                             },
+                             {
+                                 "name":  "evaluation-debug-build.log",
+                                 "bytes":  7436,
+                                 "sha256":  "5c08ae1304aa5cfb8724104629165bd843d3692c9c10bba581e83460e5b2a9f9"
+                             },
+                             {
+                                 "name":  "evaluation-debug-legacy-rules.log",
+                                 "bytes":  1956,
+                                 "sha256":  "f1ad314c9d0725bb143b9272099636d07bd882952bc3d362d7784734e586a56c"
+                             },
+                             {
+                                 "name":  "evaluation-debug-merged.xml",
+                                 "bytes":  5849,
+                                 "sha256":  "e369fd8373724594a01e06fb35c75de098a0ef4793365bb2462817754778ccda"
+                             },
+                             {
+                                 "name":  "evaluation-debug-modern-rules.log",
+                                 "bytes":  4424,
+                                 "sha256":  "8a27aab9d79128cf90d400d0fec6f230a23abf11f7a3b33074e4f7cf200d7648"
+                             },
+                             {
+                                 "name":  "evaluation-debug-packaged-manifest.log",
+                                 "bytes":  18338,
+                                 "sha256":  "09235ca09db85cd59d6c6dea141f04f6373c30c28650b1413733a0f56f60ade9"
+                             },
+                             {
+                                 "name":  "evaluation-debug-rule-resource-map.log",
+                                 "bytes":  462,
+                                 "sha256":  "771e86f1ea664cb322b6cb85227ade33b77c5d59e2980fabe27238d8e85def5f"
+                             },
+                             {
+                                 "name":  "evaluation-debug-signature.log",
+                                 "bytes":  1946,
+                                 "sha256":  "ecc184f2dfd4600f04cc04ef20b252891655918eaba720390a84f9ca6bed283f"
+                             },
+                             {
+                                 "name":  "evaluation-release.apk",
+                                 "bytes":  69734979,
+                                 "sha256":  "76f6a1644ba02edd5dbe02829c8e32a794d3bd0c138310b76da0233dbbfe725b"
+                             },
+                             {
+                                 "name":  "evaluation-release-archived-badging.log",
+                                 "bytes":  9168,
+                                 "sha256":  "3f7b3401d7d1576c94c67e70b8c511183f8ad5f38d4a72e17dbd1c11f004cea4"
+                             },
+                             {
+                                 "name":  "evaluation-release-archived-manifest.log",
+                                 "bytes":  17818,
+                                 "sha256":  "f2ccabd832a7524460d3160480daf51d6d8eda853faa9c32d6a8f541b5915327"
+                             },
+                             {
+                                 "name":  "evaluation-release-archived-signature.log",
+                                 "bytes":  1946,
+                                 "sha256":  "ecc184f2dfd4600f04cc04ef20b252891655918eaba720390a84f9ca6bed283f"
+                             },
+                             {
+                                 "name":  "evaluation-release-badging.log",
+                                 "bytes":  9168,
+                                 "sha256":  "3f7b3401d7d1576c94c67e70b8c511183f8ad5f38d4a72e17dbd1c11f004cea4"
+                             },
+                             {
+                                 "name":  "evaluation-release-build.log",
+                                 "bytes":  8172,
+                                 "sha256":  "e28f3ebfadab61ac0fdf723e8dcead4773c00551ef45a7ec7f6856e68c6a70c7"
+                             },
+                             {
+                                 "name":  "evaluation-release-legacy-rules.log",
+                                 "bytes":  1956,
+                                 "sha256":  "f1ad314c9d0725bb143b9272099636d07bd882952bc3d362d7784734e586a56c"
+                             },
+                             {
+                                 "name":  "evaluation-release-merged.xml",
+                                 "bytes":  5510,
+                                 "sha256":  "310970b54faa80d8db6744bee5c1bb2d90a180ed1ce8a70a4d8ba48626ce1e8a"
+                             },
+                             {
+                                 "name":  "evaluation-release-merged-build.log",
+                                 "bytes":  23736,
+                                 "sha256":  "ec9785058d9e751ede1f92de520c57163c6fa5c42dc0d956c3bf7dd901178294"
+                             },
+                             {
+                                 "name":  "evaluation-release-modern-rules.log",
+                                 "bytes":  4424,
+                                 "sha256":  "8a27aab9d79128cf90d400d0fec6f230a23abf11f7a3b33074e4f7cf200d7648"
+                             },
+                             {
+                                 "name":  "evaluation-release-packaged-manifest.log",
+                                 "bytes":  17818,
+                                 "sha256":  "f2ccabd832a7524460d3160480daf51d6d8eda853faa9c32d6a8f541b5915327"
+                             },
+                             {
+                                 "name":  "evaluation-release-rule-resource-map.log",
+                                 "bytes":  370,
+                                 "sha256":  "5eff6393a3fd38983ed7726d4ba50ace764fb6842386544316fe7459da39bfc1"
+                             },
+                             {
+                                 "name":  "evaluation-release-signature.log",
+                                 "bytes":  1946,
+                                 "sha256":  "ecc184f2dfd4600f04cc04ef20b252891655918eaba720390a84f9ca6bed283f"
+                             },
+                             {
+                                 "name":  "focused.jsonl",
+                                 "bytes":  65680,
+                                 "sha256":  "806a05dbeee1fab0d9776ccac9b8930b73ee4408bab4b918b4019bc313dbe0c7"
+                             },
+                             {
+                                 "name":  "format.log",
+                                 "bytes":  100,
+                                 "sha256":  "3b133d93595505dee1495bf9555efdb178b08bd35a331781a7122b2841d52d40"
+                             },
+                             {
+                                 "name":  "full.jsonl",
+                                 "bytes":  566220,
+                                 "sha256":  "64bc7b105bc9be16f8ee3a5bd6979360b302e607d9fb21c400dd5f0a0848649c"
+                             },
+                             {
+                                 "name":  "independent-archive-vector.log",
+                                 "bytes":  346,
+                                 "sha256":  "4faffda3597f5fd11157d9b6b50672485b7e4cd0916c7fa25501badc2e312261"
+                             },
+                             {
+                                 "name":  "interop-exact-reference.log",
+                                 "bytes":  2594,
+                                 "sha256":  "bab1d2dd5d824910deb85c50f2bc0dd4574b44ebf8eec294de319e6aaaf56409"
+                             },
+                             {
+                                 "name":  "interop-oracle.cjs",
+                                 "bytes":  2035,
+                                 "sha256":  "ec9a5507507408bdb9f13c1c0177cfa51ee5671c9b557dd77c408d66c595d83d"
+                             },
+                             {
+                                 "name":  "native-lock-retry.jsonl",
+                                 "bytes":  3650,
+                                 "sha256":  "0d6f6c0fb4e8b2526ff57e9131a05d3cdc0ec67680020f9b25c32faf6e4323be"
+                             },
+                             {
+                                 "name":  "native-process.jsonl",
+                                 "bytes":  10538,
+                                 "sha256":  "c466de28da92ac07a29a491999be7c7a82dc2d5d07e22e04c08d1404381b2a2e"
+                             },
+                             {
+                                 "name":  "ordinary-release.apk",
+                                 "bytes":  69734963,
+                                 "sha256":  "482e41beb908e00335cfbe396a81325fec36bf4011a0daf34c10e778767e0017"
+                             },
+                             {
+                                 "name":  "ordinary-release-archived-badging.log",
+                                 "bytes":  9092,
+                                 "sha256":  "b30697f472f579bc7252453cd6e44a9dd2d17d4a938f8c84948df94b935d70b1"
+                             },
+                             {
+                                 "name":  "ordinary-release-archived-manifest.log",
+                                 "bytes":  17514,
+                                 "sha256":  "a3099c71cd9b421354591e8a543ab3ee04946f19d252430605fef6ad115b2641"
+                             },
+                             {
+                                 "name":  "ordinary-release-archived-signature.log",
+                                 "bytes":  1946,
+                                 "sha256":  "ecc184f2dfd4600f04cc04ef20b252891655918eaba720390a84f9ca6bed283f"
+                             },
+                             {
+                                 "name":  "ordinary-release-badging.log",
+                                 "bytes":  9092,
+                                 "sha256":  "b30697f472f579bc7252453cd6e44a9dd2d17d4a938f8c84948df94b935d70b1"
+                             },
+                             {
+                                 "name":  "ordinary-release-build.log",
+                                 "bytes":  8172,
+                                 "sha256":  "99d13602b3adfa285cb3862e0ed7c66226a88892a1b7d5966e798de097fbbb5a"
+                             },
+                             {
+                                 "name":  "ordinary-release-legacy-rules.log",
+                                 "bytes":  1956,
+                                 "sha256":  "f1ad314c9d0725bb143b9272099636d07bd882952bc3d362d7784734e586a56c"
+                             },
+                             {
+                                 "name":  "ordinary-release-merged.xml",
+                                 "bytes":  5434,
+                                 "sha256":  "8707ea2a651f6353a2de9b5a905f73bf7ea7192c5c9972c99df99f6345af90a9"
+                             },
+                             {
+                                 "name":  "ordinary-release-modern-rules.log",
+                                 "bytes":  4424,
+                                 "sha256":  "8a27aab9d79128cf90d400d0fec6f230a23abf11f7a3b33074e4f7cf200d7648"
+                             },
+                             {
+                                 "name":  "ordinary-release-packaged-manifest.log",
+                                 "bytes":  17514,
+                                 "sha256":  "a3099c71cd9b421354591e8a543ab3ee04946f19d252430605fef6ad115b2641"
+                             },
+                             {
+                                 "name":  "ordinary-release-rule-resource-map.log",
+                                 "bytes":  370,
+                                 "sha256":  "5eff6393a3fd38983ed7726d4ba50ace764fb6842386544316fe7459da39bfc1"
+                             },
+                             {
+                                 "name":  "ordinary-release-signature.log",
+                                 "bytes":  1946,
+                                 "sha256":  "ecc184f2dfd4600f04cc04ef20b252891655918eaba720390a84f9ca6bed283f"
+                             },
+                             {
+                                 "name":  "pub.log",
+                                 "bytes":  2542,
+                                 "sha256":  "ad10eb880615e96d43bd6da79fd8d5d8c6df49434bffe7fcd5b88d2f1000a188"
+                             },
+                             {
+                                 "name":  "versions.log",
+                                 "bytes":  616,
+                                 "sha256":  "b21b7a2755c111ff604c5de72bb224c50cc14e4a7e725c4a300001f5b4656795"
+                             },
+                             {
+                                 "name":  "windows-composed-export.log",
+                                 "bytes":  126,
+                                 "sha256":  "d9005d0ff48fd53c01e8d864357501fe68fe35ddfffa09aa7bed707d04caaad2"
+                             },
+                             {
+                                 "name":  "windows-composed-restore.log",
+                                 "bytes":  152,
+                                 "sha256":  "2fc8d63e009a5d63f54098f2492d9fa1a7670c936a980709363d3e4f00a9b9c1"
+                             },
+                             {
+                                 "name":  "windows-decomposed-export.log",
+                                 "bytes":  130,
+                                 "sha256":  "331f8ac6bdba6e47b8e20b891e7a9d4258b5f0def3155a5e0826c3be127e4a33"
+                             },
+                             {
+                                 "name":  "windows-decomposed-restore.log",
+                                 "bytes":  152,
+                                 "sha256":  "2fc8d63e009a5d63f54098f2492d9fa1a7670c936a980709363d3e4f00a9b9c1"
+                             },
+                             {
+                                 "name":  "windows-profile-0.log",
+                                 "bytes":  3736,
+                                 "sha256":  "a9ca67c5d962b336701d1ea212eef66a6a7eb8abca72a3c94866906e288200af"
+                             },
+                             {
+                                 "name":  "windows-profile-15000.log",
+                                 "bytes":  3754,
+                                 "sha256":  "03280eaed71f82e2b862ce87f7c635977c9168caea808bed7eaff9389193571f"
+                             },
+                             {
+                                 "name":  "windows-ui-composed.log",
+                                 "bytes":  1172,
+                                 "sha256":  "ccc87fb2031f4ba1e765c1525f948b35c4bd252afd8ba3b4822e6f75ceb2a833"
+                             },
+                             {
+                                 "name":  "windows-ui-composed-e-volume.log",
+                                 "bytes":  9188,
+                                 "sha256":  "2e94bd2616276c7b0cbc7c77dc765cd982b8e3a30e60341ccf4427e92db2dd31"
+                             },
+                             {
+                                 "name":  "windows-ui-composed-final.log",
+                                 "bytes":  625696,
+                                 "sha256":  "874cce59c272baa86e2d448efd0681467b5c747206cb359090dce8ceebc9c589"
+                             },
+                             {
+                                 "name":  "windows-ui-decomposed.log",
+                                 "bytes":  1172,
+                                 "sha256":  "ccc87fb2031f4ba1e765c1525f948b35c4bd252afd8ba3b4822e6f75ceb2a833"
+                             },
+                             {
+                                 "name":  "windows-ui-decomposed-e-volume.log",
+                                 "bytes":  9188,
+                                 "sha256":  "28cf7e791142aa6a474000a726e61d8c972968cdc9eaf09b9d2748e2bb2405a2"
+                             },
+                             {
+                                 "name":  "windows-ui-decomposed-final.log",
+                                 "bytes":  625696,
+                                 "sha256":  "ef3a05d52b0ca21c33c3dd43b8d96787c486fe614febcb58771af49118e57623"
+                             },
+                             {
+                                 "name":  "windows-ui-large-e-volume.log",
+                                 "bytes":  9196,
+                                 "sha256":  "27e4fd2b17b2ed7f2220731e81458d02391dc3c4c8d09fd817b037dc92ee5fae"
+                             }
+                         ],
+    "integrity":  "Candidate SHA-256 covers exact working bytes. Git baseline blobs are separate object IDs. For five shared documents, dropping the recorded insertion reconstructs exact Phase 7.8-D bytes. The manifest excludes its own bytes. External APKs, synthetic archives and evidence are retained outside Git. The Android observations JSON summarizes executed UI and ADB observations."
+}

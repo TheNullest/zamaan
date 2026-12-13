@@ -89,7 +89,9 @@ final class RecoveryScreen extends StatelessWidget {
     _ => _progress(context, controller),
   };
 
-  /// Installation-wide scope and separate primary actions.
+  /// Keeps each action with its installation-wide scope and consequences.
+  /// The startup-owned controller alone grants access to the existing flows;
+  /// the fresh-store context never offers backup creation.
   Widget _overview(BuildContext context, RecoveryCubit? controller) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -103,35 +105,47 @@ final class RecoveryScreen extends StatelessWidget {
       _RecoveryColumns(
         first: EditorSection(
           title: RecoveryText.contents.inContext(context),
-          child: _Paragraphs([RecoveryText.scope, RecoveryText.exclusions]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _Paragraphs([RecoveryText.scope, RecoveryText.exclusions]),
+              if (controller != null && !fresh) ...[
+                const SizedBox(height: ZamaanDesign.space),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    onPressed: () => controller.begin(restore: false),
+                    icon: const Icon(Icons.lock_outline),
+                    label: Text(RecoveryText.export.inContext(context)),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
         second: EditorSection(
           title: RecoveryText.beforeRestore.inContext(context),
-          child: _Paragraphs([
-            fresh ? RecoveryText.freshIntro : RecoveryText.replacement,
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Paragraphs([
+                fresh ? RecoveryText.freshIntro : RecoveryText.replacement,
+              ]),
+              if (controller != null) ...[
+                const SizedBox(height: ZamaanDesign.space),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    onPressed: () => controller.begin(restore: true),
+                    icon: const Icon(Icons.settings_backup_restore),
+                    label: Text(RecoveryText.restore.inContext(context)),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
-      if (controller != null) ...[
-        const SizedBox(height: ZamaanDesign.gutter),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            if (!fresh)
-              FilledButton.icon(
-                onPressed: () => controller.begin(restore: false),
-                icon: const Icon(Icons.lock_outline),
-                label: Text(RecoveryText.export.inContext(context)),
-              ),
-            FilledButton.icon(
-              onPressed: () => controller.begin(restore: true),
-              icon: const Icon(Icons.settings_backup_restore),
-              label: Text(RecoveryText.restore.inContext(context)),
-            ),
-          ],
-        ),
-      ],
     ],
   );
 

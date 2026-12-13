@@ -1,0 +1,167 @@
+{
+    "checkpoint":  "13fb3fe8a4a0825a16adcefb8999c8504913affa",
+    "branch":  "feature/presentation-layer",
+    "source_archive":  "Zamaan-Navigation-Source-20261213-104637.zip; developer-host validated Reports Workspace 7.11; installed Organization R3 and Adaptive Navigation R2 identities checked on host",
+    "status":  "developer-host validation passed; visual review and publication pending",
+    "hash_domain":  "exact local file bytes (SHA-256), not Git object IDs",
+    "validation":  [
+                       {
+                           "step":  "format-candidate",
+                           "command":  "dart format \u003cexternal candidate\u003e [lib/features/auth/presentation/screens/local_profile_screen.dart, test/features/auth/settings_workspace_test.dart, lib/shared/presentation/home/screens/home_screen.dart, lib/features/task_center/presentation/tasks/views/today_tasks_view.dart, lib/shared/presentation/home/widgets/main_tab_app_bar.dart, test/shared/adaptive_home_navigation_test.dart, test/widget_test.dart, lib/shared/presentation/home/widgets/settings_action_scope.dart]",
+                           "exit_code":  0,
+                           "seconds":  0.878,
+                           "log_sha256":  "38c9ef28253ef0a528b21cc926948b73d07e7409a3f1c1d62a05c1fceb0d5de3",
+                           "stdout_file":  "format-candidate.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-candidate.stderr.txt"
+                       },
+                       {
+                           "step":  "format-check",
+                           "command":  "dart format --output=none --set-exit-if-changed lib/features/auth/presentation/screens/local_profile_screen.dart test/features/auth/settings_workspace_test.dart lib/shared/presentation/home/screens/home_screen.dart lib/features/task_center/presentation/tasks/views/today_tasks_view.dart lib/shared/presentation/home/widgets/main_tab_app_bar.dart test/shared/adaptive_home_navigation_test.dart test/widget_test.dart lib/shared/presentation/home/widgets/settings_action_scope.dart",
+                           "exit_code":  0,
+                           "seconds":  0.857,
+                           "log_sha256":  "689c95a47c976aec82a8f3dd5edddbdeb83ef5e57ea43a1288767b63077c87ed",
+                           "stdout_file":  "format-check.stdout.txt",
+                           "stderr_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                           "stderr_file":  "format-check.stderr.txt"
+                       },
+                       {
+                           "step":  "analyze",
+                           "command":  "flutter analyze --no-pub",
+                           "exit_code":  0,
+                           "seconds":  4.845,
+                           "log_sha256":  "650d101d832bbc2db5c566a0be96370ff310f20fc341164ce4787076ed33d78c",
+                           "stdout_file":  "analyze.stdout.txt",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "analyze.stderr.txt"
+                       },
+                       {
+                           "step":  "app-smoke",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/widget_test.dart",
+                           "exit_code":  0,
+                           "seconds":  8.693,
+                           "log_sha256":  "530332e10735fe51f2593c43c8758164949ea87402483c800be48d6146f571d4",
+                           "stdout_file":  "app-smoke.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "app-smoke.stderr.txt"
+                       },
+                       {
+                           "step":  "settings-workspace",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/auth/settings_workspace_test.dart",
+                           "exit_code":  0,
+                           "seconds":  5.469,
+                           "log_sha256":  "3ec17f220796add76e548bc2b38c5159f96990c8819ba2338b5acae8b4427697",
+                           "stdout_file":  "settings-workspace.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "settings-workspace.stderr.txt"
+                       },
+                       {
+                           "step":  "local-identity",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/shared/data/drift_local_identity_test.dart",
+                           "exit_code":  0,
+                           "seconds":  3.956,
+                           "log_sha256":  "273c4abfe5c3d1286c702c09335fc11d74142f2e8b1453de500a3516af1fbe4a",
+                           "stdout_file":  "local-identity.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "local-identity.stderr.txt"
+                       },
+                       {
+                           "step":  "recovery-widgets",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/features/recovery/recovery_widgets_test.dart",
+                           "exit_code":  0,
+                           "seconds":  44.821,
+                           "log_sha256":  "eb261f59defccabc4c5102fcfce2996ec50eae45117eff7ed87ad424d4b2ceb2",
+                           "stdout_file":  "recovery-widgets.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "recovery-widgets.stderr.txt"
+                       },
+                       {
+                           "step":  "adaptive-navigation",
+                           "command":  "flutter test --no-pub --reporter json --timeout 90s --concurrency=1 test/shared/adaptive_home_navigation_test.dart",
+                           "exit_code":  0,
+                           "seconds":  6.239,
+                           "log_sha256":  "de25d949c8fdd9bce2d1168af84ece3387453a3cf99a97679199ee2f446f42aa",
+                           "stdout_file":  "adaptive-navigation.stdout.jsonl",
+                           "stderr_sha256":  "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a",
+                           "stderr_file":  "adaptive-navigation.stderr.txt"
+                       }
+                   ],
+    "paths":  [
+                  {
+                      "path":  "implementation/lib/features/auth/presentation/screens/local_profile_screen.dart",
+                      "original_sha256":  "52351b4df642b95515dd768de2fd9856b04a9a9e4e04c6d68f46937d56f02bc6",
+                      "installed_sha256":  "e2b99b868376a9ab0b5474b69a57b9c089158a4b1890fd80635753b6b5a7a1cb"
+                  },
+                  {
+                      "path":  "implementation/test/features/auth/settings_workspace_test.dart",
+                      "original_sha256":  null,
+                      "installed_sha256":  "49f48b9109c13a2ec6624116a2057eccaccad12d29cee06b403b8163b0c9a8c5"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+                      "original_sha256":  "15e733d7c90a4eae2f83509eeb0a81b8bdc1560090b2c1eaa189d03f6780b168",
+                      "installed_sha256":  "7e55947310cc5662faf2d831156f98e9226b88ee36e0d29d2824f8135c2287c8"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+                      "original_sha256":  "3d63dfc1fc8f9644fc4d5f3930bcb65b6252f82f23c34624c0b091188d49207f",
+                      "installed_sha256":  "373e96249a739b29d84259d8b1fb469b97dcf1c8c6a6ef95f1a15d56b815ec86"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/widgets/main_tab_app_bar.dart",
+                      "original_sha256":  "8616efd6e004933e42bf79f414cdff9ca7fd84cdce00355b5cb143da18ba16eb",
+                      "installed_sha256":  "574454d99eb492e21542e5ee0d0d0b574449eaa0ac9f55567168fb28cb1873c4"
+                  },
+                  {
+                      "path":  "implementation/test/shared/adaptive_home_navigation_test.dart",
+                      "original_sha256":  "4a656f040bb120a19c14fc438bd0d69e87ddecaffb484cf6b85a087a363747ee",
+                      "installed_sha256":  "0ba3bc10ca3ecb4428e29d582cacc094ae1e7d92b4f6a05d7fd3e24f23e8186a"
+                  },
+                  {
+                      "path":  "implementation/test/widget_test.dart",
+                      "original_sha256":  "419e78ac11657c63c4b6ca0f36b04fccb7780c5b17f58db77b041dc88d90c1ea",
+                      "installed_sha256":  "4c059491c48d8059b55b303a993a13c6d9d8dbf85368a86ce3bad522851114e4"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/home/widgets/settings_action_scope.dart",
+                      "original_sha256":  null,
+                      "installed_sha256":  "1b97cbf210d9569e00ed5babf28fc068076aa5b4780debfcdf353b8f56cf12fa"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/settings-workspace.md",
+                      "original_sha256":  null,
+                      "installed_sha256":  "2cd2de8eb6164d33a2e3e69883cf571229d05b0a6b01965e8616bad4a976a380"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "original_sha256":  "55eb5d9112a163f0f844d186a66bbc60f58ca4eaa8c8fe2535efdeae14afa5ba",
+                      "installed_sha256":  "7c8869e6628461e6729a6832d87818fa497fe2498876d272a4c0a6543530e4c5"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "original_sha256":  "16509916acfee853888acf41d8a18d995053ba80e821e526ef1bf150c0533704",
+                      "installed_sha256":  "75f46fc44a515e0aa4fbd04ace0f866507937048001ab34867e8af1ef3f5a6cb"
+                  },
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "original_sha256":  "f3a7c4e2f8d854f3df4c4d6645ae7120de9ab844de55125bf73426c008f1b6f6",
+                      "installed_sha256":  "c0f2b0cb77dd3956c26861f0ce3626b2ca1328c04086f66b83904fe89c97554f"
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "original_sha256":  "9ccb2b98e922e997078b2994be4d0c489bf824c70e76215a312dd44793fb43da",
+                      "installed_sha256":  "d7972d4a6ae8511efed87ffd51de78e2bee19f46e6610396e08985bbbee794c4"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "original_sha256":  "f82069db03b5ab622b991c9c332d4d00b15616f92b8020cc6e4c7aa4f8a2a83c",
+                      "installed_sha256":  "7bb1d30628897beb62b1690dc743f4da8e8e5a4bf9f8b2f360551e23325e6adf"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "original_sha256":  "76fe01f01cea4e70a749ef4950e4cf2e41d4fe38b6bcc166bbeb26a89997b37a",
+                      "installed_sha256":  "b5c1a07c90386cd5c866f81a8dfd3584baf0deb8ac75e850c2060e753c2ba648"
+                  }
+              ],
+    "manifest_self":  "Excluded from own hash inventory; external receipt records it."
+}

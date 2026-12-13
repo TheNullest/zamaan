@@ -198,6 +198,11 @@ void main() {
         await fixture.open(tester, access: RecoveryAccess.productionGated);
         await _enterFresh(tester);
         expect(find.text(RecoveryText.gated.english), findsOneWidget);
+        // A release-gated overview must not offer either file operation.
+        expect(
+          find.widgetWithText(FilledButton, RecoveryText.export.english),
+          findsNothing,
+        );
         expect(
           find.widgetWithText(FilledButton, RecoveryText.restore.english),
           findsNothing,
@@ -219,6 +224,15 @@ void main() {
       try {
         await fixture.open(tester, size: const Size(1120, 800));
         await _enterSettings(tester);
+        // Desktop actions must sit inside their own explanatory sections.
+        _expectOverviewAction(
+          RecoveryText.contents.english,
+          RecoveryText.export.english,
+        );
+        _expectOverviewAction(
+          RecoveryText.beforeRestore.english,
+          RecoveryText.restore.english,
+        );
         await _capture(tester, 'en-settings-overview');
         await _tap(tester, RecoveryText.export.english);
         final fields = find.byType(TextField);
@@ -376,6 +390,16 @@ void main() {
           generate: true,
         );
         await _enterFresh(tester, persian: true);
+        // Fresh onboarding at compact RTL/large text keeps restore reachable
+        // without exposing export or separating it from its consequences.
+        expect(
+          find.widgetWithText(FilledButton, RecoveryText.export.persian),
+          findsNothing,
+        );
+        _expectOverviewAction(
+          RecoveryText.beforeRestore.persian,
+          RecoveryText.restore.persian,
+        );
         await _prepare(tester, persian: true);
         final title = find.text(RecoveryText.checked.persian);
         expect(Directionality.of(tester.element(title)), TextDirection.rtl);
@@ -847,6 +871,18 @@ Future<void> _wait(WidgetTester tester, bool Function() condition) async {
     );
     await tester.pump(const Duration(milliseconds: 30));
   }
+}
+
+/// Verifies action ownership by the explanatory panel, not just label presence.
+void _expectOverviewAction(String heading, String action) {
+  final section = find.ancestor(
+    of: find.text(heading),
+    matching: find.byType(EditorSection),
+  );
+  final button = find.widgetWithText(FilledButton, action);
+  expect(section, findsOneWidget);
+  expect(button, findsOneWidget);
+  expect(find.descendant(of: section, matching: button), findsOneWidget);
 }
 
 /// Activates a visible real control, including below the compact viewport.

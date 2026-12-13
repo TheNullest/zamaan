@@ -7,16 +7,34 @@ import '../../domain/repositories/task_goal_repository.dart';
 import 'quantity_input.dart';
 import 'task_goals_cubit.dart';
 
+/// Selects interface text using the actual application locale, not directionality.
+String goalText(BuildContext context, String english, String persian) =>
+    Localizations.localeOf(context).languageCode == 'fa' ? persian : english;
+
 /// Preserves millisecond precision even for short corrected intervals.
-String elapsedLabel(Duration d) =>
-    '${d.inMinutes}m ${d.inSeconds.remainder(60)}${d.inMilliseconds % 1000 == 0 ? '' : '.${(d.inMilliseconds % 1000).toString().padLeft(3, '0')}'}s';
+/// A supplied [context] localizes unit labels without changing the amount.
+String elapsedLabel(Duration d, {BuildContext? context}) {
+  final seconds =
+      '${d.inSeconds.remainder(60)}${d.inMilliseconds % 1000 == 0 ? '' : '.${(d.inMilliseconds % 1000).toString().padLeft(3, '0')}'}';
+  if (context != null && Localizations.localeOf(context).languageCode == 'fa') {
+    return '${d.inMinutes} دقیقه $seconds ثانیه';
+  }
+  return '${d.inMinutes}m ${seconds}s';
+}
 
 /// Presents a retained or current amount using its fixed [unit] scale.
-String targetLabel(GoalTarget value, QuantityUnit? unit) => switch (value) {
-  DurationGoalTarget v => elapsedLabel(v.duration),
+/// A supplied [context] localizes display-only labels.
+String targetLabel(
+  GoalTarget value,
+  QuantityUnit? unit, {
+  BuildContext? context,
+}) => switch (value) {
+  DurationGoalTarget v => elapsedLabel(v.duration, context: context),
   QuantityGoalTarget v =>
     unit == null
-        ? 'Unit unavailable'
+        ? (context == null
+              ? 'Unit unavailable'
+              : goalText(context, 'Unit unavailable', 'واحد در دسترس نیست'))
         : '${formatQuantity(v.minorUnits, unit.decimalPlaces)} ${unit.label}',
 };
 
@@ -42,12 +60,41 @@ Widget goalMeter(
   final reached = occurrenceAttained ?? actual >= limit;
   // Truncate for display so a near miss never rounds up to 100%.
   final percent = BigInt.from(actual) * BigInt.from(100) ~/ BigInt.from(limit);
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('${reached ? "Target reached" : "Below target"} · $percent%'),
-      LinearProgressIndicator(value: (actual / limit).clamp(0, 1)),
-    ],
+  // Flutter progress semantics accept only 0–100%. The adjacent text still
+  // exposes the exact attainment percentage, including overachievement.
+  final meterPercent = percent < BigInt.zero
+      ? BigInt.zero
+      : percent > BigInt.from(100)
+      ? BigInt.from(100)
+      : percent;
+  return Builder(
+    builder: (context) {
+      final theme = Theme.of(context);
+      final verdict = reached
+          ? goalText(context, 'Target reached', 'هدف محقق شد')
+          : goalText(context, 'Below target', 'کمتر از هدف');
+      final label = '$verdict · $percent%';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(
+            value: (actual / limit).clamp(0, 1),
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(4),
+            semanticsLabel: verdict,
+            semanticsValue: '$meterPercent%',
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+          ),
+        ],
+      );
+    },
   );
 }
 
@@ -167,8 +214,16 @@ class _GoalDetailsState extends State<GoalDetails> {
         onPressed: busy ? null : _load,
         child: Text(
           history == null
-              ? 'Target history & edit'
-              : 'Choose historical target',
+              ? goalText(
+                  context,
+                  'Target history & edit',
+                  'تاریخچه و ویرایش هدف',
+                )
+              : goalText(
+                  context,
+                  'Choose historical target',
+                  'انتخاب هدف تاریخی',
+                ),
         ),
       );
     }
@@ -176,12 +231,16 @@ class _GoalDetailsState extends State<GoalDetails> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(),
-        const Text(
-          'Retained targets',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        Text(
+          goalText(context, 'Retained targets', 'هدف‌های ثبت‌شده'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        const Text(
-          'New revisions change the current target. Bound occurrences keep their assigned revision.',
+        Text(
+          goalText(
+            context,
+            'New revisions change the current target. Bound occurrences keep their assigned revision.',
+            'نسخه‌های جدید هدف فعلی را تغییر می‌دهند. رخدادهای مرتبط نسخهٔ اختصاص‌یافته را حفظ می‌کنند.',
+          ),
         ),
         FutureBuilder<List<TaskGoal>>(
           future: _rows,
@@ -192,13 +251,25 @@ class _GoalDetailsState extends State<GoalDetails> {
             if (result.hasError || result.data!.isEmpty) {
               return TextButton(
                 onPressed: busy ? null : _load,
-                child: const Text('History unavailable. Retry'),
+                child: Text(
+                  goalText(
+                    context,
+                    'History unavailable. Retry',
+                    'تاریخچه در دسترس نیست. تلاش دوباره',
+                  ),
+                ),
               );
             }
             if (_base != widget.goal || result.data!.last != _base) {
               return TextButton(
                 onPressed: busy ? null : _load,
-                child: const Text('Goal changed. Reload before editing.'),
+                child: Text(
+                  goalText(
+                    context,
+                    'Goal changed. Reload before editing.',
+                    'هدف تغییر کرده است. پیش از ویرایش دوباره بارگیری کنید.',
+                  ),
+                ),
               );
             }
             final pending = _proposal ?? _chosen?.value;
@@ -208,8 +279,11 @@ class _GoalDetailsState extends State<GoalDetails> {
                 for (final row in result.data!.reversed)
                   Builder(
                     builder: (_) {
-                      final label =
-                          'Revision ${row.revision}${row == _base ? " (current)" : ""} · ${targetLabel(row.value, widget.unit)}';
+                      final label = goalText(
+                        context,
+                        'Revision ${row.revision}${row == _base ? " (current)" : ""} · ${targetLabel(row.value, widget.unit)}',
+                        'نسخهٔ ${row.revision}${row == _base ? " (فعلی)" : ""} · ${targetLabel(row.value, widget.unit, context: context)}',
+                      );
                       return history == null
                           ? Text(label)
                           : OutlinedButton(
@@ -228,22 +302,35 @@ class _GoalDetailsState extends State<GoalDetails> {
                       decimal: widget.unit != null,
                     ),
                     decoration: InputDecoration(
-                      labelText:
-                          'New target (${widget.unit?.label ?? "whole minutes"})',
+                      labelText: goalText(
+                        context,
+                        'New target (${widget.unit?.label ?? "whole minutes"})',
+                        'هدف جدید (${widget.unit?.label ?? "دقیقهٔ کامل"})',
+                      ),
                       errorText: _error,
                       errorMaxLines: 4,
                     ),
                   ),
                   FilledButton(
                     onPressed: busy ? null : _review,
-                    child: const Text('Review revision'),
+                    child: Text(
+                      goalText(context, 'Review revision', 'بازبینی نسخه'),
+                    ),
                   ),
                 ],
                 if (pending != null) ...[
                   Text(
                     history == null
-                        ? 'Create revision ${_base.revision + 1} for ${targetLabel(pending, widget.unit)}?'
-                        : '${history.selection.label}\nOccurrence ${history.selection.occurrence.id}\n${_base.value.kind.name} · ${history.actual}\nPermanently assign revision ${_chosen!.revision} · ${targetLabel(pending, widget.unit)}? This cannot be replaced.',
+                        ? goalText(
+                            context,
+                            'Create revision ${_base.revision + 1} for ${targetLabel(pending, widget.unit)}?',
+                            'نسخهٔ ${_base.revision + 1} با هدف ${targetLabel(pending, widget.unit, context: context)} ایجاد شود؟',
+                          )
+                        : goalText(
+                            context,
+                            '${history.selection.label}\nOccurrence ${history.selection.occurrence.id}\n${_base.value.kind.name} · ${history.actual}\nPermanently assign revision ${_chosen!.revision} · ${targetLabel(pending, widget.unit)}? This cannot be replaced.',
+                            '${history.selection.label}\nرخداد ${history.selection.occurrence.id}\n${history.actual}\nنسخهٔ ${_chosen!.revision} · ${targetLabel(pending, widget.unit, context: context)} به‌طور دائمی اختصاص یابد؟ قابل جایگزینی نیست.',
+                          ),
                   ),
                   if (state.error case final message?)
                     Semantics(
@@ -259,8 +346,12 @@ class _GoalDetailsState extends State<GoalDetails> {
                     onPressed: busy ? null : _confirm,
                     child: Text(
                       history == null
-                          ? 'Confirm revision'
-                          : 'Confirm assignment',
+                          ? goalText(context, 'Confirm revision', 'تأیید نسخه')
+                          : goalText(
+                              context,
+                              'Confirm assignment',
+                              'تأیید اختصاص',
+                            ),
                     ),
                   ),
                   if (history == null)
@@ -268,7 +359,9 @@ class _GoalDetailsState extends State<GoalDetails> {
                       onPressed: busy
                           ? null
                           : () => setState(() => _proposal = null),
-                      child: const Text('Change amount'),
+                      child: Text(
+                        goalText(context, 'Change amount', 'تغییر مقدار'),
+                      ),
                     ),
                 ],
               ],
@@ -277,7 +370,7 @@ class _GoalDetailsState extends State<GoalDetails> {
         ),
         TextButton(
           onPressed: busy ? null : _close,
-          child: const Text('Cancel'),
+          child: Text(goalText(context, 'Cancel', 'انصراف')),
         ),
       ],
     );

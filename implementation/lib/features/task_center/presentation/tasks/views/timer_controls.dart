@@ -14,11 +14,22 @@ import '../../activity/occurrence_activity_label.dart';
 String formatTimerDuration(Duration value) =>
     '${value.inHours.toString().padLeft(2, '0')}:${value.inMinutes.remainder(60).toString().padLeft(2, '0')}:${value.inSeconds.remainder(60).toString().padLeft(2, '0')}';
 
+/// Resolves localized timer copy for hosts that request it.
+String _timerText(
+  BuildContext context,
+  bool bilingual,
+  String english,
+  String persian,
+) => bilingual && Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+    ? persian
+    : english;
+
 /// Starts only after confirming the exact active session displayed in the prompt.
 /// A concurrent change while the dialog is open is rejected by the Cubit.
 /// [occurrenceId] fixes the association; [confirmSelection] rechecks an
 /// observed slot after any switch prompt. [selection] carries the token into
 /// the atomic write; [canAct] guards profile revocation.
+/// [bilingual] uses the dashboard's localized confirmation copy.
 Future<void> requestTimerStart(
   BuildContext context,
   TimerCubit timer,
@@ -27,6 +38,7 @@ Future<void> requestTimerStart(
   Future<bool> Function()? confirmSelection,
   OccurrenceActivitySelection? selection,
   bool Function()? canAct,
+  bool bilingual = false,
 }) async {
   if (canAct?.call() == false) return;
   final previous = timer.state.active;
@@ -34,7 +46,13 @@ Future<void> requestTimerStart(
       (previous.target != target || previous.occurrenceId != occurrenceId)) {
     if (!await _confirmSwitch(
       context,
-      'Pause the current timer and start the selected activity?',
+      _timerText(
+        context,
+        bilingual,
+        'Pause the current timer and start the selected activity?',
+        'زمان‌سنج فعلی متوقف شود و فعالیت انتخاب‌شده آغاز شود؟',
+      ),
+      bilingual,
     )) {
       return;
     }
@@ -52,18 +70,26 @@ Future<void> requestTimerStart(
 
 /// Resumes an existing paused identity; switching never creates a replacement
 /// session or loses its already-recorded intervals.
+/// [bilingual] uses the dashboard's localized confirmation copy.
 Future<void> requestTimerResume(
   BuildContext context,
   TimerCubit timer,
   String id, {
   bool Function()? canAct,
+  bool bilingual = false,
 }) async {
   if (canAct?.call() == false) return;
   final previous = timer.state.active;
   if (previous != null && previous.id != id) {
     if (!await _confirmSwitch(
       context,
-      'Pause the current timer and resume the selected timer?',
+      _timerText(
+        context,
+        bilingual,
+        'Pause the current timer and resume the selected timer?',
+        'زمان‌سنج فعلی متوقف شود و زمان‌سنج انتخاب‌شده ادامه یابد؟',
+      ),
+      bilingual,
     )) {
       return;
     }
@@ -74,20 +100,26 @@ Future<void> requestTimerResume(
 }
 
 /// Obtains explicit UI confirmation; cancellation has no persistence side effect.
-Future<bool> _confirmSwitch(BuildContext context, String message) async =>
+Future<bool> _confirmSwitch(
+  BuildContext context,
+  String message,
+  bool bilingual,
+) async =>
     await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Switch timer?'),
+        title: Text(
+          _timerText(dialog, bilingual, 'Switch timer?', 'تغییر زمان‌سنج؟'),
+        ),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel'),
+            child: Text(_timerText(dialog, bilingual, 'Cancel', 'انصراف')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Switch'),
+            child: Text(_timerText(dialog, bilingual, 'Switch', 'تغییر')),
           ),
         ],
       ),
@@ -98,12 +130,14 @@ Future<bool> _confirmSwitch(BuildContext context, String message) async =>
 class TimerSessionActions extends StatelessWidget {
   /// [overview] gives global controls distinct accessible labels where the same
   /// session also appears in a task row. [timer] is owned by composition.
+  /// [bilingual] translates tooltips and switch prompts on the dashboard.
   const TimerSessionActions({
     super.key,
     required this.timer,
     required this.snapshot,
     this.overview = false,
     this.canAct,
+    this.bilingual = false,
   });
 
   /// Shared authoritative workflow and transient display state.
@@ -114,6 +148,9 @@ class TimerSessionActions extends StatelessWidget {
 
   /// Whether this control is shown in the cross-target retained-timer list.
   final bool overview;
+
+  /// Whether this host supplies English and Persian timer copy.
+  final bool bilingual;
 
   /// Rejects commands originating from a revoked occurrence/profile route.
   final bool Function()? canAct;
@@ -132,9 +169,14 @@ class TimerSessionActions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: overview
-              ? (running ? 'Pause saved timer' : 'Resume saved timer')
-              : (running ? 'Pause timer' : 'Resume timer'),
+          tooltip: _timerText(
+            context,
+            bilingual,
+            overview
+                ? (running ? 'Pause saved timer' : 'Resume saved timer')
+                : (running ? 'Pause timer' : 'Resume timer'),
+            running ? 'توقف موقت زمان‌سنج' : 'ادامهٔ زمان‌سنج',
+          ),
           key: ValueKey(
             '${running ? 'pause' : 'resume'}-${snapshot.session.id}',
           ),
@@ -150,13 +192,19 @@ class TimerSessionActions extends StatelessWidget {
                       timer,
                       snapshot.session.id,
                       canAct: canAct,
+                      bilingual: bilingual,
                     );
                   }
                 },
           icon: Icon(running ? Icons.pause : Icons.play_arrow),
         ),
         IconButton(
-          tooltip: overview ? 'Stop saved timer' : 'Stop timer',
+          tooltip: _timerText(
+            context,
+            bilingual,
+            overview ? 'Stop saved timer' : 'Stop timer',
+            'پایان زمان‌سنج',
+          ),
           key: ValueKey(
             'stop-${overview ? 'overview-' : ''}${snapshot.session.id}',
           ),
@@ -177,6 +225,7 @@ class TimerSessionActions extends StatelessWidget {
 class TargetTimerControls extends StatelessWidget {
   /// Injects the shared workflow and exactly one persisted work [target].
   /// A non-null [occurrenceId] scopes the retained sessions and new starts.
+  /// [bilingual] uses the task editor's localized timer controls.
   const TargetTimerControls({
     super.key,
     required this.timer,
@@ -188,6 +237,7 @@ class TargetTimerControls extends StatelessWidget {
     this.readReference,
     this.canAct,
     this.allowNew = true,
+    this.bilingual = false,
   });
 
   /// Composition-owned timer controller; this widget must not close it.
@@ -217,6 +267,9 @@ class TargetTimerControls extends StatelessWidget {
   /// Whether this surface permits new activity; retained sessions stay usable.
   final bool allowNew;
 
+  /// Enables English and Persian labels for the task editor.
+  final bool bilingual;
+
   /// Shows saved sessions and the exact association available for a new start.
   @override
   Widget build(BuildContext context) => BlocBuilder<TimerCubit, TimerState>(
@@ -237,7 +290,14 @@ class TargetTimerControls extends StatelessWidget {
           if (!state.ready)
             TextButton(
               onPressed: state.busy ? null : timer.refresh,
-              child: const Text('Reload timer state'),
+              child: Text(
+                _timerText(
+                  context,
+                  bilingual,
+                  'Reload timer state',
+                  'بارگیری دوبارهٔ وضعیت زمان‌سنج',
+                ),
+              ),
             ),
           if (state.error != null)
             Text(
@@ -245,8 +305,13 @@ class TargetTimerControls extends StatelessWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           if (state.clockIssue)
-            const Text(
-              'Device clock changed. Elapsed time needs review; no history has been adjusted.',
+            Text(
+              _timerText(
+                context,
+                bilingual,
+                'Device clock changed. Elapsed time needs review; no history has been adjusted.',
+                'ساعت دستگاه تغییر کرده است. زمان سپری‌شده نیاز به بررسی دارد و تاریخچه محفوظ است.',
+              ),
             ),
           if (occurrenceId == null && openOccurrence != null)
             TextButton.icon(
@@ -254,7 +319,14 @@ class TargetTimerControls extends StatelessWidget {
                   ? null
                   : () => openOccurrence!(context, target),
               icon: const Icon(Icons.event_available),
-              label: const Text('Select occurrence activity'),
+              label: Text(
+                _timerText(
+                  context,
+                  bilingual,
+                  'Select occurrence activity',
+                  'انتخاب فعالیت رخداد',
+                ),
+              ),
             ),
           if (allowNew &&
               !matches.any((t) => t.session.occurrenceId == occurrenceId))
@@ -274,9 +346,12 @@ class TargetTimerControls extends StatelessWidget {
                       confirmSelection: confirmSelection,
                       selection: selection,
                       canAct: canAct,
+                      bilingual: bilingual,
                     ),
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Start timer'),
+              label: Text(
+                _timerText(context, bilingual, 'Start timer', 'شروع زمان‌سنج'),
+              ),
             ),
           for (final snapshot in matches)
             Row(
@@ -286,8 +361,8 @@ class TargetTimerControls extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${snapshot.session.state == TimerSessionState.running ? 'Running' : 'Paused'}: '
-                        '${state.clockIssue && snapshot.session.state == TimerSessionState.running ? 'Clock review required' : formatTimerDuration(snapshot.session.state == TimerSessionState.running ? state.elapsed : snapshot.recorded)}',
+                        '${snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Running', 'فعال') : _timerText(context, bilingual, 'Paused', 'متوقف‌شده')}: '
+                        '${state.clockIssue && snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Clock review required', 'بررسی ساعت لازم است') : formatTimerDuration(snapshot.session.state == TimerSessionState.running ? state.elapsed : snapshot.recorded)}',
                       ),
                       if (snapshot.session.occurrenceId case final id?)
                         if (selection != null)
@@ -305,6 +380,7 @@ class TargetTimerControls extends StatelessWidget {
                   timer: timer,
                   snapshot: snapshot,
                   canAct: canAct,
+                  bilingual: bilingual,
                 ),
               ],
             ),
@@ -318,6 +394,8 @@ class TargetTimerControls extends StatelessWidget {
 /// task form is no longer open. Bounded height preserves access to the main view.
 class TimerOverview extends StatelessWidget {
   /// Injects a composition-owned controller and optional target filter.
+  /// [bilingual] enables English and Persian labels; [prominent] gives the
+  /// History workspace a larger elapsed display without changing commands.
   const TimerOverview({
     super.key,
     required this.timer,
@@ -325,6 +403,8 @@ class TimerOverview extends StatelessWidget {
     this.occurrenceId,
     this.canAct,
     this.readReference,
+    this.bilingual = false,
+    this.prominent = false,
   });
 
   /// Shared workflow; this view owns no subscriptions outside BlocBuilder.
@@ -342,6 +422,12 @@ class TimerOverview extends StatelessWidget {
   /// Historical reference reader for already linked retained sessions.
   final OccurrenceReferenceReader? readReference;
 
+  /// Whether this host uses the dashboard's localized timer presentation.
+  final bool bilingual;
+
+  /// Opt-in larger flat history tiles; other existing hosts retain their layout.
+  final bool prominent;
+
   /// Shows retained sessions and their persisted associations.
   @override
   Widget build(BuildContext context) => BlocBuilder<TimerCubit, TimerState>(
@@ -355,6 +441,16 @@ class TimerOverview extends StatelessWidget {
                     s.session.occurrenceId == occurrenceId),
           )
           .toList();
+      final theme = Theme.of(context);
+      // More vertical room for the elapsed display and scaled labels. The
+      // retained list stays scrollable when multiple sessions are paused.
+      final tileHeight = prominent
+          ? 100.0 +
+                (MediaQuery.textScalerOf(context).scale(14) - 14)
+                        .clamp(0, 60)
+                        .toDouble() *
+                    2
+          : 76.0;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -367,23 +463,47 @@ class TimerOverview extends StatelessWidget {
           if (!state.ready)
             TextButton(
               onPressed: state.busy ? null : timer.refresh,
-              child: const Text('Reload timer state'),
+              child: Text(
+                _timerText(
+                  context,
+                  bilingual,
+                  'Reload timer state',
+                  'بارگیری دوبارهٔ وضعیت زمان‌سنج',
+                ),
+              ),
             ),
           if (state.clockIssue)
-            const Text(
-              'Device clock changed. Timer data is unchanged; clock recovery needs review.',
+            Text(
+              _timerText(
+                context,
+                bilingual,
+                'Device clock changed. Timer data is unchanged; clock recovery needs review.',
+                'ساعت دستگاه تغییر کرده است. داده‌های زمان‌سنج محفوظ‌اند و بازیابی ساعت نیاز به بررسی دارد.',
+              ),
             ),
           if (snapshots.isNotEmpty)
             SizedBox(
-              height: snapshots.length == 1 ? 76 : 152,
+              height: tileHeight * (snapshots.length == 1 ? 1 : 2),
               child: ListView(
+                primary: prominent ? false : null,
                 children: [
                   for (final snapshot in snapshots)
                     ListTile(
                       key: ValueKey('retained-${snapshot.session.id}'),
-                      dense: true,
+                      dense: !prominent,
+                      tileColor: prominent ? theme.colorScheme.surface : null,
+                      shape: prominent
+                          ? RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: theme.colorScheme.outlineVariant,
+                              ),
+                            )
+                          : null,
                       title: Text(
-                        '${snapshot.label} (${snapshot.session.state.name})',
+                        '${snapshot.label} (${_timerText(context, bilingual, snapshot.session.state.name, snapshot.session.state == TimerSessionState.running ? 'فعال' : 'متوقف‌شده')})',
+                        maxLines: prominent ? 2 : null,
+                        overflow: prominent ? TextOverflow.ellipsis : null,
                       ),
                       subtitle: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -393,13 +513,21 @@ class TimerOverview extends StatelessWidget {
                             state.clockIssue &&
                                     snapshot.session.state ==
                                         TimerSessionState.running
-                                ? 'Clock review required'
+                                ? _timerText(
+                                    context,
+                                    bilingual,
+                                    'Clock review required',
+                                    'بررسی ساعت لازم است',
+                                  )
                                 : formatTimerDuration(
                                     snapshot.session.state ==
                                             TimerSessionState.running
                                         ? state.elapsed
                                         : snapshot.recorded,
                                   ),
+                            style: prominent
+                                ? theme.textTheme.titleLarge
+                                : null,
                           ),
                           if (snapshot.session.occurrenceId case final id?)
                             OccurrenceActivityLabel(
@@ -415,6 +543,7 @@ class TimerOverview extends StatelessWidget {
                         snapshot: snapshot,
                         overview: true,
                         canAct: canAct,
+                        bilingual: bilingual,
                       ),
                     ),
                 ],

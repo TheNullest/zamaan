@@ -1,5 +1,26 @@
 # Milestone index
 
+## Phase 7.8-E Physical Device & Production Recovery Qualification (2026-12-13)
+
+[Qualification record](milestones/7.8-E.md) ·
+[Evidence manifest](manifests/7.8-E-qualification.json)
+
+Based on the hash-verified local 7.8-D candidate. Host validation, Android
+packaging checks and emulator–Windows exchange ran. Engineering qualification
+closeout is **BLOCKED** on physical and external release gates. Android release
+acceptance is **OPEN**. Production recovery is **GATED** and disabled.
+
+## Phase 7.8-D Android readiness and recovery qualification (2026-12-12 to 2026-12-13)
+
+[Qualification record](milestones/7.8-D.md) ·
+[Candidate integrity manifest](manifests/7.8-D-candidate.json)
+
+Phase 7.8-C publication verified at `13fb3fe8a4a0825a16adcefb8999c8504913affa`.
+Local 7.8-D evidence adds an independent Unicode archive vector, two Windows
+profile workloads, three Android APK builds and API 34 emulator interchange
+in both directions. Engineering **CONDITIONAL PASS**. Android release
+acceptance is **OPEN** and production recovery remains **GATED**.
+
 ## Phase 7.8-C bilingual recovery (2026-12-12)
 
 [Consolidated independent acceptance](milestones/7.8-C.md#consolidated-independent-acceptance) ·
@@ -175,3 +196,64 @@ See [R1 evidence](milestones/7.6-C-R1.md).
 ## Phase 7.6 Integrated Acceptance (2026-12-12)
 
 Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. This supersedes the earlier B-R10 latest-checkpoint and C-R1 publication-pending statements. See the [milestone record](milestones/7.6-IA.md) and [reviewed integrity manifest](manifests/7.6-IA-reviewed.json). The documentation closeout is local and awaits separate publication authorization.
+
+## Task and subtask visual refresh (2026-12-13)
+
+[Local implementation and validation record](milestones/task-editor-redesign.md).
+
+## Adaptive home navigation — local presentation candidate
+
+[Milestone and local validation](milestones/adaptive-home-navigation.md) ·
+[Exact local inventory](manifests/adaptive-home-navigation.json). Scoped source
+and widget gates passed on the developer host; separate visual review and
+publication remain pending. Recovery and physical-device gates are unchanged.
+
+## Organization workspace redesign
+
+[Milestone and local validation](milestones/organization-workspace-redesign.md) ·
+[Exact local inventory](manifests/organization-workspace-redesign.json).
+Native visual review and publication remain pending.
+
+## Time tracking and history workspace redesign
+
+[Milestone and local validation](milestones/time-history-redesign.md) ·
+[Exact local inventory](manifests/time-history-redesign.json).
+Native visual review and publication remain pending.
+
+## Goals and progress workspace redesign
+
+[Milestone and local validation](milestones/goals-workspace-redesign.md) ·
+[Exact local inventory](manifests/goals-workspace-redesign.json).
+Native visual review and publication remain pending.
+
+## Basic reports workspace
+
+[Milestone and local validation](milestones/reports-workspace.md) ·
+[Exact local inventory](manifests/reports-workspace.json).
+Native visual review and publication remain pending.
+
+## Settings workspace redesign
+
+[Milestone and local validation](milestones/settings-workspace.md) ·
+[Exact local inventory](manifests/settings-workspace.json).
+Native visual review and publication remain pending.
+
+## Recovery workspace refinement
+
+[Milestone and validation](milestones/recovery-workspace.md) ·
+[Exact local inventory](manifests/recovery-workspace.json).
+Native visual acceptance and publication remain pending.
+
+## Integrated UI regression localization correction
+
+[Milestone](milestones/ui-integrated-regression.md) and [local inventory](manifests/ui-integrated-regression.json). Full regression passed on developer host; native visual and release acceptance pending.
+
+## Phase 7.11 consolidated local acceptance (2026-12-13)
+
+[Consolidated record](milestones/7.11.md) ·
+[Reviewed working-byte inventory](manifests/7.11-reviewed.json).
+UI engineering PASS, 498 developer-host unit/widget passes (recovery-native
+excluded); current visual quality accepted by user. Includes earlier local
+7.8-D/E toolchain and qualification evidence in the proposed consolidated
+publication scope. Android release OPEN; production recovery GATED; Git
+publication not yet authorized.

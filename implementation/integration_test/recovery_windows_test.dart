@@ -21,11 +21,19 @@ import '../test/features/recovery/recovery_fixture.dart';
 /// Measures normal recovery screens on the Windows Flutter runner using
 /// temporary SQLite and real create-only/readback adapters. Paths are injected
 /// deterministically here. Common Item Dialogs are covered by native UI smoke.
+/// Set `ZAMAAN_RECOVERY_HISTORY_SESSIONS` to add synthetic time history.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  const historySessions = int.fromEnvironment(
+    'ZAMAAN_RECOVERY_HISTORY_SESSIONS',
+  );
   testWidgets('Windows app verified backup, same-ID replacement and restart', (
     tester,
   ) async {
+    // Profile builds require the registered client's real ID for enterText.
+    // Keep synthetic password entry independent of the host keyboard and IME.
+    tester.testTextInput.register();
+    addTearDown(tester.testTextInput.unregister);
     final root = await Directory.systemTemp.createTemp(
       'zamaan-recovery-windows-',
     );
@@ -45,6 +53,9 @@ void main() {
           INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
           SELECT 'task-'||i,'owner','Synthetic task '||i,1,1,'low','pending',0 FROM n
         ''');
+        if (historySessions > 0) {
+          await _seedTimeHistory(store, historySessions);
+        }
       });
       await _shutdown(tester);
       await tester.pumpWidget(_app(root, file, archive));
@@ -152,8 +163,16 @@ void main() {
           .getSingle();
       expect(tasks.read<int>('total'), 500);
       expect(profiles.read<int>('total'), 2);
+      final retainedHistory = await sl<SqlStore>().select('''
+            SELECT COUNT(*) AS total
+            FROM time_sessions AS s
+            JOIN time_segments AS g ON g.session_id = s.id
+            JOIN time_corrections AS c ON c.segment_id = g.id
+            WHERE s.task_id = 'task-1' AND c.revision = 1
+          ''').getSingle();
+      expect(retainedHistory.read<int>('total'), historySessions);
       debugPrint(
-        'RECOVERY_APP_METRICS ${jsonEncode(metrics.report(await archive.length()))}',
+        'RECOVERY_APP_METRICS ${jsonEncode(metrics.report(await archive.length(), historySessions))}',
       );
     } finally {
       metrics.dispose();
@@ -161,6 +180,39 @@ void main() {
       await root.delete(recursive: true);
     }
   }, skip: !Platform.isWindows);
+}
+
+/// Adds [count] stopped manual sessions, each with a closed segment and a
+/// correction. The caller owns the temporary installation and seed transaction.
+Future<void> _seedTimeHistory(SqlStore store, int count) async {
+  const sequence = '''
+    WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<?)
+  ''';
+  await store.database.customStatement(
+    '''
+    $sequence
+    INSERT INTO time_sessions
+    SELECT 'session-'||i,'owner','task-1',NULL,NULL,'stopped','manual',i*60000
+    FROM n
+  ''',
+    [count],
+  );
+  await store.database.customStatement(
+    '''
+    $sequence
+    INSERT INTO time_segments
+    SELECT 'segment-'||i,'owner','session-'||i,i*60000,i*60000+1000 FROM n
+  ''',
+    [count],
+  );
+  await store.database.customStatement(
+    '''
+    $sequence
+    INSERT INTO time_corrections
+    SELECT 'segment-'||i,1,i*60000,i*60000+2000,'Synthetic edit',i*60000+3000 FROM n
+  ''',
+    [count],
+  );
 }
 
 /// Injects one disposable native installation and its scoped file choices.
@@ -243,8 +295,13 @@ final class _AppMetrics {
   /// Largest sampled process RSS in bytes.
   int _peak = 0;
 
+  /// Process working set just before the first measured recovery action.
+  int _baseline = 0;
+
   /// Registers physical frame and process sampling.
   void start() {
+    _baseline = ProcessInfo.currentRss;
+    _peak = _baseline;
     SchedulerBinding.instance.addTimingsCallback(_takeFrames);
     _timer = Timer.periodic(const Duration(milliseconds: 20), (_) {
       final rss = ProcessInfo.currentRss;
@@ -267,12 +324,17 @@ final class _AppMetrics {
   /// Receives native Flutter frame timings for the measured scene.
   void _takeFrames(List<FrameTiming> frames) => _frames.addAll(frames);
 
-  /// Records numeric measurements only, with no names, records or paths.
-  Map<String, int> report(int bytes) => {
+  /// Reports process-wide working set and native frame metrics for [sessions]
+  /// synthetic sessions and an encrypted output of [bytes] bytes.
+  Map<String, int> report(int bytes, int sessions) => {
     ..._timings,
     'fileBytes': bytes,
+    'historySessions': sessions,
+    'baselineRssBytes': _baseline,
     'sampledPeakRssBytes': _peak,
     'frameSamples': _frames.length,
+    'p95BuildUs': _p95(_frames.map((frame) => frame.buildDuration)),
+    'p95RasterUs': _p95(_frames.map((frame) => frame.rasterDuration)),
     'maxBuildUs': _frames.fold(
       0,
       (max, frame) => max > frame.buildDuration.inMicroseconds
@@ -286,6 +348,15 @@ final class _AppMetrics {
           : frame.rasterDuration.inMicroseconds,
     ),
   };
+
+  /// Returns the nearest-rank 95th percentile in microseconds, or zero when
+  /// the Flutter engine delivered no [samples].
+  int _p95(Iterable<Duration> samples) {
+    final sorted = samples.map((sample) => sample.inMicroseconds).toList()
+      ..sort();
+    if (sorted.isEmpty) return 0;
+    return sorted[(sorted.length * 0.95).ceil() - 1];
+  }
 
   /// Stops callbacks before leaving the owning integration test.
   void dispose() {

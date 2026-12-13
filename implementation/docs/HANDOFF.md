@@ -1,5 +1,38 @@
 # Zamaan implementation handoff
 
+## Phase 7.8-E physical device and production recovery qualification (2026-12-13)
+
+Phase 7.8-E is **BLOCKED** for qualification closeout. Android release
+acceptance is **OPEN** and production recovery is **GATED** and disabled.
+The Phase 7.8-D starting payloads and archived evidence matched their
+manifest. E repeated all three Android builds, the APK checks, Windows
+native recovery, and Android emulator to Windows interchange with exact
+Unicode input. There was no connected physical phone. Physical reminder,
+backup, transfer and performance scenarios, cloud-provider behavior,
+independent security sign-off and production signing are still open.
+[Qualification record and next gates](development/milestones/7.8-E.md) ·
+[Evidence manifest](development/manifests/7.8-E-qualification.json)
+
+## Phase 7.8-D release qualification (2026-12-12 to 2026-12-13)
+
+Phase 7.8-C publication is verified at `13fb3fe8a4a0825a16adcefb8999c8504913affa`.
+The local candidate aligns the Android project with Flutter 3.50 and provides
+independent Windows profile measurements and an OpenSSL/Node archive vector.
+The disposable API 36 SDK built evaluation debug, evaluation release and
+ordinary release APKs. The release manifests and packaged rules confirm separate
+app identities and complete backup-domain exclusions. A separate API 34
+emulator verified fresh ordinary onboarding, disabled ordinary recovery,
+evaluation restore and publication through Android Files, and timer
+continuity after a force-stop. The evaluation release posted an exact
+reminder with the app process closed and reinstalled an eligible request on
+reopen after a cold start and an explicit force-stop. It also registered an
+approximate alarm after exact access was removed. Synthetic archives restored
+and reopened in both directions between Android and Windows. The larger Windows
+profile run reopened 45,000 linked time-history records.
+Engineering disposition is **CONDITIONAL PASS**. Android release acceptance
+is **OPEN** and production recovery remains **GATED**.
+[Current qualification and actions](development/milestones/7.8-D.md)
+
 ## Phase 7.8-C bilingual recovery (2026-12-12)
 
 Independent engineering **CONDITIONAL PASS** on the published 7.8-B checkpoint
@@ -1054,3 +1087,77 @@ The published feature/presentation-layer checkpoint remains 90d5c2287032ae278772
 See [remaining limitations](development/KNOWN_ISSUES.md) for historical discovery cost, unavailable references, Drift warnings, manual accessibility and platform prerequisites.
 
 [Reviewed integrity manifest](development/manifests/7.6-C-R1-reviewed.json). Publication remains pending.
+
+## Task and subtask visual refresh (2026-12-13)
+
+The responsive editor groups saved-target actions and keeps Save outside the
+form viewport. The previously missed Windows child Add schedule action
+passed the targeted native case, including independent rule save and reopen.
+[Local results and scope](development/milestones/task-editor-redesign.md)
+
+## Adaptive home navigation — local candidate (2026-12-13)
+
+The manual UI increment replaces the remaining gradient/blur shell with a matte
+bottom bar, compact rail and labeled sidebar. The same indexed branch host is
+retained across viewport changes; route identities and existing creation and
+Settings commands are unchanged. The shell follows the theme and locale, with
+English/Persian labels and RTL placement. This does not implement Reports,
+change business rules, activate recovery or close physical-device release gates.
+See [candidate scope and local validation](development/milestones/adaptive-home-navigation.md).
+
+## Organization workspace redesign
+
+Developer-host scoped validation passed for the organization cards, localized
+controls and responsive task creation ownership. The dashboard owns creation on
+narrow Tasks; rail/sidebar and other narrow branches use the shell. Previous
+recovery gates, native visual review and publication remain open.
+[Evidence](development/milestones/organization-workspace-redesign.md).
+
+## Time tracking and history workspace redesign
+
+Developer-host scoped validation passed for the adaptive History view, localized
+manual/correction controls, exact identity and effective-start date filtering,
+Jalali display and the closed-record sum (overlaps counted). Timers and all
+writes remain owned by existing workflows. Recovery gates, native visual review,
+full regression and publication remain open.
+[Evidence](development/milestones/time-history-redesign.md).
+
+## Goals and progress workspace redesign
+
+Developer-host scoped validation passed for the adaptive task/subtask goals
+workspace, bilingual controls, retained revision review and shared progress
+meter. Existing exact quantity and occurrence attribution rules are unchanged.
+Native visual review, full regression, recovery gates and publication remain
+open. [Evidence](development/milestones/goals-workspace-redesign.md).
+
+## Basic reports workspace
+
+Developer-host scoped validation passed for the existing Reports branch,
+read-only effective history filtering, saved-record sums, source breakdown,
+exact associations, profile revocation and routed smoke. No new aggregation
+policy for unique elapsed time or goal attainment. Native visual review, full
+regression, recovery gates and publication remain open.
+[Evidence](development/milestones/reports-workspace.md).
+
+## Settings workspace redesign
+
+Developer-host scoped validation passed for bilingual responsive local profile
+settings, committed display mode choices, failed-write draft preservation and
+existing recovery entry and single Settings action across adaptive layouts. Native visual review, full regression, recovery gates
+and publication remain open. [Evidence](development/milestones/settings-workspace.md).
+
+## Recovery workspace refinement
+
+Developer-host scoped validation passed for backup and restoration action
+ownership, gated entry, compact Persian review and existing recovery flows.
+Production recovery remains gated; no native, format or policy change.
+[Evidence](development/milestones/recovery-workspace.md). Next: consolidated
+UI regression and native visual acceptance.
+
+## Integrated UI regression localization correction
+
+Developer-host full unit/widget regression passed after the Persian reminder test was updated to use the localized calendar menu. Native visual review and release gates remain pending. [Evidence](development/milestones/ui-integrated-regression.md).
+
+## Phase 7.11 — consolidated acceptance (2026-12-13)
+
+Phase 7.11 integrated UI and UX acceptance: **PASS for local engineering and user-accepted visual quality** on 2026-12-13. Developer-host `flutter analyze --no-pub` reported zero issues; `flutter test --no-pub --reporter json --exclude-tags recovery-native` passed 498 visible tests with no unsuccessful or skipped test events. The user accepted the current UI for now; this is not an exhaustive native or accessibility matrix. No new Flutter execution occurred during documentation closeout. The [consolidated record](development/milestones/7.11.md) and [reviewed working-byte inventory](development/manifests/7.11-reviewed.json) supersede earlier pending UI regression/visual review notes without changing historical records. Android release and production recovery approval remain open/gated, including the Phase 7.8-E physical, provider, security, capacity and signing gates. Publication requires separate explicit authorization.

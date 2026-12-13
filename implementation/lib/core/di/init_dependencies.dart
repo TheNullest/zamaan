@@ -234,15 +234,19 @@ Future<void> _buildGraph(
     () => ReminderCubit(reminders, gateway, identity, access.clock),
     dispose: (worker) => worker.close(),
   );
-  // Each calendar route owns one navigation model and one cancellable worker.
-  services.registerFactory(
-    () => CalendarCubit(
+  // Each calendar host owns a cancellable worker. The dashboard passes an
+  // explicit day count so calendar display mode cannot expand its preview.
+  services.registerFactoryParam<CalendarCubit, int?, void>(
+    (previewDays, _) => CalendarCubit(
       services<ScheduleRepository>(),
       CalendarNavigation(
         preferences,
         identity,
         clock ?? DateTime.now,
-        preferences: services<DisplayPreferences>(),
+        initialSpan: previewDays ?? 1,
+        preferences: previewDays == null
+            ? services<DisplayPreferences>()
+            : null,
       ),
     ),
   );

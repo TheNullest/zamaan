@@ -1,40 +1,140 @@
 part of 'calendar_view.dart';
 
-/// English month labels are presentation only, independent of rule locale.
-const _gregorianMonths = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+/// Selects Persian copy from the app locale, independently of date system
+/// and layout direction. Numeric coordinates stay in the selected calendar.
+String _calendarText(BuildContext context, String english, String persian) =>
+    Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+    ? persian
+    : english;
 
-/// Transliterated names keep Jalali coordinates readable before localization.
-const _jalaliMonths = [
-  'Farvardin',
-  'Ordibehesht',
-  'Khordad',
-  'Tir',
-  'Mordad',
-  'Shahrivar',
-  'Mehr',
-  'Aban',
-  'Azar',
-  'Dey',
-  'Bahman',
-  'Esfand',
-];
+/// Display name for the persisted calendar. English menu entries retain
+/// their familiar lower-case identifiers.
+String _calendarName(
+  BuildContext context,
+  ScheduleCalendar calendar, {
+  bool menu = false,
+}) => calendar == ScheduleCalendar.jalali
+    ? _calendarText(context, menu ? 'jalali' : 'Jalali', 'جلالی')
+    : _calendarText(context, menu ? 'gregorian' : 'Gregorian', 'میلادی');
 
-/// User-facing name of an E1-compatible persisted page.
-String _pageName(CalendarPage p) =>
-    p == CalendarPage.calendar ? 'month' : p.name;
+/// Localized view label. The page itself still owns its persisted identifier.
+String _pageName(BuildContext context, CalendarPage page) => switch (page) {
+  CalendarPage.day => _calendarText(context, 'day', 'روز'),
+  CalendarPage.week => _calendarText(context, 'week', 'هفته'),
+  CalendarPage.calendar => _calendarText(context, 'month', 'ماه'),
+  CalendarPage.agenda => _calendarText(context, 'agenda', 'برنامه'),
+};
+
+/// Localized whole-number count for an accepted snapshot.
+String _occurrenceCount(BuildContext context, int count) {
+  final number = MaterialLocalizations.of(context).formatDecimal(count);
+  return _calendarText(
+    context,
+    "$number ${count == 1 ? 'occurrence' : 'occurrences'}",
+    '$number رخداد',
+  );
+}
+
+/// Replaces decimal digits individually, avoiding grouped calendar years.
+/// The isolates keep year-month-day and clock ranges ordered inside RTL text.
+String _calendarNumeric(BuildContext context, String value) {
+  if (Localizations.maybeLocaleOf(context)?.languageCode != 'fa') return value;
+  final material = MaterialLocalizations.of(context);
+  final digits = value.replaceAllMapped(
+    RegExp(r'[0-9]'),
+    (match) => material.formatDecimal(int.parse(match[0]!)),
+  );
+  return '\u2066$digits\u2069';
+}
+
+/// A civil coordinate is formatted directly, without inventing an instant.
+String _civilLabel(BuildContext context, CivilDate date) =>
+    _calendarNumeric(context, date.coordinate);
+
+/// Month heading in the chosen calendar and the independent interface locale.
+String _monthHeading(
+  BuildContext context,
+  CivilDate date,
+  ScheduleCalendar calendar,
+) {
+  if (calendar == ScheduleCalendar.gregorian) {
+    return MaterialLocalizations.of(context)
+        .formatMonthYear(DateTime(date.year, date.month));
+  }
+  const english = [
+    'Farvardin',
+    'Ordibehesht',
+    'Khordad',
+    'Tir',
+    'Mordad',
+    'Shahrivar',
+    'Mehr',
+    'Aban',
+    'Azar',
+    'Dey',
+    'Bahman',
+    'Esfand',
+  ];
+  const persian = [
+    'فروردین',
+    'اردیبهشت',
+    'خرداد',
+    'تیر',
+    'مرداد',
+    'شهریور',
+    'مهر',
+    'آبان',
+    'آذر',
+    'دی',
+    'بهمن',
+    'اسفند',
+  ];
+  return '${_calendarText(context, english[date.month - 1], persian[date.month - 1])} '
+      '${_calendarNumeric(context, date.year.toString())}';
+}
+
+/// Flat tonal label for a count or time, using inherited text and direction.
+class _CalendarBadge extends StatelessWidget {
+  /// Presents [text] and optionally identifies it with [icon].
+  const _CalendarBadge({required this.text, this.icon});
+
+  /// Count or timing copy from the current calendar snapshot.
+  final String text;
+
+  /// Optional visual cue for timed and floating placements.
+  final IconData? icon;
+
+  /// Keeps the label readable at large scales and constrained widths.
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (icon case final glyph?)
+              Icon(glyph, size: 15, color: theme.colorScheme.secondary),
+            Text(
+              text,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Device-local calendar coordinate of an instant, not an elapsed-day count.
 int _ordinal(DateTime instant) {
@@ -99,22 +199,35 @@ class _DateGrid extends StatelessWidget {
       counts[i] += counts[i - 1];
     }
     final offset = nav.offset(first);
-    final labels = nav.calendar == ScheduleCalendar.jalali
-        ? ['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr']
-        : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+    const english = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+    const persian = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    final weekdays = Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+        ? persian
+        : english;
+    final start = nav.calendar == ScheduleCalendar.jalali ? 5 : 0;
+    final labels = List.generate(7, (index) => weekdays[(start + index) % 7]);
     final theme = Theme.of(context);
     final grid = Column(
       children: [
-        const Divider(),
-        Row(
-          children: [
-            for (final label in labels)
-              Expanded(
-                child: Center(
-                  child: Text(label, style: theme.textTheme.labelSmall),
+        const Divider(height: 24),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: [
+              for (final label in labels)
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         for (var week = 0; week * 7 < offset + days; week++)
           Row(
@@ -140,7 +253,11 @@ class _DateGrid extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Scroll horizontally to see all dates',
+              _calendarText(
+                context,
+                'Scroll horizontally to see all dates',
+                'برای دیدن همهٔ تاریخ‌ها افقی پیمایش کنید',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             SingleChildScrollView(
@@ -160,64 +277,92 @@ class _DateGrid extends StatelessWidget {
     final ordinal = nav.first + index;
     final date = nav.calendar.dateFromDayNumber(ordinal);
     final selected = ordinal == nav.day;
-    final scheme = Theme.of(context).colorScheme;
+    final isToday = ordinal == today;
+    final count = counts[index];
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dateLabel = _civilLabel(context, date);
+    final foreground = selected
+        ? scheme.onPrimary
+        : isToday
+        ? scheme.secondary
+        : scheme.onSurface;
     return Semantics(
       button: true,
       selected: selected,
-      value: ordinal == today ? 'Today' : null,
+      value: isToday ? _calendarText(context, 'Today', 'امروز') : null,
       label: known
-          ? '${date.coordinate}, ${counts[index]} occurrences'
-          : date.coordinate,
+          ? '$dateLabel, ${_occurrenceCount(context, count)}'
+          : dateLabel,
       child: Material(
-        color: selected ? scheme.primary : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: ordinal == today
-              ? BorderSide(
-                  color: selected ? scheme.onPrimary : scheme.secondary,
-                )
-              : BorderSide.none,
-        ),
+        color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => nav.select(date),
           child: ExcludeSemantics(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${date.day}',
-                    style: TextStyle(
-                      color: selected ? scheme.onPrimary : scheme.onSurface,
-                    ),
-                  ),
-                  if (nav.visiblePage == CalendarPage.week && known)
-                    Text(
-                      '${counts[index]}',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: selected ? scheme.onPrimary : scheme.secondary,
+            child: Padding(
+              padding: const EdgeInsets.all(2),
+              child: Ink(
+                decoration: BoxDecoration(
+                  color: selected
+                      ? scheme.primary
+                      : count > 0
+                      ? scheme.surfaceContainerHigh
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  border: isToday
+                      ? Border.all(
+                          color: selected ? scheme.onPrimary : scheme.secondary,
+                        )
+                      : null,
+                ),
+                child: ConstrainedBox(
+                  // With the inset, the complete ink target is at least 48 dp.
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        MaterialLocalizations.of(context)
+                            .formatDecimal(date.day),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: foreground,
+                          fontWeight: selected || isToday
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    )
-                  else
-                    SizedBox(
-                      height: 6,
-                      child: counts[index] == 0
-                          ? null
-                          : Center(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: selected
-                                      ? scheme.onPrimary
-                                      : scheme.secondary,
+                      if (nav.visiblePage == CalendarPage.week && known)
+                        Text(
+                          MaterialLocalizations.of(context)
+                              .formatDecimal(count),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: selected
+                                ? scheme.onPrimary
+                                : scheme.onSurfaceVariant,
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: 6,
+                          child: count == 0
+                              ? null
+                              : Center(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(2),
+                                      color: selected
+                                          ? scheme.onPrimary
+                                          : scheme.secondary,
+                                    ),
+                                    child: const SizedBox(width: 8, height: 3),
+                                  ),
                                 ),
-                                child: const SizedBox.square(dimension: 5),
-                              ),
-                            ),
-                    ),
-                ],
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -260,29 +405,81 @@ class _DayProfile extends StatelessWidget {
     }
     final peak = counts.fold(1, (a, b) => a > b ? a : b);
     const labels = ['00:00–06:00', '06:00–12:00', '12:00–18:00', '18:00–24:00'];
+    final theme = Theme.of(context);
+    final material = MaterialLocalizations.of(context);
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(),
-        Text(
-          'Timed occurrences',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        for (var i = 0; i < counts.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${labels[i]}  ·  ${counts[i]}'),
-                LinearProgressIndicator(
-                  value: counts[i] / peak,
-                  semanticsLabel:
-                      '${counts[i]} timed occurrences, ${labels[i]}',
-                ),
-              ],
+        const Divider(height: 24),
+        Semantics(
+          header: true,
+          child: Text(
+            _calendarText(context, 'Timed occurrences', 'رخدادهای زمان‌دار'),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
             ),
           ),
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) {
+            final paired =
+                box.maxWidth >= 440 * MediaQuery.textScalerOf(context).scale(1);
+            final width = paired ? (box.maxWidth - 8) / 2 : box.maxWidth;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var index = 0; index < counts.length; index++)
+                  SizedBox(
+                    width: width,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(
+                          ZamaanDesign.radius,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 8,
+                              children: [
+                                Text(
+                                  _calendarNumeric(context, labels[index]),
+                                  style: theme.textTheme.labelLarge,
+                                ),
+                                Text(
+                                  material.formatDecimal(counts[index]),
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.secondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            LinearProgressIndicator(
+                              value: counts[index] / peak,
+                              borderRadius: BorderRadius.circular(4),
+                              color: theme.colorScheme.secondary,
+                              backgroundColor: theme.colorScheme.outlineVariant,
+                              semanticsLabel:
+                                  '${_occurrenceCount(context, counts[index])}, ${_calendarNumeric(context, labels[index])}',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -292,7 +489,7 @@ class _DayProfile extends StatelessWidget {
 class _OccurrenceTile extends StatelessWidget {
   /// [showDate] includes the civil start in a multi-day list. [onOpen] is
   /// absent for opaque legacy records, whose stored details remain visible.
-  /// [onEditSeries] opens a separate route only for structured series context.
+  /// [onEditSeries] and [onActivity] open independent routes for eligible rows.
   /// [reminder] describes committed configuration for this exact row.
   const _OccurrenceTile({
     super.key,
@@ -302,6 +499,7 @@ class _OccurrenceTile extends StatelessWidget {
     required this.showDate,
     required this.onOpen,
     required this.onEditSeries,
+    required this.onActivity,
     required this.reminder,
   });
 
@@ -323,119 +521,157 @@ class _OccurrenceTile extends StatelessWidget {
   /// Opens series editing without triggering the occurrence action.
   final VoidCallback? onEditSeries;
 
+  /// Opens the activity workflow for this captured occurrence identity.
+  final VoidCallback? onActivity;
+
   /// Portable reminder intent marker, independent of platform acceptance.
   final ReminderMarker? reminder;
 
-  /// Use Gregorian explicitly if a carry-in endpoint exceeds Jalali coverage.
-  String _date(int day) =>
+  /// Uses Gregorian explicitly if a carry-in endpoint exceeds Jalali coverage.
+  String _date(BuildContext context, int day) =>
       day < nav.calendar.firstDayNumber || day > nav.calendar.lastDayNumber
-      ? '${ScheduleCalendar.gregorian.dateFromDayNumber(day).coordinate} (Gregorian)'
-      : nav.calendar.dateFromDayNumber(day).coordinate;
+      ? '${_civilLabel(context, ScheduleCalendar.gregorian.dateFromDayNumber(day))} (${_calendarName(context, ScheduleCalendar.gregorian)})'
+      : _civilLabel(context, nav.calendar.dateFromDayNumber(day));
 
   /// Formats local instants with both dates for overnight ranges; floating
   /// records never pass through DateTime. Labels are in the device timezone.
   String _timing(BuildContext context) {
     final start = row.startsAt?.toLocal();
+    final allDay = _calendarText(context, 'All day', 'تمام روز');
     if (start == null) {
       return showDate
-          ? '${_date(row.placement.civilDay!)} · All day'
-          : 'All day';
+          ? '${_date(context, row.placement.civilDay!)} · $allDay'
+          : allDay;
     }
     final end = row.placement.endsAt?.toLocal();
     final overnight = end != null && _ordinal(start) != _ordinal(end);
-    String label(DateTime t) =>
-        '${showDate || overnight ? "${_date(_ordinal(t))} " : ""}${TimeOfDay.fromDateTime(t).format(context)}';
+    String label(DateTime time) =>
+        '${showDate || overnight ? "${_date(context, _ordinal(time))} " : ""}${TimeOfDay.fromDateTime(time).format(context)}';
     return end == null || end == start
         ? label(start)
         : '${label(start)} – ${label(end)}';
   }
 
-  /// Truthful metadata comes from the same SQL snapshot. Do not label an old
-  /// revision using the frequency of a newer definition. Both independent
-  /// actions remain labeled and accessible across narrow and wide tiles.
+  /// Uses metadata from the same committed snapshot, including the revision
+  /// check for recurrence. Edit and activity controls have independent targets.
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final rule = source.definition;
+    final state = switch (row.state) {
+      ScheduledOccurrenceState.planned => _calendarText(
+        context,
+        'planned',
+        'برنامه‌ریزی‌شده',
+      ),
+      ScheduledOccurrenceState.completed => _calendarText(
+        context,
+        'completed',
+        'انجام‌شده',
+      ),
+      ScheduledOccurrenceState.cancelled => _calendarText(
+        context,
+        'cancelled',
+        'لغوشده',
+      ),
+    };
     final details = [
-      source.target.kind.name,
-      if (row.state != ScheduledOccurrenceState.planned || nav.advanced)
-        row.state.name,
+      source.target.kind == WorkTargetKind.subtask
+          ? _calendarText(context, 'subtask', 'زیرکار')
+          : _calendarText(context, 'task', 'کار'),
+      if (row.state != ScheduledOccurrenceState.planned || nav.advanced) state,
       if (nav.advanced &&
           rule?.revision == row.scheduleRevision &&
           rule?.rule.frequency != null)
-        'Recurring',
-      if (nav.advanced && row.moved) 'Moved',
-      if (nav.advanced && row.protected) 'Protected',
-      if (onOpen == null) 'Legacy · Read-only',
+        _calendarText(context, 'Recurring', 'تکرارشونده'),
+      if (nav.advanced && row.moved)
+        _calendarText(context, 'Moved', 'جابه‌جاشده'),
+      if (nav.advanced && row.protected)
+        _calendarText(context, 'Protected', 'محافظت‌شده'),
+      if (onOpen == null)
+        _calendarText(context, 'Legacy · Read-only', 'قدیمی · فقط خواندنی'),
     ].join(' · ');
+    final summary = KeyedSubtree(
+      key: ValueKey(row.id),
+      child: onOpen == null
+          ? _content(context, details)
+          : Tooltip(
+              message: _calendarText(
+                context,
+                'Open occurrence details',
+                'باز کردن جزئیات رخداد',
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: onOpen,
+                  child: Row(
+                    children: [
+                      Expanded(child: _content(context, details)),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+    );
+    final actions = [
+      if (onEditSeries != null)
+        Tooltip(
+          message: _calendarText(context, 'Edit series…', 'ویرایش سری…'),
+          child: TextButton.icon(
+            key: ValueKey(('series', row.id)),
+            onPressed: onEditSeries,
+            icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+            label: Text(_calendarText(context, 'Edit series', 'ویرایش سری')),
+          ),
+        ),
+      if (onActivity != null)
+        TextButton.icon(
+          key: ValueKey(('occurrence-activity', row.id)),
+          onPressed: onActivity,
+          icon: const Icon(Icons.timer_outlined, size: 18),
+          label: Text(
+            _calendarText(context, 'Occurrence activity', 'فعالیت رخداد'),
+          ),
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: EditorSection(
         child: LayoutBuilder(
           builder: (context, box) {
-            // Keep the content and its original key separate from the series
-            // action, even when both controls fit on the same row.
-            final content = KeyedSubtree(
-              key: ValueKey(row.id),
-              child: onOpen == null
-                  ? _content(context, details)
-                  : Tooltip(
-                      message: 'Open occurrence details',
-                      // Paint focus, hover and tap ink above the panel surface,
-                      // rather than underneath its colored decoration.
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: onOpen,
-                          child: Row(
-                            children: [
-                              Expanded(child: _content(context, details)),
-                              Icon(
-                                Directionality.of(context) == TextDirection.rtl
-                                    ? Icons.chevron_left
-                                    : Icons.chevron_right,
-                                size: 20,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-            );
-            if (onEditSeries == null) return content;
-            final series = Tooltip(
-              message: 'Edit series…',
-              child: TextButton(
-                key: ValueKey(('series', row.id)),
-                onPressed: onEditSeries,
-                child: const Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  children: [Icon(Icons.edit_calendar), Text('Edit series')],
-                ),
-              ),
-            );
-            // A labeled button needs usable space alongside the title. On a
-            // narrow pane or at large text scale, let both take the full width.
-            if (box.maxWidth >=
-                520 * MediaQuery.textScalerOf(context).scale(1)) {
+            if (actions.isEmpty) return summary;
+            // Keep a single action alongside the summary only when both can
+            // use their natural width. Two actions wrap independently below.
+            if (actions.length == 1 &&
+                box.maxWidth >=
+                    480 * MediaQuery.textScalerOf(context).scale(1)) {
               return Row(
                 children: [
-                  Expanded(child: content),
-                  series,
+                  Expanded(child: summary),
+                  const SizedBox(width: 8),
+                  actions.single,
                 ],
               );
             }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                content,
-                Align(alignment: AlignmentDirectional.centerEnd, child: series),
+                summary,
+                const SizedBox(height: 4),
+                const Divider(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 4,
+                  children: actions,
+                ),
               ],
             );
           },
@@ -444,33 +680,39 @@ class _OccurrenceTile extends StatelessWidget {
     );
   }
 
-  /// Shared timing, target details and optional configured reminder intent.
+  /// Places the task title first, with time and row context grouped below.
   Widget _content(BuildContext context, String details) {
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _timing(context),
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.secondary,
+          source.title,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(source.title, style: theme.textTheme.titleMedium),
-        if (onOpen != null)
-          Text(
-            'View occurrence',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.secondary,
-            ),
-          ),
+        const SizedBox(height: 6),
+        _CalendarBadge(
+          text: _timing(context),
+          icon: row.startsAt == null
+              ? Icons.event_outlined
+              : Icons.schedule_outlined,
+        ),
+        const SizedBox(height: 6),
         Text(
           details,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        if (onOpen != null)
+          Text(
+            _calendarText(context, 'View occurrence', 'مشاهدهٔ رخداد'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.secondary,
+            ),
+          ),
         if (reminder case final marker?)
           Wrap(
             spacing: 6,
