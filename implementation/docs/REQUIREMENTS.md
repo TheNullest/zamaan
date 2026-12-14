@@ -251,3 +251,37 @@ This records acceptance of existing behavior. Product policies, future capabilit
 ## Phase 7.6 Integrated Acceptance (2026-12-12)
 
 Phase 7.6 Integrated Acceptance is approved as **PASS** at published C-R1 [66fd7a0](https://github.com/TheNullest/zamaan/commit/66fd7a01cec20eb67b888e6246b17bded83eb9ad) on `feature/presentation-layer`. The [integrated traceability](development/milestones/7.6-IA.md) covers FR-GOAL-01–03, approved S8 and the applicable cross-feature requirements. The approved portions of S5 continue to apply and its remaining proposals retain their status. The earlier C-R1 note records local acceptance before publication.
+
+
+## Phase 7.14 — approved occurrence and deadline policies (2026-12-14)
+
+The user approved P01–P16 together in the development conversation. This approval
+is product scope, not an engineering or release acceptance. P03–P10 finalize the corresponding S5 lateness, early/late completion, no
+automatic transitions and historical placement rules. Explicit missed-skip
+eligibility and restoration still require a safe interpretation of S5/S6.
+
+| ID | Approved behavior |
+|---|---|
+| P01–P02 | Explicit occurrence completion, independent of task state; reopen to planned without removing recorded activity. |
+| P03–P05 | Derive missed for planned, unsuppressed slots after point start, range end, or the end of their floating civil day. |
+| P06–P08 | Permit explicit late and early completion; never auto-complete or auto-skip. |
+| P09 | Finish associated running or paused timer sessions before completing the occurrence. |
+| P10 | Preserve elapsed placements during timezone changes. |
+| P11 | Reconcile pending reminders after completion/reopening; only eligible future requests on reopening. |
+| P12–P15 | One optional independent deadline per task/subtask, date-only or timed, derived overdue independent of completion, Gregorian/Jalali entry and display. |
+| P16 | An occurrence completion does not terminate the recurring series. |
+
+7.14-A is the schema-v8 execution and missed-display candidate. A completion or
+reopening retains the recorded placement (including an early-completed slot),
+without rewriting activity, goals, parent status, other occurrences or schedule
+rules. Strictly after a timed boundary is missed; a floating date uses the current
+civil day. Legacy rows remain outside the derived missed classifier. Current
+manual skip protection remains unchanged in this candidate; safe explicit
+missed-skip behavior and independent deadline persistence/editing are still to
+be implemented in 7.14-B. No production acceptance or other unresolved policy
+is implied. Generic snapshot ABA, archive/delete and cross-target completion
+rules remain open.
+
+## Phase 7.14-A R2 — scoped implementation review
+
+The approved P01–P16 policy register above remains authoritative. Local engineering acceptance of checked occurrence completion/reopening, retained placement, timer eligibility and derived missed labels is **CONDITIONAL PASS**. This does not finalize implementation of explicit missed-skip/restoration or independent deadlines; these remain 7.14-B work. The retention of even an early-completed/reopened placement is deliberately conservative, and is verified against conflicting series edits. No new product-policy approval or native release acceptance is implied. See [7.14-A](development/milestones/7.14-A.md).

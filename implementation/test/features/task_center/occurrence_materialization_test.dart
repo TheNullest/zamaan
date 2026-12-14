@@ -239,6 +239,191 @@ void main() {
           .toList(),
   ];
 
+  // Early completion is explicit, never a recurrence or parent mutation.
+  // Reopen preserves the placement even when the device zone changes later.
+  test(
+    'checked occurrence completion and reopening retain the exact slot',
+    () async {
+      final series = await create(
+        'lifecycle',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+      );
+      final rows = await generate(series);
+      final first = rows.first;
+      final observed = _right(await edits.observe(series, first.id));
+      final done = _right(await edits.setCompletion(observed, completed: true));
+      expect(done.occurrence.state, ScheduledOccurrenceState.completed);
+      expect(done.occurrence.placement, first.placement);
+      expect(
+        (await edits.setCompletion(observed, completed: true)).isLeft(),
+        isTrue,
+      );
+      final reopened = _right(
+        await edits.setCompletion(done, completed: false),
+      );
+      expect(reopened.occurrence.state, ScheduledOccurrenceState.planned);
+      expect(reopened.occurrence.protected, isTrue);
+      expect(reopened.occurrence.id, first.id);
+      expect(reopened.occurrence.placement, first.placement);
+      device.name = 'America/New_York';
+      final refreshed = await generate(series);
+      expect(refreshed.first.placement, first.placement);
+      expect(refreshed.first.id, first.id);
+      expect(refreshed.length, rows.length);
+      expect(
+        refreshed
+            .skip(1)
+            .every((row) => row.state == ScheduledOccurrenceState.planned),
+        isTrue,
+      );
+      final parent = await sql
+          .select("SELECT status_code FROM tasks WHERE id='task'")
+          .getSingle();
+      expect(parent.read<String>('status_code'), 'pending');
+    },
+  );
+
+  // Running and paused associated sessions block completion without changing
+  // the session or the occurrence. Stopped activity is preserved on reopen.
+  test('associated timer must stop before occurrence completion', () async {
+    final series = await create('lifecycle-timer', _daily(_point(540)));
+    final first = (await generate(series)).first;
+    final timers = DriftTimeTrackingRepository(access);
+    _right(
+      await timers.start(
+        sessionId: 'lifecycle-session',
+        target: task,
+        occurrenceId: first.id,
+      ),
+    );
+    final running = _right(await edits.observe(series, first.id));
+    expect(
+      (await edits.setCompletion(running, completed: true)).isLeft(),
+      isTrue,
+    );
+    expect((await schedules.completeOccurrence(first.id)).isLeft(), isTrue);
+    clock = clock.add(const Duration(minutes: 5));
+    _right(await timers.pause('lifecycle-session'));
+    final paused = _right(await edits.observe(series, first.id));
+    expect(
+      (await edits.setCompletion(paused, completed: true)).isLeft(),
+      isTrue,
+    );
+    _right(await timers.stop('lifecycle-session'));
+    final historyBefore =
+        (await sql.select('SELECT * FROM time_sessions').get())
+            .map((r) => r.data)
+            .toList();
+    final segmentBefore =
+        (await sql.select('SELECT * FROM time_segments').get())
+            .map((r) => r.data)
+            .toList();
+    final stopped = _right(await edits.observe(series, first.id));
+    final done = _right(await edits.setCompletion(stopped, completed: true));
+    _right(await edits.setCompletion(done, completed: false));
+    expect(
+      (await sql.select('SELECT * FROM time_sessions').get())
+          .map((r) => r.data)
+          .toList(),
+      historyBefore,
+    );
+    expect(
+      (await sql.select('SELECT * FROM time_segments').get())
+          .map((r) => r.data)
+          .toList(),
+      segmentBefore,
+    );
+  });
+
+  // Stale exceptions and a guard revoked by the last transactional read must
+  // never publish a partial state change. The snapshot includes all slot bytes.
+  test(
+    'checked execution rejects skipped and revoked commands atomically',
+    () async {
+      final series = await create('lifecycle-guard', _daily(_point(540)));
+      final rows = await generate(series);
+      final observed = _right(await edits.observe(series, rows.first.id));
+      final skipped = _right(await edits.skip(observed));
+      final before = await snapshot();
+      expect(
+        (await edits.setCompletion(observed, completed: true)).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await edits.setCompletion(skipped, completed: true)).isLeft(),
+        isTrue,
+      );
+      final second = _right(await edits.observe(series, rows[1].id));
+      var checks = 0;
+      // The third check occurs after the status update inside the transaction.
+      expect(
+        (await edits.setCompletion(
+          second,
+          completed: true,
+          current: () => ++checks < 3,
+        )).isLeft(),
+        isTrue,
+      );
+      expect(checks, 3);
+      expect(await snapshot(), before);
+    },
+  );
+
+  // The domain derives missed at the actual effective point/range boundary,
+  // and at the next civil day for floating dates. No status is persisted.
+  test(
+    'missed conditions follow effective placement and independent civil date',
+    () async {
+      final point = await create('missed-point', _daily(_point(540)));
+      final p = (await generate(point)).first;
+      expect(p.isMissedAt(p.startsAt!), isFalse);
+      expect(
+        p.isMissedAt(p.startsAt!.add(const Duration(milliseconds: 1))),
+        isTrue,
+      );
+      final range = await create(
+        'missed-range',
+        _daily(
+          ScheduleTime.range(
+            minuteOfDay: 540,
+            endMinute: 600,
+            endsNextDay: false,
+            zoneMode: ScheduleZoneMode.fixed,
+            timezoneId: 'Etc/UTC',
+          ),
+        ),
+      );
+      final r = (await generate(range)).first;
+      expect(
+        r.isMissedAt(r.startsAt!.add(const Duration(minutes: 30))),
+        isFalse,
+      );
+      expect(r.isMissedAt(r.placement.endsAt!), isFalse);
+      expect(
+        r.isMissedAt(r.placement.endsAt!.add(const Duration(milliseconds: 1))),
+        isTrue,
+      );
+      final floating = await create(
+        'missed-date',
+        _daily(const ScheduleTime.date()),
+      );
+      final f = (await generate(floating)).first;
+      expect(f.isMissedAt(DateTime.utc(2030, 1, 2, 23, 59, 59)), isFalse);
+      expect(f.isMissedAt(DateTime.utc(2030, 1, 3)), isTrue);
+      final observed = _right(await edits.observe(point, p.id));
+      final done = _right(await edits.setCompletion(observed, completed: true));
+      expect(done.occurrence.isMissedAt(DateTime.utc(2030, 1, 5)), isFalse);
+      expect(
+        (await generate(point)).first.state,
+        ScheduledOccurrenceState.completed,
+      );
+      expect(
+        (await generate(range)).first.state,
+        ScheduledOccurrenceState.planned,
+      );
+    },
+  );
+
   test(
     'suffix confirmation binds the adjusted count beyond cached rows',
     () async {

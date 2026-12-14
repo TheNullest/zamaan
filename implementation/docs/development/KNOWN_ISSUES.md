@@ -407,3 +407,17 @@ Checked organization routes address material stale edit and confirmation conflic
 ## Phase 7.13-B R1 review supplement
 
 Material stale organization edits and deletion confirmations are guarded in production routes; the R1 disposal regression correction passed the scoped and full host suite. This supersedes their candidate-only validation status above. Identical-value ABA, generic mutations, unresolved active-timer, parent/child, archive/delete and recurrence policies remain open. No native qualification or production recovery approval. [Evidence](milestones/7.13-B.md).
+
+
+### 7.14-A candidate boundaries
+
+Independent task/subtask deadlines need schema/recovery/migration/UI work in
+7.14-B. Explicit missed skip must preserve elapsed placement and reject linked
+history; existing placement skip restrictions remain unchanged in 7.14-A.
+Identical-value lifecycle ABA and generic command concurrency remain open.
+The dashboard only labels missed records in its existing preview window, not
+all historical missed work. No new native reminder, Android or recovery approval.
+
+### 7.14-A R2 review
+
+The initial progress-reporting script failure was corrected outside the repository. The reminder regression failure was closed by retaining the required historical slot and independently testing unprotected retirement; no production change in R2. Deadline schema/recovery/UI, explicit missed-skip/restoration, integrated lifecycle acceptance, identical-value ABA, generic mutation authority, and earlier 7.13 lifecycle policies remain open. The mounted missed labels refresh every 30 seconds; Dashboard is not an exhaustive historical missed-work view. Native reminder/Android qualification and production recovery approval remain open. See [7.14-A](milestones/7.14-A.md).

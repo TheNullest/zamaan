@@ -58,6 +58,19 @@ final class OccurrenceEditProposal {
   final int civilToday;
 }
 
+/// One exact, user-reviewed execution transition. Kept separate from placement
+/// proposals because completion never changes the nominal or effective slot.
+final class OccurrenceCompletionProposal {
+  /// Captures the original observed state and requested execution transition.
+  const OccurrenceCompletionProposal._(this.observed, this.completed);
+
+  /// The unchanged storage comparison context.
+  final OccurrenceEditState observed;
+
+  /// True for explicit completion, false for reopening to planned.
+  final bool completed;
+}
+
 /// Immutable presentation snapshot. Persisted records remain repository-owned;
 /// [observed] and [proposal] are transient command context, not a calendar cache.
 final class ScheduleEditState {
@@ -66,6 +79,7 @@ final class ScheduleEditState {
     this.phase, {
     this.observed,
     this.proposal,
+    this.completionProposal,
     this.failure,
   });
 
@@ -79,6 +93,9 @@ final class ScheduleEditState {
   /// A retained proposal in a failed state is not confirmable.
   final OccurrenceEditProposal? proposal;
 
+  /// Exact pending execution proposal; never a placement proposal.
+  final OccurrenceCompletionProposal? completionProposal;
+
   /// Safe operation failure; typed schedule errors retain their reason and ID.
   final Failure? failure;
 
@@ -89,10 +106,10 @@ final class ScheduleEditState {
   };
 }
 
-/// Coordinates a single occurrence's observation, explicit confirmation and
-/// committed move/skip/restore. The route owns this Cubit and its raw form
-/// values separately. It never writes calendar rows, resolves timezones or
-/// duplicates the repository's historical protection rules.
+/// Coordinates a single occurrence's observation, exact confirmation and
+/// committed placement or execution changes. The route owns this Cubit and
+/// raw form values separately. It never writes calendar rows, resolves
+/// timezones or duplicates the repository's historical protection rules.
 final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
   /// Pins the [schedule] owner/target/identity and [occurrenceId] for the route.
   /// [_edits] is the existing application service. [_clock] must supply the same
@@ -276,6 +293,100 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
       ),
     );
     return proposal;
+  }
+
+  /// Whether the injected repository supports checked execution transitions.
+  bool get supportsCompletion => _edits.supportsCompletion;
+
+  /// Prepares an exact explicit completion or reopening proposal. A skip or
+  /// legacy cancellation cannot be converted into a lifecycle transition.
+  OccurrenceCompletionProposal? prepareCompletion() {
+    if (isClosed ||
+        !supportsCompletion ||
+        (state.phase != ScheduleEditPhase.ready &&
+            state.phase != ScheduleEditPhase.confirming)) {
+      return null;
+    }
+    final observed = state.observed!;
+    final item = observed.occurrence;
+    if (item.original == null ||
+        item.state == ScheduledOccurrenceState.cancelled ||
+        (observed.exception != null &&
+            observed.exception!.destination == null)) {
+      return null;
+    }
+    final proposal = OccurrenceCompletionProposal._(
+      observed,
+      item.state == ScheduledOccurrenceState.planned,
+    );
+    emit(
+      ScheduleEditState._(
+        ScheduleEditPhase.confirming,
+        observed: observed,
+        completionProposal: proposal,
+      ),
+    );
+    return proposal;
+  }
+
+  /// Checks identity, not merely equal values, to reject obsolete dialogs.
+  bool _canConfirmCompletion(OccurrenceCompletionProposal proposal) =>
+      !isClosed &&
+      state.phase == ScheduleEditPhase.confirming &&
+      identical(state.completionProposal, proposal);
+
+  /// Cancels only the current execution proposal without altering stored data.
+  void cancelCompletion(OccurrenceCompletionProposal proposal) {
+    if (!_canConfirmCompletion(proposal)) return;
+    emit(
+      ScheduleEditState._(ScheduleEditPhase.ready, observed: proposal.observed),
+    );
+  }
+
+  /// Commits the exact execution proposal once. A revoked route is checked
+  /// again inside persistence; an unsuccessful write requires explicit reload.
+  Future<void> confirmCompletion(
+    OccurrenceCompletionProposal proposal, {
+    required bool Function() current,
+  }) async {
+    if (!_canConfirmCompletion(proposal) || !current()) return;
+    emit(
+      ScheduleEditState._(
+        ScheduleEditPhase.submitting,
+        observed: proposal.observed,
+        completionProposal: proposal,
+      ),
+    );
+    try {
+      final result = await _edits.setCompletion(
+        proposal.observed,
+        completed: proposal.completed,
+        current: () => !isClosed && current(),
+      );
+      if (isClosed || !current()) return;
+      result.fold(
+        (failure) => emit(
+          ScheduleEditState._(
+            ScheduleEditPhase.failed,
+            observed: proposal.observed,
+            failure: failure,
+          ),
+        ),
+        (saved) => emit(
+          ScheduleEditState._(ScheduleEditPhase.committed, observed: saved),
+        ),
+      );
+    } catch (error, stackTrace) {
+      if (!isClosed && current()) {
+        emit(
+          ScheduleEditState._(
+            ScheduleEditPhase.failed,
+            observed: proposal.observed,
+            failure: _safeFailure(error, stackTrace),
+          ),
+        );
+      }
+    }
   }
 
   /// Invalidates this exact pending confirmation and keeps the observation.

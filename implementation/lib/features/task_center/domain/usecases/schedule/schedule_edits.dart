@@ -15,6 +15,27 @@ final class ScheduleEdits {
   /// Source of committed schedule revisions, occurrences and exceptions.
   final ScheduleRepository repository;
 
+  /// Whether the injected adapter supports checked execution commands.
+  bool get supportsCompletion => repository is OccurrenceLifecycleRepository;
+
+  /// Submits one explicitly confirmed execution transition with its original
+  /// observation and route guard. The adapter owns eligibility and persistence.
+  EResultFuture<OccurrenceEditState> setCompletion(
+    OccurrenceEditState observed, {
+    required bool completed,
+    bool Function()? current,
+  }) {
+    final Object source = repository;
+    if (source is OccurrenceLifecycleRepository) {
+      return source.setOccurrenceCompletion(
+        observed,
+        completed: completed,
+        current: current,
+      );
+    }
+    throw StateError('Occurrence lifecycle commands are unavailable.');
+  }
+
   /// Reads the optimistic edit state for [id] in the observed [schedule].
   EResultFuture<OccurrenceEditState> observe(
     ScheduleDefinition schedule,

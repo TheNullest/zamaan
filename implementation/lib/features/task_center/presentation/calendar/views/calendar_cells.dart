@@ -558,12 +558,12 @@ class _OccurrenceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final rule = source.definition;
+    final missed = row.isMissedAt(nav.clock());
     final state = switch (row.state) {
-      ScheduledOccurrenceState.planned => _calendarText(
-        context,
-        'planned',
-        'برنامه‌ریزی‌شده',
-      ),
+      ScheduledOccurrenceState.planned =>
+        missed
+            ? _calendarText(context, 'missed', 'ازدست‌رفته')
+            : _calendarText(context, 'planned', 'برنامه‌ریزی‌شده'),
       ScheduledOccurrenceState.completed => _calendarText(
         context,
         'completed',
@@ -579,7 +579,10 @@ class _OccurrenceTile extends StatelessWidget {
       source.target.kind == WorkTargetKind.subtask
           ? _calendarText(context, 'subtask', 'زیرکار')
           : _calendarText(context, 'task', 'کار'),
-      if (row.state != ScheduledOccurrenceState.planned || nav.advanced) state,
+      if (missed ||
+          row.state != ScheduledOccurrenceState.planned ||
+          nav.advanced)
+        state,
       if (nav.advanced &&
           rule?.revision == row.scheduleRevision &&
           rule?.rule.frequency != null)

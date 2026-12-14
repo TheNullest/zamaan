@@ -780,3 +780,27 @@ comparison, not a durable unique revision. Host validation pending.
 ### Phase 7.13-B R1 validation supplement
 
 The checked organization contract and existing restricted mutation logic described above received scoped conditional local engineering acceptance. The route owner and persisted selection are checked inside the encompassing transaction; R1 starts query and profile subscription cancellation concurrently before awaiting cleanup. Snapshot equality does not replace a durable revision; generic operations remain outside this protection. The developer-host regression suite passed 509 (recovery-native excluded), with clean analysis. No schema or generated source changes. See [milestone](development/milestones/7.13-B.md).
+
+
+## Checked occurrence execution (7.14-A candidate)
+
+The pure optional `OccurrenceLifecycleRepository` contract uses the existing
+`OccurrenceEditState` observation; `ScheduleEdits` and the route-owned Cubit
+retain a separate execution proposal from placement proposals. The Drift
+implementation compares revision, original ID, placement, status, exception
+version and protection in a short SQLite transaction. Owner selection and
+route lifetime are checked before mutation and before commit. Completing a
+slot checks associated running/paused sessions atomically; completion and
+reopening write status and retention only. Retention uses the existing schema
+v8 field to keep a completed placement even after reopening. No migration,
+new dependency, timer/goal mutation or platform effect in the transaction.
+Existing reminder table-update observations reconcile committed status changes.
+`isMissedAt` is a pure derived query using the injected clock; presentation
+refresh timers do not write or rematerialize data and are canceled on disposal.
+Generic ID-only completion remains for compatibility and now shares timer and
+owner guards. Snapshot comparison cannot detect every identical-value ABA.
+No deadline schema, late skip policy implementation, or SDK execution yet.
+
+### Phase 7.14-A R2 validation supplement
+
+The checked execution contract above received scoped conditional local engineering acceptance. The production occurrence editor keeps execution confirmations separate from placement proposals. Existing retained evidence protects even an early-completed/reopened occurrence; the status/retention write does not mutate activity or rules. R2 separates retained-history rejection from legitimate unprotected retirement in the reminder tests. 515 host unit/widget passes (recovery-native excluded), clean analysis; no new native evidence. No deadline persistence or missed-skip implementation is implied. [Milestone](development/milestones/7.14-A.md).

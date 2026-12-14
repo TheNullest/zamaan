@@ -609,3 +609,58 @@ release OPEN and production recovery GATED. No new product-policy approval,
 future-capability implementation or Git publication authorization is implied.
 
 [Exact commands and reviewed inventory](manifests/7.13-B-reviewed.json).
+
+
+### 7.14-A — source candidate, validation pending
+
+Baseline 375d5a348882929dacc68846a4d2cfe52e2cf6f9 verified on live branch.
+509 prior developer-host passes remain historical evidence. Five new isolated
+real-store/domain/reminder cases and one extended routed widget case authored. Planned
+host format, no-write format check, static analysis, focused occurrence,
+calendar, reminder and dashboard regressions, full unit/widget suite excluding
+recovery-native and scoped whitespace check. No assistant SDK execution or
+new test result is claimed. Preserve exact receipts and review before publication.
+
+### 7.14-A R2 — reviewed developer-host execution (2026-12-14; review 2026-12-15)
+
+Developer-host validation on 2026-12-14 completed successfully at R2 after
+R1 restored synchronous native exit-code handling and R2 separated two reminder
+regression scenarios. The original validator's empty exit-code interruption was
+reported in the conversation; its raw logs are not included. The archived R1
+run passed formatting and analysis, then failed one focused test (173 passed,
+1 failed): the fixture expected retirement of a completed/reopened slot. The
+actual typed ambiguity rejection preserves historical retention. R2 changes
+only `reminder_engine_test.dart`: it asserts typed rejection, retained planned
+placement and unchanged reminder intent, and independently tests successful
+retirement and cancellation of a never-completed future slot. The final
+formatter changes only that test; the prior and revised inventories and both
+correction snapshots were checked. No production code was changed by R2.
+
+Final host format/no-write format and `flutter analyze --no-pub` passed (12
+Dart files; zero analyzer issues). 175 focused and 515 full unit/widget tests
+passed (focused included in full; recovery-native excluded), with full execution
+73 seconds. All five recorded commands returned zero; the validator's success
+disposition also requires a scoped whitespace check. Independently verified:
+20 candidate raw-byte SHA-256 values, 19 baseline Git blob IDs, 10 final and
+8 failed-run log digests, original plan digest, R1 validator bytes and R2
+correction evidence. The seven existing documentation transformations were
+reversed to their exact committed blob identities. These are reviewed
+host execution artifacts, not an assistant Flutter rerun. Live branch compared
+identical to `375d5a348882929dacc68846a4d2cfe52e2cf6f9`.
+
+Engineering acceptance: **CONDITIONAL PASS** for the scoped occurrence execution,
+retention, missed presentation and reminder reconciliation increment. Checked
+completion/reopening retains placement (including early completion), preserves
+activity and recurrence, and rejects stale observations, skips and associated
+running/paused timers on completion. Reminder checks use a fake gateway and
+committed SQLite intent; native notification delivery remains unqualified.
+Missed labels are clock-derived and refreshed on mounted views at 30-second
+intervals, with no automatic status transition. Dashboard covers its existing
+preview window only. No schema/generated-code/dependency changes. Full P01–P16
+acceptance is not implied: 7.14-B still needs independent deadlines, explicit
+missed-skip/restoration rules and integrated lifecycle/recovery coverage.
+Generic mutation concurrency and identical-value ABA remain open. Android
+release OPEN and production recovery GATED; all approved future capability
+families remain deferred.
+
+See [milestone](milestones/7.14-A.md) and [manifest](manifests/7.14-A-reviewed.json).

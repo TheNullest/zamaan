@@ -313,7 +313,7 @@ void _occurrenceIntegrationCases() {
   );
 
   testWidgets(
-    'E3-2B completed occurrence opens details without edit controls',
+    'completed occurrence can reopen while historical placement stays read-only',
     (tester) async {
       _wideOccurrenceViewport(tester);
       final cubit = await _setup(_Storage());
@@ -323,8 +323,19 @@ void _occurrenceIntegrationCases() {
         cubit.navigation.select(CivilDate(2030, 1, 4));
         await tester.pumpAndSettle();
         final row = _briefAt(cubit, cubit.navigation.day);
-        (await sl<ScheduleRepository>().completeOccurrence(row.id))
-            .fold((failure) => throw failure, (_) {});
+        // Use the actual production route and separate explicit confirmation,
+        // not an out-of-band repository completion hidden from the user.
+        await _openBrief(tester, row);
+        final complete = find.text('Complete occurrence');
+        await tester.ensureVisible(complete);
+        await tester.tap(complete);
+        await tester.pumpAndSettle();
+        final confirm = find.text('Confirm completion');
+        await tester.ensureVisible(confirm);
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Done'));
+        await tester.tap(find.text('Done'));
         await tester.pumpAndSettle();
         final historical = _briefAt(cubit, cubit.navigation.day);
         expect(historical.state, ScheduledOccurrenceState.completed);
@@ -333,11 +344,24 @@ void _occurrenceIntegrationCases() {
         expect(find.text('Move this occurrence'), findsNothing);
         expect(find.text('Skip this occurrence'), findsNothing);
         expect(find.text('Restore occurrence'), findsNothing);
-        await tester.pageBack();
+        final reopen = find.text('Reopen occurrence');
+        await tester.ensureVisible(reopen);
+        await tester.tap(reopen);
         await tester.pumpAndSettle();
-        final observed = await _observeBrief(historical);
+        final confirmReopen = find.text('Confirm reopening');
+        await tester.ensureVisible(confirmReopen);
+        await tester.tap(confirmReopen);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Done'));
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+        final reopened = _briefAt(cubit, cubit.navigation.day);
+        final observed = await _observeBrief(reopened);
         expect(observed.exception, isNull);
-        expect(observed.occurrence.state, ScheduledOccurrenceState.completed);
+        expect(observed.occurrence.state, ScheduledOccurrenceState.planned);
+        expect(observed.occurrence.id, historical.id);
+        expect(observed.occurrence.placement, historical.placement);
+        expect(observed.occurrence.protected, isTrue);
         expect(tester.takeException(), isNull);
       } finally {
         await _close(tester);

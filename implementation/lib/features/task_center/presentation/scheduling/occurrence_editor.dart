@@ -82,6 +82,9 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// Revoked routes never render or submit the previous owner's data again.
   bool _revoked = false;
 
+  /// Refreshes derived missed labels without writing or rematerializing slots.
+  Timer? _missedRefresh;
+
   /// Raw move draft survives disclosure, failure and explicit reload.
   OccurrenceDestinationDraft? _draft;
 
@@ -132,6 +135,9 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
       onDone: _revoke,
     );
     if (_owned) unawaited(_cubit.load());
+    _missedRefresh = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && _owned) setState(() {});
+    });
   }
 
   /// A different opening identity must receive a fresh route/state, not reuse
@@ -163,6 +169,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   @override
   void dispose() {
     _seedGeneration++;
+    _missedRefresh?.cancel();
     unawaited(_profiles.cancel());
     for (final controller in _inputs.values) {
       controller.dispose();
@@ -174,6 +181,9 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// Cancels only the currently pending exact proposal, if any.
   void _cancelProposal() {
     if (_cubit.state.proposal case final proposal?) _cubit.cancel(proposal);
+    if (_cubit.state.completionProposal case final proposal?) {
+      _cubit.cancelCompletion(proposal);
+    }
   }
 
   /// The UI may edit input in either ready or confirming state. All changes
@@ -348,6 +358,128 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
     if (!_canChange) return;
     unawaited(_cubit.confirm(proposal));
   }
+
+  /// Execution actions are independent of placement edit protection. An
+  /// elapsed or activity-linked slot may be completed; a skipped, cancelled,
+  /// legacy or restore-only slot cannot use these controls.
+  bool _completionEligible(OccurrenceEditState observed) =>
+      _cubit.supportsCompletion &&
+      !_route.restoreOnly &&
+      !_skipped(observed) &&
+      observed.occurrence.original != null &&
+      observed.occurrence.state != ScheduledOccurrenceState.cancelled;
+
+  /// Whether the exact route may offer a new execution proposal.
+  bool get _canReviewCompletion {
+    final state = _cubit.state;
+    final observed = state.observed;
+    return _owned &&
+        !_seeding &&
+        _seedError == null &&
+        observed != null &&
+        _completionEligible(observed) &&
+        (state.phase == ScheduleEditPhase.ready ||
+            state.phase == ScheduleEditPhase.confirming);
+  }
+
+  /// Switches to execution confirmation while retaining raw move input.
+  void _reviewCompletion() {
+    if (!_canReviewCompletion) return;
+    _cancelProposal();
+    setState(() => _moving = false);
+    _cubit.prepareCompletion();
+  }
+
+  /// Starts one confirmed transaction with the route's irreversible authority.
+  void _confirmCompletion(OccurrenceCompletionProposal proposal) {
+    if (!_canReviewCompletion) return;
+    unawaited(
+      _cubit.confirmCompletion(proposal, current: () => mounted && _owned),
+    );
+  }
+
+  /// Selects lifecycle copy without affecting the stored calendar or status.
+  String _lifecycleText(BuildContext context, String en, String fa) =>
+      Localizations.maybeLocaleOf(context)?.languageCode == 'fa' ? fa : en;
+
+  /// Renders the persisted status or a clock-derived missed condition. A skip
+  /// already has its own explicit presentation and is never called missed.
+  String _executionLabel(BuildContext context, OccurrenceEditState observed) {
+    if (!_skipped(observed) && observed.occurrence.isMissedAt(_route.clock())) {
+      return _lifecycleText(context, 'missed', 'ازدست‌رفته');
+    }
+    return switch (observed.occurrence.state) {
+      ScheduledOccurrenceState.planned => _lifecycleText(
+        context,
+        'planned',
+        'برنامه‌ریزی‌شده',
+      ),
+      ScheduledOccurrenceState.completed => _lifecycleText(
+        context,
+        'completed',
+        'انجام‌شده',
+      ),
+      ScheduledOccurrenceState.cancelled => _lifecycleText(
+        context,
+        'cancelled',
+        'لغوشده',
+      ),
+    };
+  }
+
+  /// Displays the exact confirmation inline, so profile revocation also hides
+  /// the proposed action. No completion is implied by recorded work.
+  Widget _executionConfirmation(
+    BuildContext context,
+    OccurrenceCompletionProposal proposal,
+  ) => EditorSection(
+    title: _lifecycleText(
+      context,
+      'Confirm execution change',
+      'تأیید وضعیت اجرا',
+    ),
+    child: _stack([
+      Text(
+        proposal.completed
+            ? _lifecycleText(
+                context,
+                'Complete only this occurrence. Stop its running or paused timer first. Other occurrences, tasks and goals remain unchanged.',
+                'فقط این رخداد را انجام‌شده کنید. ابتدا زمان‌سنج در حال اجرا یا متوقف موقت آن را پایان دهید. سایر رخدادها، کارها و اهداف تغییر نمی‌کنند.',
+              )
+            : _lifecycleText(
+                context,
+                'Reopen this occurrence to planned. Its stored placement and recorded work remain unchanged.',
+                'این رخداد به وضعیت برنامه‌ریزی‌شده بازمی‌گردد. زمان‌بندی ثبت‌شده و فعالیت‌های آن حفظ می‌شوند.',
+              ),
+      ),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: _owned ? () => _cubit.cancelCompletion(proposal) : null,
+            child: Text(
+              _lifecycleText(context, 'Cancel change', 'انصراف از تغییر'),
+            ),
+          ),
+          FilledButton(
+            onPressed: _canReviewCompletion
+                ? () => _confirmCompletion(proposal)
+                : null,
+            child: Text(
+              proposal.completed
+                  ? _lifecycleText(context, 'Confirm completion', 'تأیید انجام')
+                  : _lifecycleText(
+                      context,
+                      'Confirm reopening',
+                      'تأیید بازگشایی',
+                    ),
+            ),
+          ),
+        ],
+      ),
+    ]),
+  );
 
   /// Positive persisted protection is sufficient to suppress edit controls;
   /// absence of that evidence never promises temporal eligibility.
@@ -553,7 +685,9 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
             skipped ? 'Skipped · Last stored placement' : 'Effective placement',
           ),
           Text(_placement(observed.occurrence)),
-          Text('Execution status: ${observed.occurrence.state.name}'),
+          Text(
+            '${_lifecycleText(context, 'Execution status', 'وضعیت اجرا')}: ${_executionLabel(context, observed)}',
+          ),
           if (observed.exception?.destination != null)
             const Text('Moved occurrence'),
           if (observed.exception?.destination case final destination?)
@@ -574,7 +708,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
             Text(
               _route.restoreOnly && !skipped
                   ? 'This occurrence is no longer skipped. Close to refresh recovery.'
-                  : 'Historical or activity-linked occurrence: read-only.',
+                  : 'Historical or activity-linked occurrence: placement read-only.',
             ),
         ],
         if (loading || submitting || _seeding)
@@ -631,6 +765,29 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                   : null,
               child: const Text('Restore occurrence'),
             ),
+        ],
+        if (!committed &&
+            observed != null &&
+            _completionEligible(observed)) ...[
+          OutlinedButton(
+            onPressed: _canReviewCompletion ? _reviewCompletion : null,
+            child: Text(
+              observed.occurrence.state == ScheduledOccurrenceState.completed
+                  ? _lifecycleText(
+                      context,
+                      'Reopen occurrence',
+                      'بازگشایی رخداد',
+                    )
+                  : _lifecycleText(
+                      context,
+                      'Complete occurrence',
+                      'انجام رخداد',
+                    ),
+            ),
+          ),
+          if (state.phase == ScheduleEditPhase.confirming &&
+              state.completionProposal != null)
+            _executionConfirmation(context, state.completionProposal!),
         ],
         const Text(
           'Schedule edits do not change recorded work, completion or goal progress.',

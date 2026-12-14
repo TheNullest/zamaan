@@ -42,6 +42,9 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
   /// Rolls the preview over at the next local midnight while mounted.
   Timer? _midnight;
 
+  /// Updates missed labels within the current window without query writes.
+  Timer? _missedRefresh;
+
   /// Starts the date refresh lifecycle alongside the projection.
   @override
   void initState() {
@@ -49,6 +52,9 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
     _calendar = widget.createCalendar();
     _lifecycle = AppLifecycleListener(onResume: _refreshToday);
     _scheduleMidnight();
+    _missedRefresh = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   /// Updates the window from the local clock, including same-day zone changes.
@@ -71,6 +77,7 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
   @override
   void dispose() {
     _midnight?.cancel();
+    _missedRefresh?.cancel();
     _lifecycle.dispose();
     unawaited(_calendar.close());
     super.dispose();
@@ -306,6 +313,8 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
                     dashboardText(context, 'All day', 'تمام روز'),
                   if (entry.row.state == ScheduledOccurrenceState.cancelled)
                     dashboardText(context, 'Cancelled', 'لغوشده'),
+                  if (entry.row.isMissedAt(_calendar.navigation.clock()))
+                    dashboardText(context, 'Missed', 'ازدست‌رفته'),
                 ].join(' · '),
               ),
             ),

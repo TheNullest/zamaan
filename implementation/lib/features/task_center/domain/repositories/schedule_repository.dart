@@ -258,3 +258,19 @@ abstract interface class ScheduleRepository {
     String? tagId,
   });
 }
+
+/// Checked execution commands, independent of placement edits and goal activity.
+/// Implemented by production scheduling storage; legacy read/test adapters may
+/// support only [ScheduleRepository].
+abstract interface class OccurrenceLifecycleRepository {
+  /// Changes only the execution state of the exact observed structured slot.
+  /// [completed] selects completed or planned (reopen). A completed slot's
+  /// placement remains retained even after reopening. Active associated timer
+  /// sessions block completion, not reopening. [current] is an optional
+  /// route-lifetime guard checked inside the transaction before commit.
+  EResultFuture<OccurrenceEditState> setOccurrenceCompletion(
+    OccurrenceEditState observed, {
+    required bool completed,
+    bool Function()? current,
+  });
+}

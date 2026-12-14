@@ -938,17 +938,57 @@ void main() {
       ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
       day: 4,
     );
-    _right(await schedules.editAll(schedule, later));
+    // Completion now leaves a durable retention witness even after reopening.
+    // An incompatible series edit must fail, not retire this historical slot.
+    final replacement = await schedules.editAll(schedule, later);
+    replacement.fold((failure) {
+      expect(failure, isA<ScheduleEditFailure>());
+      final rejection = failure as ScheduleEditFailure;
+      expect(rejection.reason, ScheduleEditError.ambiguous);
+      expect(rejection.occurrenceId, item.key.occurrence);
+    }, (_) => fail('A retained occurrence must not be retired.'));
+    final retained = await sql.select(
+      'SELECT retired,retained,status FROM scheduled_occurrences WHERE id=?',
+      [item.key.occurrence],
+    ).getSingle();
+    expect(retained.read<int>('retired'), 0);
+    expect(retained.read<int>('retained'), 1);
+    expect(retained.read<String>('status'), 'planned');
     await cubit.replenish();
-    expect(gateway.requests, isEmpty);
-    expect(
-      (await sql.select(
-        'SELECT retired FROM scheduled_occurrences WHERE id=?',
-        [item.key.occurrence],
-      ).getSingle()).read<int>('retired'),
-      1,
-    );
+    expect((await plan()).desired.single.key, item.key);
+    expect(gateway.requests.keys.single, deviceId);
   });
+
+  // Preserve the original retirement and cancellation coverage in a fresh
+  // fixture whose future occurrence has never been completed or protected.
+  test(
+    'never-completed future occurrence retires and cancels its request',
+    () async {
+      final schedule = await create(
+        'retire-unprotected',
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      );
+      await defaults(schedule, [start]);
+      await cubit.refresh();
+      expect(gateway.requests, hasLength(1));
+      final item = (await plan()).desired.single;
+      final later = rule(
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+        day: 4,
+      );
+      _right(await schedules.editAll(schedule, later));
+      await cubit.replenish();
+      expect(gateway.requests, isEmpty);
+      expect((await plan()).desired, isEmpty);
+      expect(
+        (await sql.select(
+          'SELECT retired FROM scheduled_occurrences WHERE id=?',
+          [item.key.occurrence],
+        ).getSingle()).read<int>('retired'),
+        1,
+      );
+    },
+  );
 
   test(
     'past requests are never resubmitted and pending OS delays may finish',
@@ -1051,6 +1091,51 @@ void main() {
       _right(await schedules.completeOccurrence(planned.key.occurrence));
       await removed;
       expect(gateway.requests, isEmpty);
+    },
+  );
+
+  // Real schedule and reminder stores plus a fake platform gateway: completion
+  // cancels pending requests, reopening reinstates future intent, and a later
+  // reopening never installs a trigger whose scheduled time already passed.
+  test(
+    'checked completion and reopen reconcile future reminder intent only',
+    () async {
+      final schedule = await create(
+        'execution-reminder',
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      );
+      await defaults(schedule, [start]);
+      await cubit.refresh();
+      final request = (await plan()).desired.single;
+      expect(gateway.requests, hasLength(1));
+      final observed = _right(
+        await schedules.occurrenceForEdit(schedule, request.key.occurrence),
+      );
+      final done = _right(
+        await schedules.setOccurrenceCompletion(observed, completed: true),
+      );
+      await cubit.replenish();
+      expect(gateway.requests, isEmpty);
+      expect((await plan()).desired, isEmpty);
+      final reopened = _right(
+        await schedules.setOccurrenceCompletion(done, completed: false),
+      );
+      await cubit.replenish();
+      expect(gateway.requests, hasLength(1));
+      expect((await plan()).desired.single.key, request.key);
+      final doneAgain = _right(
+        await schedules.setOccurrenceCompletion(reopened, completed: true),
+      );
+      await cubit.replenish();
+      expect(gateway.requests, isEmpty);
+      clock = DateTime.utc(2030, 1, 2, 10);
+      final late = _right(
+        await schedules.setOccurrenceCompletion(doneAgain, completed: false),
+      );
+      await cubit.replenish();
+      expect(late.occurrence.isMissedAt(clock), isTrue);
+      expect(gateway.requests, isEmpty);
+      expect((await plan()).desired, isEmpty);
     },
   );
 

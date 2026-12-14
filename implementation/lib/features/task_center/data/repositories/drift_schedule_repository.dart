@@ -24,7 +24,8 @@ part 'drift_schedule_editing.dart';
 /// Drift adapter for owned schedule commands and committed queries. General
 /// expansion and platform lookups stay outside write transactions; a bounded
 /// synchronous check with offline rules validates nominal starts at decision.
-class DriftScheduleRepository implements ScheduleRepository {
+class DriftScheduleRepository
+    implements ScheduleRepository, OccurrenceLifecycleRepository {
   /// Injects [access] for SQLite, ownership and the clock. Its civil components
   /// verify the caller's floating-date context. [timezones] defaults to bundled
   /// offline rules. Without `deviceZone`, fixed/floating requests
@@ -1071,22 +1072,125 @@ class DriftScheduleRepository implements ScheduleRepository {
     // an execution transition. It still counts as a valid recurrence slot.
   }
 
-  /// Completes only a visible planned slot. No related workflow is triggered.
-  @override
-  EResultFuture<void> completeOccurrence(String occurrenceId) =>
-      _sql.attempt(() async {
-        if (await _sql.write(
-              '''UPDATE scheduled_occurrences AS o SET status='completed'
-        WHERE id=? AND owner_id=? AND status='planned' AND retired=0
+  /// Checks both the persisted profile selection and the caller's lifetime.
+  /// Cache equality alone cannot authorize a command queued behind a profile
+  /// transaction. The selection read and status write share one transaction.
+  Future<void> _requireExecutionOwner(
+    String owner,
+    bool Function()? current,
+  ) async {
+    _expectEditOwner(owner);
+    final selected = await _sql
+        .select(
+          'SELECT profile_id FROM local_profile_selection WHERE singleton_id=1',
+        )
+        .getSingleOrNull();
+    if (selected?.read<String>('profile_id') != owner ||
+        access.identity.userId != owner ||
+        current?.call() == false) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.stale,
+        'Occurrence access changed. Reopen its details.',
+      );
+    }
+  }
+
+  /// Writes only execution state and a durable historical retention witness.
+  /// No timer, goal, reminder intent or other slot is edited here. The timer
+  /// eligibility read and update are atomic; unrelated sessions are ignored.
+  Future<void> _writeExecutionState(
+    String owner,
+    String id, {
+    required bool completed,
+  }) async {
+    if (completed) {
+      final active = await _sql.select(
+        "SELECT 1 FROM time_sessions WHERE owner_id=? AND occurrence_id=? "
+        "AND state IN ('running','paused') LIMIT 1",
+        [owner, id],
+      ).getSingleOrNull();
+      if (active != null) {
+        throw StateError(
+          'Stop the running or paused occurrence timer before completing.',
+        );
+      }
+    }
+    // Retention preserves the exact placement even after a later reopening.
+    // A skip, retired projection, cancellation or duplicate command fails.
+    final changed = await _sql.write(
+      '''UPDATE scheduled_occurrences AS o SET status=?, retained=1
+        WHERE id=? AND owner_id=? AND status=? AND retired=0
         AND NOT EXISTS(SELECT 1 FROM schedule_exceptions e WHERE e.schedule_id=o.schedule_id
           AND e.nominal_key=o.nominal_key AND e.owner_id=o.owner_id AND e.kind='skip')''',
-              [occurrenceId, access.owner],
-              {'scheduled_occurrences'},
-            ) !=
-            1) {
-          throw StateError('Planned occurrence not found.');
-        }
+      [
+        completed ? 'completed' : 'planned',
+        id,
+        owner,
+        completed ? 'planned' : 'completed',
+      ],
+      {'scheduled_occurrences'},
+    );
+    if (changed != 1) {
+      throw ScheduleEditFailure(
+        ScheduleEditError.stale,
+        'Occurrence status changed or is no longer eligible. Reload its details.',
+        occurrenceId: id,
+      );
+    }
+  }
+
+  /// Retains the existing explicit ID-based completion API for compatible
+  /// callers. The production editor uses the stronger observed-state command.
+  @override
+  EResultFuture<void> completeOccurrence(String occurrenceId) =>
+      _editAttempt(() {
+        final owner = access.owner;
+        return _sql.transaction(() async {
+          await _requireExecutionOwner(owner, null);
+          await _writeExecutionState(owner, occurrenceId, completed: true);
+          await _requireExecutionOwner(owner, null);
+        });
       });
+
+  /// Compares the exact revision, original identity, effective placement,
+  /// execution state and exception token within the write transaction. Unlike
+  /// a placement edit, a completion can act on elapsed or activity-linked
+  /// slots. Reopening retains the completed placement and all associated work.
+  /// The existing snapshot token is not a unique lifecycle revision (ABA).
+  @override
+  EResultFuture<OccurrenceEditState> setOccurrenceCompletion(
+    OccurrenceEditState observed, {
+    required bool completed,
+    bool Function()? current,
+  }) => _editAttempt(() {
+    final owner = access.owner;
+    return _sql.transaction(() async {
+      await _requireExecutionOwner(owner, current);
+      final schedule = await _checked(owner, observed.schedule, current: true);
+      if (schedule != observed.schedule) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.stale,
+          'Schedule changed. Reload before editing.',
+        );
+      }
+      final id = observed.occurrence.id;
+      final before = _editState(schedule, await _loadOccurrence(owner, id));
+      _expectObserved(observed, before);
+      if (before.occurrence.moved != observed.occurrence.moved ||
+          before.occurrence.protected != observed.occurrence.protected) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.stale,
+          'Occurrence protection changed. Reload its details.',
+          occurrenceId: id,
+        );
+      }
+      await _requireExecutionOwner(owner, current);
+      await _writeExecutionState(owner, id, completed: completed);
+      final saved = _editState(schedule, await _loadOccurrence(owner, id));
+      await _requireExecutionOwner(owner, current);
+      return saved;
+    });
+  });
 
   /// Observes the existing half-open timed start-window contract.
   @override

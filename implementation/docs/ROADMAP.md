@@ -443,3 +443,19 @@ independent completion and future capability boundaries remain unchanged.
 ## Phase 7.13-B R1 — reviewed local engineering acceptance
 
 Conditional PASS for checked organization editing/deletion and route authority. 509 developer-host unit/widget passes, 36 focused (included), zero analyzer issues; recovery-native excluded. The initial candidate wording above is historical. Phase 7.13-A R1 is published at `cecc3baaf464a517d594b8ff42373d95df1f0da7`. Next proposed major assignment: 7.14 occurrence lifecycle and deadlines, after authorized publication and required policy decisions. Remaining 7.13 lifecycle policies and generic mutation hardening stay open; 7.15–8.0 and native/recovery gates unchanged. [Evidence](development/milestones/7.13-B.md).
+
+
+## Phase 7.14-A — approved scope and execution candidate
+
+7.13-B R1 published at `375d5a348882929dacc68846a4d2cfe52e2cf6f9`; prior
+engineering acceptance remains conditional. P01–P16 approved together.
+7.14-A: checked occurrence completion/reopening, retained placement, timer
+completion eligibility and derived missed presentation; source candidate,
+host validation pending. 7.14-B: independent deadline migration, recovery
+compatibility and bilingual editing, explicit missed-skip handling, integrated
+lifecycle/reminder coverage. Preserve earlier accepted temporal/goal policies
+and native/recovery gates. No future-capability work or release qualification.
+
+## Phase 7.14-A R2 — reviewed local engineering acceptance
+
+Conditional PASS for checked occurrence completion/reopening, retained placement, timer eligibility, derived missed presentation and reminder reconciliation. 515 developer-host unit/widget passes, 175 focused (included), zero analyzer issues; recovery-native excluded. Earlier candidate wording is historical. The 7.13-B R1 baseline is published at `375d5a348882929dacc68846a4d2cfe52e2cf6f9`. Next: 7.14-B independent deadlines, explicit missed-skip/restoration and integrated acceptance after separate publication authorization. Remaining 7.13 policies, generic concurrency, 7.15–8.0 and native/recovery gates unchanged. [Evidence](development/milestones/7.14-A.md).

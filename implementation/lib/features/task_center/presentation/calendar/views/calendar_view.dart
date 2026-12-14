@@ -75,6 +75,9 @@ final class _CalendarViewState extends State<CalendarView> {
   /// Recaptures the device zone after returning from the background.
   late final AppLifecycleListener lifecycle;
 
+  /// Foreground presentation clock; never rematerializes on these ticks.
+  Timer? _missedRefresh;
+
   /// One outstanding editor push per workspace, including its opening frame.
   bool _editorOpen = false;
 
@@ -93,12 +96,16 @@ final class _CalendarViewState extends State<CalendarView> {
   void initState() {
     super.initState();
     lifecycle = AppLifecycleListener(onResume: cubit.refresh);
+    _missedRefresh = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   /// Stop platform callbacks before closing the worker.
   @override
   void dispose() {
     lifecycle.dispose();
+    _missedRefresh?.cancel();
     unawaited(cubit.close());
     super.dispose();
   }

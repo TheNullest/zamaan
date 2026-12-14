@@ -272,6 +272,28 @@ final class ScheduleOccurrence extends Equatable {
   /// Convenience start for existing timed consumers; null on date-only slots.
   DateTime? get startsAt => placement.startsAt;
 
+  /// Derives missed status for a visible, planned structured occurrence.
+  /// [now] supplies both the current instant and the application's civil date
+  /// (device-local in production). Floating dates have no named zone. A point
+  /// becomes missed strictly after its start, a range strictly after its end,
+  /// and a date-only slot on the next civil day. Legacy, completed and cancelled
+  /// rows are not classified as missed. Callers must exclude explicit skips.
+  /// This pure query never changes persisted execution or placement.
+  bool isMissedAt(DateTime now) {
+    if (state != ScheduledOccurrenceState.planned || original == null) {
+      return false;
+    }
+    if (placement.shape == ScheduleShape.date) {
+      final today = CivilDate(
+        now.year,
+        now.month,
+        now.day,
+      ).dayNumber(ScheduleCalendar.gregorian);
+      return today > placement.civilDay!;
+    }
+    return now.isAfter(placement.endsAt ?? placement.startsAt!);
+  }
+
   /// Identity, provenance, placement and execution state. Joined exception and
   /// protection evidence describes the read context, not a change to the slot.
   @override

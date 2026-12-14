@@ -276,3 +276,8 @@ publication not yet authorized.
 ## Phase 7.13-B R1 — local conditional engineering acceptance
 
 [Milestone evidence](milestones/7.13-B.md) · [Reviewed inventory](manifests/7.13-B-reviewed.json). 509 full unit/widget passes, 36 focused (included), zero analyzer issues; recovery-native excluded. Scoped checked organization workflow acceptance only. Publication not authorized; native release gates open.
+
+
+- [7.14-A — Checked occurrence execution and missed presentation](milestones/7.14-A.md): source candidate; host validation pending. P01–P16 approved. Deadline and explicit missed-skip implementation remain open.
+
+- **7.14-A R2:** [Reviewed local engineering acceptance](milestones/7.14-A.md) — CONDITIONAL PASS, 515 full unit/widget passes (175 focused included), zero analyzer issues. [Reviewed manifest](manifests/7.14-A-reviewed.json). Earlier pending candidate entry is historical; publication and 7.14-B remain separate.
