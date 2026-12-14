@@ -173,6 +173,61 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  // Two real repository mutations while dialogs are open: retain the user's
+  // edit on conflict and never apply a previously confirmed stale deletion.
+  testWidgets('stale organization dialogs preserve newer committed data', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OrganizationView(createCubit: () => sl<OrganizationCubit>()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-project')));
+    await tester.pumpAndSettle();
+    await save(tester, 'Original project');
+    final repository = sl<ProjectRepository>();
+    final original = (await repository.get()).getOrElse(() => []).single;
+    await tester.tap(find.byTooltip('Edit project'));
+    await tester.pumpAndSettle();
+    expect(
+      (await repository.update(original.copyWith(title: 'External edit')))
+          .isRight(),
+      isTrue,
+    );
+    await tester.pumpAndSettle();
+    await save(tester, 'My retained draft');
+    expect(find.text('My retained draft'), findsOneWidget);
+    expect(find.textContaining('Record changed.'), findsWidgets);
+    expect(
+      (await repository.get()).getOrElse(() => []).single.title,
+      'External edit',
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    final fresh = (await repository.get()).getOrElse(() => []).single;
+    await tester.tap(find.byTooltip('Delete project'));
+    await tester.pumpAndSettle();
+    expect(
+      (await repository.update(fresh.copyWith(title: 'Keep this project')))
+          .isRight(),
+      isTrue,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep this project'), findsOneWidget);
+    expect(find.byKey(const ValueKey('organization-error')), findsOneWidget);
+    expect(
+      (await repository.get()).getOrElse(() => []).single.title,
+      'Keep this project',
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
     'task organization is reactive, survives editing and can be cleared',
     (tester) async {

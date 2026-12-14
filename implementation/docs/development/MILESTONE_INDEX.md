@@ -267,3 +267,12 @@ publication not yet authorized.
 ## Phase 7.13-A R1 — local conditional engineering acceptance
 
 [Milestone evidence](milestones/7.13-A.md) · [Reviewed inventory](manifests/7.13-A-reviewed.json). 505 full unit/widget passes, 28 focused (included), zero analyzer issues; recovery-native excluded. Publication not authorized; native release gates open.
+
+
+## Phase 7.13-B candidate
+
+[Checked organization commands](milestones/7.13-B.md): source candidate; host execution and acceptance pending. Phase 7.13-A R1 published at `cecc3baaf464a517d594b8ff42373d95df1f0da7`.
+
+## Phase 7.13-B R1 — local conditional engineering acceptance
+
+[Milestone evidence](milestones/7.13-B.md) · [Reviewed inventory](manifests/7.13-B-reviewed.json). 509 full unit/widget passes, 36 focused (included), zero analyzer issues; recovery-native excluded. Scoped checked organization workflow acceptance only. Publication not authorized; native release gates open.

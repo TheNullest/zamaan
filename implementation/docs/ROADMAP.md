@@ -425,3 +425,21 @@ families and the existing Android/recovery gates.
 ## Phase 7.13-A R1 review
 
 Conditional local engineering acceptance: 505 developer-host unit/widget passes, zero analyzer issues; recovery-native excluded. Next proposed increment is 7.13-B after separate publication authorization. Earlier pending candidate notes are historical. The 7.14–8.0 sequence and existing release gates remain unchanged.
+
+
+## Phase 7.13-B — checked organization candidate
+
+The published Phase 7.13-A R1 baseline was independently observed at
+`cecc3baaf464a517d594b8ff42373d95df1f0da7` (505 developer-host passes, zero analyzer
+issues; native recovery excluded). This candidate adds snapshot-checked project,
+category and tag edit/delete commands, route-bound creation and final transactional
+authority checks. Edit dialogs retain their original observation and failed text;
+delete confirmation cannot silently rebase. No migration or generated source.
+Host validation pending. [Milestone](development/milestones/7.13-B.md).
+No new parent/child completion, timer eligibility, archival/deletion or recurring
+series policy is approved by this increment. Existing assignment restrictions,
+independent completion and future capability boundaries remain unchanged.
+
+## Phase 7.13-B R1 — reviewed local engineering acceptance
+
+Conditional PASS for checked organization editing/deletion and route authority. 509 developer-host unit/widget passes, 36 focused (included), zero analyzer issues; recovery-native excluded. The initial candidate wording above is historical. Phase 7.13-A R1 is published at `cecc3baaf464a517d594b8ff42373d95df1f0da7`. Next proposed major assignment: 7.14 occurrence lifecycle and deadlines, after authorized publication and required policy decisions. Remaining 7.13 lifecycle policies and generic mutation hardening stay open; 7.15–8.0 and native/recovery gates unchanged. [Evidence](development/milestones/7.13-B.md).

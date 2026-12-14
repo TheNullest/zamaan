@@ -380,6 +380,153 @@ void main() {
     expect(cubit.state.error, isNull);
   });
 
+  // Use real owner-scoped rows and independent writes rather than fake Cubit
+  // responses. A stale snapshot must never overwrite or delete the newer row.
+  test(
+    'checked organization commands reject stale edits and deletes',
+    () async {
+      final cubit = OrganizationCubit(
+        projects: projects,
+        categories: categories,
+        tags: tags,
+        identity: identity,
+      );
+      addTearDown(cubit.close);
+      await cubit.stream.firstWhere((s) => !s.loading);
+      for (final kind in OrganizationKind.values) {
+        if (kind == OrganizationKind.project) {
+          final draft = entity(kind, 'Project') as ProjectEntity;
+          expect((await projects.create(draft)).isRight(), isTrue);
+          final old = (await projects.getById(draft.id)).getOrElse(() => null)!;
+          expect(
+            (await projects.update(old.copyWith(title: 'New project')))
+                .isRight(),
+            isTrue,
+          );
+          expect(await cubit.saveProject(old, 'Stale', ''), isFalse);
+          expect(await cubit.deleteProject(old), isFalse);
+          final fresh = (await projects.getById(draft.id))
+              .getOrElse(() => null)!;
+          expect(fresh.title, 'New project');
+          expect(await cubit.saveProject(fresh, 'Fresh project', ''), isTrue);
+          final edited = (await projects.getById(draft.id))
+              .getOrElse(() => null)!;
+          expect(await cubit.deleteProject(edited), isTrue);
+        } else if (kind == OrganizationKind.category) {
+          final draft = entity(kind, 'Category') as CategoryEntity;
+          expect((await categories.create(draft)).isRight(), isTrue);
+          final old = (await categories.getById(draft.id))
+              .getOrElse(() => null)!;
+          expect(
+            (await categories.update(old.copyWith(title: 'New category')))
+                .isRight(),
+            isTrue,
+          );
+          expect(await cubit.saveCategory(old, 'Stale', ''), isFalse);
+          expect(await cubit.deleteCategory(old), isFalse);
+          final fresh = (await categories.getById(draft.id))
+              .getOrElse(() => null)!;
+          expect(fresh.title, 'New category');
+          expect(await cubit.saveCategory(fresh, 'Fresh category', ''), isTrue);
+          final edited = (await categories.getById(draft.id))
+              .getOrElse(() => null)!;
+          expect(await cubit.deleteCategory(edited), isTrue);
+        } else {
+          final draft = entity(kind, 'Tag') as TagEntity;
+          expect((await tags.create(draft)).isRight(), isTrue);
+          final old = (await tags.getById(draft.id)).getOrElse(() => null)!;
+          expect(
+            (await tags.update(old.copyWith(title: 'New tag'))).isRight(),
+            isTrue,
+          );
+          expect(await cubit.saveTag(old, 'Stale', ''), isFalse);
+          expect(await cubit.deleteTag(old), isFalse);
+          final fresh = (await tags.getById(draft.id)).getOrElse(() => null)!;
+          expect(fresh.title, 'New tag');
+          expect(await cubit.saveTag(fresh, 'Fresh tag', ''), isTrue);
+          final edited = (await tags.getById(draft.id)).getOrElse(() => null)!;
+          expect(await cubit.deleteTag(edited), isTrue);
+        }
+        expect(cubit.state.saving, isFalse);
+        expect(cubit.state.error, isNull);
+      }
+      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    },
+  );
+
+  // The route guard succeeds for the opening checks and fails after a write.
+  // The outer transaction must roll back even though the nested result passed.
+  test(
+    'revocation after organization mutation rolls back create edit and delete',
+    () async {
+      final draft =
+          entity(OrganizationKind.project, 'Retained') as ProjectEntity;
+      expect((await projects.create(draft)).isRight(), isTrue);
+      final old = (await projects.getById(draft.id)).getOrElse(() => null)!;
+      var calls = 0;
+
+      /// Simulates authority loss at the final transaction boundary.
+      bool current() => ++calls <= 2;
+      final other =
+          entity(OrganizationKind.project, 'Not retained') as ProjectEntity;
+      expect(
+        (await projects.createChecked(other, current: current)).isLeft(),
+        isTrue,
+      );
+      expect((await projects.getById(other.id)).getOrElse(() => null), isNull);
+      calls = 0;
+      expect(
+        (await projects.updateChecked(
+          old,
+          old.copyWith(title: 'Not applied'),
+          current: current,
+        )).isLeft(),
+        isTrue,
+      );
+      expect((await projects.getById(old.id)).getOrElse(() => null), old);
+      calls = 0;
+      expect(
+        (await projects.deleteChecked(old, current: current)).isLeft(),
+        isTrue,
+      );
+      expect((await projects.getById(old.id)).getOrElse(() => null), old);
+    },
+  );
+
+  // A cleared and reselected owner must not revive the stale route or its lists.
+  test(
+    'organization route remains revoked after same profile returns',
+    () async {
+      final cubit = OrganizationCubit(
+        projects: projects,
+        categories: categories,
+        tags: tags,
+        identity: identity,
+      );
+      addTearDown(cubit.close);
+      await cubit.stream.firstWhere((s) => !s.loading);
+      expect(await cubit.saveProject(null, 'Retained project', ''), isTrue);
+      if (cubit.state.projects.isEmpty) {
+        await cubit.stream.firstWhere((s) => s.projects.isNotEmpty);
+      }
+      final old = cubit.state.projects.single;
+      final profile = identity.currentUser!;
+      await identity.setCurrentUser(null);
+      expect(cubit.state.revoked, isTrue);
+      expect(cubit.state.projects, isEmpty);
+      await identity.setCurrentUser(profile);
+      await cubit.load();
+      expect(await cubit.saveProject(old, 'Rejected', ''), isFalse);
+      expect(await cubit.deleteProject(old), isFalse);
+      expect(await cubit.saveProject(null, 'Rejected create', ''), isFalse);
+      expect(cubit.state.revoked, isTrue);
+      expect(
+        (await projects.get()).getOrElse(() => []).single.title,
+        'Retained project',
+      );
+    },
+  );
+
   test('task draft retains missing assignment on failure and can explicitly clear it', () async {
     final category =
         entity(OrganizationKind.category, 'Draft category') as CategoryEntity;

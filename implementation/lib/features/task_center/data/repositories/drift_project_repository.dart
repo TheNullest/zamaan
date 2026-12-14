@@ -6,6 +6,8 @@ import 'package:zamaan/features/task_center/domain/entities/project.dart';
 import 'package:zamaan/features/task_center/domain/repositories/project_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+import 'checked_organization_write.dart';
+
 /// Persists owner-scoped projects. Tasks own membership; assigned projects cannot be
 /// deleted.
 class DriftProjectRepository implements ProjectRepository {
@@ -156,6 +158,60 @@ class DriftProjectRepository implements ProjectRepository {
       throw StateError('Record not found.');
     }
   });
+
+  /// Creates an owned record while the original editor is still authorized.
+  @override
+  EResultFuture<String> createChecked(
+    ProjectEntity entity, {
+    required bool Function() current,
+  }) => checkedOrganizationWrite(
+    sql,
+    identity,
+    entity.userId,
+    current,
+    () => organizationResult(create(entity)),
+  );
+
+  /// Rejects stale snapshots before updating; keeps the original identity and
+  /// runs the existing validation within the same transaction.
+  @override
+  EResultFuture<void> updateChecked(
+    ProjectEntity expected,
+    ProjectEntity edited, {
+    required bool Function() current,
+  }) => checkedOrganizationWrite(
+    sql,
+    identity,
+    expected.userId,
+    current,
+    () async {
+      if (expected.id != edited.id ||
+          expected.userId != edited.userId ||
+          expected.createdAt != edited.createdAt) {
+        throw StateError(
+          'Organization edit does not match the observed record.',
+        );
+      }
+      await requireOrganizationObservation(expected, getById(expected.id));
+      await organizationResult(update(edited));
+    },
+  );
+
+  /// Deletes only the originally confirmed record, without detaching assignments.
+  @override
+  EResultFuture<void> deleteChecked(
+    ProjectEntity expected, {
+    required bool Function() current,
+  }) => checkedOrganizationWrite(
+    sql,
+    identity,
+    expected.userId,
+    current,
+    () async {
+      await requireOrganizationObservation(expected, getById(expected.id));
+      await organizationResult(delete(expected.id));
+    },
+  );
 
   /// Deletes one identity through the repository restrictions, without silently detaching
   /// history.

@@ -1,0 +1,256 @@
+{
+  "milestone": "7.13-B-R1",
+  "baselineCommit": "cecc3baaf464a517d594b8ff42373d95df1f0da7",
+  "branch": "feature/presentation-layer",
+  "engineeringAcceptance": "CONDITIONAL PASS",
+  "reviewDate": "2026-12-14",
+  "evidenceSource": "Developer-host review archive; archived bytes and log digests independently inspected; no independent SDK rerun.",
+  "archiveSha256": "3adf51eb1e68ef0684c152ae33618fae054e7a8287a27e7ed7c6bcac290f2efe",
+  "planSha256": "25f0183169d77f37d05b77e81d62eac503e0187a8b1d3357f389ad52deaf58a2",
+  "installedReceiptSha256": "adfa3d330543ce9fdf619feb7cd1b01595db54fff34e65c7dc1da8a4adc8039f",
+  "formattedReceiptSha256": "9b0b51cd89e8e4530823353d62047478c16ea93eae1e0dbdadc336c8ba55e1a5",
+  "validationReceiptSha256": "006232e33b5191b9e01ab8acecac7897d34cd117177444f9ea16b10e0a9720c3",
+  "correctionReceiptSha256": "2d8dd72e64b30ed3d5369402d451f1bda0b756b4dbdb54b45f0ab620ea3a9444",
+  "correction": {
+    "path": "implementation/lib/features/task_center/presentation/organization/organization_cubit.dart",
+    "beforeSha256": "e87ecf8e7ea6ca1c87895f5da5df5daf896b29397d640c6ea5ee0376b33ec6f4",
+    "afterSha256": "60b3e1dada87255198465262d0a8bf9530efa6ac091b5579b1d0e315d6594fdd",
+    "priorFormattedReceiptSha256": "a0949c9a39eefa7d738cce2909b821adebc0738c479f3da870233add6b784913",
+    "revisedFormattedReceiptSha256": "9b0b51cd89e8e4530823353d62047478c16ea93eae1e0dbdadc336c8ba55e1a5",
+    "reason": "Start query and profile subscription cancellation together; preserve synchronous disposal guards and await both operations. Address reported pending timer regression without weakening tests.",
+    "validation": "not run by correction script"
+  },
+  "validation": {
+    "completedUtc": "2026-12-14T20:08:54.0750098Z",
+    "commands": [
+      {
+        "name": "01-format",
+        "executable": "dart.bat",
+        "arguments": [
+          "format",
+          "lib/features/task_center/domain/repositories/organization_editor.dart",
+          "lib/features/task_center/data/repositories/checked_organization_write.dart",
+          "lib/features/task_center/domain/repositories/project_repository.dart",
+          "lib/features/task_center/data/repositories/drift_project_repository.dart",
+          "lib/features/task_center/domain/repositories/category_repository.dart",
+          "lib/features/task_center/data/repositories/drift_category_repository.dart",
+          "lib/features/task_center/domain/repositories/tag_repository.dart",
+          "lib/features/task_center/data/repositories/drift_tag_repository.dart",
+          "lib/features/task_center/presentation/organization/organization_cubit.dart",
+          "lib/features/task_center/presentation/organization/organization_view.dart",
+          "test/features/task_center/organization_management_test.dart",
+          "test/features/task_center/organization_widgets_test.dart"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "a291b5d70612f021eda9ea2905acb9fa187cf010f4dea13418b4b404a19a99f6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "02-format-check",
+        "executable": "dart.bat",
+        "arguments": [
+          "format",
+          "--output=none",
+          "--set-exit-if-changed",
+          "lib/features/task_center/domain/repositories/organization_editor.dart",
+          "lib/features/task_center/data/repositories/checked_organization_write.dart",
+          "lib/features/task_center/domain/repositories/project_repository.dart",
+          "lib/features/task_center/data/repositories/drift_project_repository.dart",
+          "lib/features/task_center/domain/repositories/category_repository.dart",
+          "lib/features/task_center/data/repositories/drift_category_repository.dart",
+          "lib/features/task_center/domain/repositories/tag_repository.dart",
+          "lib/features/task_center/data/repositories/drift_tag_repository.dart",
+          "lib/features/task_center/presentation/organization/organization_cubit.dart",
+          "lib/features/task_center/presentation/organization/organization_view.dart",
+          "test/features/task_center/organization_management_test.dart",
+          "test/features/task_center/organization_widgets_test.dart"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "a291b5d70612f021eda9ea2905acb9fa187cf010f4dea13418b4b404a19a99f6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "03-analyze",
+        "executable": "flutter.bat",
+        "arguments": [
+          "analyze",
+          "--no-pub"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "abd0c024965ad70fc419254a68541a4efdfe2fd09f0705f1a8ce1a483822073d",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "04-focused",
+        "executable": "flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "test/features/task_center/drift_task_repository_test.dart",
+          "test/features/task_center/organization_management_test.dart",
+          "test/features/task_center/task_form_workspace_test.dart",
+          "test/features/task_center/organization_widgets_test.dart",
+          "test/features/task_center/drift_organization_test.dart",
+          "test/widget_test.dart"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "421cb4810520d4d2a60ec160385df718efa33a80565cd0993168e36e00644f4b",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "05-full",
+        "executable": "flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "ba9c00a0418d9d4ccad37c789bf0d36cd159b8f9e847833eab25b30c298f41f9",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      }
+    ],
+    "focusedPasses": 36,
+    "fullPasses": 509,
+    "fullDurationSeconds": 70,
+    "analyzerIssues": 0,
+    "excludedTags": [
+      "recovery-native"
+    ],
+    "whitespaceCheck": "Developer-host disposition PASS; scoped Git diff --check; separate command log not supplied.",
+    "initialFailure": "Developer-reported pending timer widget-test failure; failed-run raw logs not archived.",
+    "native": "not run"
+  },
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/organization_editor.dart",
+      "baselineGitBlob": null,
+      "reviewedCandidateSha256": "5ab1b91e7efb8443aa7b9e18cbacf50357b7803e687f10994e8731d2942d90de",
+      "closeoutSha256": "5ab1b91e7efb8443aa7b9e18cbacf50357b7803e687f10994e8731d2942d90de"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/checked_organization_write.dart",
+      "baselineGitBlob": null,
+      "reviewedCandidateSha256": "915ccb067c88c47afa02803fd34239ce765ba7da48f22aa2e24f14e68d3f5a1d",
+      "closeoutSha256": "915ccb067c88c47afa02803fd34239ce765ba7da48f22aa2e24f14e68d3f5a1d"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/project_repository.dart",
+      "baselineGitBlob": "e17fafa1e4307b7c6982eba48db6186307745a93",
+      "reviewedCandidateSha256": "c361c1b35d86a60af2c79a99328382994a49e566c88e4a40bdcc2dbb55fd270a",
+      "closeoutSha256": "c361c1b35d86a60af2c79a99328382994a49e566c88e4a40bdcc2dbb55fd270a"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_project_repository.dart",
+      "baselineGitBlob": "8173e6c7be96a6ee782cb316b987e8e6e133e35a",
+      "reviewedCandidateSha256": "d36ee826b1d9d2a78c8ab97c02fbcbabfb9b96883abbdac4e6b02ce73605fa54",
+      "closeoutSha256": "d36ee826b1d9d2a78c8ab97c02fbcbabfb9b96883abbdac4e6b02ce73605fa54"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/category_repository.dart",
+      "baselineGitBlob": "83e55c2d03ccbbe2ca2b559d97b4da9ad4bf7ea6",
+      "reviewedCandidateSha256": "2cf0b65491afe983e5006c09e2d703bf4f8438ba2b21d324e09e2caa8e67d0d8",
+      "closeoutSha256": "2cf0b65491afe983e5006c09e2d703bf4f8438ba2b21d324e09e2caa8e67d0d8"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_category_repository.dart",
+      "baselineGitBlob": "241d43745cead533fb1306c7dfa7b96c94b3c3c3",
+      "reviewedCandidateSha256": "4dc4f4b0f650c40b448715cc339d3f24032bf71fbfbde5c528619853f92ec8cb",
+      "closeoutSha256": "4dc4f4b0f650c40b448715cc339d3f24032bf71fbfbde5c528619853f92ec8cb"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/tag_repository.dart",
+      "baselineGitBlob": "1dacca879c9719591d4a26b2fd8d38b89974d13f",
+      "reviewedCandidateSha256": "aca428582784430dfef50a5ba45c26154c395143725c6054d5e110172a36ede0",
+      "closeoutSha256": "aca428582784430dfef50a5ba45c26154c395143725c6054d5e110172a36ede0"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_tag_repository.dart",
+      "baselineGitBlob": "6b0b5408e4a5be24b70fff78ba9c0b205ad6c29c",
+      "reviewedCandidateSha256": "16550b1abff8931a8a832419ce0025327f3e405f4badff266f81119e5d2b180e",
+      "closeoutSha256": "16550b1abff8931a8a832419ce0025327f3e405f4badff266f81119e5d2b180e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/organization/organization_cubit.dart",
+      "baselineGitBlob": "83ba8dec82199968d293955277bf3d7e6d52d048",
+      "reviewedCandidateSha256": "60b3e1dada87255198465262d0a8bf9530efa6ac091b5579b1d0e315d6594fdd",
+      "closeoutSha256": "60b3e1dada87255198465262d0a8bf9530efa6ac091b5579b1d0e315d6594fdd"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/organization/organization_view.dart",
+      "baselineGitBlob": "02304bb593338baaa04083d8ef70cdbbbdbd5abe",
+      "reviewedCandidateSha256": "c190f5a5bf1e055198598b99a2487307ca238dbd02812375efd94a42402ee822",
+      "closeoutSha256": "c190f5a5bf1e055198598b99a2487307ca238dbd02812375efd94a42402ee822"
+    },
+    {
+      "path": "implementation/test/features/task_center/organization_management_test.dart",
+      "baselineGitBlob": "d8890384fdb3adac8825b112a227d179bc52b20b",
+      "reviewedCandidateSha256": "3a70c4aa0c657c97c7cf5fd05464a59dbaa91cf0c339029074af90f9b7d5843e",
+      "closeoutSha256": "3a70c4aa0c657c97c7cf5fd05464a59dbaa91cf0c339029074af90f9b7d5843e"
+    },
+    {
+      "path": "implementation/test/features/task_center/organization_widgets_test.dart",
+      "baselineGitBlob": "add2e0bf8849c5ece9fb25686e10f80befe8eff8",
+      "reviewedCandidateSha256": "6ed0a4bdb5e3f7d465d9c1dc351b1e49d4b61508b123f73df8ee09efbd17ec34",
+      "closeoutSha256": "6ed0a4bdb5e3f7d465d9c1dc351b1e49d4b61508b123f73df8ee09efbd17ec34"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineGitBlob": "80aef1af54e3f4955087bb78add7fcc2978f424b",
+      "reviewedCandidateSha256": "c078bb70c15c1e17dac72d7e54aafa8aec772b647675c496f717d979f45f33ac",
+      "closeoutSha256": "5a5924c9bc3385f6a1cfb5667a7484c0d448725c03275668ea7341d49e4ddee5"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineGitBlob": "92d294f94849c36fde36a67e58884a258c82fb07",
+      "reviewedCandidateSha256": "d0abe89622905e53a7d143d64d860da48734cf46165e038da1cb350e40111f79",
+      "closeoutSha256": "f5afb1301f080fddd82e765cfab912adf36a1cf348fa560da85ec06a5458eeb7"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineGitBlob": "cc82d3e519cccb6563f15776ffc4c88e30ce874e",
+      "reviewedCandidateSha256": "e5648abfd55d4f3cbba3903e951f5e85d81299b27f47c21133215531ba48aa12",
+      "closeoutSha256": "b27391d9c0e8bb199da256499df502bf8d889895c276f303462f30bed9c44158"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineGitBlob": "9868b6cf437eba5063c97b9e3dea1914cfdc2347",
+      "reviewedCandidateSha256": "f3d5fbcb61810b97c1f72039871eb6115ded1bed2c5ebb8580ddd20b5a425891",
+      "closeoutSha256": "5c9297b00d560deb1ea494282b28e2fde93292af2790980b3d4ebe6523c7d5de"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineGitBlob": "d4f4c433f42810cf16ca5468e55796c1fc0f5245",
+      "reviewedCandidateSha256": "9055c3726b18949c02be35fc3efd8b04b811ffe7775c2f995cc63cca4c73ad58",
+      "closeoutSha256": "92ff3ef1755d7edccc2c1508f1ff2d77aa26e64816cb59c1ac70ff95ca420826"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineGitBlob": "a6bc6fa44685691981203402ab5ee116b8c45749",
+      "reviewedCandidateSha256": "eb8428608dc0c0b4eee5f86f92c8f1f33a61e1567a782eded1278d012b5fc91b",
+      "closeoutSha256": "da6bb9cc723df409a72cb578784e51c839fae882ba389e8575077a0194996439"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.13-B.md",
+      "baselineGitBlob": null,
+      "reviewedCandidateSha256": "988fdf250c4660ccc1969ce41247daa02a1da6177e9f4fb10958277e7eaeb46f",
+      "closeoutSha256": "5523ad932f5e3c2e5c695653ad3665ca93d29ea531813a0f2e1803673799f5b6"
+    }
+  ],
+  "manifestSelfExcluded": "implementation/docs/development/manifests/7.13-B-reviewed.json",
+  "limitations": [
+    "generic CRUD concurrency",
+    "identical-value ABA",
+    "active-timer and incomplete-child completion",
+    "archive/deletion and recurrence policies",
+    "native release qualification",
+    "production recovery gated"
+  ],
+  "unrelatedWorkingTreeEntries": "Observed Android gradle.properties, untracked Implementation/.vscode/ directory and root pubspec.yaml; no raw hashes supplied. Preserve untouched.",
+  "indexEvidence": "git-status.txt contains no staged status entries. Empty staged-files.txt absent from archive; closeout independently checks empty local index."
+}

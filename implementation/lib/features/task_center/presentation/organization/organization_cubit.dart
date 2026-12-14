@@ -34,6 +34,7 @@ class OrganizationState {
   ///
   /// [ready]: Organization lists that supplied an initial snapshot in this load.
   /// [saving]: Busy guard while awaiting a persisted mutation result.
+  /// [revoked]: Permanent loss of the original profile selection authority.
   /// [error]: User-visible failure; failed writes retain editable input.
   OrganizationState({
     List<ProjectEntity> projects = const [],
@@ -41,6 +42,7 @@ class OrganizationState {
     List<TagEntity> tags = const [],
     Set<OrganizationKind> ready = const {},
     this.saving = false,
+    this.revoked = false,
     this.error,
   }) : projects = List.unmodifiable(projects),
        categories = List.unmodifiable(categories),
@@ -61,6 +63,9 @@ class OrganizationState {
 
   /// Busy guard while awaiting a persisted mutation result.
   final bool saving;
+
+  /// Whether profile authority was permanently revoked for this workflow.
+  final bool revoked;
 
   /// User-visible failure; failed writes retain editable input.
   final String? error;
@@ -84,6 +89,7 @@ class OrganizationState {
     tags: tags ?? this.tags,
     ready: ready ?? this.ready,
     saving: saving ?? this.saving,
+    revoked: revoked,
     error: clearError ? null : (error ?? this.error),
   );
 }
@@ -100,8 +106,20 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     required this.categories,
     required this.tags,
     required this.identity,
-  }) : super(OrganizationState()) {
-    load();
+  }) : _owner = identity.userId,
+       super(OrganizationState()) {
+    _profiles = identity.userChanges.listen(
+      (user) {
+        if (user?.id != _owner) _revoke();
+      },
+      onError: (Object _) => _revoke(),
+      onDone: _revoke,
+    );
+    if (_owner.isEmpty) {
+      _revoke();
+    } else {
+      unawaited(load());
+    }
   }
 
   /// Injected projects repository.
@@ -116,6 +134,12 @@ class OrganizationCubit extends Cubit<OrganizationState> {
   /// Injected local-profile owner/selection, not remote authentication.
   final CurrentUserProvider identity;
 
+  /// Opening local profile, pinned for the lifetime of the Cubit.
+  final String _owner;
+
+  /// Selection observation permanently revokes old-owner workflows.
+  late final StreamSubscription<Object?> _profiles;
+
   /// Owned observation cancelled on retry/disposal to prevent late emissions.
   final _subscriptions = <StreamSubscription<Object?>>[];
 
@@ -125,8 +149,27 @@ class OrganizationCubit extends Cubit<OrganizationState> {
   /// Observation generation used to ignore callbacks from obsolete loads/subscriptions.
   int _generation = 0;
 
-  /// Whether this workflow can still emit state before disposal starts.
-  bool get _active => !isClosed && !_closing;
+  /// A route cannot publish or authorize a write after losing its original owner.
+  bool get _active =>
+      !isClosed &&
+      !_closing &&
+      !state.revoked &&
+      _owner.isNotEmpty &&
+      identity.userId == _owner;
+
+  /// Clears the old owner's lists and prevents retry after profile loss, even
+  /// when that same profile is later selected. Pending checked writes recheck
+  /// this guard inside their transaction.
+  void _revoke() {
+    if (_closing || isClosed || state.revoked) return;
+    ++_generation;
+    emit(
+      OrganizationState(
+        revoked: true,
+        error: 'Profile changed. Close and reopen organization.',
+      ),
+    );
+  }
 
   /// Reloads persisted/observed data; lifecycle/generation guards below prevent stale
   /// asynchronous results.
@@ -227,18 +270,21 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     String description,
   ) => _save(() {
     if (old != null) {
-      return projects.update(
+      return projects.updateChecked(
+        old,
         old.copyWith(title: title, description: description),
+        current: () => _active,
       );
     }
-    return projects.create(
+    return projects.createChecked(
       ProjectEntity.create(
-        userId: identity.userId,
+        userId: _owner,
         title: title,
         description: description,
         colorCode: 0xff6750a4,
         iconCode: 0xe2c7,
       ),
+      current: () => _active,
     );
   });
 
@@ -250,18 +296,21 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     String description,
   ) => _save(() {
     if (old != null) {
-      return categories.update(
+      return categories.updateChecked(
+        old,
         old.copyWith(title: title, description: description),
+        current: () => _active,
       );
     }
-    return categories.create(
+    return categories.createChecked(
       CategoryEntity.create(
-        userId: identity.userId,
+        userId: _owner,
         title: title,
         description: description,
         colorCode: 0xff6750a4,
         iconCode: 0xe574,
       ),
+      current: () => _active,
     );
   });
 
@@ -270,30 +319,35 @@ class OrganizationCubit extends Cubit<OrganizationState> {
   Future<bool> saveTag(TagEntity? old, String title, String description) =>
       _save(() {
         if (old != null) {
-          return tags.update(
+          return tags.updateChecked(
+            old,
             old.copyWith(title: title, description: description),
+            current: () => _active,
           );
         }
-        return tags.create(
+        return tags.createChecked(
           TagEntity.create(
-            userId: identity.userId,
+            userId: _owner,
             title: title,
             description: description,
             colorCode: 0xff6750a4,
             iconCode: 0xe892,
           ),
+          current: () => _active,
         );
       });
 
-  /// Deletes one identity through the repository restrictions, without silently detaching
-  /// history.
-  Future<bool> delete(OrganizationKind kind, String id) => _save(
-    () => switch (kind) {
-      OrganizationKind.project => projects.delete(id),
-      OrganizationKind.category => categories.delete(id),
-      OrganizationKind.tag => tags.delete(id),
-    },
-  );
+  /// Deletes the project captured when the confirmation was opened.
+  Future<bool> deleteProject(ProjectEntity expected) =>
+      _save(() => projects.deleteChecked(expected, current: () => _active));
+
+  /// Deletes the category captured when the confirmation was opened.
+  Future<bool> deleteCategory(CategoryEntity expected) =>
+      _save(() => categories.deleteChecked(expected, current: () => _active));
+
+  /// Deletes the tag captured when the confirmation was opened.
+  Future<bool> deleteTag(TagEntity expected) =>
+      _save(() => tags.deleteChecked(expected, current: () => _active));
 
   /// Cancels current subscriptions before replacement/disposal.
   Future<void> _cancel() async {
@@ -307,7 +361,9 @@ class OrganizationCubit extends Cubit<OrganizationState> {
   Future<void> close() async {
     _closing = true;
     ++_generation;
-    await _cancel();
+    // Start both cancellations before yielding; deferring Drift cleanup
+    // can leave a scheduled stream-disposal timer after route removal.
+    await Future.wait<void>([_cancel(), _profiles.cancel()]);
     return super.close();
   }
 }

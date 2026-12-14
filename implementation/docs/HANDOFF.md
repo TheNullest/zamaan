@@ -1,5 +1,48 @@
 # Zamaan implementation handoff
 
+## Phase 7.13-B R1 — reviewed local engineering acceptance (2026-12-14)
+
+Developer-host validation on 2026-12-14 passed after R1 started the Drift query
+and profile subscription cancellations together in `OrganizationCubit.close`.
+The initial run encountered a pending-timer widget-test failure (developer-reported
+console evidence; the failed run's raw logs are not in the review archive).
+The R1 archive confirms the exact single-file correction and preserves the
+previous formatted receipt. No test was weakened. Final scoped format and
+no-write format checks passed (12 Dart files, zero changes); `flutter analyze
+--no-pub` reported zero issues; 36 focused unit/widget tests and 509 full
+unit/widget tests passed, with recovery-native excluded. Full execution took
+70 seconds; the focused count is included in the full total. All five command
+exit codes were zero. The host disposition also records a successful scoped
+Git whitespace check. Independently verified: 19 archived candidate SHA-256
+values, ten log hashes, original plan digest and 16 baseline Git blob IDs;
+remote branch comparison was identical. These are reviewed developer-host
+artifacts, not an assistant SDK execution. No new native qualification.
+
+Engineering acceptance is **CONDITIONAL PASS** for checked organization commands
+and route lifetime protection. The scoped stale edit/delete and revocation tests
+passed, including rollback and retained editor drafts. Existing assignment
+restrictions remain intact. Generic CRUD concurrency, identical-value ABA,
+active-timer and incomplete-child completion, archival/deletion and recurrence
+policies remain open. Native platform qualification remains open; Android
+release OPEN and production recovery GATED. No new product-policy approval,
+future-capability implementation or Git publication authorization is implied.
+
+This supersedes the pending validation wording below. See [milestone](development/milestones/7.13-B.md) and [reviewed manifest](development/manifests/7.13-B-reviewed.json). Next proposed assignment: 7.14 occurrence lifecycle and deadlines, subject to explicit approval of unresolved policies and separate publication authorization.
+
+
+## Phase 7.13-B — checked organization candidate
+
+The published Phase 7.13-A R1 baseline was independently observed at
+`cecc3baaf464a517d594b8ff42373d95df1f0da7` (505 developer-host passes, zero analyzer
+issues; native recovery excluded). This candidate adds snapshot-checked project,
+category and tag edit/delete commands, route-bound creation and final transactional
+authority checks. Edit dialogs retain their original observation and failed text;
+delete confirmation cannot silently rebase. No migration or generated source.
+Host validation pending. [Milestone](development/milestones/7.13-B.md).
+No new parent/child completion, timer eligibility, archival/deletion or recurring
+series policy is approved by this increment. Existing assignment restrictions,
+independent completion and future capability boundaries remain unchanged.
+
 ## Phase 7.13-A R1 — reviewed local candidate (2026-12-13)
 
 Developer-host validation completed on 2026-12-13 after a single

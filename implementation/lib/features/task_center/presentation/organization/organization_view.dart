@@ -72,6 +72,9 @@ class _OrganizationContent extends StatelessWidget {
           child: BlocBuilder<OrganizationCubit, OrganizationState>(
             builder: (context, state) {
               final cubit = context.read<OrganizationCubit>();
+              if (state.revoked) {
+                return Center(child: Text(_revokedOrganizationText(context)));
+              }
               if (state.loading) {
                 if (state.error == null) {
                   return const Center(child: CircularProgressIndicator());
@@ -112,6 +115,7 @@ class _OrganizationContent extends StatelessWidget {
                             for (final item in state.projects)
                               (
                                 id: item.id,
+                                remove: () => cubit.deleteProject(item),
                                 title: item.title,
                                 description: item.description,
                                 save: (String title, String description) =>
@@ -129,6 +133,7 @@ class _OrganizationContent extends StatelessWidget {
                             for (final item in state.categories)
                               (
                                 id: item.id,
+                                remove: () => cubit.deleteCategory(item),
                                 title: item.title,
                                 description: item.description,
                                 save: (String title, String description) =>
@@ -150,6 +155,7 @@ class _OrganizationContent extends StatelessWidget {
                             for (final item in state.tags)
                               (
                                 id: item.id,
+                                remove: () => cubit.deleteTag(item),
                                 title: item.title,
                                 description: item.description,
                                 save: (String title, String description) =>
@@ -183,6 +189,7 @@ class _OrganizationContent extends StatelessWidget {
         String title,
         String? description,
         Future<bool> Function(String, String) save,
+        Future<bool> Function() remove,
       })
     >
     items,
@@ -292,7 +299,8 @@ class _OrganizationContent extends StatelessWidget {
                             ),
                       saving
                           ? null
-                          : () => _delete(context, kind, item.id, item.title),
+                          : () =>
+                                _delete(context, kind, item.title, item.remove),
                     ),
                   ),
               ],
@@ -430,41 +438,53 @@ class _OrganizationContent extends StatelessWidget {
     ),
   );
 
-  /// Requests visible confirmation before restricted deletion; assigned records remain on
-  /// failure.
+  /// Confirms the captured row, not whatever currently shares its identity.
+  /// Profile loss hides the old owner's title and revokes the command.
   Future<void> _delete(
     BuildContext context,
     OrganizationKind kind,
-    String id,
     String title,
+    Future<bool> Function() remove,
   ) async {
     final cubit = context.read<OrganizationCubit>();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          _action(context, kind, 'Delete', 'حذف') + _text(context, '?', '؟'),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<OrganizationCubit, OrganizationState>(
+          builder: (context, state) => state.revoked
+              ? _revokedOrganizationDialog(context)
+              : AlertDialog(
+                  title: Text(
+                    _action(context, kind, 'Delete', 'حذف') +
+                        _text(context, '?', '؟'),
+                  ),
+                  content: Text(
+                    _text(
+                      context,
+                      'Delete "$title"? Assigned records cannot be deleted. Remove task assignments first.',
+                      '«$title» حذف شود؟ موارد تخصیص‌یافته قابل حذف نیستند. ابتدا تخصیص کارها را بردارید.',
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: Text(_text(context, 'Cancel', 'انصراف')),
+                    ),
+                    FilledButton(
+                      onPressed: state.saving
+                          ? null
+                          : () => Navigator.pop(context, true),
+                      child: Text(_text(context, 'Delete', 'حذف')),
+                    ),
+                  ],
+                ),
         ),
-        content: Text(
-          _text(
-            context,
-            'Delete "$title"? Assigned records cannot be deleted. Remove task assignments first.',
-            '«$title» حذف شود؟ موارد تخصیص‌یافته قابل حذف نیستند. ابتدا تخصیص کارها را بردارید.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(_text(context, 'Cancel', 'انصراف')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(_text(context, 'Delete', 'حذف')),
-          ),
-        ],
       ),
     );
-    if (confirmed == true && !cubit.isClosed) await cubit.delete(kind, id);
+    if (confirmed == true && !cubit.isClosed && !cubit.state.revoked) {
+      await remove();
+    }
   }
 }
 
@@ -524,98 +544,119 @@ class _OrganizationEditorState extends State<_OrganizationEditor> {
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<OrganizationCubit, OrganizationState>(
-        builder: (context, state) => PopScope(
-          canPop: !state.saving,
-          child: AlertDialog(
-            title: Text(
-              widget.title == null
-                  ? _action(context, widget.kind, 'New', 'جدید')
-                  : _action(context, widget.kind, 'Edit', 'ویرایش'),
-            ),
-            content: SizedBox(
-              width: 440,
-              child: SingleChildScrollView(
-                child: Form(
-                  key: _form,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextFormField(
-                        key: const ValueKey('organization-title'),
-                        controller: _title,
-                        enabled: !state.saving,
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          labelText: _text(context, 'Name', 'نام'),
-                        ),
-                        validator: (value) =>
-                            value == null || value.trim().isEmpty
-                            ? _text(
-                                context,
-                                'Name is required.',
-                                'نام الزامی است.',
-                              )
-                            : null,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const ValueKey('organization-description'),
-                        controller: _description,
-                        enabled: !state.saving,
-                        maxLines: 3,
-                        decoration: InputDecoration(
-                          labelText: _text(context, 'Description', 'توضیحات'),
-                        ),
-                        validator: (value) => (value?.length ?? 0) > 500
-                            ? _text(
-                                context,
-                                'Description cannot exceed 500 characters.',
-                                'توضیحات نباید بیش از ۵۰۰ نویسه باشد.',
-                              )
-                            : null,
-                      ),
-                      if (_submitted && state.error != null)
-                        Text(
-                          state.error!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<OrganizationCubit, OrganizationState>(
+    builder: (context, state) => state.revoked
+        ? _revokedOrganizationDialog(context)
+        : PopScope(
+            canPop: !state.saving,
+            child: AlertDialog(
+              title: Text(
+                widget.title == null
+                    ? _action(context, widget.kind, 'New', 'جدید')
+                    : _action(context, widget.kind, 'Edit', 'ویرایش'),
+              ),
+              content: SizedBox(
+                width: 440,
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: _form,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextFormField(
+                          key: const ValueKey('organization-title'),
+                          controller: _title,
+                          enabled: !state.saving,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            labelText: _text(context, 'Name', 'نام'),
                           ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? _text(
+                                  context,
+                                  'Name is required.',
+                                  'نام الزامی است.',
+                                )
+                              : null,
                         ),
-                    ],
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const ValueKey('organization-description'),
+                          controller: _description,
+                          enabled: !state.saving,
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            labelText: _text(context, 'Description', 'توضیحات'),
+                          ),
+                          validator: (value) => (value?.length ?? 0) > 500
+                              ? _text(
+                                  context,
+                                  'Description cannot exceed 500 characters.',
+                                  'توضیحات نباید بیش از ۵۰۰ نویسه باشد.',
+                                )
+                              : null,
+                        ),
+                        if (_submitted && state.error != null)
+                          Text(
+                            state.error!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: state.saving ? null : () => Navigator.pop(context),
-                child: Text(_text(context, 'Cancel', 'انصراف')),
-              ),
-              FilledButton(
-                onPressed: state.saving
-                    ? null
-                    : () async {
-                        if (!_form.currentState!.validate()) return;
-                        setState(() => _submitted = true);
-                        final saved = await widget.save(
-                          _title.text.trim(),
-                          _description.text.trim(),
-                        );
-                        if (saved && context.mounted) Navigator.pop(context);
-                      },
-                child: Text(
-                  state.saving
-                      ? _text(context, 'Saving...', 'در حال ذخیره…')
-                      : _text(context, 'Save', 'ذخیره'),
+              actions: [
+                TextButton(
+                  onPressed: state.saving ? null : () => Navigator.pop(context),
+                  child: Text(_text(context, 'Cancel', 'انصراف')),
                 ),
-              ),
-            ],
+                FilledButton(
+                  onPressed: state.saving
+                      ? null
+                      : () async {
+                          if (!_form.currentState!.validate()) return;
+                          setState(() => _submitted = true);
+                          final saved = await widget.save(
+                            _title.text.trim(),
+                            _description.text.trim(),
+                          );
+                          if (saved && context.mounted) Navigator.pop(context);
+                        },
+                  child: Text(
+                    state.saving
+                        ? _text(context, 'Saving...', 'در حال ذخیره…')
+                        : _text(context, 'Save', 'ذخیره'),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+  );
 }
+
+/// Localized message shown without any retained record or draft information.
+String _revokedOrganizationText(BuildContext context) => _text(
+  context,
+  'Profile changed. Close and reopen organization.',
+  'نمایه تغییر کرده است. بخش سازمان‌دهی را ببندید و دوباره باز کنید.',
+);
+
+/// Replaces a revoked dialog with a neutral, closable message.
+Widget _revokedOrganizationDialog(BuildContext context) => AlertDialog(
+  content: Text(_revokedOrganizationText(context)),
+  actions: [
+    TextButton(
+      onPressed: () => Navigator.pop(context),
+      child: Text(_text(context, 'Close', 'بستن')),
+    ),
+  ],
+);
 
 /// Selects presentation copy using the existing application locale.
 String _text(BuildContext context, String en, String fa) =>

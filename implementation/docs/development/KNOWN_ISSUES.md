@@ -398,3 +398,12 @@ explicit decisions. Retain all 7.8-E and 7.11 gates. No production recovery acti
 ## Phase 7.13-A R1 review supplement
 
 The stale full-draft and missing explicit task/subtask completion UI corrections have passed the scoped host regression and archive review. This supersedes their candidate-only validation status above. The ABA, generic/organization update, timer/parent/recurrence policy and release limitations remain open. Production recovery stays gated.
+
+
+## Phase 7.13-B candidate
+
+Checked organization routes address material stale edit and confirmation conflicts; validation pending. Generic writes, identical-value ABA, parent/child and timer completion rules, archive/deletion policies and native qualification remain open. No prior blocker is closed by candidate creation.
+
+## Phase 7.13-B R1 review supplement
+
+Material stale organization edits and deletion confirmations are guarded in production routes; the R1 disposal regression correction passed the scoped and full host suite. This supersedes their candidate-only validation status above. Identical-value ABA, generic mutations, unresolved active-timer, parent/child, archive/delete and recurrence policies remain open. No native qualification or production recovery approval. [Evidence](milestones/7.13-B.md).

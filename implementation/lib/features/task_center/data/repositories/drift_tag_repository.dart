@@ -7,6 +7,8 @@ import 'package:zamaan/features/task_center/domain/entities/tag.dart';
 import 'package:zamaan/features/task_center/domain/repositories/tag_repository.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+import 'checked_organization_write.dart';
+
 /// Persists reusable owner-scoped labels. Membership lives in task_tags; assigned tags
 /// cannot be deleted.
 class DriftTagRepository implements TagRepository {
@@ -151,6 +153,60 @@ class DriftTagRepository implements TagRepository {
       throw StateError('Record not found.');
     }
   });
+
+  /// Creates an owned record while the original editor is still authorized.
+  @override
+  EResultFuture<String> createChecked(
+    TagEntity entity, {
+    required bool Function() current,
+  }) => checkedOrganizationWrite(
+    sql,
+    identity,
+    entity.userId,
+    current,
+    () => organizationResult(create(entity)),
+  );
+
+  /// Rejects stale snapshots before updating; keeps the original identity and
+  /// runs the existing validation within the same transaction.
+  @override
+  EResultFuture<void> updateChecked(
+    TagEntity expected,
+    TagEntity edited, {
+    required bool Function() current,
+  }) => checkedOrganizationWrite(
+    sql,
+    identity,
+    expected.userId,
+    current,
+    () async {
+      if (expected.id != edited.id ||
+          expected.userId != edited.userId ||
+          expected.createdAt != edited.createdAt) {
+        throw StateError(
+          'Organization edit does not match the observed record.',
+        );
+      }
+      await requireOrganizationObservation(expected, getById(expected.id));
+      await organizationResult(update(edited));
+    },
+  );
+
+  /// Deletes only the originally confirmed record, without detaching assignments.
+  @override
+  EResultFuture<void> deleteChecked(
+    TagEntity expected, {
+    required bool Function() current,
+  }) => checkedOrganizationWrite(
+    sql,
+    identity,
+    expected.userId,
+    current,
+    () async {
+      await requireOrganizationObservation(expected, getById(expected.id));
+      await organizationResult(delete(expected.id));
+    },
+  );
 
   /// Deletes one identity through the repository restrictions, without silently detaching
   /// history.

@@ -763,3 +763,20 @@ Validation and acceptance remain pending.
 ### Phase 7.13-A R1 validation supplement
 
 The checked editor architecture described above received scoped conditional local engineering acceptance. The 505-test developer-host run (recovery-native excluded) and clean analysis support the reviewed implementation; no broader concurrency, native platform or production-recovery acceptance is implied. See [milestone](development/milestones/7.13-A.md).
+
+
+## Checked organization commands (7.13-B candidate)
+
+`OrganizationEditor<T>` is the pure observed-value command contract. The production
+Drift repositories compare the complete hydrated row inside an outer transaction,
+reuse existing restricted mutation logic and verify route/cache/persisted selection
+authority before and after writes. A nested failure escapes the transaction to
+roll back all changes. The Cubit permanently revokes its original owner and clears
+lists; dialogs retain the original record rather than replacing it with a newer
+observation. Generic repository operations remain separate; this is snapshot
+comparison, not a durable unique revision. Host validation pending.
+
+
+### Phase 7.13-B R1 validation supplement
+
+The checked organization contract and existing restricted mutation logic described above received scoped conditional local engineering acceptance. The route owner and persisted selection are checked inside the encompassing transaction; R1 starts query and profile subscription cancellation concurrently before awaiting cleanup. Snapshot equality does not replace a durable revision; generic operations remain outside this protection. The developer-host regression suite passed 509 (recovery-native excluded), with clean analysis. No schema or generated source changes. See [milestone](development/milestones/7.13-B.md).
