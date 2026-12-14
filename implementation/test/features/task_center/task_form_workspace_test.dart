@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -40,6 +41,119 @@ const _output = String.fromEnvironment('ZAMAAN_TASK_FORM_CAPTURES');
 
 /// Exercises the routed editor with synthetic task and child records.
 void main() {
+  // The actual production route commits only on Save; a child's completion
+  // is independent of its parent, and a later reopen keeps child identity.
+  testWidgets('task lifecycle actions save and reopen independent records', (
+    tester,
+  ) async {
+    final db = ZamaanDatabase(NativeDatabase.memory());
+    await init(database: db, preferenceStorage: _Storage());
+    final profile = UserEntity.createLocal(displayName: 'Lifecycle tester');
+    await sl<UserRepository>().createLocalUser(profile);
+    try {
+      await db.customStatement(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES ('task',?,'Parent',0,1,'medium','pending',0)",
+        [profile.id],
+      );
+      await db.customStatement(
+        "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) VALUES ('child',?,'task','Child','medium','pending',0)",
+        [profile.id],
+      );
+      final router = sl<GoRouter>();
+      router.go(RoutePaths.tasks);
+      await tester.binding.setSurfaceSize(const Size(1000, 900));
+      await tester.pumpWidget(_app(router, GlobalKey()));
+      await tester.pumpAndSettle();
+      unawaited(router.push<void>(RoutePaths.taskFormEdit('task')));
+      await tester.pumpAndSettle();
+      final taskAction = find.descendant(
+        of: find.byKey(const ValueKey('task-completion-draft')),
+        matching: find.byType(TextButton),
+      );
+      final childAction = find.descendant(
+        of: find.byKey(const ValueKey('subtask-completion-child')),
+        matching: find.byType(TextButton),
+      );
+      // Reveal exact controls rather than relying on repeated localized labels.
+      await tester.ensureVisible(taskAction);
+      await tester.pumpAndSettle();
+      expect(taskAction.hitTestable(), findsOneWidget);
+      await tester.tap(taskAction.hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        (await db
+                .customSelect("SELECT status_code FROM tasks WHERE id='task'")
+                .getSingle())
+            .read<String>('status_code'),
+        'pending',
+      );
+      await tester.ensureVisible(childAction);
+      await tester.pumpAndSettle();
+      expect(childAction.hitTestable(), findsOneWidget);
+      await tester.tap(childAction.hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status_code FROM subtasks WHERE id='child'",
+                )
+                .getSingle())
+            .read<String>('status_code'),
+        'pending',
+      );
+      await tester.tap(find.text('Save task').hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        (await db
+                .customSelect("SELECT status_code FROM tasks WHERE id='task'")
+                .getSingle())
+            .read<String>('status_code'),
+        'done',
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status_code FROM subtasks WHERE id='child'",
+                )
+                .getSingle())
+            .read<String>('status_code'),
+        'done',
+      );
+      unawaited(router.push<void>(RoutePaths.taskFormEdit('task')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(taskAction);
+      await tester.pumpAndSettle();
+      await tester.tap(taskAction.hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save task').hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        (await db
+                .customSelect("SELECT status_code FROM tasks WHERE id='task'")
+                .getSingle())
+            .read<String>('status_code'),
+        'pending',
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT status_code FROM subtasks WHERE id='child'",
+                )
+                .getSingle())
+            .read<String>('status_code'),
+        'done',
+      );
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.binding.setSurfaceSize(null);
+      await tester.pumpWidget(const SizedBox.shrink());
+      final closed = tester.runAsync(sl.reset);
+      await tester.pumpAndSettle();
+      await tester.pump(Duration.zero);
+      await closed;
+    }
+  });
+
   testWidgets('task and subtask editor workspace', (tester) async {
     await _loadFonts(tester);
     final db = ZamaanDatabase(NativeDatabase.memory());

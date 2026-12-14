@@ -277,11 +277,7 @@ class _TasksViewState extends State<TasksView> {
     final visible = tasks.where((task) => !task.archived).toList();
     final open = visible.where((task) => task.isActive).length;
     final completed = visible
-        .where(
-          (task) =>
-              task.taskStatus == TaskStatus.done ||
-              task.taskStatus == TaskStatus.doneLate,
-        )
+        .where((task) => task.taskStatus.isCompleted)
         .length;
     final logged = tasks.fold(
       Duration.zero,
@@ -430,9 +426,7 @@ class _TasksViewState extends State<TasksView> {
             .firstOrNull ??
         matches.firstOrNull;
     final active = current?.session.state == TimerSessionState.running;
-    final completed =
-        task.taskStatus == TaskStatus.done ||
-        task.taskStatus == TaskStatus.doneLate;
+    final completed = task.taskStatus.isCompleted;
     final status = switch (task.taskStatus) {
       TaskStatus.inProgress => 'In progress',
       TaskStatus.doneLate => 'Done late',

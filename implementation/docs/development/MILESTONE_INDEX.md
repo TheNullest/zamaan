@@ -257,3 +257,13 @@ excluded); current visual quality accepted by user. Includes earlier local
 7.8-D/E toolchain and qualification evidence in the proposed consolidated
 publication scope. Android release OPEN; production recovery GATED; Git
 publication not yet authorized.
+
+
+## Phase 7.13-A candidate — Task and subtask lifecycle
+
+[Candidate scope and validation](milestones/7.13-A.md). Not yet accepted or published.
+
+
+## Phase 7.13-A R1 — local conditional engineering acceptance
+
+[Milestone evidence](milestones/7.13-A.md) · [Reviewed inventory](manifests/7.13-A-reviewed.json). 505 full unit/widget passes, 28 focused (included), zero analyzer issues; recovery-native excluded. Publication not authorized; native release gates open.

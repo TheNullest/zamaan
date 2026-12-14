@@ -259,12 +259,11 @@ class TaskEntity extends BaseOwnedEntity {
   // Status Checks
   // ========================
 
-  /// Whether the is active predicate below holds. This check alone does not authorize
-  /// persistence or verify remote state.
+  /// Active presentation membership excludes archived, completed, failed and
+  /// cancelled tasks. This predicate does not authorize timer or schedule writes.
   bool get isActive =>
       !archived &&
-      taskStatus != TaskStatus.done &&
-      taskStatus != TaskStatus.doneLate &&
+      !taskStatus.isCompleted &&
       taskStatus != TaskStatus.failed &&
       taskStatus != TaskStatus.cancelled;
 

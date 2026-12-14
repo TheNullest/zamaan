@@ -261,6 +261,25 @@ class TaskFormView extends StatelessWidget {
                         if (saved) status,
                       ],
                     ),
+                    if (saved &&
+                        !task.archived &&
+                        (task.taskStatus.isCompleted ||
+                            task.taskStatus.canComplete))
+                      _CompletionDraftAction(
+                        key: const ValueKey('task-completion-draft'),
+                        status: task.taskStatus,
+                        enabled: !draft.isSaving,
+                        onPressed: form.toggleTaskCompletion,
+                      ),
+                    if (saved)
+                      Text(
+                        _editorText(
+                          context,
+                          'Completion changes only the selected status. Timers, schedules and goals are unchanged.',
+                          'تکمیل فقط وضعیت انتخاب‌شده را تغییر می‌دهد؛ زمان‌سنج‌ها، برنامه‌ها و هدف‌ها بدون تغییر می‌مانند.',
+                        ),
+                        style: theme.textTheme.bodySmall,
+                      ),
                     const SizedBox(height: 16),
                     TextFormField(
                       key: const ValueKey('task-title'),
@@ -436,6 +455,13 @@ class TaskFormView extends StatelessWidget {
                       : null,
                 ),
               ),
+              if (child.status.isCompleted || child.status.canComplete)
+                _CompletionDraftAction(
+                  key: ValueKey('subtask-completion-${child.id}'),
+                  status: child.status,
+                  enabled: canOpen,
+                  onPressed: () => form.toggleSubtaskCompletion(index),
+                ),
               Wrap(
                 spacing: 4,
                 children: [
@@ -536,6 +562,50 @@ String _editorText(BuildContext context, String english, String persian) =>
     ? persian
     : english;
 
+/// Explicit, bilingual draft completion action. Save is the only persistence
+/// boundary, and this action never stops timers or changes schedules or goals.
+final class _CompletionDraftAction extends StatelessWidget {
+  /// Shows the opposite lifecycle action for this exact task or child draft.
+  const _CompletionDraftAction({
+    super.key,
+    required this.status,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  /// Current draft state (not necessarily committed yet).
+  final TaskStatus status;
+
+  /// Disabled while the shared editor is saving.
+  final bool enabled;
+
+  /// Updates only the selected draft through its owning Cubit.
+  final VoidCallback onPressed;
+
+  /// Makes the Save boundary explicit without adding a separate mutation.
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton.icon(
+      onPressed: enabled ? onPressed : null,
+      icon: Icon(status.isCompleted ? Icons.undo : Icons.task_alt),
+      label: Text(
+        status.isCompleted
+            ? _editorText(
+                context,
+                'Reopen (save to apply)',
+                'بازگشایی (با ذخیره اعمال می‌شود)',
+              )
+            : _editorText(
+                context,
+                'Complete (save to apply)',
+                'تکمیل (با ذخیره اعمال می‌شود)',
+              ),
+      ),
+    ),
+  );
+}
+
 /// Read-only status marker for a task or one of its child records.
 class _EditorStatus extends StatelessWidget {
   /// [status] reflects the current workflow record. [priority] is optional
@@ -552,7 +622,7 @@ class _EditorStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final complete = status == TaskStatus.done || status == TaskStatus.doneLate;
+    final complete = status.isCompleted;
     final english = switch (status) {
       TaskStatus.inProgress => 'In progress',
       TaskStatus.doneLate => 'Done late',

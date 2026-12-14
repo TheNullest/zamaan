@@ -15,7 +15,7 @@ abstract class SubtaskRepository extends BaseRepository<SubtaskEntity> {
   /// Retrieves subtasks with a specific [status].
   EResultFuture<List<SubtaskEntity>> getByStatus(TaskStatus status);
 
-  /// Retrieves all completed subtasks (shorthand).
+  /// Retrieves both ordinary and late completed subtasks.
   EResultFuture<List<SubtaskEntity>> getCompletedsubtasks();
 
   /// Retrieves subtasks with a specific [priority].

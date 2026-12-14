@@ -12,7 +12,7 @@ abstract class TaskRepository extends BaseRepository<TaskEntity> {
   /// Retrieves all tasks with a specific [status].
   EResultFuture<List<TaskEntity>> getByStatus(TaskStatus status);
 
-  /// Retrieves all completed tasks (shorthand for `getByStatus(TaskStatus.done)`).
+  /// Retrieves both ordinary and late completed tasks.
   EResultFuture<List<TaskEntity>> getCompletedTasks();
 
   /// Retrieves tasks with a specific [priority].

@@ -383,3 +383,18 @@ managed signing and production activation. No changes to these policies.
 Basic history/report aggregation, Gregorian date entry, system-controlled
 theme/locale and remaining localization limitations retain their earlier
 scope. Publication remains pending.
+
+
+## Phase 7.13-A candidate
+
+Stale full-draft write protection and task/subtask completion interfaces are
+proposed corrections, pending developer-host verification. Exact-value ABA and
+generic single-record/organisation repository update protection remain outside
+this snapshot-based candidate. Complete/reopen changes status only; special
+active-timer, parent/child, archival, deletion and recurring-work policies require
+explicit decisions. Retain all 7.8-E and 7.11 gates. No production recovery activation.
+
+
+## Phase 7.13-A R1 review supplement
+
+The stale full-draft and missing explicit task/subtask completion UI corrections have passed the scoped host regression and archive review. This supersedes their candidate-only validation status above. The ABA, generic/organization update, timer/parent/recurrence policy and release limitations remain open. Production recovery stays gated.

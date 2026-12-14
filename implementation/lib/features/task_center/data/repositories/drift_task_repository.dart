@@ -12,7 +12,7 @@ import 'drift_task_records.dart';
 
 /// Persists tasks and atomic task/child drafts. Reactive reads follow commit; linked
 /// history restricts destructive deletion.
-class DriftTaskRepository implements TaskRepository, TaskEditor {
+class DriftTaskRepository implements TaskRepository, CheckedTaskEditor {
   /// Creates DriftTaskRepository from its explicit dependencies and values.
   ///
   /// [records]: Injected task/subtask mapper and owner-scoped operations.
@@ -110,7 +110,7 @@ class DriftTaskRepository implements TaskRepository, TaskEditor {
   /// scheduling policy.
   @override
   EResultFuture<List<TaskEntity>> getCompletedTasks() =>
-      getByStatus(TaskStatus.done);
+      _get("status_code IN ('done','done_late')");
 
   /// Returns owner-scoped by priority matches without mutating tasks or inferring
   /// scheduling policy.
@@ -180,40 +180,135 @@ class DriftTaskRepository implements TaskRepository, TaskEditor {
         });
   }
 
-  /// Persists the requested draft/command before reporting success; failed writes preserve
-  /// existing data.
+  /// Reads both sides of the editor graph within the caller's transaction.
+  Future<TaskDraftSnapshot> _snapshot(String id, String owner) async {
+    if (records.owner != owner) {
+      throw StateError('Local profile changed.');
+    }
+    final task = (await records.tasks('id=?', [id])).firstOrNull;
+    if (task == null || task.userId != owner) {
+      throw StateError('Task not found in this profile.');
+    }
+    final children = await records.subtasks('task_id=?', [id]);
+    if (records.owner != owner || children.any((c) => c.userId != owner)) {
+      throw StateError('Local profile changed.');
+    }
+    return TaskDraftSnapshot(task, children);
+  }
+
+  /// Loads a consistent editor baseline, rather than independently sampled
+  /// parent and child snapshots.
   @override
-  EResultFuture<void> save(
+  EResultFuture<TaskDraftSnapshot> loadDraft(String id) =>
+      records.sql.attempt(() {
+        final owner = records.owner;
+        return records.sql.transaction(() => _snapshot(id, owner));
+      });
+
+  /// Creation remains compatible with existing callers; an existing task
+  /// cannot be replaced without an explicitly observed baseline.
+  @override
+  EResultFuture<void> save(TaskEntity task, List<SubtaskEntity> subtasks) =>
+      saveChecked(task, subtasks, expected: null);
+
+  /// Rejects unapproved lifecycle transitions. A completed task can be
+  /// reopened to pending; an ordinary open task can be explicitly completed.
+  /// No timer, schedule, goal, parent or child is implicitly changed.
+  void _checkStatus(TaskStatus before, TaskStatus after) {
+    if (before == after ||
+        (before.canComplete && after == TaskStatus.done) ||
+        (before.isCompleted && after == TaskStatus.pending)) {
+      return;
+    }
+    throw StateError('Unsupported task status change.');
+  }
+
+  /// Saves a complete draft only if its original metadata and child membership
+  /// still match the database. Derived time changes do not create conflicts.
+  @override
+  EResultFuture<void> saveChecked(
     TaskEntity task,
-    List<SubtaskEntity> subtasks,
-  ) => records.sql.attempt(
-    () => records.sql.transaction(() async {
-      if (subtasks.map((s) => s.id).toSet().length != subtasks.length) {
+    List<SubtaskEntity> subtasks, {
+    required TaskDraftSnapshot? expected,
+    bool Function()? current,
+  }) => records.sql.attempt(() {
+    final owner = records.owner;
+    final children = List<SubtaskEntity>.unmodifiable(subtasks);
+    final draft = task.copyWith(
+      fixedTagIds: List.unmodifiable(task.fixedTagIds),
+    );
+    // Capture authority before waiting for SQLite, and recheck inside the same
+    // transaction after the last await. A failed check rolls all writes back.
+    void requireCurrent() {
+      if (records.owner != owner ||
+          draft.userId != owner ||
+          current?.call() == false) {
+        throw StateError('Task editor access changed. Reopen the task.');
+      }
+    }
+
+    return records.sql.transaction(() async {
+      requireCurrent();
+      if (children.map((s) => s.id).toSet().length != children.length) {
         throw ArgumentError('Duplicate subtasks.');
       }
-      // Keep task fields, tag links and child edits in the same transaction.
-      // A late child/history constraint failure must restore the entire draft.
-      await records.putTask(task, create: task.isNew);
-      final previous = await records.subtasks('task_id=?', [task.id]);
-      // Only missing children are deletion candidates; retained identities are
-      // updated in place so goals/time/schedule foreign keys remain stable.
-      final keep = subtasks.map((s) => s.id).toSet();
-      for (final old in previous.where((s) => !keep.contains(s.id))) {
-        await records.sql.write(
-          'DELETE FROM subtasks WHERE id=? AND owner_id=?',
-          [old.id, records.owner],
-          {'subtasks'},
+      if (children.any((s) => s.taskId != draft.id || s.userId != owner)) {
+        throw ArgumentError('Subtask must belong to this task and profile.');
+      }
+      if (draft.isNew != (expected == null)) {
+        throw StateError(
+          'Existing task edits require a fresh editor snapshot.',
         );
       }
-      for (final subtask in subtasks) {
-        if (subtask.taskId != task.id || subtask.userId != task.userId) {
-          throw ArgumentError('Subtask must belong to this task and profile.');
+      final Map<String, SubtaskEntity> previous;
+      if (expected == null) {
+        previous = {};
+        await records.putTask(draft, create: true);
+      } else {
+        if (expected.task.id != draft.id || expected.task.userId != owner) {
+          throw StateError('Task editor snapshot does not match the draft.');
         }
-        await records.putSubtask(
-          subtask,
-          create: !previous.any((s) => s.id == subtask.id),
-        );
+        final observed = await _snapshot(draft.id, owner);
+        requireCurrent();
+        if (!expected.matches(observed)) {
+          throw StateError(
+            'Task or subtasks changed. Reopen the task before saving.',
+          );
+        }
+        _checkStatus(observed.task.taskStatus, draft.taskStatus);
+        previous = {for (final child in observed.subtasks) child.id: child};
+        if (!TaskDraftSnapshot.sameTask(observed.task, draft)) {
+          await records.putTask(draft, create: false);
+        }
       }
-    }),
-  );
+      // The exact observed child set was checked above, so omission now means
+      // an explicit draft removal, not a child inserted by another editor.
+      final keep = children.map((s) => s.id).toSet();
+      for (final old in previous.values.where((s) => !keep.contains(s.id))) {
+        if (await records.sql.write(
+              'DELETE FROM subtasks WHERE id=? AND owner_id=? AND task_id=?',
+              [old.id, owner, draft.id],
+              {'subtasks'},
+            ) !=
+            1) {
+          throw StateError('Subtask changed before removal.');
+        }
+      }
+      for (final child in children) {
+        final old = previous[child.id];
+        if (old == null && !child.isNew) {
+          throw StateError(
+            'Existing subtask is absent from the editor snapshot.',
+          );
+        }
+        if (old != null) {
+          _checkStatus(old.status, child.status);
+        }
+        if (old == null || !TaskDraftSnapshot.sameChild(old, child)) {
+          await records.putSubtask(child, create: old == null);
+        }
+      }
+      requireCurrent();
+    });
+  });
 }

@@ -71,9 +71,18 @@ enum TaskStatus {
   bool get isRunning =>
       this == TaskStatus.inProgress || this == TaskStatus.paused;
 
-  /// Checks if the task has reached a final state (completed or canceled).
-  bool get isFinalized =>
-      this == TaskStatus.done || this == TaskStatus.cancelled;
+  /// Both retained completion variants represent explicitly completed work.
+  bool get isCompleted =>
+      this == TaskStatus.done || this == TaskStatus.doneLate;
+
+  /// Ordinary open states may be completed explicitly. Legacy failed and
+  /// cancelled states are not silently converted into a new lifecycle policy.
+  bool get canComplete =>
+      !isCompleted && this != TaskStatus.cancelled && this != TaskStatus.failed;
+
+  /// Completed and cancelled states are terminal under the existing vocabulary.
+  /// Explicit reopening of a completed task returns it to pending.
+  bool get isFinalized => isCompleted || this == TaskStatus.cancelled;
 
   /// Returns a user-friendly, sentence-cased string representation of the status in English.
   /// Example: `TaskStatus.inProgress.name` -> "In progress"

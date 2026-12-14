@@ -298,6 +298,8 @@ void main() {
         ['foreign-$table'],
       );
     }
+    final baseline = (await tasks.loadDraft(parent.id))
+        .getOrElse(() => throw StateError('Could not load baseline'));
     for (final invalid in [
       saved.copyWith(projectId: 'foreign-projects'),
       saved.copyWith(categoryId: 'foreign-categories'),
@@ -305,9 +307,9 @@ void main() {
       saved.copyWith(fixedTagIds: [tag.id, 'missing']),
     ]) {
       expect(
-        (await tasks.save(invalid.copyWith(title: 'Rejected'), [
-          child.copyWith(title: 'Rejected child'),
-        ])).isLeft(),
+        (await tasks.saveChecked(invalid.copyWith(title: 'Rejected'), [
+          baseline.subtasks.single.copyWith(title: 'Rejected child'),
+        ], expected: baseline)).isLeft(),
         isTrue,
       );
       final unchanged = (await tasks.getById(parent.id))
@@ -327,13 +329,14 @@ void main() {
     expect(context.single.read<String>('category_id'), category.id);
     expect(context.single.read<String>('title'), 'Child');
     expect(
-      (await tasks.save(
+      (await tasks.saveChecked(
         saved.copyWith(
           clearProjectId: true,
           clearCategoryId: true,
           fixedTagIds: [],
         ),
-        [child],
+        baseline.subtasks,
+        expected: baseline,
       )).isRight(),
       isTrue,
     );

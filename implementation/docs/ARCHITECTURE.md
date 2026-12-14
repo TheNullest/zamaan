@@ -742,3 +742,24 @@ history totals remain arithmetic sums of closed records, not unique elapsed
 time. See [7.11 acceptance](development/milestones/7.11.md). The earlier Android
 toolchain changes retain their Phase 7.8-D/E provenance and conditional
 qualification; this presentation closeout does not qualify production recovery.
+
+
+## 7.13-A candidate — checked task editor authority
+
+`CheckedTaskEditor` reads the parent and complete child collection in one SQLite
+transaction. `TaskDraftSnapshot` compares all persisted editable metadata,
+observed timestamps and exact tag/child membership, excluding derived time totals.
+`saveChecked` checks the baseline before any existing-task mutation and checks
+route authority again before commit. Legacy `TaskEditor.save` accepts creation
+only. The existing restriction on referenced child deletion remains authoritative.
+`TaskFormCubit` pins the owner and invalidates obsolete requests; draft completion
+is explicit and persists only on Save. `done` and retained `doneLate` share a
+completion predicate. Reopening selects pending and has no implicit side effects.
+This is snapshot comparison, not a monotonic revision migration. Generic standalone
+repository updates and organisation editing still require scoped hardening.
+Validation and acceptance remain pending.
+
+
+### Phase 7.13-A R1 validation supplement
+
+The checked editor architecture described above received scoped conditional local engineering acceptance. The 505-test developer-host run (recovery-native excluded) and clean analysis support the reviewed implementation; no broader concurrency, native platform or production-recovery acceptance is implied. See [milestone](development/milestones/7.13-A.md).

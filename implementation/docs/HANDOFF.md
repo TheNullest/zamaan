@@ -1,5 +1,52 @@
 # Zamaan implementation handoff
 
+## Phase 7.13-A R1 — reviewed local candidate (2026-12-13)
+
+Developer-host validation completed on 2026-12-13 after a single
+`prefer_initializing_formals` lint correction in `TaskFormCubit`. Scoped Dart
+format and no-write format check passed (13 files, zero changes in the final
+run); `flutter analyze --no-pub` reported zero issues; focused unit/widget tests
+passed 28; the full unit/widget suite passed 505 in 55 seconds with
+`--exclude-tags recovery-native`. The scoped Git whitespace check completed
+successfully according to the host validation disposition. Focused cases are
+included in the full total. All five command exit codes are zero. The uploaded
+review archive's 20 candidate raw SHA-256 values and ten log hashes match the
+recorded receipts; the original plan digest and 19 baseline Git blobs were
+reconciled against the pinned checkpoint. GitHub branch comparison was identical.
+These are independently inspected source and developer-host execution artifacts,
+not an assistant SDK rerun. No native platform qualification was performed.
+
+Engineering acceptance is **CONDITIONAL PASS** for the scoped task/subtask editor
+increment. Full application acceptance, standalone organization/generic update
+concurrency, identical-value ABA, timer-completion eligibility, parent/child
+cascade and archival/deletion policies remain open. No automatic changes to
+schedules, timers, goals or reminders are authorized by completion. Android
+release remains OPEN; production recovery remains GATED. No new future-capability
+implementation or Git publication is authorized.
+
+This record supersedes the pending validation statements in the preceding candidate scope below. See [milestone](development/milestones/7.13-A.md) and [reviewed inventory](development/manifests/7.13-A-reviewed.json). Next proposed assignment: 7.13-B, organization and remaining task lifecycle policies, after authorized publication.
+
+
+## Phase 7.13-A candidate — checked task and subtask editing
+
+Baseline `9848c5221f57378ba058f2312f2b5308876bc488` on
+`feature/presentation-layer`. Phase 7.12 source inspection identified missing
+completion/reopening actions and stale full-draft writes. This candidate adds
+explicit bilingual draft completion/reopening (committed only on Save), unified
+ordinary/late completion classification, a consistent read snapshot, in-transaction
+metadata and child-set comparison, and terminal route revocation. No schema,
+generated source, dependencies, timer, reminder, goal or recurrence behavior is
+changed. The production task editor rejects existing-task saves lacking a baseline.
+The comparison deliberately excludes derived recorded duration; it is not a
+monotonic revision token and cannot detect an identical-value ABA change.
+
+Candidate only: Flutter formatting, analysis, focused tests and full regression
+must run on the developer host. Existing 498-test evidence is inherited, not a
+new run. Parent/child cascading, active-timer completion eligibility, archive/delete
+policy, organisation-editor conflicts and occurrence lifecycle are not decided here.
+Android release OPEN; production recovery GATED. No Git staging or publication
+is authorized. See [7.13-A](development/milestones/7.13-A.md).
+
 ## Phase 7.8-E physical device and production recovery qualification (2026-12-13)
 
 Phase 7.8-E is **BLOCKED** for qualification closeout. Android release

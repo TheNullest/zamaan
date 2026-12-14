@@ -540,3 +540,37 @@ against the installed manifest and closeout export, not independently rerun.
 The user accepted the current visual quality for now; no exhaustive native
 matrix is claimed. [Consolidated record](milestones/7.11.md). Documentation
 closeout does not modify executable files or perform new SDK validation.
+
+
+## Phase 7.13-A candidate
+
+Remote checkpoint compared identical to `9848c5221f57378ba058f2312f2b5308876bc488`.
+Candidate source transformations prepared from pinned GitHub source. No Flutter or
+Dart runtime execution occurred in the assistant environment. Host validation
+must record formatting, analysis, focused and full regression outcomes separately.
+No test count or acceptance is claimed for this candidate.
+
+
+## Phase 7.13-A R1 — 2026-12-13
+
+Developer-host validation completed on 2026-12-13 after a single
+`prefer_initializing_formals` lint correction in `TaskFormCubit`. Scoped Dart
+format and no-write format check passed (13 files, zero changes in the final
+run); `flutter analyze --no-pub` reported zero issues; focused unit/widget tests
+passed 28; the full unit/widget suite passed 505 in 55 seconds with
+`--exclude-tags recovery-native`. The scoped Git whitespace check completed
+successfully according to the host validation disposition. Focused cases are
+included in the full total. All five command exit codes are zero. The uploaded
+review archive's 20 candidate raw SHA-256 values and ten log hashes match the
+recorded receipts; the original plan digest and 19 baseline Git blobs were
+reconciled against the pinned checkpoint. GitHub branch comparison was identical.
+These are independently inspected source and developer-host execution artifacts,
+not an assistant SDK rerun. No native platform qualification was performed.
+
+Engineering acceptance is **CONDITIONAL PASS** for the scoped task/subtask editor
+increment. Full application acceptance, standalone organization/generic update
+concurrency, identical-value ABA, timer-completion eligibility, parent/child
+cascade and archival/deletion policies remain open. No automatic changes to
+schedules, timers, goals or reminders are authorized by completion. Android
+release remains OPEN; production recovery remains GATED. No new future-capability
+implementation or Git publication is authorized.

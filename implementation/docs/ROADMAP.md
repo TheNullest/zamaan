@@ -408,3 +408,20 @@ all previously approved first-release and future requirements. Next: separately
 authorized publication of the reviewed local checkpoint, then outstanding
 release preparation under the existing roadmap. Android release acceptance and
 production recovery activation remain separate gates.
+
+
+## Proposed functional remediation sequence (Phase 7.12 audit)
+
+7.13-A is the current candidate: task/subtask explicit completion and safe atomic
+editing. Validate before acceptance. Continue 7.13 with organisation stale-write
+protection and approved lifecycle policy; then 7.14 occurrence lifecycle and
+missed/deadline policies, 7.15 clock recovery and basic reporting, 7.16 goal and
+localization completeness, 7.17 targeted integrity/performance, 7.18 integrated
+functional acceptance, and 8.0 production qualification. These are proposed
+assignments, not approval of unresolved policies. Preserve all FV capability
+families and the existing Android/recovery gates.
+
+
+## Phase 7.13-A R1 review
+
+Conditional local engineering acceptance: 505 developer-host unit/widget passes, zero analyzer issues; recovery-native excluded. Next proposed increment is 7.13-B after separate publication authorization. Earlier pending candidate notes are historical. The 7.14–8.0 sequence and existing release gates remain unchanged.

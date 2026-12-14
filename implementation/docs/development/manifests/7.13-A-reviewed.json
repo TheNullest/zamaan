@@ -1,0 +1,229 @@
+{
+  "milestone": "7.13-A-R1",
+  "checkpoint": "9848c5221f57378ba058f2312f2b5308876bc488",
+  "branch": "feature/presentation-layer",
+  "disposition": "CONDITIONAL PASS (scoped local engineering); publication unauthorized",
+  "source": "Developer-host archived logs and independently reviewed candidate bytes; no assistant Flutter rerun",
+  "reviewArchiveSha256": "4f5489778818d46d2220dc518fa829abd343a62e73c0611ef03da7a2dd123af5",
+  "planSha256": "d6ab5a3560a64b691040d404b5442bfd66ffa963dabaf113389ee35b2bd6501d",
+  "validationReceiptSha256": "f5db09e36fc3f1f67817c6187d5ea07f720bf4d5b60985dc854e8fd2138ca7e6",
+  "formattedReceiptSha256": "a0cdbb2a01cde4d2d9e94bca4804a096ca65ca9d3657993a2f63f8a1706eb9cf",
+  "installedReceiptSha256": "b59995ee25d9899003875fc687ca8263b6e6b96cd9e412c36730dd25bf74e82c",
+  "fullPasses": 505,
+  "focusedPassesIncludedInFull": 28,
+  "analyzerIssues": 0,
+  "nativeQualification": "not run; recovery-native excluded",
+  "commands": [
+    {
+      "name": "01-format",
+      "arguments": [
+        "format",
+        "lib/features/task_center/domain/repositories/task/task_editor.dart",
+        "lib/shared/domain/enums/task_status.dart",
+        "lib/features/task_center/data/repositories/drift_task_repository.dart",
+        "lib/features/task_center/data/repositories/drift_subtask_repository.dart",
+        "lib/features/task_center/domain/repositories/task/task_repository.dart",
+        "lib/features/task_center/domain/repositories/task/subtask_repository.dart",
+        "lib/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart",
+        "lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+        "lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+        "test/features/task_center/drift_task_repository_test.dart",
+        "test/features/task_center/organization_management_test.dart",
+        "test/features/task_center/task_form_workspace_test.dart",
+        "lib/features/task_center/domain/entities/task/task.dart"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "caf6bf9d2d763d9b7afbf8843ee06e0ec0f146f0ee348ef6d1eea4b4c3e17360",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "02-format-check",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/domain/repositories/task/task_editor.dart",
+        "lib/shared/domain/enums/task_status.dart",
+        "lib/features/task_center/data/repositories/drift_task_repository.dart",
+        "lib/features/task_center/data/repositories/drift_subtask_repository.dart",
+        "lib/features/task_center/domain/repositories/task/task_repository.dart",
+        "lib/features/task_center/domain/repositories/task/subtask_repository.dart",
+        "lib/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart",
+        "lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+        "lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+        "test/features/task_center/drift_task_repository_test.dart",
+        "test/features/task_center/organization_management_test.dart",
+        "test/features/task_center/task_form_workspace_test.dart",
+        "lib/features/task_center/domain/entities/task/task.dart"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "ce5ac006d7866df2be6531741b1de59674495a21d5529365dd88be501ce2f75b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "03-analyze",
+      "arguments": [
+        "analyze",
+        "--no-pub"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "6d6303b6129d74897aa0ffd6dfa98cb65dfa56b25fd69dba126c2f2d258353d9",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "04-focused",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "test/features/task_center/drift_task_repository_test.dart",
+        "test/features/task_center/organization_management_test.dart",
+        "test/features/task_center/task_form_workspace_test.dart",
+        "test/features/task_center/dashboard_widgets_test.dart",
+        "test/widget_test.dart"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "ac4b3622a59441ab036d14d0701bcacb37821e81defe986e488cbc8dda8c0fcf",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "05-full",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "d7daa3211c7a152e76e8c6e2797f66f7729321f2e7552f64fb3108ae6b5be434",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    }
+  ],
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task/task_editor.dart",
+      "baselineGitBlob": "5941897afa7d1813b6f4063208ecce50197b7b4a",
+      "reviewedCandidateSha256": "6b38a60a3432b7d112f84d70d5f3346c05e6357abb1efa0f192a49739dd36a37",
+      "closeoutSha256": "6b38a60a3432b7d112f84d70d5f3346c05e6357abb1efa0f192a49739dd36a37"
+    },
+    {
+      "path": "implementation/lib/shared/domain/enums/task_status.dart",
+      "baselineGitBlob": "e0d26b9a77f1fc32cb125494d25f043d8ce87b6d",
+      "reviewedCandidateSha256": "1c431b2fb71e45693a912b051585bd3f317f03c7488fa36f0ab601664e7ee9df",
+      "closeoutSha256": "1c431b2fb71e45693a912b051585bd3f317f03c7488fa36f0ab601664e7ee9df"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_task_repository.dart",
+      "baselineGitBlob": "758fa6b018fe80c7de37e7dd93b53206071c2e21",
+      "reviewedCandidateSha256": "6dac149022bc1b60e966b0cb173aea8a892cca6b298798ca99b54aa2482c68a5",
+      "closeoutSha256": "6dac149022bc1b60e966b0cb173aea8a892cca6b298798ca99b54aa2482c68a5"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_subtask_repository.dart",
+      "baselineGitBlob": "a15c6f671b7524da6c1cc7d29e72b8035b27876a",
+      "reviewedCandidateSha256": "372fba372bc31da641f55ab777bba28a36e2a2013b3dff570ff82e5222345103",
+      "closeoutSha256": "372fba372bc31da641f55ab777bba28a36e2a2013b3dff570ff82e5222345103"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task/task_repository.dart",
+      "baselineGitBlob": "f90c49a8af7f3cc32fefbe5404d6e413b34ed3d9",
+      "reviewedCandidateSha256": "a37d89e7281b2d0c1896eeca57c04b27650b95a5b01bc39ed184bb4e9593b06b",
+      "closeoutSha256": "a37d89e7281b2d0c1896eeca57c04b27650b95a5b01bc39ed184bb4e9593b06b"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task/subtask_repository.dart",
+      "baselineGitBlob": "312f02a9f45e4502d78f14eb7b8b1fcba411586e",
+      "reviewedCandidateSha256": "1a170593c5a72969645429e2ea393cbc7a44ea4472a56887e9cfb9d430da2a21",
+      "closeoutSha256": "1a170593c5a72969645429e2ea393cbc7a44ea4472a56887e9cfb9d430da2a21"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart",
+      "baselineGitBlob": "271a0049e7845d836c28d43d5f58b5fbc796aac3",
+      "reviewedCandidateSha256": "740b51aef1c2a8413e229b68261d3a474f687135225f98a1328a7492010426c3",
+      "closeoutSha256": "740b51aef1c2a8413e229b68261d3a474f687135225f98a1328a7492010426c3"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+      "baselineGitBlob": "5c8b4bcf69dfe2e09dc21839b95995b02f9f3103",
+      "reviewedCandidateSha256": "79ce3157e5267e00a4add12d1852635a6a49208c16b70cd04773ec9e76395318",
+      "closeoutSha256": "79ce3157e5267e00a4add12d1852635a6a49208c16b70cd04773ec9e76395318"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+      "baselineGitBlob": "0dccfc97557d1c7954ceaf7b5250be8c714e2a09",
+      "reviewedCandidateSha256": "5194a1a09afa9895bfaedc7aeb089f9a9f4c04138840fb448112d01960a646ab",
+      "closeoutSha256": "5194a1a09afa9895bfaedc7aeb089f9a9f4c04138840fb448112d01960a646ab"
+    },
+    {
+      "path": "implementation/test/features/task_center/drift_task_repository_test.dart",
+      "baselineGitBlob": "d20e3b8ffd4445f13524bc8b932fbf53e196c476",
+      "reviewedCandidateSha256": "3e6f69007a250bb27cf21a217efc771ea3d61a39ab2df8679fb0239015679174",
+      "closeoutSha256": "3e6f69007a250bb27cf21a217efc771ea3d61a39ab2df8679fb0239015679174"
+    },
+    {
+      "path": "implementation/test/features/task_center/organization_management_test.dart",
+      "baselineGitBlob": "179a29a8875f4252e219322f2b7489552571841c",
+      "reviewedCandidateSha256": "604ad63314872d19c7ef26e6a249ff16c0afa44524b8a28ab39fb20385e9c304",
+      "closeoutSha256": "604ad63314872d19c7ef26e6a249ff16c0afa44524b8a28ab39fb20385e9c304"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineGitBlob": "f52a18910834cf76bab1e1a491383bd264b8ebbd",
+      "reviewedCandidateSha256": "851cf2504915b03379f9f9b8642617181941e4770c09ce1355c9dd8e37375ae6",
+      "closeoutSha256": "d02c035c1d9d0ead9d16be802925ed4aac6f1bde62021ea48e4b82c951ccda44"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineGitBlob": "633b57f9692b28a6ff567c5b69eca3f4c81ee430",
+      "reviewedCandidateSha256": "a0d300dc8f0abf58223d015b8f386402ea2c9f66350aacbc889ef54f14a9df34",
+      "closeoutSha256": "1b4576a03016e13cc9d4bfe8f836764093d8c6ecbd8dedb803070e5147e38657"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineGitBlob": "b6eba406604aaa1546baa94838e46ef9b7ccdeb5",
+      "reviewedCandidateSha256": "b1d3b4844e2bdc34dd428b0eb49db396e98ebb5452a932318d5fed48d576a8de",
+      "closeoutSha256": "564ea97abd280444315532f100a6fa2077de1f0cf0c7feba54ccdd8f4ddbdc2e"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineGitBlob": "5e2e9965e463c50f90cc1ac008c73bbcfcb5083a",
+      "reviewedCandidateSha256": "c9b21add94e2ae2e2f1f3c9c8b06c3cbacf508eaf12557562ec1a52d60c911eb",
+      "closeoutSha256": "1be449529a7be103b942bab7b390d60313f921f09972710ddcc34aababb4a64e"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineGitBlob": "c26dee132eecffc7a4f513a43bc6d111022c2730",
+      "reviewedCandidateSha256": "63cca8d6449c31dd0058bb6899962db10758d69ba0eb7949fa50f69c5f41dc78",
+      "closeoutSha256": "25e69c12a305e4032e6dacf439b0a599fa33d04d97a51c5f711bc72807fbad59"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineGitBlob": "286f0ea03afc5e49aa87002709a6a426c23a08f5",
+      "reviewedCandidateSha256": "928a72de4230b8ce00c959df3d0789b4a7b8b027cea7b9390a2c6b4d6b1e9df9",
+      "closeoutSha256": "b221aa723a62199268574f2ba978d6343a666152b5da241945a01bfa3236bf93"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.13-A.md",
+      "baselineGitBlob": null,
+      "reviewedCandidateSha256": "bdb3356b9a03dd8d2364c2b941d579fd54f136ae822b610cefeba1cc2ad57b31",
+      "closeoutSha256": "25c3128ef280d34301fc2689aa5f44bde0e418770cd8d61e1d43c374e4b58675"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_form_workspace_test.dart",
+      "baselineGitBlob": "ce08abe47588d1120b04bd3c598b7b13fbdc19b9",
+      "reviewedCandidateSha256": "c342761da8b2791c38c8e7dd8223fe0a1e7edbcd41143748a13a39363c46aa02",
+      "closeoutSha256": "c342761da8b2791c38c8e7dd8223fe0a1e7edbcd41143748a13a39363c46aa02"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/task/task.dart",
+      "baselineGitBlob": "c26bdb087647be4f2173447162892ed93b513f6a",
+      "reviewedCandidateSha256": "e04b1025427b82d6637c82db6942d75419271b172791ac3fc5bb0289cd154031",
+      "closeoutSha256": "e04b1025427b82d6637c82db6942d75419271b172791ac3fc5bb0289cd154031"
+    }
+  ],
+  "manifestSelfExcluded": "implementation/docs/development/manifests/7.13-A-reviewed.json",
+  "unrelatedWorkingTreeEntries": "Not included in candidate archive; preserve pre-existing Android gradle.properties, .vscode and root pubspec.yaml."
+}

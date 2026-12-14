@@ -114,7 +114,7 @@ class DriftSubtaskRepository implements SubtaskRepository {
   /// scheduling policy.
   @override
   EResultFuture<List<SubtaskEntity>> getCompletedsubtasks() =>
-      getByStatus(TaskStatus.done);
+      _get("status_code IN ('done','done_late')");
 
   /// Atomically removes owned children of this task; linked goals/time/schedules
   /// restrict deletion and roll the operation back.
