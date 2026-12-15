@@ -42,6 +42,7 @@ final class OccurrenceEditProposal {
     required this.action,
     required this.destination,
     required this.civilToday,
+    required this.storedPlacement,
   });
 
   /// Original observation that must be passed unchanged to the command.
@@ -56,6 +57,9 @@ final class OccurrenceEditProposal {
   /// Civil-day ordinal captured when preparing confirmation. The repository
   /// checks its freshness when a floating placement participates in the edit.
   final int civilToday;
+
+  /// True for historical suppression/restoration, never a new projection.
+  final bool storedPlacement;
 }
 
 /// One exact, user-reviewed execution transition. Kept separate from placement
@@ -255,9 +259,12 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
   /// view remains responsible for validating raw form values. Returns null when
   /// the lifecycle disallows proposing. The repository alone decides temporal
   /// eligibility, including elapsed and frozen historical placements.
+  /// [storedPlacement] selects the separate checked historical command; it
+  /// cannot be used for moves or by adapters lacking that capability.
   OccurrenceEditProposal? prepare(
     OccurrenceEditAction action, {
     ScheduleDestination? destination,
+    bool storedPlacement = false,
   }) {
     if (isClosed ||
         (state.phase != ScheduleEditPhase.ready &&
@@ -265,6 +272,11 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
       return null;
     }
     final observed = state.observed!;
+    if (storedPlacement &&
+        (!supportsHistoricalSuppression ||
+            action == OccurrenceEditAction.move)) {
+      throw ArgumentError('Historical suppression requires skip or restore.');
+    }
     if ((action == OccurrenceEditAction.move) != (destination != null)) {
       throw ArgumentError('Only a move requires a destination.');
     }
@@ -284,6 +296,7 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
       action: action,
       destination: destination,
       civilToday: today,
+      storedPlacement: storedPlacement,
     );
     emit(
       ScheduleEditState._(
@@ -294,6 +307,10 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
     );
     return proposal;
   }
+
+  /// Whether the injected repository supports retained-placement suppression.
+  bool get supportsHistoricalSuppression =>
+      _edits.supportsHistoricalSuppression;
 
   /// Whether the injected repository supports checked execution transitions.
   bool get supportsCompletion => _edits.supportsCompletion;
@@ -409,10 +426,16 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
   /// and civil day unchanged; does not auto-refresh or replay rejected writes.
   /// A storage rejection retains the proposal for display, but requires an
   /// explicit [reload] and renewed confirmation before another mutation.
-  /// Closing the route cannot cancel an already-started storage transaction;
-  /// its result is ignored by this disposed view, not rolled back by the Cubit.
-  Future<void> confirm(OccurrenceEditProposal proposal) async {
-    if (!_canConfirm(proposal)) return;
+  /// Ordinary placement commands retain their existing transaction contract.
+  /// Historical commands require [current] and recheck it before committing.
+  Future<void> confirm(
+    OccurrenceEditProposal proposal, {
+    bool Function()? current,
+  }) async {
+    if (!_canConfirm(proposal) ||
+        (proposal.storedPlacement && current?.call() != true)) {
+      return;
+    }
     emit(
       ScheduleEditState._(
         ScheduleEditPhase.submitting,
@@ -421,22 +444,31 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
       ),
     );
     try {
-      final result = await (switch (proposal.action) {
-        OccurrenceEditAction.move => _edits.move(
-          proposal.observed,
-          proposal.destination!,
-          civilToday: proposal.civilToday,
-        ),
-        OccurrenceEditAction.skip => _edits.skip(
-          proposal.observed,
-          civilToday: proposal.civilToday,
-        ),
-        OccurrenceEditAction.restore => _edits.restore(
-          proposal.observed,
-          civilToday: proposal.civilToday,
-        ),
-      });
-      if (isClosed) return;
+      final result = await (proposal.storedPlacement
+          ? _edits.setHistoricalSuppression(
+              proposal.observed,
+              skipped: proposal.action == OccurrenceEditAction.skip,
+              civilToday: proposal.civilToday,
+              current: () => !isClosed && current?.call() == true,
+            )
+          : switch (proposal.action) {
+              OccurrenceEditAction.move => _edits.move(
+                proposal.observed,
+                proposal.destination!,
+                civilToday: proposal.civilToday,
+              ),
+              OccurrenceEditAction.skip => _edits.skip(
+                proposal.observed,
+                civilToday: proposal.civilToday,
+              ),
+              OccurrenceEditAction.restore => _edits.restore(
+                proposal.observed,
+                civilToday: proposal.civilToday,
+              ),
+            });
+      if (isClosed || (proposal.storedPlacement && current?.call() != true)) {
+        return;
+      }
       result.fold(
         (failure) => _reject(proposal, failure),
         (saved) => emit(
@@ -444,7 +476,9 @@ final class ScheduleEditCubit extends Cubit<ScheduleEditState> {
         ),
       );
     } catch (error, stackTrace) {
-      if (!isClosed) _reject(proposal, _safeFailure(error, stackTrace));
+      if (!isClosed && (!proposal.storedPlacement || current?.call() == true)) {
+        _reject(proposal, _safeFailure(error, stackTrace));
+      }
     }
   }
 

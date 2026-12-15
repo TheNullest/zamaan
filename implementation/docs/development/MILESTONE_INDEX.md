@@ -281,3 +281,16 @@ publication not yet authorized.
 - [7.14-A — Checked occurrence execution and missed presentation](milestones/7.14-A.md): source candidate; host validation pending. P01–P16 approved. Deadline and explicit missed-skip implementation remain open.
 
 - **7.14-A R2:** [Reviewed local engineering acceptance](milestones/7.14-A.md) — CONDITIONAL PASS, 515 full unit/widget passes (175 focused included), zero analyzer issues. [Reviewed manifest](manifests/7.14-A-reviewed.json). Earlier pending candidate entry is historical; publication and 7.14-B remain separate.
+
+
+## Phase 7.14-B1 — explicit missed suppression and stored restoration
+
+[7.14-B1](milestones/7.14-B1.md): candidate, explicit missed suppression and stored restoration; host validation pending.
+
+
+## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
+
+[7.14-B1](milestones/7.14-B1.md) — **CONDITIONAL PASS** (local engineering):
+520 full unit/widget passes, 180 focused included, zero analyzer issues;
+recovery-native excluded. [Reviewed manifest](manifests/7.14-B1-reviewed.json).
+Earlier pending wording is historical. Publication and 7.14-B2 remain separate.

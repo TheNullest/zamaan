@@ -239,6 +239,162 @@ void main() {
           .toList(),
   ];
 
+  // Missed suppression is explicit and changes no placement, recurrence or
+  // execution state. The original slot remains discoverable and restorable.
+  test(
+    'missed base slot is suppressed and restored without reprojection',
+    () async {
+      final series = await create(
+        'historical-skip',
+        _daily(ScheduleTime.point(540, ScheduleZoneMode.device)),
+      );
+      final rows = await generate(series);
+      final first = rows.first;
+      final observed = _right(await edits.observe(series, first.id));
+      clock = first.startsAt!;
+      expect(
+        (await edits.setHistoricalSuppression(
+          observed,
+          skipped: true,
+        )).isLeft(),
+        isTrue,
+      );
+      clock = clock.add(const Duration(seconds: 1));
+      final skipped = _right(
+        await edits.setHistoricalSuppression(observed, skipped: true),
+      );
+      expect(skipped.exception?.destination, isNull);
+      expect(skipped.exception, isNotNull);
+      expect(skipped.version, observed.version + 1);
+      expect(skipped.occurrence, first);
+      expect(skipped.occurrence.protected, isTrue);
+      expect(
+        (await generate(series)).map((r) => r.id),
+        rows.skip(1).map((r) => r.id),
+      );
+      expect(
+        (await edits.setHistoricalSuppression(
+          observed,
+          skipped: true,
+        )).isLeft(),
+        isTrue,
+      );
+      // Change the device zone and rewind the clock; the retained placement is
+      // still restored as stored rather than resolved in the new device zone.
+      device.name = 'America/New_York';
+      clock = DateTime.utc(2029);
+      final restored = _right(
+        await edits.setHistoricalSuppression(skipped, skipped: false),
+      );
+      expect(restored.exception, isNull);
+      expect(restored.version, skipped.version + 1);
+      expect(restored.occurrence, first);
+      expect(restored.occurrence.protected, isTrue);
+      final refreshed = await generate(series);
+      expect(
+        refreshed.firstWhere((r) => r.id == first.id).placement,
+        first.placement,
+      );
+      clock = first.startsAt!.add(const Duration(seconds: 1));
+      final reskipped = _right(
+        await edits.setHistoricalSuppression(restored, skipped: true),
+      );
+      expect(reskipped.version, restored.version + 1);
+      expect(reskipped.occurrence.placement, first.placement);
+    },
+  );
+
+  // Floating dates use the explicitly captured civil day and guard revocation
+  // after writes rolls back both retention and the exception token.
+  test(
+    'missed date suppression validates civil day and rolls back on revocation',
+    () async {
+      final series = await create(
+        'historical-date',
+        _daily(const ScheduleTime.date()),
+      );
+      final first = (await generate(series)).first;
+      final observed = _right(await edits.observe(series, first.id));
+      final day = first.placement.civilDay!;
+      clock = DateTime.utc(2030, 1, 3);
+      final before = await snapshot();
+      expect(
+        (await edits.setHistoricalSuppression(
+          observed,
+          skipped: true,
+          civilToday: day,
+        )).isLeft(),
+        isTrue,
+      );
+      var checks = 0;
+      expect(
+        (await edits.setHistoricalSuppression(
+          observed,
+          skipped: true,
+          civilToday: day + 1,
+          current: () => ++checks < 3,
+        )).isLeft(),
+        isTrue,
+      );
+      expect(checks, 3);
+      expect(await snapshot(), before);
+      final skipped = _right(
+        await edits.setHistoricalSuppression(
+          observed,
+          skipped: true,
+          civilToday: day + 1,
+        ),
+      );
+      final restored = _right(
+        await edits.setHistoricalSuppression(
+          skipped,
+          skipped: false,
+          civilToday: day + 1,
+        ),
+      );
+      expect(restored.occurrence.placement, first.placement);
+      expect(restored.occurrence.isMissedAt(clock), isTrue);
+    },
+  );
+
+  // An explicit missed skip is not permission to hide linked work or destroy
+  // the only stored move intent. These failures leave the graph unchanged.
+  test('missed suppression protects linked work and moved slots', () async {
+    final series = await create('historical-protection', _daily(_point(540)));
+    final rows = await generate(series);
+    final moved = _right(
+      await edits.move(
+        _right(await edits.observe(series, rows[1].id)),
+        ScheduleDestination(
+          calendar: _calendar,
+          date: CivilDate(2030, 1, 3),
+          time: _point(600),
+        ),
+      ),
+    );
+    final timers = DriftTimeTrackingRepository(access);
+    _right(
+      await timers.start(
+        sessionId: 'historical-work',
+        target: task,
+        occurrenceId: rows.first.id,
+      ),
+    );
+    clock = DateTime.utc(2030, 1, 4);
+    _right(await timers.stop('historical-work'));
+    final linked = _right(await edits.observe(series, rows.first.id));
+    final before = await snapshot();
+    expect(
+      (await edits.setHistoricalSuppression(linked, skipped: true)).isLeft(),
+      isTrue,
+    );
+    expect(
+      (await edits.setHistoricalSuppression(moved, skipped: true)).isLeft(),
+      isTrue,
+    );
+    expect(await snapshot(), before);
+  });
+
   // Early completion is explicit, never a recurrence or parent mutation.
   // Reopen preserves the placement even when the device zone changes later.
   test(

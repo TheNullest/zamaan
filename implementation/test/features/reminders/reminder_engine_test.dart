@@ -1139,6 +1139,36 @@ void main() {
     },
   );
 
+  // A pending OS-delayed request is canceled on explicit missed suppression.
+  // Restoration must not manufacture a new request for an elapsed trigger.
+  test(
+    'missed skip cancels delayed reminder and restore never catches up',
+    () async {
+      final schedule = await create(
+        'missed-reminder',
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      );
+      await defaults(schedule, [start]);
+      await cubit.refresh();
+      final item = (await plan()).desired.single;
+      final deviceId = gateway.requests.keys.single;
+      final observed = _right(
+        await schedules.occurrenceForEdit(schedule, item.key.occurrence),
+      );
+      clock = DateTime.utc(2030, 1, 2, 9, 1);
+      final skipped = _right(
+        await schedules.setHistoricalSuppression(observed, skipped: true),
+      );
+      await cubit.replenish();
+      expect(gateway.requests, isEmpty);
+      expect(gateway.cancellations, contains(deviceId));
+      _right(await schedules.setHistoricalSuppression(skipped, skipped: false));
+      await cubit.replenish();
+      expect(gateway.requests, isEmpty);
+      expect(gateway.operations, hasLength(1));
+    },
+  );
+
   test('a failed replacement cannot leave obsolete timing installed', () async {
     final schedule = await create(
       'replace',

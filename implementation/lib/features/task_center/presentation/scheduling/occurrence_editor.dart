@@ -355,8 +355,53 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// Confirms exactly the immutable proposal displayed below. The Cubit rejects
   /// replay, replacement and duplicate submission independently of button state.
   void _confirm(OccurrenceEditProposal proposal) {
+    if (proposal.storedPlacement) {
+      if (!_canReviewHistorical(proposal.action)) return;
+      unawaited(_cubit.confirm(proposal, current: () => mounted && _owned));
+      return;
+    }
     if (!_canChange) return;
     unawaited(_cubit.confirm(proposal));
+  }
+
+  /// Offers only the stored-placement action that fits the observed slot.
+  /// The repository still checks source compatibility and linked activity.
+  OccurrenceEditAction? _historicalAction(OccurrenceEditState observed) {
+    final item = observed.occurrence;
+    if (!_cubit.supportsHistoricalSuppression ||
+        item.original == null ||
+        item.state != ScheduledOccurrenceState.planned) {
+      return null;
+    }
+    final missed = item.isMissedAt(_route.clock());
+    if (_skipped(observed) && (missed || item.protected)) {
+      return OccurrenceEditAction.restore;
+    }
+    if (!_route.restoreOnly && missed && observed.exception == null) {
+      return OccurrenceEditAction.skip;
+    }
+    return null;
+  }
+
+  /// Only the active observation and a live route may prepare or confirm.
+  bool _canReviewHistorical(OccurrenceEditAction action) {
+    final state = _cubit.state;
+    final observed = state.observed;
+    return _owned &&
+        !_seeding &&
+        _seedError == null &&
+        observed != null &&
+        _historicalAction(observed) == action &&
+        (state.phase == ScheduleEditPhase.ready ||
+            state.phase == ScheduleEditPhase.confirming);
+  }
+
+  /// Keeps move input untouched while preparing an explicit historical action.
+  void _reviewHistorical(OccurrenceEditAction action) {
+    if (!_canReviewHistorical(action)) return;
+    _cancelProposal();
+    setState(() => _moving = false);
+    _cubit.prepare(action, storedPlacement: true);
   }
 
   /// Execution actions are independent of placement edit protection. An
@@ -624,7 +669,10 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                                     state.proposal != null)
                                   SizedBox(
                                     width: width,
-                                    child: _confirmation(state.proposal!),
+                                    child: _confirmation(
+                                      context,
+                                      state.proposal!,
+                                    ),
                                   ),
                                 if (reminderVisible)
                                   SizedBox(
@@ -675,6 +723,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
     final submitting = state.phase == ScheduleEditPhase.submitting;
     final skipped = observed != null && _skipped(observed);
     final readOnly = observed != null && _readOnly(observed);
+    final historical = observed == null ? null : _historicalAction(observed);
     final enabled = _canChange && !readOnly;
     return EditorSection(
       title: _route.title,
@@ -745,7 +794,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Done'),
           ),
-        ] else if (observed != null && !readOnly) ...[
+        ] else if (observed != null && !readOnly && historical == null) ...[
           if (!skipped) ...[
             FilledButton(
               onPressed: enabled ? _openMove : null,
@@ -766,6 +815,25 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
               child: const Text('Restore occurrence'),
             ),
         ],
+        if (!committed && historical != null)
+          OutlinedButton(
+            onPressed: _canReviewHistorical(historical)
+                ? () => _reviewHistorical(historical)
+                : null,
+            child: Text(
+              historical == OccurrenceEditAction.skip
+                  ? _lifecycleText(
+                      context,
+                      'Skip missed occurrence',
+                      'رد کردن رخداد ازدست‌رفته',
+                    )
+                  : _lifecycleText(
+                      context,
+                      'Restore stored occurrence',
+                      'بازگرداندن رخداد ثبت‌شده',
+                    ),
+            ),
+          ),
         if (!committed &&
             observed != null &&
             _completionEligible(observed)) ...[
@@ -874,23 +942,47 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Displays the exact confirmed intent. No projected UTC destination or
   /// successful restoration is promised until the repository acknowledges it.
-  Widget _confirmation(OccurrenceEditProposal proposal) => EditorSection(
-    title: 'Confirm ${proposal.action.name}',
+  Widget _confirmation(
+    BuildContext context,
+    OccurrenceEditProposal proposal,
+  ) => EditorSection(
+    title: proposal.storedPlacement
+        ? _lifecycleText(
+            context,
+            'Review historical change',
+            'بررسی تغییر رخداد گذشته',
+          )
+        : 'Confirm ${proposal.action.name}',
     child: _stack([
       Text(
         'Current stored placement: ${_placement(proposal.observed.occurrence)}',
       ),
-      switch (proposal.action) {
-        OccurrenceEditAction.move => Text(
-          'Proposed destination: ${describeOccurrenceDestination(proposal.destination!)}. Final timezone and historical checks occur when confirmed.',
-        ),
-        OccurrenceEditAction.skip => const Text(
-          'This occurrence will be hidden from the normal agenda. Its original identity and recurrence count remain unchanged. Restoration is subject to historical protection.',
-        ),
-        OccurrenceEditAction.restore => const Text(
-          'The active exception will be removed. The applicable base rule determines the restored placement, which may differ from the last stored placement.',
-        ),
-      },
+      if (proposal.storedPlacement)
+        Text(
+          proposal.action == OccurrenceEditAction.skip
+              ? _lifecycleText(
+                  context,
+                  'Hide this missed occurrence. Its exact placement and recurrence identity are retained.',
+                  'این رخداد ازدست‌رفته پنهان می‌شود؛ زمان‌بندی و شناسه تکرار آن حفظ می‌شود.',
+                )
+              : _lifecycleText(
+                  context,
+                  'Reveal the stored occurrence without moving it or replaying past reminders. Restoration is checked before saving.',
+                  'رخداد ثبت‌شده بدون جابه‌جایی یا ارسال یادآوری گذشته بازمی‌گردد. امکان بازگردانی پیش از ذخیره بررسی می‌شود.',
+                ),
+        )
+      else
+        switch (proposal.action) {
+          OccurrenceEditAction.move => Text(
+            'Proposed destination: ${describeOccurrenceDestination(proposal.destination!)}. Final timezone and historical checks occur when confirmed.',
+          ),
+          OccurrenceEditAction.skip => const Text(
+            'This occurrence will be hidden from the normal agenda. Its original identity and recurrence count remain unchanged. Restoration is subject to historical protection.',
+          ),
+          OccurrenceEditAction.restore => const Text(
+            'The active exception will be removed. The applicable base rule determines the restored placement, which may differ from the last stored placement.',
+          ),
+        },
       const Text('Only this occurrence is affected.'),
       Wrap(
         spacing: 8,
@@ -898,11 +990,23 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
         children: [
           OutlinedButton(
             onPressed: _owned ? () => _cubit.cancel(proposal) : null,
-            child: const Text('Cancel change'),
+            child: Text(
+              proposal.storedPlacement
+                  ? _lifecycleText(context, 'Cancel change', 'انصراف از تغییر')
+                  : 'Cancel change',
+            ),
           ),
           FilledButton(
             onPressed: _owned ? () => _confirm(proposal) : null,
-            child: const Text('Confirm change'),
+            child: Text(
+              proposal.storedPlacement
+                  ? _lifecycleText(
+                      context,
+                      'Confirm historical change',
+                      'تأیید تغییر رخداد گذشته',
+                    )
+                  : 'Confirm change',
+            ),
           ),
         ],
       ),

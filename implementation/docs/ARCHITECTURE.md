@@ -804,3 +804,40 @@ No deadline schema, late skip policy implementation, or SDK execution yet.
 ### Phase 7.14-A R2 validation supplement
 
 The checked execution contract above received scoped conditional local engineering acceptance. The production occurrence editor keeps execution confirmations separate from placement proposals. Existing retained evidence protects even an early-completed/reopened occurrence; the status/retention write does not mutate activity or rules. R2 separates retained-history rejection from legitimate unprotected retirement in the reminder tests. 515 host unit/widget passes (recovery-native excluded), clean analysis; no new native evidence. No deadline persistence or missed-skip implementation is implied. [Milestone](development/milestones/7.14-A.md).
+
+
+## Phase 7.14-B1 — explicit missed suppression and stored restoration
+
+Explicit suppression is permitted for an owned structured planned missed slot
+without an active override or linked activity. Completion and cancellation are
+not converted to skips. A retained but reopened planned base slot can be
+suppressed without erasing history. Restoration of an elapsed or retained skip
+reveals only the exact stored base placement, after checking the source revision
+and its stored named zone against the available offline rules. No live-device
+reprojection or automatic reminder catch-up. Retain the placement and advance
+the exception token on both actions. This interpretation preserves S6 and the
+P01–P16 approval; ambiguous prior moves, unavailable historical zone data and
+activity-linked slots remain blocked. Earlier future move/skip/restore commands
+and their existing protections are unchanged. No policy for hiding linked work
+or reconstructing lost move intent is approved or implied.
+The optional historical suppression contract reuses the owner-scoped schedule
+transaction, stored projection and durable exception version. Existing committed
+changes feed reminder reconciliation. Route proposals distinguish stored-placement
+commands from future placement edits; no second state owner or schema change.
+
+
+## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
+
+Scoped conditional engineering acceptance: 180 focused and 520 full unit/widget
+passes (focused included; recovery-native excluded), zero analyzer issues,
+reviewed source and log integrity. The earlier pending candidate wording is
+historical. Historical suppression/restoration is limited to verifiable base
+placements without linked work; no move intent or recorded activity is erased.
+Independent deadlines, migration/recovery compatibility and integrated 7.14
+acceptance remain open. No schema or generated code changes, new native
+qualification, future feature implementation or publication authorization.
+
+The checked historical command uses the existing schema-v8 retention flag and
+exception version, validates exact observed slot and source projection, checks
+persisted selection and route lifetime inside the transaction, and preserves
+all placement fields. Existing committed changes drive reminder reconciliation.

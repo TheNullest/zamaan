@@ -312,6 +312,58 @@ void _occurrenceIntegrationCases() {
     },
   );
 
+  // A past floating occurrence remains reachable through the real calendar
+  // and selected-day skipped recovery route, with no placement-edit bypass.
+  testWidgets(
+    'missed occurrence can be skipped and restored through calendar',
+    (tester) async {
+      _wideOccurrenceViewport(tester);
+      final cubit = await _setup(_Storage());
+      try {
+        final repo = sl<ScheduleRepository>();
+        final series = (await repo.create(
+          id: 'missed-brief',
+          target: WorkTarget.task('brief'),
+          rule: RecurrenceRule.once(
+            calendar: ScheduleCalendar.gregorian,
+            anchor: CivilDate(2030, 1, 1),
+            time: const ScheduleTime.date(),
+          ),
+        )).fold((failure) => throw failure, (value) => value);
+        await tester.pumpWidget(_host(cubit, GlobalKey()));
+        await tester.pumpAndSettle();
+        cubit.navigation.select(CivilDate(2030, 1, 1));
+        await tester.pumpAndSettle();
+        final row = (cubit.state as CalendarRows).rows.singleWhere(
+          (value) => value.scheduleId == series.id,
+        );
+        await _openBrief(tester, row);
+        expect(find.text('Execution status: missed'), findsOneWidget);
+        expect(find.text('Move this occurrence'), findsNothing);
+        await _tapOccurrenceAction(tester, 'Skip missed occurrence');
+        await _tapOccurrenceAction(tester, 'Confirm historical change');
+        await _tapOccurrenceAction(tester, 'Done');
+        expect(find.byKey(ValueKey(row.id)), findsNothing);
+        await _openRecovery(tester);
+        await _tapOccurrenceAction(tester, 'View skipped occurrence');
+        await _tapOccurrenceAction(tester, 'Restore stored occurrence');
+        await _tapOccurrenceAction(tester, 'Confirm historical change');
+        await _tapOccurrenceAction(tester, 'Done');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        final restored = (cubit.state as CalendarRows).rows.singleWhere(
+          (value) => value.id == row.id,
+        );
+        expect(restored.placement, row.placement);
+        expect(restored.state, ScheduledOccurrenceState.planned);
+        expect(restored.protected, isTrue);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await _close(tester);
+      }
+    },
+  );
+
   testWidgets(
     'completed occurrence can reopen while historical placement stays read-only',
     (tester) async {

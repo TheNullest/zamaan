@@ -459,3 +459,32 @@ and native/recovery gates. No future-capability work or release qualification.
 ## Phase 7.14-A R2 — reviewed local engineering acceptance
 
 Conditional PASS for checked occurrence completion/reopening, retained placement, timer eligibility, derived missed presentation and reminder reconciliation. 515 developer-host unit/widget passes, 175 focused (included), zero analyzer issues; recovery-native excluded. Earlier candidate wording is historical. The 7.13-B R1 baseline is published at `375d5a348882929dacc68846a4d2cfe52e2cf6f9`. Next: 7.14-B independent deadlines, explicit missed-skip/restoration and integrated acceptance after separate publication authorization. Remaining 7.13 policies, generic concurrency, 7.15–8.0 and native/recovery gates unchanged. [Evidence](development/milestones/7.14-A.md).
+
+
+## Phase 7.14-B1 — explicit missed suppression and stored restoration
+
+The published 7.14-A R2 checkpoint is
+`3125c86d6ba56e8597724ccda31cd38211104146` on `feature/presentation-layer`
+(515 developer-host unit/widget passes, recovery-native excluded). Its remote
+commit, parent, tree and all 21 published blob IDs matched the publication receipt.
+This increment is a source candidate; SDK validation and independent acceptance
+remain pending. No new native evidence or change to future release allocation.
+Explicit missed-skip/restoration is now a bounded user-facing increment. Deadline
+work (7.14-B2) remains pending: coordinated schema migration, recovery/archive
+compatibility, calendar/timezone input and overdue presentation. No phase 7.15
+work until integrated 7.14 acceptance.
+
+
+## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
+
+Scoped conditional engineering acceptance: 180 focused and 520 full unit/widget
+passes (focused included; recovery-native excluded), zero analyzer issues,
+reviewed source and log integrity. The earlier pending candidate wording is
+historical. Historical suppression/restoration is limited to verifiable base
+placements without linked work; no move intent or recorded activity is erased.
+Independent deadlines, migration/recovery compatibility and integrated 7.14
+acceptance remain open. No schema or generated code changes, new native
+qualification, future feature implementation or publication authorization.
+
+Next: 7.14-B2, then integrated scheduling acceptance before 7.15. See
+[milestone evidence](development/milestones/7.14-B1.md).

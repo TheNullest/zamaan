@@ -421,3 +421,23 @@ all historical missed work. No new native reminder, Android or recovery approval
 ### 7.14-A R2 review
 
 The initial progress-reporting script failure was corrected outside the repository. The reminder regression failure was closed by retaining the required historical slot and independently testing unprotected retirement; no production change in R2. Deadline schema/recovery/UI, explicit missed-skip/restoration, integrated lifecycle acceptance, identical-value ABA, generic mutation authority, and earlier 7.13 lifecycle policies remain open. The mounted missed labels refresh every 30 seconds; Dashboard is not an exhaustive historical missed-work view. Native reminder/Android qualification and production recovery approval remain open. See [7.14-A](milestones/7.14-A.md).
+
+
+## Phase 7.14-B1 — explicit missed suppression and stored restoration
+
+Historical suppression is deliberately limited to base placements with no linked
+activity. If an earlier skip discarded move intent or the current offline zone
+release cannot prove the original placement, restoration is rejected rather than
+rebasing history. Deadline persistence, migration and recovery are open in
+7.14-B2; generic ABA, native and other prior gates unchanged.
+
+
+## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
+
+The scoped missed base-slot skip and stored restoration gap is conditionally
+accepted; earlier references to its pending implementation are superseded for
+that scope. Moved missed occurrences and activity-linked occurrences remain
+ineligible, and unverifiable historical restoration fails explicitly. Deadline
+persistence/UI/migration/recovery, integrated scheduling acceptance, generic
+mutation concurrency/ABA and prior lifecycle policies remain open. Native
+Android and production recovery remain gated. See [7.14-B1](milestones/7.14-B1.md).

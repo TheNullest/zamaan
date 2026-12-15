@@ -259,6 +259,23 @@ abstract interface class ScheduleRepository {
   });
 }
 
+/// Explicit suppression of missed slots without moving their stored placement.
+/// Separate from ordinary future placement edits and execution status changes.
+abstract interface class HistoricalOccurrenceSuppressionRepository {
+  /// Suppresses a missed, unlinked planned base slot when
+  /// [skipped] is true. False restores an elapsed or retained skip to its exact
+  /// stored base placement, only when that placement can be safely verified.
+  /// Both operations preserve history and advance the exception token.
+  /// [civilToday] supplies the captured floating-day context; [current] guards
+  /// the route lifetime within the transaction. Neither command changes work.
+  EResultFuture<OccurrenceEditState> setHistoricalSuppression(
+    OccurrenceEditState observed, {
+    required bool skipped,
+    int? civilToday,
+    bool Function()? current,
+  });
+}
+
 /// Checked execution commands, independent of placement edits and goal activity.
 /// Implemented by production scheduling storage; legacy read/test adapters may
 /// support only [ScheduleRepository].

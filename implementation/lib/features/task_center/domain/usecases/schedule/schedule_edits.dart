@@ -36,6 +36,29 @@ final class ScheduleEdits {
     throw StateError('Occurrence lifecycle commands are unavailable.');
   }
 
+  /// Whether this adapter can change suppression without reprojecting history.
+  bool get supportsHistoricalSuppression =>
+      repository is HistoricalOccurrenceSuppressionRepository;
+
+  /// Submits the exact stored-placement suppression or restoration proposal.
+  EResultFuture<OccurrenceEditState> setHistoricalSuppression(
+    OccurrenceEditState observed, {
+    required bool skipped,
+    int? civilToday,
+    bool Function()? current,
+  }) {
+    final Object source = repository;
+    if (source is HistoricalOccurrenceSuppressionRepository) {
+      return source.setHistoricalSuppression(
+        observed,
+        skipped: skipped,
+        civilToday: civilToday,
+        current: current,
+      );
+    }
+    throw StateError('Historical suppression commands are unavailable.');
+  }
+
   /// Reads the optimistic edit state for [id] in the observed [schedule].
   EResultFuture<OccurrenceEditState> observe(
     ScheduleDefinition schedule,

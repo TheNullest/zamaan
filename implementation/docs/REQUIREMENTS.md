@@ -285,3 +285,33 @@ rules remain open.
 ## Phase 7.14-A R2 — scoped implementation review
 
 The approved P01–P16 policy register above remains authoritative. Local engineering acceptance of checked occurrence completion/reopening, retained placement, timer eligibility and derived missed labels is **CONDITIONAL PASS**. This does not finalize implementation of explicit missed-skip/restoration or independent deadlines; these remain 7.14-B work. The retention of even an early-completed/reopened placement is deliberately conservative, and is verified against conflicting series edits. No new product-policy approval or native release acceptance is implied. See [7.14-A](development/milestones/7.14-A.md).
+
+
+## Phase 7.14-B1 — explicit missed suppression and stored restoration
+
+Explicit suppression is permitted for an owned structured planned missed slot
+without an active override or linked activity. Completion and cancellation are
+not converted to skips. A retained but reopened planned base slot can be
+suppressed without erasing history. Restoration of an elapsed or retained skip
+reveals only the exact stored base placement, after checking the source revision
+and its stored named zone against the available offline rules. No live-device
+reprojection or automatic reminder catch-up. Retain the placement and advance
+the exception token on both actions. This interpretation preserves S6 and the
+P01–P16 approval; ambiguous prior moves, unavailable historical zone data and
+activity-linked slots remain blocked. Earlier future move/skip/restore commands
+and their existing protections are unchanged. No policy for hiding linked work
+or reconstructing lost move intent is approved or implied.
+
+Independent deadline persistence, editing and migration/recovery remain pending.
+
+
+## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
+
+Scoped conditional engineering acceptance: 180 focused and 520 full unit/widget
+passes (focused included; recovery-native excluded), zero analyzer issues,
+reviewed source and log integrity. The earlier pending candidate wording is
+historical. Historical suppression/restoration is limited to verifiable base
+placements without linked work; no move intent or recorded activity is erased.
+Independent deadlines, migration/recovery compatibility and integrated 7.14
+acceptance remain open. No schema or generated code changes, new native
+qualification, future feature implementation or publication authorization.

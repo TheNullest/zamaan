@@ -25,7 +25,10 @@ part 'drift_schedule_editing.dart';
 /// expansion and platform lookups stay outside write transactions; a bounded
 /// synchronous check with offline rules validates nominal starts at decision.
 class DriftScheduleRepository
-    implements ScheduleRepository, OccurrenceLifecycleRepository {
+    implements
+        ScheduleRepository,
+        OccurrenceLifecycleRepository,
+        HistoricalOccurrenceSuppressionRepository {
   /// Injects [access] for SQLite, ownership and the clock. Its civil components
   /// verify the caller's floating-date context. [timezones] defaults to bundled
   /// offline rules. Without `deviceZone`, fixed/floating requests
@@ -1186,6 +1189,127 @@ class DriftScheduleRepository
       }
       await _requireExecutionOwner(owner, current);
       await _writeExecutionState(owner, id, completed: completed);
+      final saved = _editState(schedule, await _loadOccurrence(owner, id));
+      await _requireExecutionOwner(owner, current);
+      return saved;
+    });
+  });
+
+  /// Explicitly hides or reveals a missed base slot without changing placement.
+  /// A moved slot cannot be suppressed by overwriting its only move intent.
+  /// Completed status and linked work remain protected. Reopened planned slots
+  /// may be explicitly hidden without erasing their retained placement. The
+  /// exception token advances on both commands, and retention prevents future
+  /// materialization or a rewound clock from reprojecting the stored history.
+  @override
+  EResultFuture<OccurrenceEditState> setHistoricalSuppression(
+    OccurrenceEditState observed, {
+    required bool skipped,
+    int? civilToday,
+    bool Function()? current,
+  }) => _editAttempt(() {
+    final owner = access.owner;
+    return _sql.transaction(() async {
+      await _requireExecutionOwner(owner, current);
+      final schedule = await _checked(owner, observed.schedule, current: true);
+      if (schedule != observed.schedule) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.stale,
+          'Schedule changed. Reload before editing.',
+        );
+      }
+      final id = observed.occurrence.id;
+      final row = await _loadOccurrence(owner, id);
+      final before = _editState(schedule, row);
+      _expectObserved(observed, before);
+      final item = before.occurrence;
+      final activeSkip = row.readNullable<String>('exception_kind') == 'skip';
+      final retained = row.read<int>('retained') != 0;
+      if (item.state != ScheduledOccurrenceState.planned ||
+          row.read<int>('activity') != 0 ||
+          (skipped ? before.exception != null : !activeSkip)) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.protected,
+          'Recorded work, non-planned status or move intent prevents this change.',
+          occurrenceId: id,
+        );
+      }
+      // A skip may have replaced a former move. Only reveal the stored
+      // placement if the source revision and stored zone prove it is a base
+      // projection. Do not query the live device or silently rebase history.
+      final sourceRow = await _sql.select(
+        '$_definitions WHERE s.id=? AND s.owner_id=? AND r.revision=?',
+        [schedule.id, owner, item.scheduleRevision],
+      ).getSingleOrNull();
+      if (sourceRow == null) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.ambiguous,
+          'The historical source revision is unavailable.',
+          occurrenceId: id,
+        );
+      }
+      final source = _definition(sourceRow);
+      final base = _resolveEdit(
+        item.original!,
+        source.rule,
+        item.placement.resolvedTimezone,
+      );
+      if (base != item.placement) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.ambiguous,
+          'The stored placement cannot be verified without changing history.',
+          occurrenceId: id,
+        );
+      }
+      await _requireExecutionOwner(owner, current);
+      final now = access.clock();
+      _editTime(
+        civilToday,
+        floating: item.placement.shape == ScheduleShape.date,
+        sample: now,
+      );
+      if (!item.isMissedAt(now) && (skipped || !retained)) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.protected,
+          'This command requires a missed occurrence or a retained skip.',
+          occurrenceId: id,
+        );
+      }
+      final version = before.version + 1;
+      if (skipped) {
+        await _writeOverride(owner, item, version, null, null);
+      } else {
+        final removed = await _sql.write(
+          'DELETE FROM schedule_exceptions WHERE owner_id=? AND schedule_id=? '
+          'AND nominal_key=? AND kind=\'skip\' AND version=?',
+          [owner, schedule.id, item.nominalKey, before.version],
+          {'schedule_exceptions'},
+        );
+        if (removed != 1) {
+          throw ScheduleEditFailure(
+            ScheduleEditError.stale,
+            'The skip changed. Reload before restoring.',
+            occurrenceId: id,
+          );
+        }
+      }
+      // Keep original identity, source revision and every placement column.
+      // On restoration, the tombstone advances beyond the removed skip token.
+      final updated = await _sql.write(
+        skipped
+            ? 'UPDATE scheduled_occurrences SET retained=1 WHERE owner_id=? AND id=?'
+            : 'UPDATE scheduled_occurrences SET retained=1, restored_exception_version=? '
+                  'WHERE owner_id=? AND id=?',
+        [if (!skipped) version, owner, id],
+        {'scheduled_occurrences'},
+      );
+      if (updated != 1) {
+        throw ScheduleEditFailure(
+          ScheduleEditError.stale,
+          'The occurrence changed. Reload its details.',
+          occurrenceId: id,
+        );
+      }
       final saved = _editState(schedule, await _loadOccurrence(owner, id));
       await _requireExecutionOwner(owner, current);
       return saved;

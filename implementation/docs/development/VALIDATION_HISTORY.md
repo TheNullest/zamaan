@@ -664,3 +664,52 @@ release OPEN and production recovery GATED; all approved future capability
 families remain deferred.
 
 See [milestone](milestones/7.14-A.md) and [manifest](manifests/7.14-A-reviewed.json).
+
+
+## Phase 7.14-B1 — explicit missed suppression and stored restoration
+
+The published 7.14-A R2 checkpoint is
+`3125c86d6ba56e8597724ccda31cd38211104146` on `feature/presentation-layer`
+(515 developer-host unit/widget passes, recovery-native excluded). Its remote
+commit, parent, tree and all 21 published blob IDs matched the publication receipt.
+This increment is a source candidate; SDK validation and independent acceptance
+remain pending. No new native evidence or change to future release allocation.
+Five regression cases authored for missed boundaries, stored retention/restore,
+revocation rollback, protection of linked/moved history, production route and
+reminder reconciliation. These are defined tests, not executed results.
+
+
+## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
+
+Developer-host validation completed on 2026-12-14 (review on 2026-12-15).
+All five command exit codes were zero: scoped Dart format (8 files, 6 changed),
+no-write format (8 files, zero changed), `flutter analyze --no-pub` (zero
+issues), 180 focused and 520 full unit/widget passes (focused included;
+recovery-native excluded). Full execution took 53 seconds. The validator's
+success disposition requires its scoped Git whitespace check. No corrective
+patch was needed. No independent Flutter or native execution by the assistant.
+Independent review compared the live branch to the published 7.14-A R2 baseline,
+verified 15 baseline Git blobs and 16 candidate raw SHA-256 values, reproduced
+all 16 pre-format installer payloads from the previous reviewed publication
+bytes and original plan, inspected six formatter diffs, and matched all ten
+validation log digests and original package plan/validator bytes. No unexpected
+candidate files or staged entries appear in the archived status. An empty
+staged-files.txt was not bundled; the closeout rechecks the live local index.
+The archive does not contain independent raw hashes for unrelated local files;
+closeout snapshots them before writing and verifies preservation afterwards.
+
+Engineering acceptance: **CONDITIONAL PASS** for explicit missed base-slot
+suppression and stored restoration, with recurrence identity, placement,
+exception-token advancement, linked-work protection and owner/route rollback
+checks preserved. Five new regression cases passed, including a real calendar
+route round trip and fake-gateway reminder cancellation/no catch-up. Existing
+move/skip/restore rules are not broadened. Missed moved slots, linked work and
+unverifiable historical projections remain blocked; this is deliberate
+conservative scope, not full lifecycle or release acceptance. No schema,
+generated code, dependencies or platform changes. Independent deadlines,
+migration and archive compatibility remain 7.14-B2 work; integrated 7.14
+acceptance, earlier generic mutation/ABA and lifecycle policies, native Android
+qualification and production recovery approval remain open. No future feature
+implementation or Git publication authorization is implied.
+
+[Milestone](milestones/7.14-B1.md) · [Manifest](manifests/7.14-B1-reviewed.json).
