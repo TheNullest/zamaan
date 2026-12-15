@@ -488,3 +488,22 @@ qualification, future feature implementation or publication authorization.
 
 Next: 7.14-B2, then integrated scheduling acceptance before 7.15. See
 [milestone evidence](development/milestones/7.14-B1.md).
+
+## Phase 7.14-B2 — implementation candidate
+7.14-A and B1 published; 520 prior developer-host tests. Independent deadlines,
+bilingual saved-target editing, overdue labels, v9 migration, recovery v1/v2
+compatibility and regression cases are supplied for host validation. No SDK
+execution or new release acceptance is claimed. Integrated 7.14 acceptance
+follows reviewed publication. 7.15–8.0 and deferred product capability families
+are unchanged.
+
+## Phase 7.14-B2 R3 — reviewed local engineering acceptance (2026-12-15)
+
+**CONDITIONAL PASS** for B2 local engineering: 258 focused and 526 full
+unit/widget passes (focused included; recovery-native excluded), zero analyzer
+issues. R1–R3 corrections reviewed. Independent deadlines, saved-target
+editing, v9 migration and v1/v2 recovery scope are complete for this increment;
+previous pending-candidate wording is historical. Next: separately authorized
+publication, integrated 7.14 acceptance, then 7.15. Native/production release
+gates and deferred product capability families remain unchanged.
+[Evidence](development/milestones/7.14-B2.md).

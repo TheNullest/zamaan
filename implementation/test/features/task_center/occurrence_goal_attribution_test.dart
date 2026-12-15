@@ -614,7 +614,12 @@ void main() {
             .data
             .values
             .single,
-        8,
+        9,
+      );
+      // Legacy v6 work has no deadline intent. Migration must not invent it.
+      expect(
+        await migrated.customSelect('SELECT * FROM work_deadlines').get(),
+        isEmpty,
       );
       expect(
         await migrated.customSelect('PRAGMA foreign_key_check').get(),

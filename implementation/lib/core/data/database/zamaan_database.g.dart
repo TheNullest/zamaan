@@ -12942,6 +12942,537 @@ class DeviceReminderRequestsCompanion
   }
 }
 
+class WorkDeadlines extends Table with TableInfo<WorkDeadlines, WorkDeadline> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  WorkDeadlines(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES local_profiles(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _civilDayMeta = const VerificationMeta(
+    'civilDay',
+  );
+  late final GeneratedColumn<int> civilDay = GeneratedColumn<int>(
+    'civil_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (civil_day BETWEEN -719162 AND 2932896)',
+  );
+  static const VerificationMeta _minuteOfDayMeta = const VerificationMeta(
+    'minuteOfDay',
+  );
+  late final GeneratedColumn<int> minuteOfDay = GeneratedColumn<int>(
+    'minute_of_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _timezoneIdMeta = const VerificationMeta(
+    'timezoneId',
+  );
+  late final GeneratedColumn<String> timezoneId = GeneratedColumn<String>(
+    'timezone_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _dueMsMeta = const VerificationMeta('dueMs');
+  late final GeneratedColumn<int> dueMs = GeneratedColumn<int>(
+    'due_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    civilDay,
+    minuteOfDay,
+    timezoneId,
+    dueMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'work_deadlines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkDeadline> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    }
+    if (data.containsKey('civil_day')) {
+      context.handle(
+        _civilDayMeta,
+        civilDay.isAcceptableOrUnknown(data['civil_day']!, _civilDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_civilDayMeta);
+    }
+    if (data.containsKey('minute_of_day')) {
+      context.handle(
+        _minuteOfDayMeta,
+        minuteOfDay.isAcceptableOrUnknown(
+          data['minute_of_day']!,
+          _minuteOfDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timezone_id')) {
+      context.handle(
+        _timezoneIdMeta,
+        timezoneId.isAcceptableOrUnknown(data['timezone_id']!, _timezoneIdMeta),
+      );
+    }
+    if (data.containsKey('due_ms')) {
+      context.handle(
+        _dueMsMeta,
+        dueMs.isAcceptableOrUnknown(data['due_ms']!, _dueMsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkDeadline map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkDeadline(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      ),
+      civilDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}civil_day'],
+      )!,
+      minuteOfDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute_of_day'],
+      ),
+      timezoneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_id'],
+      ),
+      dueMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_ms'],
+      ),
+    );
+  }
+
+  @override
+  WorkDeadlines createAlias(String alias) {
+    return WorkDeadlines(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND id = \'task:\' || task_id)OR(subtask_id IS NOT NULL AND task_id IS NULL AND id = \'subtask:\' || subtask_id))',
+    'CHECK((minute_of_day IS NULL AND timezone_id IS NULL AND due_ms IS NULL)OR(minute_of_day IS NOT NULL AND minute_of_day BETWEEN 0 AND 1439 AND timezone_id IS NOT NULL AND length(timezone_id) > 0 AND due_ms IS NOT NULL AND abs(due_ms -(civil_day * 86400000 + minute_of_day * 60000)) <= 93600000))',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE CASCADE',
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE CASCADE',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class WorkDeadline extends DataClass implements Insertable<WorkDeadline> {
+  final String id;
+  final String ownerId;
+  final String? taskId;
+  final String? subtaskId;
+  final int civilDay;
+  final int? minuteOfDay;
+  final String? timezoneId;
+  final int? dueMs;
+  const WorkDeadline({
+    required this.id,
+    required this.ownerId,
+    this.taskId,
+    this.subtaskId,
+    required this.civilDay,
+    this.minuteOfDay,
+    this.timezoneId,
+    this.dueMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    if (!nullToAbsent || subtaskId != null) {
+      map['subtask_id'] = Variable<String>(subtaskId);
+    }
+    map['civil_day'] = Variable<int>(civilDay);
+    if (!nullToAbsent || minuteOfDay != null) {
+      map['minute_of_day'] = Variable<int>(minuteOfDay);
+    }
+    if (!nullToAbsent || timezoneId != null) {
+      map['timezone_id'] = Variable<String>(timezoneId);
+    }
+    if (!nullToAbsent || dueMs != null) {
+      map['due_ms'] = Variable<int>(dueMs);
+    }
+    return map;
+  }
+
+  WorkDeadlinesCompanion toCompanion(bool nullToAbsent) {
+    return WorkDeadlinesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      subtaskId: subtaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtaskId),
+      civilDay: Value(civilDay),
+      minuteOfDay: minuteOfDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minuteOfDay),
+      timezoneId: timezoneId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timezoneId),
+      dueMs: dueMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueMs),
+    );
+  }
+
+  factory WorkDeadline.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkDeadline(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      taskId: serializer.fromJson<String?>(json['task_id']),
+      subtaskId: serializer.fromJson<String?>(json['subtask_id']),
+      civilDay: serializer.fromJson<int>(json['civil_day']),
+      minuteOfDay: serializer.fromJson<int?>(json['minute_of_day']),
+      timezoneId: serializer.fromJson<String?>(json['timezone_id']),
+      dueMs: serializer.fromJson<int?>(json['due_ms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'task_id': serializer.toJson<String?>(taskId),
+      'subtask_id': serializer.toJson<String?>(subtaskId),
+      'civil_day': serializer.toJson<int>(civilDay),
+      'minute_of_day': serializer.toJson<int?>(minuteOfDay),
+      'timezone_id': serializer.toJson<String?>(timezoneId),
+      'due_ms': serializer.toJson<int?>(dueMs),
+    };
+  }
+
+  WorkDeadline copyWith({
+    String? id,
+    String? ownerId,
+    Value<String?> taskId = const Value.absent(),
+    Value<String?> subtaskId = const Value.absent(),
+    int? civilDay,
+    Value<int?> minuteOfDay = const Value.absent(),
+    Value<String?> timezoneId = const Value.absent(),
+    Value<int?> dueMs = const Value.absent(),
+  }) => WorkDeadline(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    subtaskId: subtaskId.present ? subtaskId.value : this.subtaskId,
+    civilDay: civilDay ?? this.civilDay,
+    minuteOfDay: minuteOfDay.present ? minuteOfDay.value : this.minuteOfDay,
+    timezoneId: timezoneId.present ? timezoneId.value : this.timezoneId,
+    dueMs: dueMs.present ? dueMs.value : this.dueMs,
+  );
+  WorkDeadline copyWithCompanion(WorkDeadlinesCompanion data) {
+    return WorkDeadline(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      civilDay: data.civilDay.present ? data.civilDay.value : this.civilDay,
+      minuteOfDay: data.minuteOfDay.present
+          ? data.minuteOfDay.value
+          : this.minuteOfDay,
+      timezoneId: data.timezoneId.present
+          ? data.timezoneId.value
+          : this.timezoneId,
+      dueMs: data.dueMs.present ? data.dueMs.value : this.dueMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkDeadline(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('civilDay: $civilDay, ')
+          ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('timezoneId: $timezoneId, ')
+          ..write('dueMs: $dueMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    civilDay,
+    minuteOfDay,
+    timezoneId,
+    dueMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkDeadline &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.taskId == this.taskId &&
+          other.subtaskId == this.subtaskId &&
+          other.civilDay == this.civilDay &&
+          other.minuteOfDay == this.minuteOfDay &&
+          other.timezoneId == this.timezoneId &&
+          other.dueMs == this.dueMs);
+}
+
+class WorkDeadlinesCompanion extends UpdateCompanion<WorkDeadline> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String?> taskId;
+  final Value<String?> subtaskId;
+  final Value<int> civilDay;
+  final Value<int?> minuteOfDay;
+  final Value<String?> timezoneId;
+  final Value<int?> dueMs;
+  final Value<int> rowid;
+  const WorkDeadlinesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.civilDay = const Value.absent(),
+    this.minuteOfDay = const Value.absent(),
+    this.timezoneId = const Value.absent(),
+    this.dueMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkDeadlinesCompanion.insert({
+    required String id,
+    required String ownerId,
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    required int civilDay,
+    this.minuteOfDay = const Value.absent(),
+    this.timezoneId = const Value.absent(),
+    this.dueMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       civilDay = Value(civilDay);
+  static Insertable<WorkDeadline> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? taskId,
+    Expression<String>? subtaskId,
+    Expression<int>? civilDay,
+    Expression<int>? minuteOfDay,
+    Expression<String>? timezoneId,
+    Expression<int>? dueMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (taskId != null) 'task_id': taskId,
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (civilDay != null) 'civil_day': civilDay,
+      if (minuteOfDay != null) 'minute_of_day': minuteOfDay,
+      if (timezoneId != null) 'timezone_id': timezoneId,
+      if (dueMs != null) 'due_ms': dueMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkDeadlinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String?>? taskId,
+    Value<String?>? subtaskId,
+    Value<int>? civilDay,
+    Value<int?>? minuteOfDay,
+    Value<String?>? timezoneId,
+    Value<int?>? dueMs,
+    Value<int>? rowid,
+  }) {
+    return WorkDeadlinesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      taskId: taskId ?? this.taskId,
+      subtaskId: subtaskId ?? this.subtaskId,
+      civilDay: civilDay ?? this.civilDay,
+      minuteOfDay: minuteOfDay ?? this.minuteOfDay,
+      timezoneId: timezoneId ?? this.timezoneId,
+      dueMs: dueMs ?? this.dueMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (civilDay.present) {
+      map['civil_day'] = Variable<int>(civilDay.value);
+    }
+    if (minuteOfDay.present) {
+      map['minute_of_day'] = Variable<int>(minuteOfDay.value);
+    }
+    if (timezoneId.present) {
+      map['timezone_id'] = Variable<String>(timezoneId.value);
+    }
+    if (dueMs.present) {
+      map['due_ms'] = Variable<int>(dueMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkDeadlinesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('civilDay: $civilDay, ')
+          ..write('minuteOfDay: $minuteOfDay, ')
+          ..write('timezoneId: $timezoneId, ')
+          ..write('dueMs: $dueMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ZamaanDatabase extends GeneratedDatabase {
   _$ZamaanDatabase(QueryExecutor e) : super(e);
   $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
@@ -13042,6 +13573,7 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     'device_reminders_with_effect',
     'CREATE INDEX device_reminders_with_effect ON device_reminder_requests (id) WHERE fingerprint IS NOT NULL',
   );
+  late final WorkDeadlines workDeadlines = WorkDeadlines(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13088,7 +13620,25 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     reminderOccurrenceSettings,
     deviceReminderRequests,
     deviceRemindersWithEffect,
+    workDeadlines,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('work_deadlines', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'subtasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('work_deadlines', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $LocalProfilesCreateCompanionBuilder = LocalProfilesCompanion Function({
@@ -13302,6 +13852,24 @@ final class $LocalProfilesReferences
     ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_timeSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<WorkDeadlines, List<WorkDeadline>>
+  _workDeadlinesRefsTable(_$ZamaanDatabase db) => MultiTypedResultKey.fromTable(
+    db.workDeadlines,
+    aliasName: 'local_profiles__id__work_deadlines__owner_id',
+  );
+
+  $WorkDeadlinesProcessedTableManager get workDeadlinesRefs {
+    final manager = $WorkDeadlinesTableManager(
+      $_db,
+      $_db.workDeadlines,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_workDeadlinesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -13588,6 +14156,31 @@ class $LocalProfilesFilterComposer
           }) => $TimeSessionsFilterComposer(
             $db: $db,
             $table: $db.timeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> workDeadlinesRefs(
+    Expression<bool> Function($WorkDeadlinesFilterComposer f) f,
+  ) {
+    final $WorkDeadlinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workDeadlines,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $WorkDeadlinesFilterComposer(
+            $db: $db,
+            $table: $db.workDeadlines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13922,6 +14515,31 @@ class $LocalProfilesAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> workDeadlinesRefs<T extends Object>(
+    Expression<T> Function($WorkDeadlinesAnnotationComposer a) f,
+  ) {
+    final $WorkDeadlinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workDeadlines,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $WorkDeadlinesAnnotationComposer(
+            $db: $db,
+            $table: $db.workDeadlines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $LocalProfilesTableManager
@@ -13948,6 +14566,7 @@ class $LocalProfilesTableManager
             bool taskGoalsRefs,
             bool schedulesRefs,
             bool timeSessionsRefs,
+            bool workDeadlinesRefs,
           })
         > {
   $LocalProfilesTableManager(_$ZamaanDatabase db, LocalProfiles table)
@@ -14017,6 +14636,7 @@ class $LocalProfilesTableManager
                 taskGoalsRefs = false,
                 schedulesRefs = false,
                 timeSessionsRefs = false,
+                workDeadlinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -14031,6 +14651,7 @@ class $LocalProfilesTableManager
                     if (taskGoalsRefs) db.taskGoals,
                     if (schedulesRefs) db.schedules,
                     if (timeSessionsRefs) db.timeSessions,
+                    if (workDeadlinesRefs) db.workDeadlines,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -14227,6 +14848,26 @@ class $LocalProfilesTableManager
                           referencedColumn: 'owner_id',
                           typedResults: items,
                         ),
+                      if (workDeadlinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LocalProfile,
+                          LocalProfiles,
+                          WorkDeadline,
+                          WorkDeadlines
+                        >(
+                          currentTable: table,
+                          referencedTable: $LocalProfilesReferences
+                              ._workDeadlinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $LocalProfilesReferences(
+                                db,
+                                table,
+                                p0,
+                              ).workDeadlinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -14258,6 +14899,7 @@ typedef $LocalProfilesProcessedTableManager =
         bool taskGoalsRefs,
         bool schedulesRefs,
         bool timeSessionsRefs,
+        bool workDeadlinesRefs,
       })
     >;
 typedef $LocalProfileSelectionCreateCompanionBuilder =
@@ -21890,6 +22532,381 @@ typedef $DeviceReminderRequestsProcessedTableManager =
       DeviceReminderRequest,
       PrefetchHooks Function()
     >;
+typedef $WorkDeadlinesCreateCompanionBuilder = WorkDeadlinesCompanion Function({
+  required String id,
+  required String ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  required int civilDay,
+  Value<int?> minuteOfDay,
+  Value<String?> timezoneId,
+  Value<int?> dueMs,
+  Value<int> rowid,
+});
+typedef $WorkDeadlinesUpdateCompanionBuilder = WorkDeadlinesCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String?> taskId,
+  Value<String?> subtaskId,
+  Value<int> civilDay,
+  Value<int?> minuteOfDay,
+  Value<String?> timezoneId,
+  Value<int?> dueMs,
+  Value<int> rowid,
+});
+
+final class $WorkDeadlinesReferences
+    extends BaseReferences<_$ZamaanDatabase, WorkDeadlines, WorkDeadline> {
+  $WorkDeadlinesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static LocalProfiles _ownerIdTable(_$ZamaanDatabase db) => db.localProfiles
+      .createAlias('work_deadlines__owner_id__local_profiles__id');
+
+  $LocalProfilesProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $LocalProfilesTableManager(
+      $_db,
+      $_db.localProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $WorkDeadlinesFilterComposer
+    extends Composer<_$ZamaanDatabase, WorkDeadlines> {
+  $WorkDeadlinesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get civilDay => $composableBuilder(
+    column: $table.civilDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueMs => $composableBuilder(
+    column: $table.dueMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $LocalProfilesFilterComposer get ownerId {
+    final $LocalProfilesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesFilterComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $WorkDeadlinesOrderingComposer
+    extends Composer<_$ZamaanDatabase, WorkDeadlines> {
+  $WorkDeadlinesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get civilDay => $composableBuilder(
+    column: $table.civilDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueMs => $composableBuilder(
+    column: $table.dueMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $LocalProfilesOrderingComposer get ownerId {
+    final $LocalProfilesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesOrderingComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $WorkDeadlinesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, WorkDeadlines> {
+  $WorkDeadlinesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<int> get civilDay =>
+      $composableBuilder(column: $table.civilDay, builder: (column) => column);
+
+  GeneratedColumn<int> get minuteOfDay => $composableBuilder(
+    column: $table.minuteOfDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezoneId => $composableBuilder(
+    column: $table.timezoneId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dueMs =>
+      $composableBuilder(column: $table.dueMs, builder: (column) => column);
+
+  $LocalProfilesAnnotationComposer get ownerId {
+    final $LocalProfilesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.localProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $LocalProfilesAnnotationComposer(
+            $db: $db,
+            $table: $db.localProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $WorkDeadlinesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          WorkDeadlines,
+          WorkDeadline,
+          $WorkDeadlinesFilterComposer,
+          $WorkDeadlinesOrderingComposer,
+          $WorkDeadlinesAnnotationComposer,
+          $WorkDeadlinesCreateCompanionBuilder,
+          $WorkDeadlinesUpdateCompanionBuilder,
+          (WorkDeadline, $WorkDeadlinesReferences),
+          WorkDeadline,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $WorkDeadlinesTableManager(_$ZamaanDatabase db, WorkDeadlines table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $WorkDeadlinesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $WorkDeadlinesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $WorkDeadlinesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<int> civilDay = const Value.absent(),
+                Value<int?> minuteOfDay = const Value.absent(),
+                Value<String?> timezoneId = const Value.absent(),
+                Value<int?> dueMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkDeadlinesCompanion(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                civilDay: civilDay,
+                minuteOfDay: minuteOfDay,
+                timezoneId: timezoneId,
+                dueMs: dueMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                required int civilDay,
+                Value<int?> minuteOfDay = const Value.absent(),
+                Value<String?> timezoneId = const Value.absent(),
+                Value<int?> dueMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkDeadlinesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                civilDay: civilDay,
+                minuteOfDay: minuteOfDay,
+                timezoneId: timezoneId,
+                dueMs: dueMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<WorkDeadlines, WorkDeadline>(table),
+                  $WorkDeadlinesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $WorkDeadlinesReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $WorkDeadlinesReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $WorkDeadlinesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      WorkDeadlines,
+      WorkDeadline,
+      $WorkDeadlinesFilterComposer,
+      $WorkDeadlinesOrderingComposer,
+      $WorkDeadlinesAnnotationComposer,
+      $WorkDeadlinesCreateCompanionBuilder,
+      $WorkDeadlinesUpdateCompanionBuilder,
+      (WorkDeadline, $WorkDeadlinesReferences),
+      WorkDeadline,
+      PrefetchHooks Function({bool ownerId})
+    >;
 
 class $ZamaanDatabaseManager {
   final _$ZamaanDatabase _db;
@@ -21943,4 +22960,6 @@ class $ZamaanDatabaseManager {
       );
   $DeviceReminderRequestsTableManager get deviceReminderRequests =>
       $DeviceReminderRequestsTableManager(_db, _db.deviceReminderRequests);
+  $WorkDeadlinesTableManager get workDeadlines =>
+      $WorkDeadlinesTableManager(_db, _db.workDeadlines);
 }

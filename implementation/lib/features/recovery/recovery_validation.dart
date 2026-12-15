@@ -431,6 +431,7 @@ Future<int> _unavailableZones(SqlStore sql, Set<String> reminderZones) async {
     UNION SELECT timezone_id FROM schedule_exceptions WHERE timezone_id IS NOT NULL
     UNION SELECT resolved_timezone FROM scheduled_occurrences WHERE resolved_timezone IS NOT NULL
     UNION SELECT historical_device_zone FROM schedule_segments WHERE historical_device_zone IS NOT NULL
+    UNION SELECT timezone_id FROM work_deadlines WHERE timezone_id IS NOT NULL
   ''').get();
   final ids = {
     ...reminderZones,
@@ -440,7 +441,22 @@ Future<int> _unavailableZones(SqlStore sql, Set<String> reminderZones) async {
   return ids.where((id) => zones.lookup(id) == null).length;
 }
 
-/// Validates the complete archive using the real v8 schema and FK enforcement.
+/// Validates every retained deadline with the same pure domain invariant used
+/// by ordinary reads. Unknown named zones are counted separately, not reprojected.
+Future<void> _validateDeadlines(SqlStore sql) async {
+  for (final row in await sql.select('SELECT * FROM work_deadlines').get()) {
+    DeadlineValue(
+      DeadlineIntent(
+        row.read<int>('civil_day'),
+        minuteOfDay: row.readNullable<int>('minute_of_day'),
+        timezoneId: row.readNullable<String>('timezone_id'),
+      ),
+      dueMs: row.readNullable<int>('due_ms'),
+    );
+  }
+}
+
+/// Validates the complete archive using the real v9 schema and FK enforcement.
 /// Re-reading from SQLite also verifies canonical key ordering and exact values.
 Future<_ValidatedDataset> _validate(_Dataset data) async {
   if (data.profiles.isEmpty) throw const _Rejected(RecoveryStatus.noProfiles);
@@ -456,6 +472,7 @@ Future<_ValidatedDataset> _validate(_Dataset data) async {
       await _verifyForeignKeys(sql);
       await _validateSchedules(sql);
       await _validateActivity(sql);
+      await _validateDeadlines(sql);
       final reminderZones = await _validateReminders(sql);
       final readBack = await _capture(sql, 0);
       if (!data.sameData(readBack, selection: data.selection)) _invalid();

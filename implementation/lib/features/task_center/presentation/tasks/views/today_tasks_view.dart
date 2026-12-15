@@ -1,6 +1,10 @@
 // Dashboard for the existing Tasks branch. Reads committed summaries and
 // delegates every edit, occurrence action and timer command to its owner.
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
+import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/task/task.dart';
@@ -20,6 +24,7 @@ import '../../calendar/calendar_cubit.dart';
 import '../bloc/timer_cubit.dart';
 import 'dashboard_agenda.dart';
 import 'timer_controls.dart';
+import 'deadline_section.dart';
 
 /// Presents the task workspace, its schedule preview and retained timers.
 class TasksView extends StatefulWidget {
@@ -31,6 +36,7 @@ class TasksView extends StatefulWidget {
     required this.timer,
     super.key,
     this.createCalendar,
+    this.deadlines,
     this.openOccurrence,
     this.readReference,
   });
@@ -43,6 +49,9 @@ class TasksView extends StatefulWidget {
 
   /// Optional agenda factory for hosts with calendar services.
   final CalendarCubit Function()? createCalendar;
+
+  /// Optional committed deadline authority for one shared list subscription.
+  final DeadlineRepository? deadlines;
 
   /// Opens the activity picker constrained to the exact saved task.
   final OpenOccurrenceActivity? openOccurrence;
@@ -60,6 +69,32 @@ class TasksView extends StatefulWidget {
 class _TasksViewState extends State<TasksView> {
   /// Stream bound once to the workspace that constructed this branch.
   late final Stream<List<TaskEntity>> _tasks = widget.tasks.watchTasks();
+
+  /// One selected-owner query, retained across rebuilds (not one per task).
+  late final Stream<Map<WorkTarget, DeadlineValue>>? _deadlines = widget
+      .deadlines
+      ?.watchSelected();
+
+  /// Presentation-only tick updates overdue labels when the dashboard is mounted.
+  Timer? _deadlineRefresh;
+
+  /// Starts a low-frequency clock only for hosts with deadline services.
+  @override
+  void initState() {
+    super.initState();
+    if (widget.deadlines != null) {
+      _deadlineRefresh = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  /// Releases the presentation clock; StreamBuilder owns its subscription.
+  @override
+  void dispose() {
+    _deadlineRefresh?.cancel();
+    super.dispose();
+  }
 
   /// Renders the dashboard using the current theme, locale and display mode.
   @override
@@ -353,6 +388,27 @@ class _TasksViewState extends State<TasksView> {
     AsyncSnapshot<List<TaskEntity>> snapshot,
     TimerState timer,
     bool advanced,
+  ) => StreamBuilder<Map<WorkTarget, DeadlineValue>>(
+    stream: _deadlines,
+    builder: (context, deadlines) => _taskListWithDeadlines(
+      context,
+      snapshot,
+      timer,
+      advanced,
+      deadlines.hasError ? const {} : deadlines.data ?? const {},
+      deadlines.hasError,
+    ),
+  );
+
+  /// Uses the single committed deadline snapshot, reporting a failed load
+  /// rather than interpreting it as evidence that no deadlines exist.
+  Widget _taskListWithDeadlines(
+    BuildContext context,
+    AsyncSnapshot<List<TaskEntity>> snapshot,
+    TimerState timer,
+    bool advanced,
+    Map<WorkTarget, DeadlineValue> deadlines,
+    bool deadlineError,
   ) {
     final tasks = snapshot.data;
     return SliverMainAxisGroup(
@@ -369,6 +425,16 @@ class _TasksViewState extends State<TasksView> {
             ),
           ),
         ),
+        if (deadlineError)
+          SliverToBoxAdapter(
+            child: Text(
+              deadlineText(
+                context,
+                'Deadline information unavailable.',
+                'اطلاعات مهلت در دسترس نیست.',
+              ),
+            ),
+          ),
         if (snapshot.hasError || tasks == null || tasks.isEmpty)
           SliverToBoxAdapter(
             child: EditorSection(
@@ -394,8 +460,13 @@ class _TasksViewState extends State<TasksView> {
         else
           SliverList.builder(
             itemCount: tasks.length,
-            itemBuilder: (context, index) =>
-                _taskRow(context, tasks[index], timer, advanced),
+            itemBuilder: (context, index) => _taskRow(
+              context,
+              tasks[index],
+              timer,
+              advanced,
+              deadlines[WorkTarget.task(tasks[index].id)],
+            ),
           ),
       ],
     );
@@ -409,6 +480,7 @@ class _TasksViewState extends State<TasksView> {
     TaskEntity task,
     TimerState timer,
     bool advanced,
+    DeadlineValue? deadline,
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -483,6 +555,19 @@ class _TasksViewState extends State<TasksView> {
                             ),
                           ),
                           const SizedBox(height: 5),
+                          if (deadline != null)
+                            Text(
+                              '${deadlineText(context, 'Deadline', 'مهلت')}: ${deadlineLabel(context, deadline)}${deadline.isOverdueAt(widget.deadlines!.now()) ? ' · ${deadlineText(context, 'Overdue', 'مهلت گذشته')}' : ''}',
+                              key: ValueKey(('dashboard-deadline', task.id)),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color:
+                                    deadline.isOverdueAt(
+                                      widget.deadlines!.now(),
+                                    )
+                                    ? colors.error
+                                    : colors.onSurfaceVariant,
+                              ),
+                            ),
                           if (active)
                             Text(
                               dashboardText(

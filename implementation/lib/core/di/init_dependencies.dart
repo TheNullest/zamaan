@@ -36,6 +36,8 @@ import 'package:zamaan/shared/presentation/navigation/router.dart';
 import 'package:zamaan/shared/presentation/navigation/router_refresh_notifier.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_deadline_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
 import 'package:zamaan/features/task_center/data/timezone/platform_device_schedule_zone.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_time_tracking_repository.dart';
@@ -222,6 +224,13 @@ Future<void> _buildGraph(
     deviceZone: deviceZone ?? const PlatformDeviceScheduleZone(),
   );
   services.registerSingleton<ScheduleRepository>(schedules);
+  services.registerSingleton<DeadlineRepository>(
+    DriftDeadlineRepository(
+      access,
+      reminderResolver,
+      deviceZone ?? const PlatformDeviceScheduleZone(),
+    ),
+  );
   final reminders = DriftReminderRepository(
     access,
     schedules,

@@ -418,3 +418,25 @@ CREATE TABLE device_reminder_requests (
   UNIQUE(owner_id,occurrence_id,trigger_key)
 );
 CREATE INDEX device_reminders_with_effect ON device_reminder_requests(id) WHERE fingerprint IS NOT NULL;
+
+-- v9: one optional independent deadline per saved task/subtask. A civil-only
+-- deadline floats; a timed deadline stores fixed nominal intent and its resolved
+-- UTC instant. Explicit target deletion removes only this dependent intent.
+CREATE TABLE work_deadlines (
+  id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
+  task_id TEXT,
+  subtask_id TEXT,
+  civil_day INTEGER NOT NULL CHECK(civil_day BETWEEN -719162 AND 2932896),
+  minute_of_day INTEGER,
+  timezone_id TEXT,
+  due_ms INTEGER,
+  CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND id='task:'||task_id)
+    OR (subtask_id IS NOT NULL AND task_id IS NULL AND id='subtask:'||subtask_id)),
+  CHECK((minute_of_day IS NULL AND timezone_id IS NULL AND due_ms IS NULL)
+    OR (minute_of_day IS NOT NULL AND minute_of_day BETWEEN 0 AND 1439
+      AND timezone_id IS NOT NULL AND length(timezone_id)>0 AND due_ms IS NOT NULL
+      AND abs(due_ms - (civil_day*86400000 + minute_of_day*60000))<=93600000)),
+  FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE CASCADE,
+  FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE CASCADE
+);

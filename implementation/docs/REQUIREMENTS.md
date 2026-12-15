@@ -315,3 +315,27 @@ placements without linked work; no move intent or recorded activity is erased.
 Independent deadlines, migration/recovery compatibility and integrated 7.14
 acceptance remain open. No schema or generated code changes, new native
 qualification, future feature implementation or publication authorization.
+
+## Phase 7.14-B2 — independent deadline candidate
+P12–P15: one optional deadline per saved task/subtask, independent of recurrence,
+completion, activity and goals. Date-only uses the common floating civil-day axis
+and becomes overdue the next civil day; timed uses explicit fixed named-zone
+wall-minute intent, resolved once via the existing offline DST policy (shift
+forward through gaps, earlier overlap instant). Timed overdue is strictly after
+the stored instant. Both Gregorian and Jalali input convert to the same ordinal;
+UI locale chooses the displayed calendar, with Gregorian fallback outside the
+supported Jalali interval. Travel and dataset updates never silently change a
+stored deadline. Explicit device-zone capture selects a fixed zone, not follow-
+device behavior. Clearing/deleting the deadline never changes other work; explicit
+target deletion cascades only its dependent deadline. Saved-target editing is a
+separate confirmed Save action, not an unsaved task draft. No automatic reminders,
+missed-state writes, completion transitions or new future capability are implied.
+
+## Phase 7.14-B2 R3 — reviewed local engineering acceptance (2026-12-15)
+
+P12–P15 deadline behavior above is implemented and conditionally accepted for
+local engineering. Date-only overdue uses the following civil day, timed uses
+the stored UTC instant, independent of completion; the saved-target scope and
+fixed-zone semantics remain unchanged. No notifications, auto-completion, or
+future capability approval is added. Integrated scheduling and release gates
+remain open. [Evidence](development/milestones/7.14-B2.md).

@@ -166,16 +166,18 @@ bool _sameBytes(List<int> first, List<int> second) {
   return true;
 }
 
-/// Positional v1 schema. Lists eliminate duplicate object keys and make the
-/// required section and field order part of the authenticated contract.
-Uint8List _encodeDataset(_Dataset data) {
+/// Positional v2 schema appends the deadline section. Lists eliminate duplicate
+/// object keys. Version 1 encoding is used only to verify authenticated legacy
+/// payload bytes before mapping them to the new empty-deadline dataset.
+Uint8List _encodeDataset(_Dataset data, {int version = 2}) {
+  final count = version == 1 ? _legacySectionCount : _sections.length;
   final bytes = utf8.encode(
     jsonEncode([
-      1,
+      version,
       data.capturedAt,
       data.selection,
       [
-        for (var i = 0; i < _sections.length; i++)
+        for (var i = 0; i < count; i++)
           [_sections[i].name, data.rows[i].length, data.rows[i]],
       ],
     ]),
@@ -228,16 +230,20 @@ _Dataset _decodeDataset(List<int> bytes) {
     if (body.length != 4 || body[0] is! int) {
       throw const _Rejected(RecoveryStatus.invalidBackup);
     }
-    if (body[0] != 1) throw const _Rejected(RecoveryStatus.incompatibleBackup);
+    final version = body[0] as int;
+    if (version != 1 && version != 2) {
+      throw const _Rejected(RecoveryStatus.incompatibleBackup);
+    }
+    final count = version == 1 ? _legacySectionCount : _sections.length;
     final stamp = body[1] as int;
     final selection = body[2] as String?;
     final rawSections = body[3] as List<Object?>;
-    if (!_validTimestamp(stamp) || rawSections.length != _sections.length) {
+    if (!_validTimestamp(stamp) || rawSections.length != count) {
       throw const _Rejected(RecoveryStatus.invalidBackup);
     }
     final budget = _CaptureBudget();
     final rows = <List<_Row>>[];
-    for (var i = 0; i < _sections.length; i++) {
+    for (var i = 0; i < count; i++) {
       final section = rawSections[i] as List<Object?>;
       final fields = section[2] as List<Object?>;
       if (section.length != 3 ||
@@ -253,8 +259,9 @@ _Dataset _decodeDataset(List<int> bytes) {
         ]),
       );
     }
+    if (version == 1) rows.add(const <_Row>[]);
     final data = _Dataset(stamp, selection, List.unmodifiable(rows));
-    final canonical = _encodeDataset(data);
+    final canonical = _encodeDataset(data, version: version);
     try {
       if (!_sameBytes(canonical, bytes)) {
         throw const _Rejected(RecoveryStatus.invalidBackup);

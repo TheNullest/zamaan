@@ -11,6 +11,95 @@ import 'package:zamaan/core/data/database/zamaan_database.dart';
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Frozen v8 bytes are copied from the exact published schema object; only
+  // the new table may appear on upgrade. Conflicts preserve the old version.
+  for (final conflict in [false, true]) {
+    test(
+      'v8 deadline migration ${conflict ? "rolls back a collision" : "preserves existing work"}',
+      () async {
+        final folder = await Directory.systemTemp.createTemp('zamaan-v9-');
+        final file = File('${folder.path}/v8.sqlite');
+        try {
+          final raw = sqlite.sqlite3.open(file.path);
+          try {
+            raw.execute(
+              await File('test/fixtures/schema_v8.sql').readAsString(),
+            );
+            raw.execute(
+              "INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES('owner','Local',0)",
+            );
+            raw.execute(
+              "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES('task','owner','Existing',0,1,'medium','done',0)",
+            );
+            raw.execute('PRAGMA user_version=8');
+            if (conflict) {
+              raw.execute('CREATE TABLE work_deadlines(unexpected INTEGER)');
+            }
+          } finally {
+            raw.close();
+          }
+          final db = ZamaanDatabase(NativeDatabase(file));
+          try {
+            if (conflict) {
+              await expectLater(db.initialize(), throwsA(isA<StateError>()));
+            } else {
+              await db.initialize();
+              expect(
+                await db.customSelect('SELECT * FROM work_deadlines').get(),
+                isEmpty,
+              );
+              expect(
+                (await db.customSelect('PRAGMA user_version').getSingle())
+                    .data
+                    .values
+                    .single,
+                9,
+              );
+              expect(
+                await db.customSelect('PRAGMA foreign_key_check').get(),
+                isEmpty,
+              );
+              expect(
+                (await db
+                        .customSelect('SELECT status_code FROM tasks')
+                        .getSingle())
+                    .data
+                    .values
+                    .single,
+                'done',
+              );
+            }
+          } finally {
+            await db.close();
+          }
+          final reopened = sqlite.sqlite3.open(file.path);
+          try {
+            expect(
+              reopened.select('PRAGMA user_version').single.values.single,
+              conflict ? 8 : 9,
+            );
+            expect(
+              reopened.select('SELECT title FROM tasks').single.values.single,
+              'Existing',
+            );
+            if (conflict) {
+              expect(
+                reopened
+                    .select('PRAGMA table_info(work_deadlines)')
+                    .single['name'],
+                'unexpected',
+              );
+            }
+          } finally {
+            reopened.close();
+          }
+        } finally {
+          await folder.delete(recursive: true);
+        }
+      },
+    );
+  }
+
   test(
     'v4 upgrades without changing active overrides or original identities',
     () async {
@@ -61,7 +150,7 @@ void main() {
                 .data
                 .values
                 .single,
-            8,
+            9,
           );
           expect(
             await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -124,7 +213,7 @@ void main() {
               .data
               .values
               .single,
-          8,
+          9,
         );
         expect(
           await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -181,7 +270,7 @@ void main() {
             .data
             .values
             .single,
-        8,
+        9,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -405,7 +494,7 @@ void main() {
               .data
               .values
               .single,
-          8,
+          9,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(

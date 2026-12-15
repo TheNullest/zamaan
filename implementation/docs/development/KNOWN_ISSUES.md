@@ -441,3 +441,23 @@ ineligible, and unverifiable historical restoration fails explicitly. Deadline
 persistence/UI/migration/recovery, integrated scheduling acceptance, generic
 mutation concurrency/ABA and prior lifecycle policies remain open. Native
 Android and production recovery remain gated. See [7.14-B1](milestones/7.14-B1.md).
+
+## 7.14-B2 candidate limits
+The deadline candidate uses exact snapshot comparison, not a monotonic revision
+or ABA detection. Deadline editing requires a saved target and explicit Save;
+no deadline-triggered notifications, auto-completion, or global deadline report.
+Timed deadlines retain fixed UTC resolution; they do not follow the device zone.
+Old readers reject v2 payloads; the new reader must prove exact v1 compatibility.
+Schema v9 generation, migration and full recovery checks are pending. Native
+Android and production recovery qualification remain open.
+
+## Phase 7.14-B2 R3 — reviewed local engineering acceptance (2026-12-15)
+
+The scoped deadline migration, persistence, saved-target UI and archive
+compatibility gap is conditionally accepted. Native qualification remains open;
+fixed-zone and saved-target limits, no deadline reminders/global report,
+periodic overdue presentation, generic ABA and full-profile deadline query
+capacity remain as described above. Old readers reject new v2 payloads; do not
+downgrade a migrated v9 database. Integrated 7.14 acceptance remains open.
+The previous pending validation wording is historical.
+[Evidence](milestones/7.14-B2.md).

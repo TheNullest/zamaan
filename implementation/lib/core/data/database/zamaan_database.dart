@@ -1,4 +1,4 @@
-// Owns schema v8 and startup-only transactional migration from frozen v1-v7 layouts. Unknown
+// Owns schema v9 and startup-only transactional migration from frozen v1-v8 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 7 || to != 8) {
+      if (from < 1 || from > 8 || to != 9) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -95,7 +95,8 @@ class ZamaanDatabase extends _$ZamaanDatabase {
             }
             await migrator.createTable(occurrenceGoalBindings);
           }
-          if (from != 1) await _addReminders(migrator);
+          if (from != 1 && from < 8) await _addReminders(migrator);
+          if (from != 1) await _addDeadlines(migrator);
           if ((await customSelect(
             'PRAGMA foreign_key_check',
           ).get()).isNotEmpty) {
@@ -116,6 +117,20 @@ class ZamaanDatabase extends _$ZamaanDatabase {
       }
     },
   );
+
+  /// Adds the independent v9 deadline table with no inferred legacy deadlines.
+  /// Unexpected objects cause the enclosing migration transaction to roll back.
+  Future<void> _addDeadlines(Migrator migrator) async {
+    final collisions = await customSelect(
+      "SELECT name FROM sqlite_master WHERE name='work_deadlines'",
+    ).get();
+    if (collisions.isNotEmpty) {
+      throw StateError(
+        'Existing schema conflicts with the v9 deadline migration.',
+      );
+    }
+    await migrator.createTable(workDeadlines);
+  }
 
   /// Adds empty portable intent and device-journal tables inside the startup
   /// transaction. Rejects unexpected objects so a conflict rolls back v8 DDL.

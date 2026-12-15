@@ -14,6 +14,7 @@ import 'package:zamaan/features/reminders/domain/reminder_intent.dart';
 import 'package:zamaan/features/reminders/domain/reminder_plan.dart';
 import 'package:zamaan/features/task_center/data/repositories/stored_quantity_total.dart';
 import 'package:zamaan/features/task_center/data/timezone/iana_schedule_timezones.dart';
+import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/features/task_center/domain/services/schedule_timezone.dart'

@@ -2,6 +2,7 @@
 //
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
+import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_editor.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/usecases/schedule/schedule_edits.dart';
@@ -52,6 +53,7 @@ class TabConfig {
       viewBuilder: (_) => TasksView(
         tasks: services<TaskEditor>(),
         timer: services<TimerCubit>(),
+        deadlines: services<DeadlineRepository>(),
         createCalendar: () => services<CalendarCubit>(param1: 7),
         openOccurrence: activities.open,
         readReference: activities.reference,

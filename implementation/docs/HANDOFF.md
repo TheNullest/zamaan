@@ -1,5 +1,60 @@
 # Zamaan implementation handoff
 
+## Phase 7.14-B2 R3 — reviewed local engineering acceptance (2026-12-15)
+
+Developer-host validation on 2026-12-15 passed all six commands: scoped Drift
+code generation, format and no-write format (21 handwritten Dart files, zero
+changed in the final run), `flutter analyze --no-pub` (zero issues), 258 focused
+and 526 full unit/widget tests (focused included; `recovery-native` excluded).
+The full run took 64 seconds. Scoped Git whitespace verification completed as
+part of the success disposition. No independent SDK execution is claimed.
+
+Independent review verified the live B1 baseline, 26 baseline Git blob
+identities, all 32 candidate raw-byte SHA-256 values, 31 reconstructed original
+installer payloads (including the unchanged pre-generation placeholder), the
+exact prior v8 SQL fixture, all three correction receipts and their before/after
+bytes, and 42 command log digests across four runs (12 final, 30 earlier).
+The generated Dart diff adds the new deadline table, its references and generated
+accessors; the initial host build generated it and subsequent runs retained it.
+The archived index is empty. The six approved new files have only the Windows
+`Implementation/` prefix alias; their canonical Git paths remain lowercase
+`implementation/`. The three unrelated working-tree hashes match the prior
+published preservation evidence. All evidence is developer-host execution
+inspected independently, not a local rerun by the assistant.
+
+Corrections: R1 replaced four invalid relative imports; R2 supplied a local
+transparent Material for the deadline time switch and used clear-then-select
+in the foreign-profile regression, strengthening unchanged-value readback;
+R3 extended the inventory by one existing v6 migration test, correcting its
+expected version from 8 to 9 and asserting no invented deadline rows. No tests
+were suppressed. Earlier failures and the original installation plan remain
+preserved in the external review evidence.
+
+Engineering acceptance: **CONDITIONAL PASS** for the scoped independent
+saved-task/subtask deadline increment. The active schema is v9; the portable
+payload is v2. Authenticated canonical v1 payloads import with no invented
+deadlines; new v2 payloads require the deadline section and older readers reject
+them. Tests cover v8 migration/collision rollback, prior migration histories,
+independent civil/timed boundary checks, retained fixed projection and DST gap,
+stale/foreign/revoked commands, bilingual routed editing/removal independent of
+the task draft, legacy archive acceptance, invalid payload rejection and v9
+round-trip. Existing offline resolver overlap policy is reused; an exhaustive
+new deadline-specific temporal/platform matrix has not been executed.
+
+Remaining gates: native Android and production recovery qualification, integrated
+7.14 scheduling acceptance, generic concurrency/identical-value ABA, and prior
+release issues. Editing requires a saved target; timed deadlines stay fixed;
+no follow-device deadlines, automatic deadline notifications, or global deadline
+report. Overdue labels are temporal, independent of completion, and refresh
+periodically rather than at an exact boundary. Full-profile deadline query
+capacity and native UI coverage remain to be qualified. No future-capability
+work, dependency upgrades, or Git publication authorization are implied.
+
+[Milestone](development/milestones/7.14-B2.md) · [Reviewed inventory](development/manifests/7.14-B2-reviewed.json).
+
+Next: separately authorized publication of B2 R3; then integrated 7.14 acceptance before 7.15. Earlier pending B2 wording below is historical.
+
+
 ## Phase 7.14-B1 — reviewed local engineering acceptance (2026-12-15)
 
 Developer-host validation completed on 2026-12-14 (review on 2026-12-15).
@@ -1372,3 +1427,15 @@ Developer-host full unit/widget regression passed after the Persian reminder tes
 ## Phase 7.11 — consolidated acceptance (2026-12-13)
 
 Phase 7.11 integrated UI and UX acceptance: **PASS for local engineering and user-accepted visual quality** on 2026-12-13. Developer-host `flutter analyze --no-pub` reported zero issues; `flutter test --no-pub --reporter json --exclude-tags recovery-native` passed 498 visible tests with no unsuccessful or skipped test events. The user accepted the current UI for now; this is not an exhaustive native or accessibility matrix. No new Flutter execution occurred during documentation closeout. The [consolidated record](development/milestones/7.11.md) and [reviewed working-byte inventory](development/manifests/7.11-reviewed.json) supersede earlier pending UI regression/visual review notes without changing historical records. Android release and production recovery approval remain open/gated, including the Phase 7.8-E physical, provider, security, capacity and signing gates. Publication requires separate explicit authorization.
+
+## Phase 7.14-B2 — deadline implementation candidate
+7.14-B1 is published at `0ca04705cb9576c46627f794b7976e140630376d` (520 host
+unit/widget passes, recovery-native excluded). Independently compared the live
+branch to that checkpoint. B2 introduces schema v9, independent saved-target
+deadline commands and bilingual controls, task-list deadline/overdue display,
+v1 archive import and v2 export, migration and regression tests. Host must
+regenerate only `zamaan_database.g.dart` with the pinned Drift toolchain; no
+manual generated-file edits. Source candidate is not engineering acceptance.
+Next: host generation, analysis, migration/recovery/focused/full tests, exact
+review, separate publication, integrated 7.14 acceptance. Native qualification,
+production recovery and generic concurrency remain open.

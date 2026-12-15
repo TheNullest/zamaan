@@ -1,6 +1,6 @@
 part of 'recovery_engine.dart';
 
-/// Closed v8 field allowlist in forward FK dependency order. A hash denotes
+/// Closed v9 field allowlist in forward FK dependency order. A hash denotes
 /// an integer, a question mark denotes SQL NULL, and unmarked fields are text.
 final _sections = [
   _Section(
@@ -118,7 +118,16 @@ final _sections = [
     'occurrence_id',
     'occurrence_id owner_id mode configuration',
   ),
+  _Section(
+    'work_deadlines',
+    'id',
+    'id owner_id task_id? subtask_id? civil_day# minute_of_day#? timezone_id? due_ms#?',
+  ),
 ];
+
+/// The authenticated payload-v1 manifest ends before v9 deadlines. Never
+/// interpret a v2 payload missing its required deadline section as legacy.
+const _legacySectionCount = 22;
 
 /// Other schema objects and their prescribed treatment in v1.
 const _omitted = <String, Set<String>>{

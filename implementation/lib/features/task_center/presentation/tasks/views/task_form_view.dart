@@ -10,6 +10,8 @@ import 'package:zamaan/shared/presentation/preferences/display_preferences.dart'
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_state.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
+import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/presentation/scheduling/schedule_section.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
@@ -17,6 +19,7 @@ import 'package:zamaan/features/task_center/presentation/organization/task_assig
 
 import '../bloc/timer_cubit.dart';
 import 'timer_controls.dart';
+import 'deadline_section.dart';
 import '../../activity/occurrence_activity_picker.dart';
 import '../../activity/occurrence_activity_label.dart';
 
@@ -40,6 +43,8 @@ class TaskFormView extends StatelessWidget {
     this.openGoals,
     this.openHistory,
     this.schedules,
+    this.deadlines,
+    this.deadlineIdentity,
     this.timer,
     this.openOccurrence,
     this.readReference,
@@ -62,6 +67,12 @@ class TaskFormView extends StatelessWidget {
 
   /// Optional schedule contract; new/unsaved targets do not expose its actions.
   final ScheduleRepository? schedules;
+
+  /// Optional independent deadline commands, injected by production routing.
+  final DeadlineRepository? deadlines;
+
+  /// Profile scope for the separately saved deadline controls.
+  final CurrentUserProvider? deadlineIdentity;
 
   /// Composition-owned timer shared with list/history views; null for hosts
   /// that do not render timer controls. This form must not close it.
@@ -362,6 +373,18 @@ class TaskFormView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (saved &&
+                      deadlines != null &&
+                      deadlineIdentity != null) ...[
+                    DeadlineSection(
+                      key: ValueKey(('deadline', target)),
+                      target: target,
+                      repository: deadlines!,
+                      identity: deadlineIdentity!,
+                      enabled: !draft.isSaving,
+                    ),
+                    const SizedBox(height: gap),
+                  ],
                   if (saved && schedules != null) ...[
                     ScheduleSection(
                       key: ValueKey('schedule-task-${task.id}'),
@@ -514,6 +537,14 @@ class TaskFormView extends StatelessWidget {
                     ),
                 ],
               ),
+              if (deadlines != null && deadlineIdentity != null)
+                DeadlineSection(
+                  key: ValueKey(('deadline', target)),
+                  target: target,
+                  repository: deadlines!,
+                  identity: deadlineIdentity!,
+                  enabled: canOpen,
+                ),
               if (schedules != null)
                 ScheduleSection(
                   key: ValueKey('schedule-subtask-${child.id}'),

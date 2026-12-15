@@ -15,6 +15,7 @@ import 'package:zamaan/features/auth/presentation/viewmodels/auth_bootstrap_view
 import 'package:zamaan/features/auth/presentation/screens/local_profile_screen.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/presentation/goals/task_goals_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/goals/task_goals_view.dart';
@@ -128,6 +129,8 @@ GoRouter createAppRouter(
             readReference: activities.reference,
             taskId: taskId,
             schedules: services<ScheduleRepository>(),
+            deadlines: services<DeadlineRepository>(),
+            deadlineIdentity: provider,
             createCubit: (id) => services<TaskFormCubit>(param1: id),
             createOrganizationCubit: () => services<OrganizationCubit>(),
             openGoals: (target) =>

@@ -11,6 +11,10 @@ import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart'
     show ZamaanDatabase;
 import 'package:zamaan/core/utils/typedef.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_deadline_repository.dart';
+import 'package:zamaan/features/task_center/data/timezone/iana_schedule_timezones.dart';
+import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
+import 'package:zamaan/features/task_center/domain/services/schedule_temporal_resolver.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_time_tracking_repository.dart';
@@ -191,6 +195,106 @@ void main() {
     await identity.dispose();
     await database.close();
   });
+
+  /// Shares the real store and clock, with the same offline resolver as production.
+  DriftDeadlineRepository deadlines() => DriftDeadlineRepository(
+    access,
+    const ScheduleTemporalResolver(
+      timezones: IanaScheduleTimezones(),
+      deviceTimezoneId: null,
+    ),
+    device,
+  );
+
+  test('independent task and child deadlines compare civil and fixed boundaries', () async {
+    final repo = deadlines();
+    final owner = identity.userId;
+    final day = CivilDate(2030, 1, 2).dayNumber(_calendar);
+    final jalali = ScheduleCalendar.jalali.dateFromDayNumber(day);
+    expect(jalali.dayNumber(ScheduleCalendar.jalali), day);
+    final initial = _right(await repo.observe(owner, task));
+    final taskDue = _right(await repo.replace(initial, DeadlineIntent(day)));
+    final childInitial = _right(await repo.observe(owner, child));
+    final childDue = _right(
+      await repo.replace(
+        childInitial,
+        DeadlineIntent(day, minuteOfDay: 480, timezoneId: 'UTC'),
+      ),
+    );
+    expect(
+      taskDue.value!.isOverdueAt(DateTime.utc(2030, 1, 2, 23, 59)),
+      isFalse,
+    );
+    expect(taskDue.value!.isOverdueAt(DateTime.utc(2030, 1, 3)), isTrue);
+    expect(childDue.value!.isOverdueAt(DateTime.utc(2030, 1, 2, 8)), isFalse);
+    expect(
+      childDue.value!.isOverdueAt(DateTime.utc(2030, 1, 2, 8, 0, 0, 1)),
+      isTrue,
+    );
+    expect(
+      (await repo.watchSelected().first).keys,
+      unorderedEquals([task, child]),
+    );
+    // Completion does not erase the deadline or change its temporal classifier.
+    await sql.write("UPDATE tasks SET status_code='done' WHERE id='task'", [], {
+      'tasks',
+    });
+    expect(_right(await repo.observe(owner, task)), taskDue);
+    _right(await repo.replace(childDue, null));
+    expect(_right(await repo.observe(owner, child)).value, isNull);
+    expect(_right(await repo.observe(owner, task)), taskDue);
+    expect(await sql.select('SELECT * FROM schedules').get(), isEmpty);
+    expect(await sql.select('SELECT * FROM time_sessions').get(), isEmpty);
+    expect(await sql.select('SELECT * FROM task_goals').get(), isEmpty);
+  });
+
+  test(
+    'deadline fixed DST projection, stale edit and revoked route are atomic',
+    () async {
+      final repo = deadlines();
+      final owner = identity.userId;
+      final day = CivilDate(2030, 3, 10).dayNumber(_calendar);
+      final initial = _right(await repo.observe(owner, task));
+      final intent = DeadlineIntent(
+        day,
+        minuteOfDay: 150,
+        timezoneId: 'America/New_York',
+      );
+      final saved = _right(await repo.replace(initial, intent));
+      expect(
+        saved.value!.dueMs,
+        DateTime.utc(2030, 3, 10, 7, 30).millisecondsSinceEpoch,
+      );
+      device.name = 'Asia/Tehran';
+      expect(_right(await repo.replace(saved, intent)), saved);
+      expect((await repo.replace(initial, null)).isLeft(), isTrue);
+      var checks = 0;
+      expect(
+        (await repo.replace(
+          saved,
+          DeadlineIntent(day + 1),
+          current: () => ++checks < 2,
+        )).isLeft(),
+        isTrue,
+      );
+      expect(checks, 2);
+      expect(_right(await repo.observe(owner, task)), saved);
+      final originalOwner = identity.currentUser!;
+      final foreign = UserEntity.createLocal(displayName: 'Other');
+      // Direct profile switching is not supported. Clear only the selection,
+      // then select the foreign profile through the supported identity flow.
+      await identity.setCurrentUser(null);
+      expect((await repo.replace(saved, null)).isLeft(), isTrue);
+      await identity.setCurrentUser(foreign);
+      expect((await repo.replace(saved, null)).isLeft(), isTrue);
+      expect((await repo.observe(owner, task)).isLeft(), isTrue);
+      expect(await repo.watchSelected().first, isEmpty);
+      // Returning to the original owner must expose the unchanged deadline.
+      await identity.setCurrentUser(null);
+      await identity.setCurrentUser(originalOwner);
+      expect(_right(await repo.observe(owner, task)), saved);
+    },
+  );
 
   /// Creates one owned schedule through the normal write API.
   Future<ScheduleDefinition> create(

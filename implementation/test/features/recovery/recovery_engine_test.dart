@@ -107,7 +107,7 @@ void main() {
     }
   });
 
-  test('classifies every persisted v8 table and column', () async {
+  test('classifies every persisted v9 table and column', () async {
     final fixture = await _Workspace.create();
     try {
       await verifyRecoverySchema(fixture.storage);
@@ -246,6 +246,73 @@ void main() {
     }
   });
 
+  // Legacy canonical v1 payloads are already covered by frozen golden tests.
+  // A v2 payload is never accepted with an absent or malformed new section.
+  test(
+    'deadline archive section is required in v2 and validates retained intent',
+    () async {
+      final fixture = await _Workspace.create();
+      try {
+        final root = jsonDecode(recoveryGoldenPayload) as List<Object?>;
+        root[0] = 2;
+        final sections = root[3] as List<Object?>;
+        Future<RecoveryStatus> prepare() async =>
+            (await fixture.engine().prepare(
+              await _authenticatedFixture(utf8.encode(jsonEncode(root))),
+              recoveryTestPassword,
+              RecoveryCancellation(),
+            )).status;
+        expect(await prepare(), RecoveryStatus.invalidBackup);
+        final tasks = sections.cast<List<Object?>>().singleWhere(
+          (s) => s[0] == 'tasks',
+        );
+        tasks[1] = 1;
+        tasks[2] = [
+          [
+            'task',
+            'golden',
+            'A',
+            null,
+            0,
+            1,
+            'low',
+            'pending',
+            null,
+            null,
+            0,
+            null,
+            0,
+            null,
+          ],
+        ];
+        final row = <Object?>[
+          'task:task',
+          'golden',
+          'task',
+          null,
+          21916,
+          480,
+          '+03:30',
+          DateTime.utc(2030, 1, 2, 8).millisecondsSinceEpoch,
+        ];
+        sections.add([
+          'work_deadlines',
+          1,
+          [row],
+        ]);
+        expect(await prepare(), RecoveryStatus.invalidBackup);
+        row[6] = 'UTC';
+        row[7] = 0;
+        expect(await prepare(), RecoveryStatus.invalidBackup);
+        row[7] = DateTime.utc(2030, 1, 2, 8).millisecondsSinceEpoch;
+        expect(await prepare(), RecoveryStatus.ready);
+        expect(fixture.gateway.cancellations, isEmpty);
+      } finally {
+        await fixture.close();
+      }
+    },
+  );
+
   test('authenticating a malformed or malicious payload does not authorize restore', () async {
     final fixture = await _Workspace.create();
     try {
@@ -272,7 +339,7 @@ void main() {
           RecoveryStatus.invalidBackup,
         ),
         (
-          recoveryGoldenPayload.replaceFirst('[1,', '[2,'),
+          recoveryGoldenPayload.replaceFirst('[1,', '[3,'),
           RecoveryStatus.incompatibleBackup,
         ),
         (
@@ -312,11 +379,20 @@ void main() {
     }
   });
 
-  test('round-trips all v8 sections and preserves device-local journal and sequence', () async {
+  test('round-trips all v9 sections including deadlines and preserves device-local journal and sequence', () async {
     final source = await _Workspace.create();
     final destination = await _Workspace.create();
     try {
       await seedRecoveryHistory(source.storage);
+      // The exact civil-only task and timed child deadlines participate in
+      // authenticated replacement and the all-table readback assertions below.
+      await source.storage.database.customStatement(
+        "INSERT INTO work_deadlines VALUES('task:task','owner','task',NULL,21916,NULL,NULL,NULL)",
+      );
+      await source.storage.database.customStatement(
+        "INSERT INTO work_deadlines VALUES('subtask:sub','owner',NULL,'sub',21916,480,'UTC',?)",
+        [DateTime.utc(2030, 1, 2, 8).millisecondsSinceEpoch],
+      );
       // Whole-series editing can freeze through a nominal slot by appending
       // a lexical successor marker. Preserve both sides of that exact cut.
       await source.storage.write(
@@ -419,7 +495,7 @@ void main() {
     }
   });
 
-  test('authenticated v8 graph rejects cross-owner, cyclic and conflicting historical relationships', () async {
+  test('authenticated v9 graph rejects cross-owner, cyclic and conflicting historical relationships', () async {
     final fixture = await _Workspace.create();
     try {
       await seedRecoveryHistory(fixture.storage);
@@ -703,7 +779,7 @@ void main() {
   });
 
   test(
-    'the original v1 SQLite fixture migrates before producing a v8 archive',
+    'the original v1 SQLite fixture migrates before producing a v9 archive',
     () async {
       final folder = await Directory.systemTemp.createTemp(
         'zamaan-recovery-v1-',
@@ -745,7 +821,7 @@ void main() {
                 .data
                 .values
                 .single,
-            8,
+            9,
           );
         } finally {
           await source.close();

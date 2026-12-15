@@ -41,6 +41,131 @@ const _output = String.fromEnvironment('ZAMAAN_TASK_FORM_CAPTURES');
 
 /// Exercises the routed editor with synthetic task and child records.
 void main() {
+  testWidgets(
+    'saved task and child deadlines use separate bilingual controls',
+    (tester) async {
+      final db = ZamaanDatabase(NativeDatabase.memory());
+      await init(
+        database: db,
+        preferenceStorage: _Storage(),
+        clock: () => DateTime(2030, 1, 3),
+      );
+      final profile = UserEntity.createLocal(displayName: 'Deadline tester');
+      await sl<UserRepository>().createLocalUser(profile);
+      try {
+        await db.customStatement(
+          "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES('task',?,'Parent',0,1,'medium','pending',0)",
+          [profile.id],
+        );
+        await db.customStatement(
+          "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) VALUES('child',?,'task','Child','medium','pending',0)",
+          [profile.id],
+        );
+        final router = sl<GoRouter>();
+        final surface = GlobalKey();
+        router.go(RoutePaths.taskFormEdit('task'));
+        await tester.binding.setSurfaceSize(const Size(1440, 1000));
+        await tester.pumpWidget(_app(router, surface));
+        await tester.pumpAndSettle();
+
+        /// Scrolls to actual hit surfaces; neither deadline command saves the draft.
+        Future<void> tap(Finder finder) async {
+          await tester.ensureVisible(finder);
+          await tester.pumpAndSettle();
+          expect(finder.hitTestable(), findsOneWidget);
+          await tester.tap(finder.hitTestable());
+          await tester.pumpAndSettle();
+        }
+
+        final task = WorkTarget.task('task');
+        final child = WorkTarget.subtask('child');
+        await tester.enterText(
+          find.byKey(const ValueKey('task-title')),
+          'Unsaved parent',
+        );
+        await tap(find.byKey(ValueKey(('deadline-edit', task))));
+        await tester.ensureVisible(
+          find.byKey(ValueKey(('deadline-date', task))),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(ValueKey(('deadline-date', task))),
+          '2030-01-02',
+        );
+        await tap(find.byKey(ValueKey(('deadline-save', task))));
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey(('deadline', task))),
+            matching: find.text('Overdue'),
+          ),
+          findsOneWidget,
+        );
+        await tap(find.byKey(ValueKey(('deadline-edit', child))));
+        await tap(find.byKey(ValueKey(('deadline-calendar', child))));
+        await tap(find.text('Jalali').last);
+        await tester.ensureVisible(
+          find.byKey(ValueKey(('deadline-date', child))),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(ValueKey(('deadline-date', child))),
+          '1408-10-12',
+        );
+        await tap(find.byKey(ValueKey(('deadline-timed', child))));
+        await tester.ensureVisible(
+          find.byKey(ValueKey(('deadline-time', child))),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(ValueKey(('deadline-time', child))),
+          '08:00',
+        );
+        await tester.ensureVisible(
+          find.byKey(ValueKey(('deadline-zone', child))),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(ValueKey(('deadline-zone', child))),
+          'UTC',
+        );
+        await tap(find.byKey(ValueKey(('deadline-save', child))));
+        expect(
+          (await db.customSelect('SELECT * FROM work_deadlines').get()).length,
+          2,
+        );
+        expect(
+          (await db.customSelect('SELECT title FROM tasks').getSingle())
+              .data
+              .values
+              .single,
+          'Parent',
+        );
+        await tester.pumpWidget(
+          _app(router, surface, locale: const Locale('fa')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('مهلت گذشته'), findsWidgets);
+        await tap(find.byKey(ValueKey(('deadline-remove', child))));
+        await tap(find.text('حذف').last);
+        expect(
+          (await db.customSelect('SELECT id FROM work_deadlines').getSingle())
+              .data
+              .values
+              .single,
+          'task:task',
+        );
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.binding.setSurfaceSize(null);
+        await tester.pumpWidget(const SizedBox.shrink());
+        final closed = tester.runAsync(sl.reset);
+        await tester.pumpAndSettle();
+        await tester.pump(Duration.zero);
+        await closed;
+      }
+    },
+  );
+
   // The actual production route commits only on Save; a child's completion
   // is independent of its parent, and a later reopen keeps child identity.
   testWidgets('task lifecycle actions save and reopen independent records', (

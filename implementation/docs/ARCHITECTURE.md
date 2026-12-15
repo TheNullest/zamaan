@@ -841,3 +841,33 @@ The checked historical command uses the existing schema-v8 retention flag and
 exception version, validates exact observed slot and source projection, checks
 persisted selection and route lifetime inside the transaction, and preserves
 all placement fields. Existing committed changes drive reminder reconciliation.
+
+## Independent deadlines (7.14-B2 candidate)
+Schema v9 adds `work_deadlines`, keyed by target kind and ID, with exclusive
+same-owner task/subtask foreign keys and a strict date/timed shape. Startup
+upgrades v1–v8 transactionally, adding empty intent without guessing deadlines;
+`schema_v8.sql` is an exact copy of the previous committed schema blob.
+`DeadlineRepository` owns exact observed compare-and-replace commands, profile
+selection, workspace generation fencing, route lifetime, fixed UTC resolution
+and readback. Snapshot equality does not solve identical-value ABA. One selected-
+owner query feeds the lazy task list; the editor has an explicit reload boundary.
+Derived overdue labels use the injected clock; no clock-triggered writes.
+Recovery adds authenticated positional payload v2, appending one required
+portable section while keeping the envelope cryptography unchanged. Canonical v1
+archives decode to an empty deadline section; version 2 never accepts an absent
+section. New v2 exports are incompatible with older readers. Staging and live
+replacement use the full v9 graph; malformed values and cross-owner links fail.
+Retained zone intent is validated without reprojection; unknown named zones are
+reported. Production archive qualification remains gated.
+
+
+## Phase 7.14-B2 R3 — reviewed local engineering acceptance (2026-12-15)
+
+The B2 candidate architecture above is now reviewed: active SQLite schema v9
+adds `work_deadlines`; the current portable payload v2 includes that required
+section and imports canonical authenticated v1 with empty deadline data. The
+earlier v8 descriptions record the historical 7.7/7.8 baseline, not the current
+schema. The exact v8 fixture is retained. The generated Drift output was host-
+produced; migration, recovery and unit/widget regressions passed. No manual
+generated-code edit, crypto framing change, or native qualification is implied.
+[Evidence](development/milestones/7.14-B2.md).

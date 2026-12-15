@@ -294,3 +294,12 @@ publication not yet authorized.
 520 full unit/widget passes, 180 focused included, zero analyzer issues;
 recovery-native excluded. [Reviewed manifest](manifests/7.14-B1-reviewed.json).
 Earlier pending wording is historical. Publication and 7.14-B2 remain separate.
+
+- [7.14-B2 — Independent deadlines](milestones/7.14-B2.md): implementation candidate from published B1; v9 migration, recovery v2, saved target controls and overdue presentation; generation and host validation pending.
+
+## Phase 7.14-B2 R3 — reviewed local engineering acceptance (2026-12-15)
+
+[7.14-B2](milestones/7.14-B2.md) — **CONDITIONAL PASS**, 258 focused and 526
+full unit/widget passes, zero analyzer issues, recovery-native excluded.
+[Reviewed inventory](manifests/7.14-B2-reviewed.json). Earlier pending wording
+is historical. Publication and integrated 7.14 acceptance remain separate.
