@@ -775,3 +775,52 @@ capacity and native UI coverage remain to be qualified. No future-capability
 work, dependency upgrades, or Git publication authorization are implied.
 
 [Milestone](milestones/7.14-B2.md) · [Manifest](manifests/7.14-B2-reviewed.json).
+
+## Phase 7.14 integrated scheduling acceptance — reviewed (2026-12-15)
+
+**CONDITIONAL PASS** for the approved host engineering scope P01–P16 and
+safe historical suppression/restoration. B2 R3 is published at
+`36cbff8c806d04b48247d663c5707324c59747ec`; independent GitHub comparison
+found the same live checkpoint before closeout.
+
+Fresh developer-host execution on 2026-12-15: scoped formatting (three test
+files changed), no-write formatting (zero changed), `flutter analyze --no-pub`
+(zero issues), and 147 focused passes across occurrence materialization,
+reminder engine and recovery engine (38 seconds). All four commands exited
+zero; the validator also required a scoped Git whitespace check. The prior
+B2 R3 526 full unit/widget passes (258 focused included; `recovery-native`
+excluded) remain inherited baseline evidence, **not a fresh full-suite run**.
+No production code, generated source, schema, dependencies, native configuration
+or other test files changed in IA. No SDK rerun by the assistant is claimed.
+
+Independent review checked the archived empty index, exact six candidate paths,
+five original baseline Git blob identities, six reconstructed pre-format
+payloads, six final raw SHA-256 values, three formatting-only diffs, all eight
+command log digests, original package scripts/plan, and corrected collector
+bytes. The three unrelated working-file hashes match B2 preservation evidence.
+The initial collector failed on an empty path argument; the external corrected
+collector produced the review archive without changing the candidate or tests.
+Three Drift multiple-instance debug warnings occurred in existing isolated
+recovery fixtures that construct separate NativeDatabase executors; the
+prior B2 focused log also contains such warnings. No new failure is reported.
+
+New checks demonstrate linked running activity blocks completion and historical
+suppression; stopped activity and recurring slot identity survive completion,
+reopening and independent deadline editing; sibling deadlines remain intact.
+The reminder scenario verifies overdue deadlines do not suppress future intent,
+completion cancels and reopening restores eligible requests, and missed skip/
+restore does not catch up elapsed triggers or disrupt sibling/next-day requests.
+The strengthened Windows-host recovery composition test verifies persisted
+child deadline readback, future-only reminder retry, revoked outgoing deadline
+authority after same-ID graph replacement, and unchanged fresh deadline value.
+Reminder delivery in these tests uses a fake gateway, not native OS evidence.
+
+Earlier pending IA notes are historical. The next assignment after separately
+authorized publication is Phase 7.15 (time accounting and clock recovery).
+Retain fixed-zone/saved-target deadline limits, periodic temporal labels,
+restricted historical skip/restore, generic concurrency/identical-value ABA,
+unresolved cross-target lifecycle policies, native Android release OPEN and
+production recovery GATED, representative capacity, security and production
+format approval gates. No future-capability work or release qualification.
+
+[Milestone](milestones/7.14-IA.md) · [Manifest](manifests/7.14-IA-reviewed.json).

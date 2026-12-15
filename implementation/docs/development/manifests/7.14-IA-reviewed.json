@@ -1,0 +1,181 @@
+{
+  "milestone": "7.14-IA",
+  "baselineCommit": "36cbff8c806d04b48247d663c5707324c59747ec",
+  "branch": "feature/presentation-layer",
+  "engineeringAcceptance": "CONDITIONAL PASS",
+  "reviewDate": "2026-12-15",
+  "evidenceSource": "Developer-host archived test source and receipts; independently reviewed original and final bytes, Git baseline identities, formatter diffs and command log hashes; no independent SDK rerun.",
+  "archiveSha256": "b3be4a879943fe83bfe4336697076ff676ce4a41184176b3ec252f3f47763cfb",
+  "planSha256": "590844c3bd240564e90150276201e619eb0aa61f7dc19dfdad1a5f88e66207d6",
+  "installedReceiptSha256": "87458254a96cdb26a1c8ec73b91728c7e862325fa24e857e604d6acf3106cadb",
+  "formattedReceiptSha256": "01bbd46fcbb0b8f3924efc97119b8860d6e6839e14337f69b0fc9b10ac111ad4",
+  "validatorSha256": "217c925b0f2420d4e1f79b87bd34623e0a8cd88de80744e9198d81cac232fc93",
+  "collectorSha256": "2b5cbcb415ff2dd0badad14c613b2074643ef36e090150972984c4c2a85d4185",
+  "validation": {
+    "receiptSha256": "a11cf9f4be4bed23203d2c078d0bba674e3d5008f2be6a8eb6afdb6c2bc093ef",
+    "completedUtc": "2026-12-15T12:28:31.1359091Z",
+    "disposition": "HOST_FOCUSED_PASS_BASELINE_FULL_REUSED_REVIEW_REQUIRED",
+    "focusedPassed": 147,
+    "fullRerun": false,
+    "analyzerIssues": 0,
+    "commands": [
+      {
+        "name": "01-format",
+        "executable": "dart.bat",
+        "arguments": [
+          "format",
+          "test/features/task_center/occurrence_materialization_test.dart",
+          "test/features/reminders/reminder_engine_test.dart",
+          "test/features/recovery/recovery_engine_test.dart"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "5ec640f1cea2c0cb32d0cc2658bf253770c64f8810eeed9a254a508a891ae071",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "02-format-check",
+        "executable": "dart.bat",
+        "arguments": [
+          "format",
+          "--output=none",
+          "--set-exit-if-changed",
+          "test/features/task_center/occurrence_materialization_test.dart",
+          "test/features/reminders/reminder_engine_test.dart",
+          "test/features/recovery/recovery_engine_test.dart"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "1a998a14965d0ce85be6bd08d6a9155c02e8321c590d388ed39d7386a303cea6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "03-analyze",
+        "executable": "flutter.bat",
+        "arguments": [
+          "analyze",
+          "--no-pub"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "ccda9ba33b6b02e43b01aa27cbca393524a170f174e3e09a7c8e982c8bb2b23a",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "04-focused",
+        "executable": "flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "test/features/task_center/occurrence_materialization_test.dart",
+          "test/features/reminders/reminder_engine_test.dart",
+          "test/features/recovery/recovery_engine_test.dart"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "36fafffdf6cfff06ecd75df4243ae4158f4c5fe516beb49e717c673676db2a6b",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      }
+    ],
+    "elapsedFocusedSeconds": 38,
+    "priorFull": {
+      "checkpoint": "36cbff8c806d04b48247d663c5707324c59747ec",
+      "manifest": "implementation/docs/development/manifests/7.14-B2-reviewed.json",
+      "manifestGitBlob": "adf89afce60947e8e54476e6bf6a2db4247adf34",
+      "fullPassed": 526,
+      "focusedIncluded": 258,
+      "excludedTag": "recovery-native",
+      "evidence": "Inherited; not rerun."
+    }
+  },
+  "review": {
+    "reconstructedCandidatePaths": 6,
+    "baselineGitBlobMatches": 5,
+    "formattedCandidatePaths": 6,
+    "formatOnlyDiffs": 3,
+    "commandLogHashes": 8,
+    "closeoutAdditionalBaselineDocs": 3,
+    "collectorCorrection": "Initial collector empty-path failure; external corrected collector only. No repository correction.",
+    "productionChanges": 0
+  },
+  "limitations": [
+    "Scoped engineering acceptance; not exhaustive or native release qualification.",
+    "No fresh full regression; prior 526 passes are inherited, not added to the 147 focused count.",
+    "Three existing isolated recovery fixture Drift debug warnings; separate NativeDatabase executors observed.",
+    "Generic concurrency/ABA, unresolved lifecycle policies, restricted historical restoration, fixed-zone saved-target deadlines, periodic labels and representative profile capacity remain open.",
+    "Android release OPEN; production recovery GATED."
+  ],
+  "unrelatedWorkingTreeEntries": [
+    {
+      "path": "implementation/android/gradle.properties",
+      "status": " M",
+      "sha256": "5539cf5f17c53900a72cf0065e450f0a8ba5b929dd2b364724c1296d0285d9dc"
+    },
+    {
+      "path": "Implementation/.vscode/launch.json",
+      "status": "??",
+      "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+    },
+    {
+      "path": "pubspec.yaml",
+      "status": "??",
+      "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+    }
+  ],
+  "indexEvidence": "Archived staged-files.txt is empty. One approved untracked file uses physical Implementation/ prefix; canonical publication inventory lowercase implementation/. Live local index and unrelated hashes require preflight.",
+  "manifestSelfExcluded": true,
+  "files": [
+    {
+      "path": "implementation/test/features/task_center/occurrence_materialization_test.dart",
+      "baselineGitBlob": "03b52dc634b7ca2e99245c379c460f5c05be8011",
+      "reviewedCandidateSha256": "51c0c8a432fa4b10f675ef5f1e923211755527bbbe56bd8ebad3833df994ee0e",
+      "closeoutSha256": "51c0c8a432fa4b10f675ef5f1e923211755527bbbe56bd8ebad3833df994ee0e"
+    },
+    {
+      "path": "implementation/test/features/reminders/reminder_engine_test.dart",
+      "baselineGitBlob": "f2e86757b4e4692b1efd8f7e15f19d2517b7ff43",
+      "reviewedCandidateSha256": "cba4875c48bf26b1c309f21c41b82972864efd19c86397466f753cb1aa96cb49",
+      "closeoutSha256": "cba4875c48bf26b1c309f21c41b82972864efd19c86397466f753cb1aa96cb49"
+    },
+    {
+      "path": "implementation/test/features/recovery/recovery_engine_test.dart",
+      "baselineGitBlob": "3ddfb2f3dcb94e1dd4001686c3e596c8cdc27e08",
+      "reviewedCandidateSha256": "bf7ef6a71b66bcd97d67c3b133e4c702dc5fa11f95eb330b43c451421bd2f8a7",
+      "closeoutSha256": "bf7ef6a71b66bcd97d67c3b133e4c702dc5fa11f95eb330b43c451421bd2f8a7"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineGitBlob": "8451c75b61030d7f5da4847584c8a450c0ca3279",
+      "reviewedCandidateSha256": "bbd742b480a1c674ea9c4a4ae223175d42a5e507c856a2683e0420fa47f35426",
+      "closeoutSha256": "ef4488e96bd4aaeb59e654eb328be2bcfd20c5b1637502ed00c0ec9b923e0c92"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineGitBlob": "400e2c9d5b4ffce760b2443761262245b239898b",
+      "reviewedCandidateSha256": "617ab97afe86cfd2f75f217fc2adb688a1e49a368b06fe646c90a26a3a5a6116",
+      "closeoutSha256": "169d4193035236622929c7bd571af3b7fc12bf85b19d0f3145a62ab79ee993d6"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.14-IA.md",
+      "baselineGitBlob": null,
+      "reviewedCandidateSha256": "379b245b6246db1bfc3820d95f0a0e6f3f0d83f25d30d99c96e34f99a42e506c",
+      "closeoutSha256": "d8e19e9c26c73cfd941e9e1c9ae636795e25771933ba8cb2260221762bf8b88e"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineGitBlob": "cded213ceca6444ae926d93b54f093ab669e2810",
+      "reviewedCandidateSha256": "f74542afe2cb0637ab0fceba73d12e362ffc3d35cba5c15254a9415e01a959bb",
+      "closeoutSha256": "6c823ac65c75dff256ef4e7dd529678ecd3fb2ba293dc25ae025d207fd4cc750"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineGitBlob": "7b2788292911cdc6774ec37b97689f0cf5cb972c",
+      "reviewedCandidateSha256": "5dad07207c29ced7ed7951c8fadf5d36aa7b1067dd5c55baa60f361c3f667c3b",
+      "closeoutSha256": "d1e31dc93f27653bf2db1627097803a2fafd8b392db74b79565209d1acf0e67a"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineGitBlob": "e5a8a5b85f0ede611c7d296ff030bb40ebb33a21",
+      "reviewedCandidateSha256": "d53d38bb05a3f5d3a2680b7d32ff0d40dd94a4bb3b8b5fdeb2f8e37dbc73bee8",
+      "closeoutSha256": "d9da6a37ddb0f076124f9ea932627937a0e0a016c3044ddcb94c2b598dfac04c"
+    }
+  ]
+}

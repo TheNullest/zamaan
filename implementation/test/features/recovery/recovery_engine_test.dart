@@ -21,6 +21,8 @@ import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
+import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
@@ -1352,6 +1354,22 @@ void main() {
       final source = await _Workspace.create();
       try {
         await seedRecoveryHistory(source.storage);
+        // This fixed child deadline is already overdue when the restored
+        // occurrence's at-start reminder is still in the future.
+        await source.storage.write(
+          'INSERT INTO work_deadlines VALUES(?,?,?,?,?,?,?,?)',
+          [
+            'subtask:sub',
+            'owner',
+            null,
+            'sub',
+            21916,
+            450,
+            'UTC',
+            DateTime.utc(2030, 1, 2, 7, 30).millisecondsSinceEpoch,
+          ],
+          {'work_deadlines'},
+        );
         await source.storage.write(
           'INSERT INTO reminder_schedule_settings VALUES(?,?,?)',
           ['fixed', 'owner', '[1,[["atStart",0,null]]]'],
@@ -1407,9 +1425,30 @@ void main() {
       expect(gateway.cancellations, [37]);
       expect(gateway.scheduled, isEmpty);
       final restoredGraph = sl;
+      final outgoingDeadlines = restoredGraph<DeadlineRepository>();
+      final target = WorkTarget.subtask('sub');
+      final deadline = (await outgoingDeadlines.observe(
+        'owner',
+        target,
+      )).fold((failure) => throw failure, (value) => value);
+      expect(
+        deadline.value,
+        DeadlineValue(
+          DeadlineIntent(21916, minuteOfDay: 450, timezoneId: 'UTC'),
+          dueMs: DateTime.utc(2030, 1, 2, 7, 30).millisecondsSinceEpoch,
+        ),
+      );
+      expect(deadline.value!.isOverdueAt(clock), isTrue);
       gateway.current = ReminderCapability.exact;
       expect((await engine.retryReminders()).status, RecoveryStatus.ready);
       expect(sl, same(restoredGraph));
+      expect(
+        (await outgoingDeadlines.observe(
+          'owner',
+          target,
+        )).fold((failure) => throw failure, (value) => value),
+        deadline,
+      );
       expect(gateway.scheduled, contains((37, DateTime.utc(2030, 1, 2, 8))));
       expect(
         gateway.scheduled.every((request) => request.$2.isAfter(clock)),
@@ -1437,6 +1476,21 @@ void main() {
         ),
       );
       expect(stale.isLeft(), isTrue);
+      // Same-ID restore replaces the entire graph, including deadline authority.
+      // An old observation may not delete a newly restored identical value.
+      expect(
+        (await outgoingDeadlines.replace(deadline, null)).isLeft(),
+        isTrue,
+      );
+      final fresh = sl<DeadlineRepository>();
+      expect(fresh, isNot(same(outgoingDeadlines)));
+      expect(
+        (await fresh.observe(
+          'owner',
+          target,
+        )).fold((failure) => throw failure, (value) => value),
+        deadline,
+      );
     } finally {
       await sl.reset();
       await directory.delete(recursive: true);

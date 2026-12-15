@@ -507,3 +507,26 @@ previous pending-candidate wording is historical. Next: separately authorized
 publication, integrated 7.14 acceptance, then 7.15. Native/production release
 gates and deferred product capability families remain unchanged.
 [Evidence](development/milestones/7.14-B2.md).
+
+
+## Phase 7.14 integrated scheduling acceptance — candidate
+
+B2 R3 published at `36cbff8c806d04b48247d663c5707324c59747ec`
+with prior conditional engineering acceptance. The integrated acceptance
+candidate adds test-only cross-feature coverage for P01–P16, linked activity,
+reminder eligibility and recovery graph replacement. Host execution and final
+review pending. 7.15 follows accepted publication. All deferred product
+capabilities and native/production gates remain unchanged.
+[Integrated evidence](development/milestones/7.14-IA.md).
+
+## Phase 7.14 — integrated scheduling acceptance (2026-12-15)
+
+**CONDITIONAL PASS** for the scoped integrated host engineering checks. Fresh
+147 focused passes and zero analyzer issues; prior B2 R3 526 full host passes
+(recovery-native excluded) are inherited, not rerun. No production changes.
+P01–P16 cross-feature coverage now includes linked activity, independent
+deadlines, recurrence continuity, future-only reminder reconciliation and
+recovery graph replacement. Earlier pending IA wording is historical.
+Next: separate publication, then Phase 7.15 time accounting and clock recovery.
+All existing native/recovery, unresolved lifecycle and future-scope gates remain.
+[Evidence](development/milestones/7.14-IA.md).

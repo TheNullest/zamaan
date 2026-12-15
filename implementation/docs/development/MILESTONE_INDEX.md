@@ -303,3 +303,11 @@ Earlier pending wording is historical. Publication and 7.14-B2 remain separate.
 full unit/widget passes, zero analyzer issues, recovery-native excluded.
 [Reviewed inventory](manifests/7.14-B2-reviewed.json). Earlier pending wording
 is historical. Publication and integrated 7.14 acceptance remain separate.
+
+## Phase 7.14 — integrated scheduling acceptance (2026-12-15)
+
+[7.14-IA](milestones/7.14-IA.md) — **CONDITIONAL PASS** for integrated host
+engineering: 147 fresh focused tests, zero analyzer issues, 526 prior full
+B2 R3 tests inherited (not rerun; recovery-native excluded). [Reviewed
+inventory](manifests/7.14-IA-reviewed.json). No production source changes.
+Next: separate publication, then Phase 7.15. Release gates unchanged.

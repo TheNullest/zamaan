@@ -12,9 +12,11 @@ import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
 import 'package:zamaan/features/reminders/application/reminder_cubit.dart';
 import 'package:zamaan/features/reminders/data/drift_reminder_repository.dart';
 import 'package:zamaan/features/reminders/domain/reminder_intent.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_deadline_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
 import 'package:zamaan/features/task_center/data/timezone/iana_schedule_timezones.dart';
+import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_edit.dart';
@@ -1091,6 +1093,110 @@ void main() {
       _right(await schedules.completeOccurrence(planned.key.occurrence));
       await removed;
       expect(gateway.requests, isEmpty);
+    },
+  );
+
+  // A deadline is independent of recurrence and reminder authority. An early
+  // overdue deadline must not cancel a future reminder; historical suppression
+  // and restoration must not catch up an elapsed trigger or affect a sibling.
+  test(
+    'integrated deadlines and recurrence reconcile only eligible reminders',
+    () async {
+      final repo = DriftDeadlineRepository(
+        WorkRecordAccess(sql, identity, clock: () => clock),
+        resolver,
+        zone,
+      );
+      final owner = identity.userId;
+      final day = CivilDate(2030, 1, 2).dayNumber(calendar);
+      final taskSchedule = await create(
+        'integrated-series',
+        ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+        repeating: true,
+      );
+      final childSchedule = await create(
+        'integrated-child',
+        ScheduleTime.point(600, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+        target: child,
+      );
+      await defaults(taskSchedule, [start]);
+      await defaults(childSchedule, [start]);
+      await cubit.refresh();
+      final initial = (await plan()).desired;
+      final first = initial.singleWhere(
+        (r) => r.instant == DateTime.utc(2030, 1, 2, 9),
+      );
+      final sibling = initial.singleWhere(
+        (r) => r.instant == DateTime.utc(2030, 1, 2, 10),
+      );
+      expect(gateway.requests, hasLength(2));
+      final pendingBefore = Map<int, String>.of(gateway.requests);
+      final taskDue = _right(
+        await repo.replace(
+          _right(await repo.observe(owner, task)),
+          DeadlineIntent(day, minuteOfDay: 510, timezoneId: 'UTC'),
+        ),
+      );
+      final childDue = _right(
+        await repo.replace(
+          _right(await repo.observe(owner, child)),
+          DeadlineIntent(day + 1),
+        ),
+      );
+      clock = DateTime.utc(2030, 1, 2, 8, 31);
+      expect(taskDue.value!.isOverdueAt(clock), isTrue);
+      expect(childDue.value!.isOverdueAt(clock), isFalse);
+      await cubit.replenish();
+      expect(gateway.requests, pendingBefore);
+      expect(
+        (await plan()).desired.map((r) => r.key),
+        unorderedEquals([first.key, sibling.key]),
+      );
+      final observed = _right(
+        await schedules.occurrenceForEdit(taskSchedule, first.key.occurrence),
+      );
+      final done = _right(
+        await schedules.setOccurrenceCompletion(observed, completed: true),
+      );
+      await cubit.replenish();
+      expect((await plan()).desired.map((r) => r.key), [sibling.key]);
+      expect(gateway.requests, hasLength(1));
+      final reopened = _right(
+        await schedules.setOccurrenceCompletion(done, completed: false),
+      );
+      await cubit.replenish();
+      expect(
+        (await plan()).desired.map((r) => r.key),
+        unorderedEquals([first.key, sibling.key]),
+      );
+      expect(gateway.requests, hasLength(2));
+      clock = DateTime.utc(2030, 1, 2, 9, 1);
+      expect(reopened.occurrence.isMissedAt(clock), isTrue);
+      final skipped = _right(
+        await schedules.setHistoricalSuppression(reopened, skipped: true),
+      );
+      await cubit.replenish();
+      final eligible = (await plan()).desired;
+      expect(eligible.map((r) => r.key), isNot(contains(first.key)));
+      expect(eligible.map((r) => r.key), contains(sibling.key));
+      expect(
+        eligible.map((r) => r.instant),
+        contains(DateTime.utc(2030, 1, 3, 9)),
+      );
+      final attempts = gateway.operations.length;
+      final restored = _right(
+        await schedules.setHistoricalSuppression(skipped, skipped: false),
+      );
+      await cubit.replenish();
+      expect(restored.occurrence.placement, observed.occurrence.placement);
+      expect(restored.occurrence.isMissedAt(clock), isTrue);
+      expect(
+        (await plan()).desired.map((r) => r.key),
+        unorderedEquals(eligible.map((r) => r.key)),
+      );
+      expect(gateway.operations, hasLength(attempts));
+      expect(_right(await repo.observe(owner, task)), taskDue);
+      expect(_right(await repo.observe(owner, child)), childDue);
     },
   );
 

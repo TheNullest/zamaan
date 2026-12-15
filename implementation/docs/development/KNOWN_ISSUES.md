@@ -461,3 +461,15 @@ capacity remain as described above. Old readers reject new v2 payloads; do not
 downgrade a migrated v9 database. Integrated 7.14 acceptance remains open.
 The previous pending validation wording is historical.
 [Evidence](milestones/7.14-B2.md).
+
+## Phase 7.14 — integrated scheduling acceptance (2026-12-15)
+
+The pending host integrated scheduling acceptance is superseded by scoped
+CONDITIONAL PASS. No new blocking defect in the tested scenarios. This does
+not resolve generic concurrency/identical-value ABA, parent/task/child
+lifecycle policy, restricted historical skip/restore, fixed-zone saved-target
+deadlines, periodic temporal labels or full-profile query capacity. Existing
+three Drift debug warnings from isolated recovery fixtures are retained as
+reported test evidence, not proof of production corruption. Native Android,
+production recovery security/format/capacity approval and other release gates
+remain open. [Evidence](milestones/7.14-IA.md).

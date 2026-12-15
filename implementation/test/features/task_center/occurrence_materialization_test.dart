@@ -343,6 +343,115 @@ void main() {
           .toList(),
   ];
 
+  // An overdue deadline is not an execution command. A linked timer blocks
+  // completion/suppression, and independent deadline edits cannot erase the
+  // stored slot, the other target's deadline, or stopped activity.
+  test(
+    'integrated overdue deadline and linked occurrence preserve activity',
+    () async {
+      final repo = deadlines();
+      final owner = identity.userId;
+      final day = CivilDate(2030, 1, 2).dayNumber(_calendar);
+      final taskDue = _right(
+        await repo.replace(
+          _right(await repo.observe(owner, task)),
+          DeadlineIntent(day, minuteOfDay: 480, timezoneId: 'UTC'),
+        ),
+      );
+      final childDue = _right(
+        await repo.replace(
+          _right(await repo.observe(owner, child)),
+          DeadlineIntent(day + 1),
+        ),
+      );
+      final series = await create('integrated-activity', _daily(_point(540)));
+      final rows = await generate(series);
+      final first = rows.first;
+      clock = DateTime.utc(2030, 1, 2, 9, 1);
+      expect(taskDue.value!.isOverdueAt(clock), isTrue);
+      expect(childDue.value!.isOverdueAt(clock), isFalse);
+      final timers = DriftTimeTrackingRepository(access);
+      _right(
+        await timers.start(
+          sessionId: 'integrated-session',
+          target: task,
+          occurrenceId: first.id,
+        ),
+      );
+      final running = _right(await edits.observe(series, first.id));
+      expect(running.occurrence.isMissedAt(clock), isTrue);
+      final before = await snapshot();
+      expect(
+        (await edits.setCompletion(running, completed: true)).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await edits.setHistoricalSuppression(running, skipped: true)).isLeft(),
+        isTrue,
+      );
+      final revisedDue = _right(
+        await repo.replace(taskDue, DeadlineIntent(day + 2)),
+      );
+      expect(await snapshot(), before);
+      expect(_right(await repo.observe(owner, child)), childDue);
+      clock = clock.add(const Duration(minutes: 5));
+      _right(await timers.stop('integrated-session'));
+      final sessions = (await sql.select('SELECT * FROM time_sessions').get())
+          .map((r) => r.data)
+          .toList();
+      final segments = (await sql.select('SELECT * FROM time_segments').get())
+          .map((r) => r.data)
+          .toList();
+      expect(sessions, hasLength(1));
+      expect(segments, hasLength(1));
+      final stopped = _right(await edits.observe(series, first.id));
+      final done = _right(await edits.setCompletion(stopped, completed: true));
+      expect(done.occurrence.state, ScheduledOccurrenceState.completed);
+      expect(done.occurrence.isMissedAt(clock), isFalse);
+      final reopened = _right(
+        await edits.setCompletion(done, completed: false),
+      );
+      expect(reopened.occurrence.placement, first.placement);
+      expect(reopened.occurrence.isMissedAt(clock), isTrue);
+      expect(
+        (await edits.setHistoricalSuppression(
+          reopened,
+          skipped: true,
+        )).isLeft(),
+        isTrue,
+      );
+      expect(_right(await repo.observe(owner, task)), revisedDue);
+      expect(_right(await repo.observe(owner, child)), childDue);
+      expect(
+        (await sql.select('SELECT * FROM time_sessions').get()).map(
+          (r) => r.data,
+        ),
+        sessions,
+      );
+      expect(
+        (await sql.select('SELECT * FROM time_segments').get()).map(
+          (r) => r.data,
+        ),
+        segments,
+      );
+      final refreshed = await generate(series);
+      expect(refreshed.map((r) => r.id), rows.map((r) => r.id));
+      expect(
+        refreshed
+            .skip(1)
+            .every((r) => r.state == ScheduledOccurrenceState.planned),
+        isTrue,
+      );
+      expect(
+        (await sql
+                .select("SELECT status_code FROM tasks WHERE id='task'")
+                .getSingle())
+            .read<String>('status_code'),
+        'pending',
+      );
+    },
+  );
+
   // Missed suppression is explicit and changes no placement, recurrence or
   // execution state. The original slot remains discoverable and restorable.
   test(
