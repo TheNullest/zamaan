@@ -37,7 +37,8 @@ final class TimerState extends Equatable {
   /// Recoverable public failure message; never raw SQL diagnostics.
   final String? error;
 
-  /// Current running-session total, derived from saved time and an open segment.
+  /// Current running-session display total. When [clockIssue] is true, only
+  /// the already saved duration is exposed; the open interval is untrusted.
   final Duration elapsed;
 
   /// Clock inconsistency detected in this process; no automatic repair is made.
@@ -102,6 +103,10 @@ class TimerCubit extends Cubit<TimerState> {
     });
   }
 
+  /// Public-safe rejection used only for a timer blocked by clock divergence.
+  static const _clockIssueError =
+      'Device clock changed. Timer data is unchanged; restore/review the clock before continuing.';
+
   /// Explicit persistence dependency; no service lookup occurs in this workflow.
   final TimeTrackingRepository repository;
 
@@ -165,6 +170,29 @@ class TimerCubit extends Cubit<TimerState> {
   Future<bool> refresh() async {
     if (!_alive || _commandInFlight) return false;
     return _observe();
+  }
+
+  /// Rechecks the current running segment against its existing clock anchor.
+  ///
+  /// Returns true only for a ready, live, non-busy observation with consistent
+  /// clock samples. No subscription is replaced, no boundary is changed, and
+  /// no elapsed time is persisted. An unavailable observation requires
+  /// [refresh], not a new clock anchor. Clear only a resolved clock rejection,
+  /// leaving unrelated command or read errors intact.
+  bool recheckClock() {
+    if (!_alive ||
+        !state.ready ||
+        _commandInFlight ||
+        state.active == null ||
+        _anchorWall == null) {
+      return false;
+    }
+    _tick();
+    if (state.clockIssue) return false;
+    if (state.error == _clockIssueError) {
+      emit(state.copyWith(clearError: true));
+    }
+    return true;
   }
 
   /// Removes stale owner data immediately, then reloads after any atomic command
@@ -257,8 +285,9 @@ class TimerCubit extends Cubit<TimerState> {
   }
 
   /// Recomputes elapsed display independently of frame/ticker delays. A negative
-  /// recovered interval or significant clock divergence is shown as untrusted,
-  /// not clamped and committed as new historical information.
+  /// open interval or significant clock divergence is shown as untrusted; only
+  /// committed duration is displayed until the clock is consistent again.
+  /// This fallback is presentation-only and never closes or repairs a segment.
   void _tick() {
     if (!_alive) return;
     final running = state.timers
@@ -271,13 +300,15 @@ class TimerCubit extends Cubit<TimerState> {
     final monotonic = _monotonicNow - _anchorMonotonic;
     final now = _wallClock().toUtc();
     final discrepancy = now.difference(_anchorWall!) - monotonic;
+    final openElapsed = _recoveredOpen + monotonic;
     final issue =
         now.isBefore(running.runningSince!) ||
         monotonic.isNegative ||
+        openElapsed.isNegative ||
         discrepancy.abs() > clockTolerance;
     emit(
       state.copyWith(
-        elapsed: running.recorded + _recoveredOpen + monotonic,
+        elapsed: issue ? running.recorded : running.recorded + openElapsed,
         clockIssue: issue,
       ),
     );
@@ -367,11 +398,7 @@ class TimerCubit extends Cubit<TimerState> {
     if (!_alive || !state.ready || _commandInFlight) return false;
     _tick();
     if (state.clockIssue) {
-      emit(
-        state.copyWith(
-          error: 'Device clock changed. Timer data is unchanged; restore/review the clock before continuing.',
-        ),
-      );
+      emit(state.copyWith(error: _clockIssueError));
       return false;
     }
     // A profile transition invalidates both the command response and its

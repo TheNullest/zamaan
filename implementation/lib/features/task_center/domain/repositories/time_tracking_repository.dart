@@ -28,7 +28,9 @@ abstract interface class TimeTrackingRepository {
   EResultFuture<void> pause(String sessionId);
 
   /// Resumes a paused session with an open segment; uniqueness prevents competing running
-  /// timers.
+  /// timers. Its new original start must be at or after every prior original
+  /// segment end; a reversed clock or inconsistent paused history fails without
+  /// changing either session.
   ///
   /// [sessionId]: Stable time-session identity grouping pause/resume segments.
   /// When [switchingFromSessionId] identifies the observed running timer,

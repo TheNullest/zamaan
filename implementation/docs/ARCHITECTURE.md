@@ -871,3 +871,28 @@ schema. The exact v8 fixture is retained. The generated Drift output was host-
 produced; migration, recovery and unit/widget regressions passed. No manual
 generated-code edit, crypto framing change, or native qualification is implied.
 [Evidence](development/milestones/7.14-B2.md).
+
+## Phase 7.15-A1 — original segment fence and clock review candidate
+
+The ordinary resume transaction checks the greatest original closing boundary
+of the exact owned paused session before changing either side of a switch.
+Missing/open segment inconsistencies fail closed. Existing historical overlaps
+remain untouched, and equality at the half-open boundary is permitted. No
+schema or effective-correction/goal calculation changes. The timer Cubit hides
+untrusted open elapsed credit by exposing only its saved duration; R4 recheck
+samples the existing process-local anchor synchronously without replacing the
+repository observation. Unavailable observations still use the separate reload
+workflow. It is not durable anomaly recovery. No new elapsed counter, clock inference or archive format is introduced.
+TA-P05, full TA-P07/08 and reporting TA-P11/12/14–16 remain implementation work.
+
+## Phase 7.15-A1 R4 — reviewed source and host execution
+
+The reviewed resume guard compares a single transaction boundary with the
+maximum original closed end in the paused session and rejects missing/open
+segment state before touching the switch source. Equal boundaries are valid;
+legacy intervals and correction history are retained. The clock-review action
+samples the existing monotonic anchor synchronously, without replacing the
+observation or writing data. During a detected anomaly only committed elapsed
+time is exposed. These scoped changes are conditionally accepted; durable
+anomalies, unobserved interruption changes and the sampling-to-write gap remain
+A2 concerns. No schema or archive format change. [Evidence](development/milestones/7.15-A1.md).

@@ -1508,3 +1508,50 @@ manual generated-file edits. Source candidate is not engineering acceptance.
 Next: host generation, analysis, migration/recovery/focused/full tests, exact
 review, separate publication, integrated 7.14 acceptance. Native qualification,
 production recovery and generic concurrency remain open.
+
+## Phase 7.15-A1 — time integrity candidate (2026-12-15)
+
+Published 7.14-IA baseline independently matched
+`b6618e5836b03a14e854e92fd0d3dc31592813f1`; schema v9. TA-P01–TA-P18
+are the continuation decision register. This candidate fixes the original
+segment resume fence and atomic rewind rejection, preserves legacy overlaps,
+and adds saved-duration fallback and explicit read-only clock recheck.
+Host formatting, analysis, tests and independent review are pending. Durable
+anomaly persistence/explicit resolution and restart provenance are not complete;
+continue A with coordinated migration/archive compatibility before acceptance.
+B reporting and integrated acceptance remain pending. No new release or Git
+publication authorization. See [milestone](development/milestones/7.15-A1.md).
+
+## Phase 7.15-A1 R4 — clock recheck correction candidate
+
+R3 host format/check/analysis passed; focused validation ended with 85 passes
+and one ten-minute widget timeout. The full suite was not run. R4 avoids
+replacing the timer observation for a clock sample, while retaining normal
+reload behavior and the same segment anchor. Scoped host timer checks then
+full host validation and source review remain required. See the
+[7.15-A1 milestone](development/milestones/7.15-A1.md). No release, A2 or Git
+publication authorization is implied.
+
+## Phase 7.15-A1 R4 — reviewed local engineering acceptance (2026-12-15)
+
+**CONDITIONAL PASS** for original paused-session resume chronology and
+process-local clock review. Developer-host R4 execution passed five commands:
+scoped Dart format (four files, two changed), no-write format (zero changed),
+`flutter analyze --no-pub` (zero issues), 17 timer unit/widget regressions and
+532 full unit/widget tests (17 included, `recovery-native` excluded). R3's
+85 focused passes and one timed-out widget test remain historical evidence;
+R4's synchronous recheck passed the formerly timed-out scenario in both runs.
+The exact R3 suspended await was not established.
+
+Independent review verified the live baseline, 13 existing Git blob identities,
+14 archived candidate hashes, ten R4 log digests, original package scripts and
+plan, R3-to-R4 manifest continuity, and two formatting-only Dart diffs. The
+three unrelated local paths retained their status and raw hashes. No assistant
+SDK execution or new native qualification. Schema v9 unchanged.
+
+Next: separately authorized publication of A1, then 7.15-A2 durable anomaly
+recovery and explicit interval resolution. 7.15-B reporting, generic
+concurrency/ABA, prior lifecycle policies, native Android and production
+recovery gates remain open. No future-capability work. Earlier pending A1
+candidate wording is superseded by this scoped acceptance.
+[Milestone](development/milestones/7.15-A1.md) · [Reviewed inventory](development/manifests/7.15-A1-R4-reviewed.json).

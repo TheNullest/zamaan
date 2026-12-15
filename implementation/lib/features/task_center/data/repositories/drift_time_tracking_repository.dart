@@ -144,15 +144,48 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     () => access.sql.transaction(() => _pause(id, access.now)),
   );
 
+  /// Verifies the original segment fence for a paused timer before a resume.
+  /// Existing overlaps are retained as history; only a new interval whose start
+  /// is at or after every previous end is eligible. A malformed paused session
+  /// with missing/open segments cannot be repaired by an ordinary resume.
+  Future<void> _validateResumeBoundary(
+    String id,
+    String owner,
+    int boundary,
+  ) async {
+    final history = await access.sql.select(
+      'SELECT count(*) AS segment_count, count(ended_at_ms) AS closed_count, '
+      'max(ended_at_ms) AS latest_end FROM time_segments '
+      'WHERE session_id=? AND owner_id=?',
+      [id, owner],
+    ).getSingle();
+    final count = history.read<int>('segment_count');
+    final latestEnd = history.readNullable<int>('latest_end');
+    if (count == 0 ||
+        count != history.read<int>('closed_count') ||
+        latestEnd == null) {
+      throw StateError(
+        'The paused timer has inconsistent segments. No data has been changed.',
+      );
+    }
+    if (boundary < latestEnd) {
+      throw StateError(
+        'The device clock is earlier than the previous timer end. Correct the clock before resuming.',
+      );
+    }
+  }
+
   /// Resumes a paused timer and optionally pauses an explicitly identified
   /// active timer in the same transaction. Both segment boundaries use one
-  /// clock reading. Conflicts/failures roll back the entire transition.
+  /// clock reading. The retained original end is an inclusive lower fence.
+  /// Conflicts/failures roll back the entire transition.
   @override
   EResultFuture<void> resume(
     String id, {
     String? switchingFromSessionId,
   }) => access.sql.attempt(
     () => access.sql.transaction(() async {
+      final owner = access.owner;
       final row = await _row(id);
       if (row.read<String>('source') != 'timer') {
         throw StateError('Only timer sessions can resume.');
@@ -172,22 +205,40 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         throw StateError('Only a paused session can resume.');
       }
       final boundary = access.now;
+      // Validate before touching the other runner. The same transaction and
+      // clock sample protect both sides of a confirmed switch.
+      await _validateResumeBoundary(id, owner, boundary);
+      if (owner != access.owner) {
+        throw StateError(
+          'The local profile changed. Retry resuming the timer.',
+        );
+      }
       if (switchingFrom != null) {
         if (switchingFrom.read<String>('state') != 'running') {
           throw StateError('The active session changed.');
         }
         await _pause(switchingFromSessionId!, boundary);
       }
+      if (owner != access.owner) {
+        throw StateError(
+          'The local profile changed. Retry resuming the timer.',
+        );
+      }
       await access.sql.write(
         "UPDATE time_sessions SET state='running' WHERE id=? AND owner_id=?",
-        [id, access.owner],
+        [id, owner],
         {'time_sessions'},
       );
       await access.sql.write(
         'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
-        [const Uuid().v4(), access.owner, id, boundary],
+        [const Uuid().v4(), owner, id, boundary],
         {'time_segments'},
       );
+      if (owner != access.owner) {
+        throw StateError(
+          'The local profile changed. Retry resuming the timer.',
+        );
+      }
     }),
   );
 

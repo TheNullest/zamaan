@@ -473,3 +473,25 @@ three Drift debug warnings from isolated recovery fixtures are retained as
 reported test evidence, not proof of production corruption. Native Android,
 production recovery security/format/capacity approval and other release gates
 remain open. [Evidence](milestones/7.14-IA.md).
+
+## Phase 7.15-A1 candidate limits
+
+Ordinary paused-session resume rejects a start before the greatest original
+end; candidate host validation is pending. Legacy overlap and all originals
+are preserved. Recheck does not persist an anomaly or resolve uncertain time.
+A fresh process cannot infer unobserved wall-clock changes, and a clock change
+between Cubit sampling and the repository boundary is not fully covered.
+An already overlapping legacy open segment is not repaired by A1. Generic
+concurrency/ABA, Android native qualification, production recovery approval and
+all prior gates remain open. No schema migration or reporting change in A1.
+
+## Phase 7.15-A1 R4 — reviewed limits
+
+The scoped original resume chronology and clock-review candidate is conditionally
+accepted; the earlier pending wording is historical. R3's widget timeout did
+not recur in the R4 timer or full suite, but its exact suspended await remains
+unproven. Durable anomaly evidence, explicit uncertain-interval resolution,
+restart provenance, sampling-to-write race, legacy overlapping open segments,
+reporting semantics, generic concurrency/ABA and prior lifecycle policies remain
+open. Android and production recovery qualification are unchanged.
+[Evidence](milestones/7.15-A1.md).

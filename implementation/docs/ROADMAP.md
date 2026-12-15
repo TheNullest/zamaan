@@ -530,3 +530,31 @@ recovery graph replacement. Earlier pending IA wording is historical.
 Next: separate publication, then Phase 7.15 time accounting and clock recovery.
 All existing native/recovery, unresolved lifecycle and future-scope gates remain.
 [Evidence](development/milestones/7.14-IA.md).
+
+## Phase 7.15 — initiated (2026-12-15)
+
+TA-P01–TA-P18 are the time-accounting decision register. The published 7.14-IA
+checkpoint is `b6618e5836b03a14e854e92fd0d3dc31592813f1` (conditional host
+engineering acceptance). A1 is the v9 original-segment fence and clock review
+candidate, pending host validation. Complete A with durable anomalies, explicit
+uncertain-interval resolution, restart provenance and coordinated portable
+recovery compatibility. B delivers typed effective-interval reporting and
+relative civil-period refresh; IA follows both. Preserve 7.16–8.0 sequence,
+existing release gates and all deferred FV families. A1 is not A acceptance.
+
+## Phase 7.15-A1 R4 correction candidate
+
+R3 focused regression validation failed on one widget timeout; R4 narrows
+clock recheck to a synchronous existing-anchor sample. A1 remains pending
+host validation and independent acceptance; subsequent A2, B, IA and existing
+release gates are unchanged. [Evidence](development/milestones/7.15-A1.md).
+
+## Phase 7.15-A1 R4 — reviewed local engineering acceptance
+
+Conditional PASS: original segment chronology and read-only clock recheck;
+17 focused timer and 532 full host unit/widget passes (focused included;
+`recovery-native` excluded), zero analyzer issues. Schema v9 unchanged.
+A2 durable anomaly recovery follows separately authorized A1 publication;
+B historical accounting/reporting and IA remain planned. Existing release
+gates and future capability boundaries remain unchanged.
+[Evidence](development/milestones/7.15-A1.md).

@@ -311,30 +311,152 @@ void main() {
     expect(right(await time.history(task)).length, 2);
   });
 
-  test('monotonic display detects clock divergence without rewriting time', () async {
+  // A rewind after pause must not create another overlapping original interval.
+  // The exact previous closing boundary is allowed (half-open intervals).
+  test(
+    'resume rejects clock reversal and allows the exact previous end',
+    () async {
+      right(await time.start(sessionId: 'rewind', target: task));
+      advance(const Duration(hours: 1));
+      right(await time.pause('rewind'));
+      final before = right(await time.history(task));
+      final end = wall;
+      wall = wall.subtract(const Duration(minutes: 30));
+      expect((await time.resume('rewind')).isLeft(), isTrue);
+      expect(right(await time.history(task)), before);
+      expect((await time.watchActive().first), isNull);
+      expect(
+        right(await time.recordedDuration(task)),
+        const Duration(hours: 1),
+      );
+      wall = end;
+      right(await time.resume('rewind'));
+      advance(const Duration(minutes: 15));
+      right(await time.stop('rewind'));
+      expect(
+        right(await time.recordedDuration(task)),
+        const Duration(minutes: 75),
+      );
+    },
+  );
+
+  // A rejected resume must leave the independently running timer and its
+  // open segment untouched, even when its own wall boundary would be valid.
+  test('rewound resume switch preserves the other runner atomically', () async {
+    right(await time.start(sessionId: 'a', target: task));
+    advance(const Duration(hours: 1));
+    right(await time.pause('a'));
+    wall = wall.subtract(const Duration(minutes: 30));
+    right(await time.start(sessionId: 'b', target: child));
+    advance(const Duration(minutes: 5));
+    final before = right(await time.timers());
+    final taskHistory = right(await time.history(task));
+    final childHistory = right(await time.history(child));
+    expect(
+      (await time.resume('a', switchingFromSessionId: 'b')).isLeft(),
+      isTrue,
+    );
+    expect(right(await time.timers()), before);
+    expect(right(await time.history(task)), taskHistory);
+    expect(right(await time.history(child)), childHistory);
+    expect((await time.watchActive().first)!.id, 'b');
+  });
+
+  // Synthetic legacy data can have overlapping original intervals. No migration
+  // or ordinary resume may delete or change those records. The latest end,
+  // rather than the most recently started row, determines the new fence.
+  test(
+    'legacy overlap is preserved and the greatest original end is the fence',
+    () async {
+      right(await time.start(sessionId: 'legacy', target: task));
+      final start = wall;
+      advance(const Duration(hours: 2));
+      right(await time.pause('legacy'));
+      final latestEnd = wall;
+      await db.customStatement('INSERT INTO time_segments VALUES (?,?,?,?,?)', [
+        'legacy-overlap',
+        identity.userId,
+        'legacy',
+        start.add(const Duration(minutes: 30)).millisecondsSinceEpoch,
+        start.add(const Duration(hours: 1)).millisecondsSinceEpoch,
+      ]);
+      final before = right(await time.history(task));
+      wall = start.add(const Duration(minutes: 90));
+      expect((await time.resume('legacy')).isLeft(), isTrue);
+      expect(right(await time.history(task)), before);
+      wall = latestEnd;
+      right(await time.resume('legacy'));
+      right(await time.stop('legacy'));
+      expect(
+        right(await time.recordedDuration(task)),
+        const Duration(minutes: 150),
+      );
+      expect(right(await time.history(task)), containsAll(before));
+    },
+  );
+
+  // A fresh controller can observe an open segment whose UTC start is ahead
+  // of the current wall clock. It must not expose negative live credit or
+  // mutate the saved interval merely by reading it.
+  test('recovered future open boundary exposes only saved duration', () async {
+    right(await time.start(sessionId: 'recovered', target: task));
+    advance(const Duration(minutes: 10));
+    right(await time.pause('recovered'));
+    advance(const Duration(minutes: 2));
+    right(await time.resume('recovered'));
+    final before = right(await time.history(task));
+    wall = wall.subtract(const Duration(minutes: 20));
     final cubit = await controller();
     addTearDown(cubit.close);
-    await cubit.start(task);
-    final id = cubit.state.active!.id;
-    advance(const Duration(minutes: 5));
-    await cubit.refresh();
-    expect(cubit.state.elapsed, const Duration(minutes: 5));
-    wall = wall.subtract(const Duration(minutes: 1));
-    await cubit.refresh();
     expect(cubit.state.clockIssue, isTrue);
-    expect(await cubit.pause(id), isFalse);
-    expect((await time.watchActive().first)!.id, id);
-    expect(right(await time.recordedDuration(task)), Duration.zero);
-    // Restoring the clock removes the divergence; no guessed correction occurs.
-    wall = wall.add(const Duration(minutes: 1));
-    await cubit.refresh();
-    expect(cubit.state.clockIssue, isFalse);
-    expect(await cubit.stop(id), isTrue);
+    expect(cubit.state.elapsed, const Duration(minutes: 10));
+    expect(await cubit.stop('recovered'), isFalse);
+    expect(right(await time.history(task)), before);
     expect(
       right(await time.recordedDuration(task)),
-      const Duration(minutes: 5),
+      const Duration(minutes: 10),
     );
   });
+
+  test(
+    'monotonic display detects clock divergence without rewriting time',
+    () async {
+      final cubit = await controller();
+      addTearDown(cubit.close);
+      await cubit.start(task);
+      final id = cubit.state.active!.id;
+      advance(const Duration(minutes: 5));
+      await cubit.refresh();
+      expect(cubit.state.elapsed, const Duration(minutes: 5));
+      wall = wall.subtract(const Duration(minutes: 1));
+      await cubit.refresh();
+      expect(cubit.state.clockIssue, isTrue);
+      expect(cubit.state.elapsed, Duration.zero);
+      expect(await cubit.pause(id), isFalse);
+      expect((await time.watchActive().first)!.id, id);
+      expect(right(await time.recordedDuration(task)), Duration.zero);
+      // Rechecking an unchanged anomalous clock cannot release the runner.
+      final segmentId = cubit.state.timers.single.openSegmentId;
+      expect(cubit.recheckClock(), isFalse);
+      expect(cubit.state.clockIssue, isTrue);
+      expect(cubit.state.elapsed, Duration.zero);
+      // Restoring the clock reuses the same observation and anchor, without
+      // granting credit through a guessed historical correction.
+      wall = wall.add(const Duration(minutes: 1));
+      expect(cubit.recheckClock(), isTrue);
+      expect(cubit.state.ready, isTrue);
+      expect(cubit.state.clockIssue, isFalse);
+      expect(cubit.state.error, isNull);
+      expect(cubit.state.timers.single.openSegmentId, segmentId);
+      expect(cubit.state.elapsed, const Duration(minutes: 5));
+      expect(right(await time.recordedDuration(task)), Duration.zero);
+      expect(await cubit.stop(id), isTrue);
+      expect(
+        right(await time.recordedDuration(task)),
+        const Duration(minutes: 5),
+      );
+    },
+  );
 
   test('stream failure cannot unlock a held command and close drains its atomic write', () async {
     final controlled = ControlledTimerRepository(access);

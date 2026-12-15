@@ -311,3 +311,16 @@ engineering: 147 fresh focused tests, zero analyzer issues, 526 prior full
 B2 R3 tests inherited (not rerun; recovery-native excluded). [Reviewed
 inventory](manifests/7.14-IA-reviewed.json). No production source changes.
 Next: separate publication, then Phase 7.15. Release gates unchanged.
+
+## Phase 7.15-A1 — candidate
+
+[7.15-A1](milestones/7.15-A1.md): original segment resume fence, saved-only
+clock warning display and read-only recheck. Host validation and review pending;
+full A clock recovery, B reporting and integrated acceptance remain open.
+
+## Phase 7.15-A1 R4 — reviewed local engineering acceptance
+
+[7.15-A1](milestones/7.15-A1.md) — **CONDITIONAL PASS**, 17 focused timer
+and 532 full developer-host unit/widget passes (focused included), zero analyzer
+issues, `recovery-native` excluded. [Reviewed inventory](manifests/7.15-A1-R4-reviewed.json).
+Publication requires separate authorization. A2, B and IA remain outstanding.

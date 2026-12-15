@@ -1,0 +1,183 @@
+{
+  "checkpoint": "b6618e5836b03a14e854e92fd0d3dc31592813f1",
+  "branch": "feature/presentation-layer",
+  "tree": "e947aa2837debe5aeeba3eef1cf546ac3c8e10a1",
+  "disposition": "CONDITIONAL_PASS_LOCAL_ENGINEERING",
+  "scope": "7.15-A1 R4 original segment integrity and process-local clock review",
+  "evidence": "Developer-host execution; archived bytes and log digests independently inspected; no assistant SDK execution. This manifest preserves the pre-closeout reviewed snapshot, not the later documentation publication bytes.",
+  "validationReceiptSha256": "7162bedbffbec0d85678c94de8cb71e2d0bead804dfde1bd4e8ee29d77c1b232",
+  "originalPlanSha256": "84da0ecaee042fac75bc64d045fe42d17d0951d28e3b8c9db7c579b9aa6c6331",
+  "r4PatchSha256": "b1317417264fbe9dc018cfd68b6d46d0ff3e109136ffa2a778692d2432f04f33",
+  "commands": [
+    {
+      "name": "01-format",
+      "arguments": [
+        "format",
+        "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+        "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+        "test/features/task_center/timer_workflow_test.dart",
+        "test/features/task_center/timer_widgets_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.8330088999999999,
+      "stdoutSha256": "86a91bd001bd68dd44ea71a5e5a7a393de86217498935f1e94b59a3bffe1bad2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "02-format-check",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+        "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+        "test/features/task_center/timer_workflow_test.dart",
+        "test/features/task_center/timer_widgets_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.7614641,
+      "stdoutSha256": "7477651517b81e82690cdc75609bc9e914fef11973ce522f1e8f33c5ed04d09b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "03-analyze",
+      "arguments": [
+        "analyze",
+        "--no-pub"
+      ],
+      "exitCode": 0,
+      "seconds": 6.4283151,
+      "stdoutSha256": "a400a5f0976fc1f759654082504aa473363195acc97769f3f1c13b6190ea8315",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "04-timer-regressions",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native",
+        "test/features/task_center/timer_workflow_test.dart",
+        "test/features/task_center/timer_widgets_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 7.8848921999999995,
+      "stdoutSha256": "4860139b0aef924535b793ed1113fd674892abbc4f12e1d111ca3a057e5556a5",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "05-full",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native"
+      ],
+      "exitCode": 0,
+      "seconds": 64.1580352,
+      "stdoutSha256": "9658d6c2a181c97df8103aab29298e038722846785b25481a1927d643233aa83",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    }
+  ],
+  "results": {
+    "focusedTimerPassed": 17,
+    "fullPassed": 532,
+    "focusedIncludedInFull": true,
+    "excludedTags": [
+      "recovery-native"
+    ],
+    "analysisIssues": 0,
+    "formatChangedFiles": 2,
+    "formatCheckChangedFiles": 0
+  },
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+      "baselineBlob": "0bcd686ae047dd924f0b4e7a6766474a7c5345a9",
+      "installedSha256": "899dae8c04671c6adb3adcaef0dcc2eba5784017693ae7d8b83c732aed8ff8c2",
+      "sha256": "899dae8c04671c6adb3adcaef0dcc2eba5784017693ae7d8b83c732aed8ff8c2"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+      "baselineBlob": "45320671eb5493e6583b7d28e4d525597503280f",
+      "installedSha256": "4705dca7db370307efb806d3eded8263af3264763aaf15c38473c9ad6996ae76",
+      "sha256": "4705dca7db370307efb806d3eded8263af3264763aaf15c38473c9ad6996ae76"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+      "baselineBlob": "64e64b4bcec9bb355dbce35d4178c614470e1a71",
+      "installedSha256": "50e0ba6038f48d80c488d0bb03f55427e7b95ce0fbbba448b6fad826fd4a344a",
+      "sha256": "3fe814861e80644b66ed4f2d58791961f7455a4208542e132ca2b8e3fb2c22ec"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "baselineBlob": "28f9023d4288173b8bedc419112221206742c40d",
+      "installedSha256": "c23b4de41a55013e0680ee4461c8b78c3a2f3695698f5955aead7f1d01707183",
+      "sha256": "c23b4de41a55013e0680ee4461c8b78c3a2f3695698f5955aead7f1d01707183"
+    },
+    {
+      "path": "implementation/test/features/task_center/timer_workflow_test.dart",
+      "baselineBlob": "578f8e6d071d65ead8be6d8df33340cd1aa1678b",
+      "installedSha256": "de946a3b2562a4a3a189ccaf7de076ce21117e64e12c4d615265dcf86999ad6e",
+      "sha256": "0b9e369fc675cf04b56a36f013fe0b2bb0d7b05cd4b969ef1ca71cf826f1c4b2"
+    },
+    {
+      "path": "implementation/test/features/task_center/timer_widgets_test.dart",
+      "baselineBlob": "47f9dda9d2ca19500b74e984048ebf6bd86b943e",
+      "installedSha256": "4b587ab8ff69f6a1082700d9e3f1bcd800d3e65a9e9d47f0bbf230bde5dda317",
+      "sha256": "4b587ab8ff69f6a1082700d9e3f1bcd800d3e65a9e9d47f0bbf230bde5dda317"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "7e3c93ae2b1008d7edf77afdf344ab43da404fa7",
+      "installedSha256": "6182406565e86cfa6aa3d99a33e56ad5afdfcfdb539533232ee196de3dc7ce74",
+      "sha256": "6182406565e86cfa6aa3d99a33e56ad5afdfcfdb539533232ee196de3dc7ce74"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "7a1b7ce65bfcdbf8dc550c47b2b526eaac67f359",
+      "installedSha256": "c99fb59adf503c2562a42ac674521fa42df2d20b1041c0c616321aa750f95199",
+      "sha256": "c99fb59adf503c2562a42ac674521fa42df2d20b1041c0c616321aa750f95199"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "39319ee2492dbb672e8c40351b0c70564b7e61bf",
+      "installedSha256": "f11fa3fbcd6216c9a75c84baa11b9ea4cddef32541bd56ad3d56a466e92c5552",
+      "sha256": "f11fa3fbcd6216c9a75c84baa11b9ea4cddef32541bd56ad3d56a466e92c5552"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "ef2daf7efcb02a95cf183c7b5d48874ea88522dd",
+      "installedSha256": "425d5249d4c4651c9e9a6ba5fa3f49a208dc76c0cb38f062d31b79b9622a5078",
+      "sha256": "425d5249d4c4651c9e9a6ba5fa3f49a208dc76c0cb38f062d31b79b9622a5078"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "b208ce87986cb4eec3c327e2b58e0a59684a1e3c",
+      "installedSha256": "fba1fdb90ea004beaf60a5158f061a1086e788bbbb85ffddfaf9245f9f27b93a",
+      "sha256": "fba1fdb90ea004beaf60a5158f061a1086e788bbbb85ffddfaf9245f9f27b93a"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "84148c416c4e0daa3ab3dd8a2ae664517554e1e9",
+      "installedSha256": "dc49c9b5de14dde6e0000717a7f15ee2c79270128a009d806590655c01d87d89",
+      "sha256": "dc49c9b5de14dde6e0000717a7f15ee2c79270128a009d806590655c01d87d89"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "a344551b3d24bbc614d08ced294c36216a934804",
+      "installedSha256": "80df59bc819219f456a7b0c67b63a46e0fb35e2e6b05502894068cec9d097b75",
+      "sha256": "80df59bc819219f456a7b0c67b63a46e0fb35e2e6b05502894068cec9d097b75"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.15-A1.md",
+      "baselineBlob": null,
+      "installedSha256": "aed1e6fb45feda6f7ff08a3c881ca064259d903cfd525dedc136349bd8ef36a1",
+      "sha256": "aed1e6fb45feda6f7ff08a3c881ca064259d903cfd525dedc136349bd8ef36a1"
+    }
+  ]
+}

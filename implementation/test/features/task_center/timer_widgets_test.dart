@@ -182,12 +182,31 @@ void main() {
     monotonic += const Duration(seconds: 65);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Running: 00:01:05'), findsOneWidget);
+    final segmentId = timer.state.timers.single.openSegmentId;
+    // Advance only the wall clock to model a forward jump, not elapsed work.
+    // Restoring it and explicitly rechecking must recover the same live anchor.
+    wall = wall.add(const Duration(hours: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Recheck device clock'), findsOneWidget);
+    expect(find.text('Running: Clock review required'), findsOneWidget);
+    expect(timer.state.elapsed, Duration.zero);
+    wall = wall.subtract(const Duration(hours: 1));
+    await tester.tap(find.text('Recheck device clock'));
+    // Recheck is synchronous: do not wait for a replacement database stream
+    // or advance the injected clocks to manufacture a successful result.
+    expect(timer.state.ready, isTrue);
+    expect(timer.state.clockIssue, isFalse);
+    expect(timer.state.timers.single.openSegmentId, segmentId);
+    await tester.pump();
+    expect(find.text('Recheck device clock'), findsNothing);
+    expect(find.text('Running: 00:01:05'), findsOneWidget);
     await tester.tap(find.byTooltip('Pause timer'));
     await tester.pumpAndSettle();
     wall = wall.add(const Duration(hours: 1));
     monotonic += const Duration(hours: 1);
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Paused: 00:01:05'), findsOneWidget);
+    expect(timer.state.timers.single.recorded, const Duration(seconds: 65));
     await unmount(tester);
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

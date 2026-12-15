@@ -65,7 +65,8 @@ information from explicitly supplied projection context.
 | S8 Goal target attribution / 6 (approved) | Bind an occurrence-scoped goal revision on first relevant associated activity for that goal/slot; until then show the current target as a preview. Persist binding atomically with first quantity/time activity. Retain the binding through corrections. Existing activity without a binding requires explicit historical target selection before reporting attainment. See the approved clarifications below. | Binding on materialization, screen read or by inferred date is not approved. All actual progress is retained and never implies completion. |
 
 ## Other unresolved policies
-- Reporting semantics for overlapping time.
+- Reporting semantics for overlapping time (resolved by the Phase 7.15 decision
+  register below; implementation remains pending).
 - Goal unit changes, scope conversion and revision policies outside approved S8.
 - Archival/deletion consequences and historical attribution after target moves
   remain deferred; no destructive cascade. Reminder-specific decisions need not
@@ -339,3 +340,44 @@ the stored UTC instant, independent of completion; the saved-target scope and
 fixed-zone semantics remain unchanged. No notifications, auto-completion, or
 future capability approval is added. Integrated scheduling and release gates
 remain open. [Evidence](development/milestones/7.14-B2.md).
+
+## Phase 7.15 time accounting and clock recovery — decision register
+
+The Phase 7.15 continuation authorizes the following bounded policies. The
+implementation status is maintained separately in ROADMAP and milestone evidence.
+
+| ID | Policy |
+|---|---|
+| TA-P01 | Preserve original historical segments and append-only corrections. |
+| TA-P02 | Ordinary timer transitions must not create overlapping or chronologically reversed original segments within the same session. |
+| TA-P03 | Use monotonic time for live display and UTC boundaries for persisted history. |
+| TA-P04 | Detect significant forward/backward clock changes; UTC-neutral timezone/DST changes are not anomalies. |
+| TA-P05 | Retain detected unresolved anomalies across application restarts. |
+| TA-P06 | Never automatically invent, discard, or silently correct uncertain time. |
+| TA-P07 | Provide explicit recovery: restore/revalidate the clock, review and resolve the interval, or close without crediting its uncertain duration. Preserve evidence. |
+| TA-P08 | Preserve normal restart continuity; distinguish reconstructed wall-clock duration from independently verified elapsed time. |
+| TA-P09 | Keep manual overlaps permissible and visible as warnings. |
+| TA-P10 | Preserve existing historical overlaps; do not silently repair them. |
+| TA-P11 | Report arithmetic recorded duration and unique coverage separately. |
+| TA-P12 | Duplicated coverage equals recorded duration minus unique coverage. |
+| TA-P13 | Preserve existing duration-goal accounting and occurrence bindings; unique coverage is reporting only. |
+| TA-P14 | Period reports intersect effective intervals with the selected period. |
+| TA-P15 | Use device-local civil-day boundaries, respecting DST and equivalent Gregorian/Jalali periods. |
+| TA-P16 | Refresh relative date filters when the civil day changes or the app resumes. |
+| TA-P17 | Keep open intervals separate from authoritative historical totals. |
+| TA-P18 | Preserve profile isolation, explicit switching, atomic transitions and portable recovery compatibility. |
+
+TA-P01–TA-P18 do not authorize any future capability family. A1 is a v9
+implementation candidate for the original-segment resume fence and read-only
+clock review. Durable anomaly evidence, explicit uncertain-interval resolution,
+and the expanded reports are not implemented by A1. Historical overlap repair
+is not implied. Existing report labels and start-date filtering remain in force
+until the reporting increment is implemented and reviewed.
+
+## Phase 7.15-A1 R4 — reviewed local engineering acceptance
+
+The bounded A1 implementation of the original resume fence and process-local
+clock review is conditionally accepted. TA-P01–TA-P18 remain the approved
+policy register, not a claim that every policy is implemented. Durable anomaly
+resolution, restart provenance and period/overlap reporting remain outstanding.
+See [milestone evidence](development/milestones/7.15-A1.md).

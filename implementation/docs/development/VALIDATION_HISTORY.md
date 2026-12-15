@@ -824,3 +824,39 @@ production recovery GATED, representative capacity, security and production
 format approval gates. No future-capability work or release qualification.
 
 [Milestone](milestones/7.14-IA.md) · [Manifest](manifests/7.14-IA-reviewed.json).
+
+## Phase 7.15-A1 — candidate (2026-12-15)
+
+Remote branch and schema baseline independently inspected. Source changes and
+regressions supplied as a guarded local candidate; no Flutter/Dart execution
+by the assistant. Planned scoped formatting, no-write format check, analysis,
+focused timer/history/report/goal/recovery coverage and full unit/widget suite
+excluding `recovery-native`. Exact execution and reviewed hashes pending.
+See [7.15-A1](milestones/7.15-A1.md). No native/release acceptance inferred.
+
+## Phase 7.15-A1 R3 failure review / R4 candidate
+
+Developer-host format and no-write format passed; `flutter analyze --no-pub`
+reported no issues. Focused test exit 1: 85 passes, one ten-minute timeout in
+the timer widget regression; full suite not run. Independently matched the
+uploaded receipt's 14 candidate hashes, eight raw log hashes and original plan
+digest. R4 source correction is supplied but has not been run by the assistant
+or accepted. Preserve the failed execution separately. See
+[7.15-A1](milestones/7.15-A1.md).
+
+## Phase 7.15-A1 R4 — developer-host validation and independent review
+
+| Command | Result | Host duration |
+|---|---|---:|
+| Scoped Dart format (four files) | Exit 0; two changed | 0.83 s |
+| Scoped no-write format | Exit 0; zero changed | 0.76 s |
+| `flutter analyze --no-pub` | Exit 0; no issues | 6.43 s |
+| Timer workflow and widget tests, `--no-pub --reporter expanded --exclude-tags recovery-native` | Exit 0; 17 passed | 7.88 s |
+| Full `flutter test --no-pub --reporter expanded --exclude-tags recovery-native` | Exit 0; 532 passed | 64.16 s |
+
+Focused tests are included in the full count. R4 execution is developer-host
+evidence; independent review inspected archived logs, exact payload hashes,
+package provenance, remote baseline objects and formatting-only diffs. The
+mirror warning is retained, not an analyzer/test failure. No new native
+Android, production recovery or independent SDK execution is claimed.
+[Reviewed inventory](manifests/7.15-A1-R4-reviewed.json).

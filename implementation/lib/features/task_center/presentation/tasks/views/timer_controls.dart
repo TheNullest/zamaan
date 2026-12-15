@@ -126,6 +126,32 @@ Future<bool> _confirmSwitch(
     ) ??
     false;
 
+/// Offers a read-only clock recheck on both retained-timer surfaces.
+/// Samples the existing process-local anchor without restarting observation;
+/// it does not authorize an uncertain close or a historical correction.
+Widget _clockRecheck(
+  BuildContext context,
+  TimerCubit timer,
+  TimerState state,
+  bool bilingual,
+  bool Function()? canAct,
+) => TextButton.icon(
+  onPressed: !state.ready || state.busy || canAct?.call() == false
+      ? null
+      : () {
+          if (canAct?.call() != false) timer.recheckClock();
+        },
+  icon: const Icon(Icons.refresh),
+  label: Text(
+    _timerText(
+      context,
+      bilingual,
+      'Recheck device clock',
+      'بررسی دوبارهٔ ساعت دستگاه',
+    ),
+  ),
+);
+
 /// Running/paused session actions shared by task/subtask and overview views.
 class TimerSessionActions extends StatelessWidget {
   /// [overview] gives global controls distinct accessible labels where the same
@@ -309,10 +335,12 @@ class TargetTimerControls extends StatelessWidget {
               _timerText(
                 context,
                 bilingual,
-                'Device clock changed. Elapsed time needs review; no history has been adjusted.',
-                'ساعت دستگاه تغییر کرده است. زمان سپری‌شده نیاز به بررسی دارد و تاریخچه محفوظ است.',
+                'Device clock changed. Correct the device clock, then recheck. Saved time is unchanged.',
+                'ساعت دستگاه تغییر کرده است. ساعت را اصلاح و دوباره بررسی کنید. زمان ثبت‌شده تغییر نکرده است.',
               ),
             ),
+          if (state.clockIssue)
+            _clockRecheck(context, timer, state, bilingual, canAct),
           if (occurrenceId == null && openOccurrence != null)
             TextButton.icon(
               onPressed: state.busy || canAct?.call() == false
@@ -477,10 +505,12 @@ class TimerOverview extends StatelessWidget {
               _timerText(
                 context,
                 bilingual,
-                'Device clock changed. Timer data is unchanged; clock recovery needs review.',
-                'ساعت دستگاه تغییر کرده است. داده‌های زمان‌سنج محفوظ‌اند و بازیابی ساعت نیاز به بررسی دارد.',
+                'Device clock changed. Correct the device clock, then recheck. Saved time is unchanged.',
+                'ساعت دستگاه تغییر کرده است. ساعت را اصلاح و دوباره بررسی کنید. زمان ثبت‌شده تغییر نکرده است.',
               ),
             ),
+          if (state.clockIssue)
+            _clockRecheck(context, timer, state, bilingual, canAct),
           if (snapshots.isNotEmpty)
             SizedBox(
               height: tileHeight * (snapshots.length == 1 ? 1 : 2),
