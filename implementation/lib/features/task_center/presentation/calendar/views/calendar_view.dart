@@ -367,7 +367,7 @@ final class _CalendarViewState extends State<CalendarView> {
                   selected: page == value,
                   onSelected: nav.busy
                       ? null
-                      : (_) => nav.display(nav.calendar, value),
+                      : (_) => nav.display(nav.preferredCalendar, value),
                 ),
               IconButton(
                 tooltip: _calendarText(
@@ -409,6 +409,14 @@ final class _CalendarViewState extends State<CalendarView> {
               child: Text(
                 _calendarText(context, 'Return to month', 'بازگشت به ماه'),
               ),
+            ),
+          ),
+        if (nav.calendar != nav.preferredCalendar)
+          Text(
+            _calendarText(
+              context,
+              'Selected date is outside the preferred calendar. Gregorian is shown without moving the date.',
+              'تاریخ انتخاب‌شده خارج از محدودهٔ تقویم دلخواه است. تاریخ بدون جابه‌جایی به‌صورت میلادی نمایش داده می‌شود.',
             ),
           ),
         if (nav.preferenceError case final error?) ...[

@@ -1674,3 +1674,37 @@ and calendar preferences, then IA. Preserve prior lifecycle/ABA limitations,
 Android, production recovery and performance gates.
 [Milestone](development/milestones/7.16-A.md) ·
 [Reviewed inventory](development/manifests/7.16-A-R1-reviewed.json).
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+A/R1 is published at `dd83ef872e59ff40e01f2a4d0167d500856df7af` (543 developer-host unit/widget passes,
+conditional engineering acceptance). B candidate: Settings language and
+calendar selection, legacy calendar preference compatibility, shared display
+calendar for calendar/agenda/history/reports, locale-independent recurrence,
+profile switch and failure safeguards. Scoped formatting, analysis, settings,
+calendar, history/report and routed integration regressions plus one full serial
+suite are pending. No new SDK execution or Git writes. Review source/evidence
+before separately authorized publication. Preserve v10/v3, Android and recovery
+qualification, existing limitations and future families. [Milestone](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for the regional preference increment. Initial B
+format passed but four informational analyzer findings stopped validation.
+R1 resolved them; 52 focused passes and one routed widget hit-test failure
+stopped the full suite. R2 modifies only test/widget_test.dart, settling
+focus and scroll, requiring an enabled chip and a real hit-testable tap.
+All five R2 commands exited zero: format one file (one changed), no-write
+format ten files (zero changed), clean analysis, 53 focused passes and
+545 full serial passes (184.79 s, focused included, recovery-native excluded).
+Independent review matched 16 baseline blob identities, 18 final candidate
+hashes, 24 historical/current log hashes, all nested archive members, original
+and repair package plans/scripts, exact repair payload/format continuity,
+seven prior document append transformations and the new milestone.
+No assistant SDK rerun. Earlier pending statements are historical. Publication
+requires separate authorization. Next: 7.16 integrated acceptance, then 7.17.
+Preserve schema v10/archive v3 and prior qualification gates.
+[Milestone](development/milestones/7.16-B.md) ·
+[Reviewed inventory](development/manifests/7.16-B-R2-reviewed.json).

@@ -7,6 +7,8 @@ import 'package:zamaan/features/recovery/recovery_entry.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 /// Renders settings copy in the current supported presentation locale.
 String _settingsText(BuildContext context, String english, String persian) =>
@@ -171,8 +173,8 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
     ),
   );
 
-  /// Describes the actual rendered locale and theme; these are not new
-  /// preference writes and are still selected by the application/platform.
+  /// Shows the actual theme and locale and the independent profile-local
+  /// regional controls. Theme continues to follow the system.
   Widget _appearance(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final persian = Localizations.localeOf(context).languageCode == 'fa';
@@ -204,12 +206,13 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
             title: _settingsText(context, 'Language', 'زبان'),
             detail: persian ? 'فارسی' : 'English',
           ),
+          const _RegionalSettingsControl(),
           const SizedBox(height: 8),
           Text(
             _settingsText(
               context,
-              'Theme and language follow the device when no app override is supplied.',
-              'پوسته و زبان، در صورت نبود تنظیم اختصاصی برنامه، از دستگاه پیروی می‌کنند.',
+              'Theme follows the device. Language can follow the device or a saved local preference.',
+              'پوسته از دستگاه پیروی می‌کند. زبان می‌تواند مطابق دستگاه یا تنظیم ذخیره‌شدهٔ محلی باشد.',
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -396,6 +399,119 @@ final class _SettingsModeControl extends StatelessWidget {
                 context,
                 'Reload saved mode',
                 'بارگذاری حالت ذخیره‌شده',
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Selects independent language and calendar preferences without saving the
+/// profile form. The workspace notifier owns storage and profile lifetimes.
+final class _RegionalSettingsControl extends StatelessWidget {
+  /// Creates the compact wrapping selector.
+  const _RegionalSettingsControl();
+
+  /// Presents committed values, explicit pending state and recoverable errors.
+  @override
+  Widget build(BuildContext context) {
+    final preferences = RegionalPreferenceScope.watch(context);
+    if (preferences == null || !preferences.available) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final language in WorkspaceLanguage.values)
+              ChoiceChip(
+                key: ValueKey('settings-language-${language.name}'),
+                label: Text(switch (language) {
+                  WorkspaceLanguage.system => _settingsText(
+                    context,
+                    'System language',
+                    'زبان دستگاه',
+                  ),
+                  WorkspaceLanguage.english => 'English',
+                  WorkspaceLanguage.persian => 'فارسی',
+                }),
+                selected: preferences.language == language,
+                onSelected: preferences.busy
+                    ? null
+                    : (selected) {
+                        if (selected) {
+                          unawaited(preferences.setLanguage(language));
+                        }
+                      },
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(
+          _settingsText(context, 'Display calendar', 'تقویم نمایشی'),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final calendar in ScheduleCalendar.values)
+              ChoiceChip(
+                key: ValueKey('settings-calendar-${calendar.name}'),
+                label: Text(
+                  calendar == ScheduleCalendar.gregorian
+                      ? _settingsText(context, 'Gregorian', 'میلادی')
+                      : _settingsText(context, 'Jalali', 'جلالی'),
+                ),
+                selected: preferences.calendar == calendar,
+                onSelected: preferences.busy
+                    ? null
+                    : (selected) {
+                        if (selected) {
+                          unawaited(preferences.setCalendar(calendar));
+                        }
+                      },
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          _settingsText(
+            context,
+            'Changes display dates, not saved recurrence rules or recorded activity. History and Reports can override the display for the current view.',
+            'تاریخ‌های نمایشی تغییر می‌کنند، نه قواعد تکرار یا فعالیت‌های ثبت‌شده. در تاریخچه و گزارش‌ها می‌توانید نمایش همین صفحه را تغییر دهید.',
+          ),
+        ),
+        if (preferences.busy) ...[
+          const SizedBox(height: 8),
+          const LinearProgressIndicator(),
+        ],
+        if (preferences.failed) ...[
+          const SizedBox(height: 8),
+          Text(
+            _settingsText(
+              context,
+              'Could not load or save regional preferences.',
+              'بارگذاری یا ذخیرهٔ تنظیمات زبان و تقویم ممکن نبود.',
+            ),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          TextButton(
+            onPressed: preferences.busy
+                ? null
+                : () => unawaited(preferences.retry()),
+            child: Text(
+              _settingsText(
+                context,
+                'Reload regional preferences',
+                'بارگذاری دوبارهٔ تنظیمات زبان و تقویم',
               ),
             ),
           ),

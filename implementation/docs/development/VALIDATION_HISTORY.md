@@ -969,3 +969,37 @@ historical command log hashes, original/R1 plan and script copies, the exact
 prior archive members and the three repaired-file digests. No independent
 SDK execution. [Milestone](milestones/7.16-A.md) ·
 [Reviewed inventory](manifests/7.16-A-R1-reviewed.json).
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+Candidate prepared from verified live A/R1 commit `dd83ef872e59ff40e01f2a4d0167d500856df7af`, tree `7c2b98ecff2ea77b3c846347a1f9ad5a2aff9f53`.
+Prior A/R1 543 full passes are historical. Scoped Dart format, no-write format,
+`flutter analyze --no-pub`, focused settings/calendar/history/report/routed
+regressions and full serial unit/widget tests excluding `recovery-native` are
+pending developer-host execution. [Milestone](milestones/7.16-B.md).
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+Initial B: scoped format (10 files, 9 changed) and no-write format passed;
+analysis stopped on four informational curly-braces findings. No tests run.
+R1: three-file braces-only correction, clean analysis, 52 focused passes
+and one failing routed language selector hit test. No full run. R2: test-only
+repair with focus settlement, bounded recenter, enabled/hit-testable checks.
+
+| R2 command | Result | Receipt elapsed |
+|---|---|---:|
+| Scoped Dart format | 1 file, 1 changed | 0.73 s |
+| No-write Dart format | 10 files, zero changed | 0.80 s |
+| `flutter analyze --no-pub` | Zero issues | 5.35 s |
+| Focused regional and routed regressions | 53 passed | 36.30 s |
+| Full serial unit/widget tests | 545 passed | 184.79 s |
+
+Both test commands used `--no-pub --reporter expanded --exclude-tags recovery-native --concurrency=1`.
+The focused cases are included in the full total. Full stdout ends with
+`03:00 +545: All tests passed!`; receipt duration includes process overhead.
+Archive review verified all 18 final candidate hashes, 24 historical/current
+log hashes, nested archive members, original and repair scripts/plans, exact
+repair continuity and unrelated status/hash records. No independent SDK run.
+[Milestone](milestones/7.16-B.md) · [Reviewed inventory](manifests/7.16-B-R2-reviewed.json).

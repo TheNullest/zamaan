@@ -11,6 +11,7 @@ import 'package:zamaan/features/recovery/recovery_platform.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/core/services/flutter/secure_storage.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
 import 'package:zamaan/core/data/database/open_database.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
@@ -178,6 +179,12 @@ Future<void> _buildGraph(
     DisplayPreferences(preferences, identity),
     dispose: (preferences) => preferences.dispose(),
   );
+  // One profile-scoped regional authority is shared by both navigation scopes
+  // and every calendar consumer; never create a second writer in a route.
+  services.registerSingleton<RegionalPreferences>(
+    RegionalPreferences(preferences, identity),
+    dispose: (preferences) => preferences.dispose(),
+  );
   final records = DriftTaskRecords(store, identity);
   final tasks = DriftTaskRepository(records);
   final subtasks = DriftSubtaskRepository(records);
@@ -253,6 +260,7 @@ Future<void> _buildGraph(
         identity,
         clock ?? DateTime.now,
         initialSpan: previewDays ?? 1,
+        regional: services<RegionalPreferences>(),
         preferences: previewDays == null
             ? services<DisplayPreferences>()
             : null,

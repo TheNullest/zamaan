@@ -468,3 +468,27 @@ visible localized percentages are separate from canonical range semantics.
 No change to completion, unit conversion, calendar semantics, or future
 capability policies. Broader localization remains pending.
 [Evidence](development/milestones/7.16-A.md).
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+FR-LOC-01 candidate: explicit local profile language (system, English, Persian)
+and shared Gregorian/Jalali calendar display, independent of stored schedule
+coordinates and goal/time arithmetic. Existing calendar/page keys remain
+compatible. History and Reports may override the display in their own view;
+changing the committed calendar resets that display override, not date filters.
+No locale-dependent change to recurrence or completion policy. Native and full
+translation acceptance remain open. [Milestone](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+Scoped FR-LOC-01 and FR-DISPLAY-01 engineering acceptance is CONDITIONAL
+PASS. Profile-local system/English/Persian language and Gregorian/Jalali
+display choices are independent of recurrence and business records. The
+existing calendar/page storage key is retained. Settings and routed views
+observe committed choices; History and Reports retain local overrides until
+a new shared calendar is observed. Full translation completeness, native
+accessibility and custom Jalali range entry remain unqualified. No change
+to approved future capabilities or product rules.
+[Evidence](development/milestones/7.16-B.md).

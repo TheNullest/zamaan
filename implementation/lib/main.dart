@@ -20,6 +20,7 @@ import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
 import 'package:zamaan/core/di/init_dependencies.dart'
     show init, installationRecovery, sl, workspaceGraph;
 
@@ -166,16 +167,29 @@ class _ZamaanStartupState extends State<ZamaanStartup> {
     });
   }
 
-  /// Hosts localized startup guidance independently of the profile graph and
-  /// keeps the outer navigator mounted while the workspace is revoked.
+  /// Observes the same committed locale as the inner workspace. The outer
+  /// navigator retains its identity during language changes and graph replacement.
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<GetIt?>(
+    valueListenable: workspaceGraph,
+    builder: (context, services, _) => RegionalLocaleBuilder(
+      preferences: services?.isRegistered<RegionalPreferences>() == true
+          ? services!.get<RegionalPreferences>()
+          : null,
+      overrideLocale: widget.locale,
+      builder: (context, locale) => _app(locale),
+    ),
+  );
+
+  /// Renders the startup/recovery navigator with the effective locale; an
+  /// unavailable profile or storage graph retains system locale resolution.
+  Widget _app(Locale? locale) => MaterialApp(
     navigatorKey: _navigatorKey,
     debugShowCheckedModeBanner: false,
     title: 'Zamaan',
     theme: ZamaanDesign.light,
     darkTheme: ZamaanDesign.dark,
-    locale: widget.locale,
+    locale: locale,
     supportedLocales: zamaanLocales,
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: FutureBuilder<bool>(
@@ -311,17 +325,35 @@ class MyApp extends StatelessWidget {
   final Locale? locale;
 
   /// Provides routed editors with localized Material controls, display mode and
-  /// the shared reminder dependencies. Routes own their drafts and commands.
+  /// the shared reminder dependencies. Locale changes retain the same router
+  /// and route-owned drafts; the explicit locale override is for render hosts.
   @override
   Widget build(BuildContext context) {
     final workspace = services ?? sl;
+    final regional = workspace.isRegistered<RegionalPreferences>()
+        ? workspace<RegionalPreferences>()
+        : null;
+    return RegionalLocaleBuilder(
+      preferences: regional,
+      overrideLocale: locale,
+      builder: (context, effectiveLocale) =>
+          _workspaceApp(workspace, regional, effectiveLocale),
+    );
+  }
+
+  /// Builds the existing router with independent regional and density scopes.
+  Widget _workspaceApp(
+    GetIt workspace,
+    RegionalPreferences? regional,
+    Locale? effectiveLocale,
+  ) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Zamaan',
       routerConfig: workspace<GoRouter>(),
       theme: ZamaanDesign.light,
       darkTheme: ZamaanDesign.dark,
-      locale: locale,
+      locale: effectiveLocale,
       supportedLocales: zamaanLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => ReminderScope(
@@ -331,7 +363,7 @@ class MyApp extends StatelessWidget {
         identity: workspace<CurrentUserProvider>(),
         child: DisplayModeScope(
           preferences: workspace<DisplayPreferences>(),
-          child: child!,
+          child: RegionalPreferenceScope(preferences: regional, child: child!),
         ),
       ),
     );

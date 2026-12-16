@@ -11,6 +11,10 @@ import 'package:zamaan/shared/domain/entities/user_entity.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
+import 'package:zamaan/features/task_center/presentation/calendar/calendar_navigation.dart'
+    show CalendarNavigation;
 
 /// Stable synthetic identity used only for the settings presentation contract.
 final class _Identity implements CurrentUserProvider {
@@ -61,6 +65,9 @@ final class _Storage implements FlutterSecureStorageWrapper {
   /// Rejects writes before changing the committed preference.
   bool reject = false;
 
+  /// Optional write gate to simulate a plugin completion after profile changes.
+  Completer<void>? writeGate;
+
   /// Reads the currently saved value.
   @override
   Future<String?> read(String key) async => values[key];
@@ -69,6 +76,8 @@ final class _Storage implements FlutterSecureStorageWrapper {
   @override
   Future<void> write({required String key, required String value}) async {
     if (reject) throw StateError('Test storage failure.');
+    final gate = writeGate;
+    if (gate != null) await gate.future;
     values[key] = value;
   }
 }
@@ -89,6 +98,80 @@ Future<void> _tap(WidgetTester tester, Finder target) async {
 /// Exercises real profile preference state and the redesigned route without
 /// live accounts, native recovery operations or workstation storage.
 void main() {
+  // Existing calendar keys are read unchanged; both projection hosts observe
+  // one committed pair without losing their independent civil selections.
+  test(
+    'regional preferences share legacy calendar and isolate profile writes',
+    () async {
+      final identity = _Identity();
+      final storage = _Storage();
+      final first = identity.currentUser!;
+      final second = UserEntity.createLocal(displayName: 'Second');
+      storage.values['calendar-display.v1.${first.id}'] = 'jalali/week';
+      final regional = RegionalPreferences(storage, identity);
+      final nav = CalendarNavigation(
+        storage,
+        identity,
+        () => DateTime(2026, 12, 16),
+        regional: regional,
+      );
+      final agenda = CalendarNavigation(
+        storage,
+        identity,
+        () => DateTime(2026, 12, 16),
+        regional: regional,
+        initialSpan: 1,
+      );
+      addTearDown(() async {
+        nav.dispose();
+        agenda.dispose();
+        regional.dispose();
+        await identity.changes.close();
+      });
+      // Await the initial microtask-driven storage reads in the synthetic adapter.
+      await Future<void>.delayed(Duration.zero);
+      expect(regional.language, WorkspaceLanguage.system);
+      expect(nav.calendar, ScheduleCalendar.jalali);
+      expect(nav.page, CalendarPage.week);
+      expect(agenda.calendar, ScheduleCalendar.jalali);
+      final day = nav.day;
+      await regional.setLanguage(WorkspaceLanguage.english);
+      expect(regional.language, WorkspaceLanguage.english);
+      expect(nav.calendar, ScheduleCalendar.jalali);
+      await nav.display(ScheduleCalendar.gregorian, CalendarPage.day);
+      expect(regional.calendar, ScheduleCalendar.gregorian);
+      expect(agenda.calendar, ScheduleCalendar.gregorian);
+      expect(nav.day, day);
+      expect(agenda.span, 1);
+      storage.reject = true;
+      await regional.setCalendar(ScheduleCalendar.jalali);
+      expect(regional.failed, isTrue);
+      expect(regional.calendar, ScheduleCalendar.gregorian);
+      storage.reject = false;
+      // An admitted old-owner write is namespaced. An immediate return waits
+      // for the pending write instead of racing it with a stale reload.
+      final gate = Completer<void>();
+      storage.writeGate = gate;
+      final pending = regional.setLanguage(WorkspaceLanguage.persian);
+      await Future<void>.delayed(Duration.zero);
+      await identity.setCurrentUser(second);
+      expect(regional.language, WorkspaceLanguage.system);
+      expect(regional.calendar, ScheduleCalendar.gregorian);
+      await identity.setCurrentUser(first);
+      gate.complete();
+      await pending;
+      await Future<void>.delayed(Duration.zero);
+      expect(regional.language, WorkspaceLanguage.persian);
+      expect(regional.page, CalendarPage.day);
+      expect(storage.values['language-display.v1.${second.id}'], isNull);
+      expect(storage.values['language-display.v1.${first.id}'], 'persian');
+      await identity.setCurrentUser(second);
+      await Future<void>.delayed(Duration.zero);
+      expect(regional.language, WorkspaceLanguage.system);
+      expect(regional.page, CalendarPage.calendar);
+    },
+  );
+
   testWidgets(
     'settings preserves a Persian draft and committed mode through resize and failure',
     (tester) async {

@@ -16,6 +16,7 @@ import 'package:zamaan/features/task_center/domain/repositories/task/task_reposi
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/main.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
 
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
@@ -69,6 +70,83 @@ void main() {
         await tester.tap(find.widgetWithText(TextButton, 'Today'));
         await tester.pumpAndSettle();
         expect(find.text('2030-01-02'), findsOneWidget);
+      } finally {
+        await _closeRouterFixture(tester);
+      }
+    },
+  );
+
+  // Production router, isolated preferences and database: changing locale
+  // must not replace the Settings route or its unsubmitted profile draft.
+  testWidgets(
+    'regional settings update locale and report calendar without profile writes',
+    (tester) async {
+      final storage = _SmokePreferences();
+      await init(
+        database: ZamaanDatabase(NativeDatabase.memory()),
+        preferenceStorage: storage,
+        clock: () => DateTime(2026, 12, 16),
+      );
+      final user = UserEntity.createLocal(displayName: 'Regional owner');
+      await sl<UserRepository>().createLocalUser(user);
+      try {
+        final router = sl<GoRouter>();
+        router.go(RoutePaths.settings);
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        final name = find.byKey(const ValueKey('profile-name'));
+        await tester.enterText(name, 'Unsaved name');
+
+        /// Selects the actual enabled chip after settling focus and layout.
+        /// The unsubmitted name must survive real taps, not direct callbacks.
+        Future<void> choose(String key) async {
+          // Releasing an editor can schedule another scroll to its caret.
+          // Settle that work before centering a control lower in Settings.
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+          final chip = find.byKey(ValueKey(key));
+          expect(chip, findsOneWidget);
+          expect(tester.widget<ChoiceChip>(chip).onSelected, isNotNull);
+          final label = find.descendant(of: chip, matching: find.byType(Text));
+          expect(label, findsOneWidget);
+          await Scrollable.ensureVisible(tester.element(label), alignment: 0.5);
+          await tester.pumpAndSettle();
+          if (label.hitTestable().evaluate().isEmpty) {
+            // One bounded recenter after any deferred layout/scroll work.
+            // A genuinely unreachable control still fails the test below.
+            await Scrollable.ensureVisible(
+              tester.element(label),
+              alignment: 0.5,
+            );
+            await tester.pumpAndSettle();
+          }
+          expect(
+            label.hitTestable(),
+            findsOneWidget,
+            reason: 'Unreachable $key',
+          );
+          await tester.tap(label.hitTestable());
+          await tester.pumpAndSettle();
+        }
+
+        await choose('settings-language-persian');
+        expect(Directionality.of(tester.element(name)), TextDirection.rtl);
+        expect(tester.widget<TextField>(name).controller!.text, 'Unsaved name');
+        await choose('settings-calendar-jalali');
+        expect(sl<RegionalPreferences>().language, WorkspaceLanguage.persian);
+        expect(tester.widget<TextField>(name).controller!.text, 'Unsaved name');
+        expect(
+          sl<CurrentUserProvider>().currentUser!.displayName,
+          'Regional owner',
+        );
+        await choose('settings-language-english');
+        expect(Directionality.of(tester.element(name)), TextDirection.ltr);
+        expect(tester.widget<TextField>(name).controller!.text, 'Unsaved name');
+        router.go(RoutePaths.reports);
+        await tester.pumpAndSettle();
+        final jalali = find.byKey(const ValueKey('reports-jalali'));
+        expect(tester.widget<FilterChip>(jalali).selected, isTrue);
+        expect(tester.takeException(), isNull);
       } finally {
         await _closeRouterFixture(tester);
       }

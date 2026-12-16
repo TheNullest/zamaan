@@ -9,20 +9,10 @@ import 'package:zamaan/shared/presentation/preferences/display_preferences.dart'
 import '../../domain/entities/schedule/materialization_window.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 
-/// Alternate presentations of the same committed placement query.
-enum CalendarPage {
-  /// Calendar navigation surface.
-  calendar,
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
 
-  /// Ordered agenda surface.
-  agenda,
-
-  /// One selected civil day.
-  day,
-
-  /// One calendar-aligned week.
-  week,
-}
+export 'package:zamaan/shared/presentation/preferences/regional_preferences.dart'
+    show CalendarPage;
 
 /// Optional organization restrictions, inherited by subtasks from their parent.
 typedef CalendarFilters = ({String? project, String? category, String? tag});
@@ -30,17 +20,20 @@ typedef CalendarFilters = ({String? project, String? category, String? tag});
 /// Route-owned civil navigation and profile-local display preferences.
 /// Does not cache business records or execute scheduling commands.
 final class CalendarNavigation extends ChangeNotifier {
-  /// Reads profile preferences from [storage]; [clock] supplies local today.
-  /// [initialSpan] is the explicit day count for hosts without [preferences].
+  /// Reads profile preferences from [regional] when composed, or [storage] in
+  /// standalone hosts; [clock] supplies local today. [initialSpan] is the
+  /// explicit day count for hosts without [preferences].
   CalendarNavigation(
     this.storage,
     CurrentUserProvider identity,
     this.clock, {
     this.preferences,
+    this.regional,
     this.initialSpan = 1,
   }) {
     RangeError.checkValueInInterval(initialSpan, 1, 31, 'initialSpan');
     preferences?.addListener(_modeChanged);
+    regional?.addListener(_regionalChanged);
     _profiles = identity.userChanges.listen((user) => _selectOwner(user?.id));
     _selectOwner(identity.currentUser?.id);
   }
@@ -48,6 +41,30 @@ final class CalendarNavigation extends ChangeNotifier {
   /// When supplied by the route, enables aligned workspace windows. Low-level
   /// consumers can still request explicit E1 spans through [showDays].
   final DisplayPreferences? preferences;
+
+  /// Shared profile authority in production. Standalone tests may use the
+  /// original injected storage path without a second production writer.
+  final RegionalPreferences? regional;
+
+  /// Reads shared preferences only when they belong to the same selection.
+  RegionalPreferences? get _shared =>
+      regional?.owner == owner ? regional : null;
+
+  /// Last shared display pair; loading/language notifications do not leave
+  /// a deliberately narrowed recovery window.
+  (ScheduleCalendar, CalendarPage)? _observedRegional;
+
+  /// Updates the projection for a changed display pair without changing day.
+  void _regionalChanged() {
+    final shared = _shared;
+    if (shared == null) return;
+    final pair = (shared.calendar, shared.page);
+    if (pair != _observedRegional) {
+      _observedRegional = pair;
+      _singleDay = false;
+    }
+    notifyListeners();
+  }
 
   /// Explicit window size restored when the observed profile changes.
   final int initialSpan;
@@ -168,26 +185,36 @@ final class CalendarNavigation extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Current representation of [day].
-  ScheduleCalendar get calendar => _calendar;
+  /// Preferred calendar, even when a retained civil day lies outside it.
+  ScheduleCalendar get preferredCalendar => _shared?.calendar ?? _calendar;
+
+  /// Current representation of [day]. If an external preference change cannot
+  /// represent this retained ordinal, show Gregorian rather than moving the day.
+  ScheduleCalendar get calendar {
+    final preferred = preferredCalendar;
+    return day >= preferred.firstDayNumber && day <= preferred.lastDayNumber
+        ? preferred
+        : ScheduleCalendar.gregorian;
+  }
 
   /// Last loaded or committed representation; Gregorian for an unset profile.
   ScheduleCalendar _calendar = ScheduleCalendar.gregorian;
 
   /// Active presentation; both modes share data.
-  CalendarPage get page => _page;
+  CalendarPage get page => _shared?.page ?? _page;
 
   /// Last loaded or committed surface for the selected profile.
   CalendarPage _page = CalendarPage.calendar;
 
   /// Whether preference IO is pending for this profile.
-  bool get busy => _busy;
+  bool get busy => _shared?.busy ?? _busy;
 
   /// Serializes preference IO without blocking civil navigation.
   bool _busy = false;
 
   /// Preference failures are distinct from query failures.
-  String? get preferenceError => _error;
+  String? get preferenceError =>
+      _shared?.failed == true ? 'Calendar preference unavailable.' : _error;
 
   /// Last preference-store failure for this selection, cleared on success.
   String? _error;
@@ -236,10 +263,15 @@ final class CalendarNavigation extends ChangeNotifier {
     _page = CalendarPage.calendar;
     _filters = (project: null, category: null, tag: null);
     _descending = false;
-    _busy = next != null;
+    _busy = next != null && regional == null;
     _error = null;
+    _observedRegional = null;
     today();
-    if (next != null) unawaited(_preferences(next, token));
+    if (regional != null) {
+      _regionalChanged();
+    } else if (next != null) {
+      unawaited(_preferences(next, token));
+    }
   }
 
   /// Select a date expressed in the current calendar; invalid coordinates fail.
@@ -275,9 +307,17 @@ final class CalendarNavigation extends ChangeNotifier {
   }
 
   /// Commit both display preferences without reinterpreting the selected day.
+  /// Changing only the page preserves a preferred calendar even in a fallback.
   Future<void> display(ScheduleCalendar calendar, CalendarPage page) async {
     final profile = owner;
     if (profile == null || busy) return;
+    if (regional != null) {
+      final shared = _shared;
+      if (shared == null) return;
+      if (calendar != preferredCalendar) calendar.dateFromDayNumber(day);
+      await shared.setCalendar(calendar, page: page);
+      return;
+    }
     calendar.dateFromDayNumber(day);
     _busy = true;
     notifyListeners();
@@ -288,6 +328,10 @@ final class CalendarNavigation extends ChangeNotifier {
   Future<void> retryPreferences() async {
     final profile = owner;
     if (profile == null || busy) return;
+    if (regional != null) {
+      await _shared?.retry();
+      return;
+    }
     _busy = true;
     notifyListeners();
     await _preferences(profile, _generation);
@@ -334,6 +378,7 @@ final class CalendarNavigation extends ChangeNotifier {
   @override
   void dispose() {
     preferences?.removeListener(_modeChanged);
+    regional?.removeListener(_regionalChanged);
     _generation++;
     unawaited(_profiles.cancel());
     super.dispose();

@@ -584,3 +584,30 @@ Existing generic concurrency/ABA and lifecycle issues are not closed by this
 assignment. Drift multiple-database warnings remain in the test logs; the
 warnings alone do not prove a shared executor or data corruption.
 [Milestone](milestones/7.16-A.md).
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+Candidate retains system locale before a profile is selected and system theme.
+Profile regional preferences are device-local presentation values, not portable
+archive business records. In-flight platform preference writes cannot be
+cancelled; they are confined to the original namespace and subsequent reads are
+serialized within the workspace generation. Storage failure is visible. An
+unrepresentable civil selection retains its ordinal with Gregorian fallback.
+History/Reports custom range entry still uses the Gregorian picker. Other
+editors retain their existing calendar-entry semantics. Unknown repository copy,
+full Persian translation, native preference/plugin behavior, accessibility,
+recovery and performance gates remain open. [Milestone](milestones/7.16-B.md).
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+Initial analyzer findings and R1 routed chip hit-test failure are superseded
+by R2 passing the same functional scenario. Deferred focus/scroll work was a
+suspected cause, not independently established. Native preference persistence,
+complete Persian translation, custom Jalali range entry, native accessibility
+and production recovery/performance qualification remain open. Prior lifecycle
+and ABA limits remain. Full logs retain six Drift multiple-database warnings;
+these alone do not establish shared executor use or corruption. The focused
+run uses synthetic storage, not native secure-storage durability evidence.
+[Milestone](milestones/7.16-B.md).

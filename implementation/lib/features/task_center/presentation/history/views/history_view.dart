@@ -7,6 +7,8 @@ import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 import '../history_filters.dart';
 
@@ -113,6 +115,29 @@ class _HistoryContentState extends State<_HistoryContent> {
   /// View-local restrictions and calendar display choice; never persisted as
   /// business data or applied to timer commands.
   HistoryFilter _filter = const HistoryFilter();
+
+  /// Last observed profile calendar default. Route-local overrides survive
+  /// unrelated preference notifications and retained filter/viewport changes.
+  (String?, ScheduleCalendar)? _regionalDefault;
+
+  /// Applies a newly selected default without changing the existing period,
+  /// target restrictions, history query or expansion identities.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final regional = RegionalPreferenceScope.watch(context);
+    if (regional == null || !regional.available || regional.busy) return;
+    final next = (regional.owner, regional.calendar);
+    if (next == _regionalDefault) return;
+    _regionalDefault = next;
+    _filter = HistoryFilter(
+      period: _filter.period,
+      range: _filter.range,
+      target: _filter.target,
+      standaloneOnly: _filter.standaloneOnly,
+      jalali: regional.calendar == ScheduleCalendar.jalali,
+    );
+  }
 
   /// Expansion identities survive a responsive layout change or list filtering.
   final Set<String> _expanded = {};

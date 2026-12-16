@@ -377,3 +377,19 @@ CONDITIONAL PASS, 543 full unit/widget passes (22 focused included), zero
 analyzer issues; recovery-native excluded. [Reviewed inventory](manifests/7.16-A-R1-reviewed.json).
 Earlier A failure evidence is retained. Publication requires separate
 authorization; 7.16-B and integrated acceptance remain pending.
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+[7.16-B candidate](milestones/7.16-B.md): regional language and calendar display
+preferences, scoped implementation and tests. Published A/R1 `dd83ef872e59ff40e01f2a4d0167d500856df7af`;
+validation and independent review pending; no reviewed manifest yet.
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+[7.16-B R2 reviewed engineering acceptance](milestones/7.16-B.md) —
+CONDITIONAL PASS, 545 full unit/widget passes (53 focused included), zero
+analyzer issues; recovery-native excluded. [Reviewed inventory](manifests/7.16-B-R2-reviewed.json).
+Earlier B/R1 failure evidence remains historical. Publication requires
+separate authorization; integrated acceptance remains pending.

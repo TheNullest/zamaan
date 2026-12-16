@@ -997,3 +997,29 @@ numeric range semantics and replaces lazy history futures in synchronous
 state callbacks. Scoped host engineering acceptance is conditional. Schema
 v10 and logical archive v3 are unchanged.
 [Evidence](development/milestones/7.16-A.md).
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+Candidate workspace-owned RegionalPreferences uses existing injected string
+storage, serializes preference IO across owner changes, and guards publication
+by owner generation. Both MaterialApp scopes observe the effective locale
+without changing their navigator/router identities. Calendar and dashboard use
+the same committed calendar/page authority; dashboard retains its bounded span.
+History/Reports observe the calendar default without replacing queries or civil
+periods. Standalone CalendarNavigation hosts keep the existing injected storage
+path; production has a single writer. Unsupported retained ordinals are shown
+in Gregorian without changing the selected day or preference. No schema or
+archive changes. [Milestone](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+The shared RegionalPreferences owner serializes profile-local key/value
+operations, rejects obsolete generation results, and retains committed values
+on failed writes. Production calendar/dashboard navigation observes the
+same authority; selected ordinals and query bounds remain route-owned. The
+outer startup and inner workspace locale builders retain navigation identity.
+History/Reports calendar selection is display-only, including local overrides.
+R1 is braces-only remediation; R2 changes the routed test interaction only.
+Schema v10/archive v3 are unchanged. [Evidence](development/milestones/7.16-B.md).

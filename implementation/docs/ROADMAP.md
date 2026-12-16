@@ -633,3 +633,24 @@ separately authorized publication: 7.16-B language and calendar preference
 completeness, then 7.16 integrated acceptance. Existing schema v10/archive v3,
 future capability boundaries and all release gates remain unchanged.
 [Milestone](development/milestones/7.16-A.md).
+
+
+## Phase 7.16-B — regional presentation preferences (2026-12-16)
+
+7.16-A R1 published at `dd83ef872e59ff40e01f2a4d0167d500856df7af`. 7.16-B implements regional preference selection
+and coherent display defaults; developer-host validation and independent
+acceptance pending. Integrated 7.16 review follows B publication. Full
+translation audit, native date-entry/accessibility and other release gates
+remain open; 7.17, 7.18 and 8.0 sequence unchanged. [Milestone](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-B R2 — reviewed local engineering acceptance (2026-12-16)
+
+Conditional PASS for 7.16-B through R2: explicit language and shared display
+calendar settings, retained locale/calendar navigation state and preference
+failure/owner isolation. 545 full host unit/widget passes (53 focused
+included), clean analysis and format verification; recovery-native excluded.
+Next after separately authorized publication: 7.16 integrated acceptance,
+then 7.17 targeted integrity/performance, 7.18 integrated functional acceptance
+and 8.0 production qualification. No future-capability or release-gate change.
+[Milestone](development/milestones/7.16-B.md).

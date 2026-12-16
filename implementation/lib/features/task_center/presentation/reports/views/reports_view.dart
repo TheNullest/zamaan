@@ -10,6 +10,8 @@ import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 import '../report_summary.dart';
 
@@ -67,6 +69,28 @@ class _ReportsViewState extends State<ReportsView> {
 
   /// View-local display calendar; it never changes the filter's civil dates.
   bool _jalali = false;
+
+  /// Last observed profile calendar default; a local override survives
+  /// language and calendar-page changes.
+  (String?, ScheduleCalendar)? _regionalDefault;
+
+  /// Changes only date labels on a new committed calendar choice. The report
+  /// interval, observed query and arithmetic totals remain unchanged.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final regional = RegionalPreferenceScope.watch(context);
+    if (regional == null ||
+        !regional.available ||
+        regional.busy ||
+        regional.owner != _owner) {
+      return;
+    }
+    final next = (regional.owner, regional.calendar);
+    if (next == _regionalDefault) return;
+    _regionalDefault = next;
+    _jalali = regional.calendar == ScheduleCalendar.jalali;
+  }
 
   /// Captures identity before binding to the repository. Even a rapid away/back
   /// identity change invalidates this branch's observed data.
