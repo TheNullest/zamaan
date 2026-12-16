@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/task_goal.dart';
+import '../../domain/repositories/task_goal_repository.dart';
 import 'goal_details.dart';
 import 'quantity_input.dart';
 import 'task_goals_cubit.dart';
@@ -39,7 +40,13 @@ final class CumulativeQuantityHistory extends StatefulWidget {
 final class _CumulativeQuantityHistoryState
     extends State<CumulativeQuantityHistory> {
   /// Null until the user opens history.
-  Future<List<GoalProgressRecord>>? _history;
+  Future<CumulativeQuantityPage>? _history;
+
+  /// Exclusive cursor for this page; null represents the newest page.
+  GoalProgressRecord? _before;
+
+  /// Previous page cursors; only one bounded page of audit rows is rendered.
+  final _newerPages = <GoalProgressRecord?>[];
 
   /// Retained exact original selected for correction.
   GoalProgressRecord? _original;
@@ -53,20 +60,43 @@ final class _CumulativeQuantityHistoryState
   /// Prevents double submission before the next busy frame.
   bool _submitting = false;
 
-  /// Loads only this goal's cumulative rows; failures do not expose SQL details.
-  Future<List<GoalProgressRecord>> _read() async {
+  /// Reads one bounded page from the repository. No local total is calculated.
+  Future<CumulativeQuantityPage> _read() async {
     final cubit = context.read<TaskGoalsCubit>();
-    final id = widget.goal.id;
-    final result = await cubit.repository.history(id);
-    return result.fold<List<GoalProgressRecord>>(
-      (_) => throw StateError('Quantity history unavailable.'),
-      (rows) => List<GoalProgressRecord>.unmodifiable(
-        rows
-            .where((row) => row.goalId == id && row.occurrenceId == null)
-            .toList()
-            .reversed,
-      ),
+    final result = await cubit.repository.cumulativeHistoryPage(
+      widget.goal.id,
+      before: _before,
     );
+    return result.fold<CumulativeQuantityPage>(
+      (_) => throw StateError('Quantity history unavailable.'),
+      (page) => page,
+    );
+  }
+
+  /// Resets navigation without modifying any committed record or goal total.
+  void _resetPage() {
+    _before = null;
+    _newerPages.clear();
+  }
+
+  /// Advances using the last visible immutable row, retaining the prior cursor.
+  void _older(GoalProgressRecord last) {
+    setState(() {
+      _newerPages.add(_before);
+      _before = last;
+      _history = _read();
+    });
+  }
+
+  /// Returns to the preceding newer page, without using unstable SQL offsets.
+  void _newer() {
+    if (_newerPages.isEmpty) {
+      return;
+    }
+    setState(() {
+      _before = _newerPages.removeLast();
+      _history = _read();
+    });
   }
 
   /// Starts or refreshes the lazy read and publishes the Future synchronously.
@@ -84,6 +114,12 @@ final class _CumulativeQuantityHistoryState
   @override
   void didUpdateWidget(covariant CumulativeQuantityHistory oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.goal.id != widget.goal.id) {
+      // A replacement goal must never inherit the old correction or cursor.
+      _clearDraft();
+      _resetPage();
+      _history = null;
+    }
     if (_history != null &&
         (oldWidget.goal != widget.goal ||
             !identical(oldWidget.progress, widget.progress))) {
@@ -116,6 +152,8 @@ final class _CumulativeQuantityHistoryState
       if (mounted && saved) {
         setState(() {
           _clearDraft();
+          // A correction is appended; return to the newest page to show it.
+          _resetPage();
           _history = _read();
         });
       }
@@ -186,13 +224,14 @@ final class _CumulativeQuantityHistoryState
                   ? null
                   : () => setState(() {
                       _clearDraft();
+                      _resetPage();
                       _history = null;
                     }),
               child: Text(goalText(context, 'Close history', 'بستن تاریخچه')),
             ),
           ],
         ),
-        FutureBuilder<List<GoalProgressRecord>>(
+        FutureBuilder<CumulativeQuantityPage>(
           future: _history,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
@@ -207,8 +246,9 @@ final class _CumulativeQuantityHistoryState
                 ),
               );
             }
-            final rows = snapshot.data!;
-            if (rows.isEmpty) {
+            final page = snapshot.data!;
+            final rows = page.rows;
+            if (rows.isEmpty && _newerPages.isEmpty) {
               return Text(
                 goalText(
                   context,
@@ -221,14 +261,49 @@ final class _CumulativeQuantityHistoryState
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    TextButton(
+                      key: const ValueKey('quantity-history-newer'),
+                      onPressed: busy || original != null || _newerPages.isEmpty
+                          ? null
+                          : _newer,
+                      child: Text(
+                        goalText(context, 'Newer entries', 'رکوردهای جدیدتر'),
+                      ),
+                    ),
+                    TextButton(
+                      key: const ValueKey('quantity-history-older'),
+                      onPressed:
+                          busy ||
+                              original != null ||
+                              !page.hasOlder ||
+                              rows.isEmpty
+                          ? null
+                          : () => _older(rows.last),
+                      child: Text(
+                        goalText(context, 'Older entries', 'رکوردهای قدیمی‌تر'),
+                      ),
+                    ),
+                    Text(
+                      goalText(
+                        context,
+                        'Page ${_newerPages.length + 1}',
+                        'صفحهٔ ${goalNumber(context, (_newerPages.length + 1).toString())}',
+                      ),
+                    ),
+                  ],
+                ),
                 if (original != null && !rows.contains(original))
                   TextButton(
                     onPressed: busy ? null : () => setState(_clearDraft),
                     child: Text(
                       goalText(
                         context,
-                        'Entry unavailable. Cancel correction.',
-                        'رکورد در دسترس نیست. اصلاح را لغو کنید.',
+                        'Selected entry is outside this page. Cancel correction to browse again.',
+                        'رکورد انتخاب‌شده خارج از این صفحه است. برای مرور دوباره، اصلاح را لغو کنید.',
                       ),
                     ),
                   ),

@@ -1038,3 +1038,13 @@ Candidate scope: one bound owner/target predicate for the scoped time-history sn
 ## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
 
 Scoped history uses one bound owner/target predicate across original rows and audit reads, keeping the read transaction and full correction/clock provenance. Manual inserts and corrections capture the initiating owner before admission and check it in the transaction; overlap reads use that owner. Queued read/insert/correction rejection for a different selected owner passed. This is not a generic ABA solution. **CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [Evidence](development/milestones/7.17-A.md).
+
+
+## Phase 7.17-B — bounded cumulative quantity audit (candidate)
+
+A bounded newest-first cumulative audit read uses an exclusive (recorded_at_ms, id) keyset and one lookahead row; the existing full-history contract remains available. The route retains page cursors, not all audit rows. Correction authorization and exact progress stay in the repository. No schema or generated code changes.
+
+
+## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
+
+Cumulative quantity history uses a descending timestamp/ID cursor, 25 visible rows by default and one lookahead; older/newer navigation is bilingual, page changes are blocked while a correction is selected, and committed corrections return to the newest page. The unchanged full-history API and exact totals remain authoritative. Repository queries bind owner, goal, scope and both cursor coordinates and validate page limits. The existing progress/correction authority is unchanged. **CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [Evidence](development/milestones/7.17-B.md).

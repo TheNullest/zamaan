@@ -366,6 +366,71 @@ class DriftTaskGoalRepository
                 .toList(),
       );
 
+  /// Reads a bounded cumulative audit page using a timestamp/ID keyset.
+  /// The single bound SELECT scopes records before transfer to Dart. A
+  /// lookahead row detects older history without a separate count query.
+  @override
+  EResultFuture<CumulativeQuantityPage> cumulativeHistoryPage(
+    String goalId, {
+    GoalProgressRecord? before,
+    int limit = 25,
+  }) {
+    final owner = access.identity.userId;
+    return access.sql.attempt(() async {
+      RangeError.checkValueInInterval(limit, 1, 100, 'limit');
+      if (owner.isEmpty || owner != access.identity.userId) {
+        throw StateError('The local profile changed. Retry reading history.');
+      }
+      if (before != null &&
+          (before.goalId != goalId || before.occurrenceId != null)) {
+        throw ArgumentError('Invalid quantity history cursor.');
+      }
+      // Both cursor coordinates are required: timestamps alone would omit
+      // entries recorded in the same millisecond. IDs are bound, never SQL.
+      final cursor = before == null
+          ? ''
+          : ' AND (p.recorded_at_ms<? OR (p.recorded_at_ms=? AND p.id<?))';
+      final rows = await access.sql.select(
+        'SELECT p.* FROM goal_progress p JOIN task_goals g '
+        'ON g.id=p.goal_id AND g.owner_id=p.owner_id '
+        'WHERE p.owner_id=? AND p.goal_id=? AND p.occurrence_id IS NULL '
+        "AND g.kind='quantity' AND g.scope='cumulative'$cursor "
+        'ORDER BY p.recorded_at_ms DESC,p.id DESC LIMIT ?',
+        [
+          owner,
+          goalId,
+          if (before != null) ...[
+            before.recordedAt.millisecondsSinceEpoch,
+            before.recordedAt.millisecondsSinceEpoch,
+            before.id,
+          ],
+          limit + 1,
+        ],
+      ).get();
+      if (owner != access.identity.userId) {
+        throw StateError('The local profile changed. Retry reading history.');
+      }
+      return (
+        rows: List<GoalProgressRecord>.unmodifiable(
+          rows
+              .take(limit)
+              .map(
+                (r) => GoalProgressRecord(
+                  id: r.read<String>('id'),
+                  goalId: goalId,
+                  goalRevision: r.read<int>('goal_revision'),
+                  delta: r.read<int>('delta_value'),
+                  recordedAt: access.instant(r.read<int>('recorded_at_ms')),
+                  occurrenceId: r.readNullable<String>('occurrence_id'),
+                  correctionOf: r.readNullable<String>('correction_of'),
+                ),
+              ),
+        ),
+        hasOlder: rows.length > limit,
+      );
+    });
+  }
+
   /// Computes raw scoped progress, not an authoritative historical attainment
   /// target. Occurrence callers use [occurrenceProgress] for target authority.
   /// Attainment never changes task completion.

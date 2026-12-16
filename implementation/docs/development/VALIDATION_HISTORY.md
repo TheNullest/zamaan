@@ -1018,3 +1018,13 @@ Candidate at published 7.16-IA. No new SDK run yet. Planned format/no-write form
 ## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. The production-repository test on an isolated synthetic SQLite database returned 12 scoped segments with 36 audit rows, versus 5,000 global segments with 15,000 audit rows (99.76% fewer audit rows than the old owner-wide audit design for this scope). Exact global/scoped equality, subtask isolation, and foreign keys passed. Observed scoped/global read times were 10,656/91,575 microseconds in focused and 11,146/95,623 microseconds in full validation. Different result sizes and one synthetic host workload do not establish a before/after speedup or production capacity. All five command exit codes are zero; 10 candidate and 10 log SHA-256 identities match the supplied archive. The original plan/scripts match the candidate ZIP. Both formatted Dart files were inspected, not independently reformatted. Nine existing baseline Git identities match the live tree. Three unrelated local files were preserved in the receipts. No new SDK run during closeout. [Evidence](milestones/7.17-A.md).
+
+
+## Phase 7.17-B — bounded cumulative quantity audit (candidate)
+
+Candidate only. Independent archived baseline blob and replacement-anchor checks; reduced SQLite schema smoke test on 10,000 rows, 26-row lookahead and tie-safe next page passed. Flutter format, analysis, focused and full serial tests pending. No new SDK or native run.
+
+
+## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. All five commands exited zero; initial format changed all four Dart files. Verified 12 candidate and ten log hashes, eleven live baseline blob identities, original plan/scripts, installation receipt continuity and seven documentation prefixes. Both new pagination tests passed in focused and full runs. No new SDK execution during review. [Evidence](milestones/7.17-B.md).

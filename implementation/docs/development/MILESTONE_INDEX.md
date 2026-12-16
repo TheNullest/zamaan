@@ -408,3 +408,13 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [7.17-A milestone](milestones/7.17-A.md) · [reviewed inventory](manifests/7.17-A-reviewed.json). Publication separately authorized.
+
+
+## Phase 7.17-B — bounded cumulative quantity audit (candidate)
+
+[7.17-B candidate](milestones/7.17-B.md): bounded cumulative audit history; host evidence and publication pending.
+
+
+## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [7.17-B milestone](milestones/7.17-B.md) · [reviewed inventory](manifests/7.17-B-reviewed.json). Publication separately authorized; 7.18 next.

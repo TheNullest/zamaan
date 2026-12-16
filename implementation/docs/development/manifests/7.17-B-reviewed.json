@@ -1,0 +1,287 @@
+{
+  "milestone": "7.17-B",
+  "status": "CONDITIONAL_PASS_REVIEWED_HOST_ENGINEERING",
+  "checkpoint": "e62988abe16202aabdcd16abf921208ed8ad2b65",
+  "tree": "4d7b2116160e8f7d7d27783a904cde44789911c7",
+  "branch": "feature/presentation-layer",
+  "archive": "7.17-B-validation-20261216T174002723Z-c3ecba97.zip",
+  "archiveSha256": "b1621cd1048aa98d7c994fec4f2b65af8e887f73e882515a1ae51452ff9e4d41",
+  "validationReceiptSha256": "2648c5e2fe277da7e29eab55d914e9ed67a14a67b0aedabf94313d5b5cf05827",
+  "candidatePlanSha256": "409173a9d02df8923b10ca9a3e42bc02c74132976f88fd3c5cf91ddf101e9842",
+  "validation": {
+    "focusedPasses": 46,
+    "fullPasses": 549,
+    "focusedIncluded": true,
+    "excludedTags": [
+      "recovery-native"
+    ],
+    "commands": [
+      {
+        "name": "01-format",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+          "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+          "lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+          "test/features/task_center/task_goals_workflow_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 0.8115574,
+        "stdoutSha256": "3a6433f1147694d90e6978ffc4944474a66fc1bcc63e91dbdc57eeb2dea9bedb",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "02-format-check",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "--output=none",
+          "--set-exit-if-changed",
+          "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+          "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+          "lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+          "test/features/task_center/task_goals_workflow_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 0.7381213999999999,
+        "stdoutSha256": "c0d096b6943cd9b59b0d727672d819283909401bdd7e582377619ea6e041072a",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "03-analyze",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "analyze",
+          "--no-pub"
+        ],
+        "exitCode": 0,
+        "seconds": 4.5677468999999995,
+        "stdoutSha256": "d8c55467d7ac9fc0f0702bbff304af74460f6e855b37a0a56917b503e4895ecf",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "04-focused",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native",
+          "--concurrency=1",
+          "test/features/task_center/time_history_test.dart",
+          "test/features/task_center/time_history_widgets_test.dart",
+          "test/features/task_center/occurrence_goal_attribution_test.dart",
+          "test/features/task_center/task_goals_workflow_test.dart",
+          "test/features/task_center/reports_workspace_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 16.5357929,
+        "stdoutSha256": "496c515e337cb5ccfe438a6444d0482770a9243851b1db29456fe4bb6e06c637",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "05-full",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native",
+          "--concurrency=1"
+        ],
+        "exitCode": 0,
+        "seconds": 185.484981,
+        "stdoutSha256": "ee20ebf650767082206437a2761d9b877a0398c21cb8dcdd51ebd572f405ebfc",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      }
+    ]
+  },
+  "reviewedCandidate": [
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task_goal_repository.dart",
+      "baselineBlob": "778da8de93368e5cc9e39ea5bf08724eb9dff3f6",
+      "installedSha256": "1a1015ffb1a85f84be7c1fe8b40f0a8a9d34ea10844a31d9ca79252e1b332a0c",
+      "sha256": "05c8f3a78803587f89df0e2de6e6c3774761957f9c2a53eb29378b304e2c3498"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+      "baselineBlob": "7214ae7d4c715421098c9f2737d1243c3e67ca26",
+      "installedSha256": "e31d642454e96b7eea3efb26d53b0815b8a3646a1f7618e70b300d8c1ac85029",
+      "sha256": "532fdf0702e5e4919f556ce9b05e926c0bbf6f27ac0a63aa39a7fb04f1b476d2"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+      "baselineBlob": "b173ef66d87d8e6a7ce70524a84418a7902c0b36",
+      "installedSha256": "bf66b016f6b3260cdf1fbe84d417ea3495c5eb3f2062b5a5a7443a6f14e2f8b3",
+      "sha256": "b6b36ff2790bf05c6d5bbb4784bdd08de9095551f530f0f650a1674c5fbb8ea1"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_goals_workflow_test.dart",
+      "baselineBlob": "f992fe186c2e4784f05743de951f5751d1ffdb37",
+      "installedSha256": "6bb1ceb10d4ca31746204cc6727163578a899f36fb1e57016ca8e542b4c93668",
+      "sha256": "fbeaded0d48a27b7b697e2725090a53ecd786de71a0592600554385f351ca801"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "935f045e6442df641f20e79256aa1cd5aed5a9a3",
+      "installedSha256": "98be256edc407aa5e390c34b86d228a8fb5c220e1607f0a18ab35a54a2fab841",
+      "sha256": "98be256edc407aa5e390c34b86d228a8fb5c220e1607f0a18ab35a54a2fab841"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "01f9c0d38b9c4a1e900f4d7057b01640d8fee364",
+      "installedSha256": "961545cff00a2b7a967ca4182b67049a166b1430a6ed833e6889249dd0488cf2",
+      "sha256": "961545cff00a2b7a967ca4182b67049a166b1430a6ed833e6889249dd0488cf2"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "2d8b7e6fb5e94e430b7c878c611288a71ebc5e09",
+      "installedSha256": "5b17cfd34f51049e2c830f8d93a32c7404ef481f7bc9951c70ecfb6dcceb3d39",
+      "sha256": "5b17cfd34f51049e2c830f8d93a32c7404ef481f7bc9951c70ecfb6dcceb3d39"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "c863580cd44d305fe44448b1e24afdceb0ac99c6",
+      "installedSha256": "dd10b3a33d1cf115891705008bca45d4a0b0922adf0e48f9ec17f9858b9dd127",
+      "sha256": "dd10b3a33d1cf115891705008bca45d4a0b0922adf0e48f9ec17f9858b9dd127"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "98628b7dad71d89fc30d3863b01704715ec5590c",
+      "installedSha256": "e384ad8d71dd9657e92883c4002048ff1d2c0b86c7d87a5a867fc866e3c0385f",
+      "sha256": "e384ad8d71dd9657e92883c4002048ff1d2c0b86c7d87a5a867fc866e3c0385f"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "18cad79e4debf35b3f8fd6da2f133ac13718d34d",
+      "installedSha256": "800c93eb283a1ea95b44f1b8dd58eb950b018897f864662c939cd034193d6a1f",
+      "sha256": "800c93eb283a1ea95b44f1b8dd58eb950b018897f864662c939cd034193d6a1f"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "4d0e16181197659026f5b186ac926b9e753deabd",
+      "installedSha256": "c23c1031d301dd316f736c4eb7f53486c711a350432ffbfda29f8e0aded6d053",
+      "sha256": "c23c1031d301dd316f736c4eb7f53486c711a350432ffbfda29f8e0aded6d053"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.17-B.md",
+      "baselineBlob": null,
+      "installedSha256": "075579e4324f7ec10263e33bb866294863975c3a5f6d794ed11f2c6b1d06ac89",
+      "sha256": "075579e4324f7ec10263e33bb866294863975c3a5f6d794ed11f2c6b1d06ac89"
+    }
+  ],
+  "closeoutInventoryExcludingManifest": [
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task_goal_repository.dart",
+      "baselineBlob": "778da8de93368e5cc9e39ea5bf08724eb9dff3f6",
+      "beforeSha256": "05c8f3a78803587f89df0e2de6e6c3774761957f9c2a53eb29378b304e2c3498",
+      "afterSha256": "05c8f3a78803587f89df0e2de6e6c3774761957f9c2a53eb29378b304e2c3498"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+      "baselineBlob": "7214ae7d4c715421098c9f2737d1243c3e67ca26",
+      "beforeSha256": "532fdf0702e5e4919f556ce9b05e926c0bbf6f27ac0a63aa39a7fb04f1b476d2",
+      "afterSha256": "532fdf0702e5e4919f556ce9b05e926c0bbf6f27ac0a63aa39a7fb04f1b476d2"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+      "baselineBlob": "b173ef66d87d8e6a7ce70524a84418a7902c0b36",
+      "beforeSha256": "b6b36ff2790bf05c6d5bbb4784bdd08de9095551f530f0f650a1674c5fbb8ea1",
+      "afterSha256": "b6b36ff2790bf05c6d5bbb4784bdd08de9095551f530f0f650a1674c5fbb8ea1"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_goals_workflow_test.dart",
+      "baselineBlob": "f992fe186c2e4784f05743de951f5751d1ffdb37",
+      "beforeSha256": "fbeaded0d48a27b7b697e2725090a53ecd786de71a0592600554385f351ca801",
+      "afterSha256": "fbeaded0d48a27b7b697e2725090a53ecd786de71a0592600554385f351ca801"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "935f045e6442df641f20e79256aa1cd5aed5a9a3",
+      "beforeSha256": "98be256edc407aa5e390c34b86d228a8fb5c220e1607f0a18ab35a54a2fab841",
+      "afterSha256": "17ff3bbdc823cebb1ce093eb77aaffc38a4102fe0b58aa572169dafe8242f739"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "01f9c0d38b9c4a1e900f4d7057b01640d8fee364",
+      "beforeSha256": "961545cff00a2b7a967ca4182b67049a166b1430a6ed833e6889249dd0488cf2",
+      "afterSha256": "41f6ca231f9744125cacb5802f8348d97dfc8d5734a418049ebbd08a2195a757"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "2d8b7e6fb5e94e430b7c878c611288a71ebc5e09",
+      "beforeSha256": "5b17cfd34f51049e2c830f8d93a32c7404ef481f7bc9951c70ecfb6dcceb3d39",
+      "afterSha256": "469e29c9cabd3d8b716c96787350c6037cd65a96e8cdd2bdce8e6eb2be00c7bc"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "c863580cd44d305fe44448b1e24afdceb0ac99c6",
+      "beforeSha256": "dd10b3a33d1cf115891705008bca45d4a0b0922adf0e48f9ec17f9858b9dd127",
+      "afterSha256": "6eef906d9517e6fea22cf675561ba877122195891ac4169ba925dcf2b0bb3872"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "98628b7dad71d89fc30d3863b01704715ec5590c",
+      "beforeSha256": "e384ad8d71dd9657e92883c4002048ff1d2c0b86c7d87a5a867fc866e3c0385f",
+      "afterSha256": "2930f96add2a3d293cbdb9df46cd298e74dc0531b8744e5eff162aa05d8ea8d6"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "18cad79e4debf35b3f8fd6da2f133ac13718d34d",
+      "beforeSha256": "800c93eb283a1ea95b44f1b8dd58eb950b018897f864662c939cd034193d6a1f",
+      "afterSha256": "b118c571b9505a1957239332e6cf9524bb8437fe870abce02af689b8b095880c"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "4d0e16181197659026f5b186ac926b9e753deabd",
+      "beforeSha256": "c23c1031d301dd316f736c4eb7f53486c711a350432ffbfda29f8e0aded6d053",
+      "afterSha256": "6308c10012275b1b78e3b0aabbf418ff4a0d8b231963ee7b27895290dd16a0d3"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.17-B.md",
+      "baselineBlob": null,
+      "beforeSha256": "075579e4324f7ec10263e33bb866294863975c3a5f6d794ed11f2c6b1d06ac89",
+      "afterSha256": "b2039ae1d14f925049d012ffd3dacc59cef336321a1a24001b40c34844ae6683"
+    }
+  ],
+  "unrelatedBefore": [
+    {
+      "path": "Implementation/.vscode/launch.json",
+      "status": "??",
+      "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+    },
+    {
+      "path": "implementation/android/gradle.properties",
+      "status": " M",
+      "sha256": "4922e39cd2ea910bd97156fd4320b0be9217df262fc45435ce408bad534a20d0"
+    },
+    {
+      "path": "pubspec.yaml",
+      "status": "??",
+      "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+    }
+  ],
+  "unrelatedAfter": [
+    {
+      "path": "Implementation/.vscode/launch.json",
+      "status": "??",
+      "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+    },
+    {
+      "path": "implementation/android/gradle.properties",
+      "status": " M",
+      "sha256": "4922e39cd2ea910bd97156fd4320b0be9217df262fc45435ce408bad534a20d0"
+    },
+    {
+      "path": "pubspec.yaml",
+      "status": "??",
+      "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+    }
+  ],
+  "scopeLimits": "The reduced 10,000-row SQLite smoke test measures transfer bounds, not native latency or sorting cost. Pages are live reads, not a frozen multi-page snapshot; arbitrary intervening insertions may shift later page membership. Global History/Reports and occurrence quantity history remain unbounded. Generic profile ABA, complete localization, native accessibility, Android, and production recovery/capacity remain open. Six existing Drift warnings remain unsuppressed in the full log. Schema v10 and logical archive v3 unchanged."
+}

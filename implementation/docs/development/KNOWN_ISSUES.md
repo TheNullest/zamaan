@@ -626,3 +626,13 @@ Six warnings from prior B/R2 full log trace to three independent source/destinat
 ## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. Six Drift warnings remain in the full log; separate test databases were identified, not shared-executor corruption. Global History/Reports and quantity history remain unpaginated; generic profile ABA and lifecycle limits, full localization, native Android/accessibility and production recovery/capacity remain open. Schema v10 and archive v3 unchanged. The 5,000-segment synthetic measurement is not a production benchmark. [Evidence](milestones/7.17-A.md).
+
+
+## Phase 7.17-B — bounded cumulative quantity audit (candidate)
+
+The candidate bounds transferred and rendered cumulative audit rows, not SQLite sort work. Global History, Reports and occurrence audit loading remain unbounded or separately limited. Generic ABA, complete localization, native qualification and representative device capacity remain open. No Drift warning suppression.
+
+
+## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. The earlier unpaginated cumulative quantity history limitation is addressed for the displayed audit only; existing full-history readers are retained. The reduced 10,000-row SQLite smoke test measures transfer bounds, not native latency or sorting cost. Pages are live reads, not a frozen multi-page snapshot; arbitrary intervening insertions may shift later page membership. Global History/Reports and occurrence quantity history remain unbounded. Generic profile ABA, complete localization, native accessibility, Android, and production recovery/capacity remain open. Six existing Drift warnings remain unsuppressed in the full log. Schema v10 and logical archive v3 unchanged. [Evidence](milestones/7.17-B.md).

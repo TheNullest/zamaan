@@ -7,6 +7,14 @@ import '../entities/task_goal.dart';
 import '../entities/occurrence_goal_attribution.dart';
 import '../entities/work_target.dart';
 
+/// Bounded newest-first cumulative quantity audit page. [rows] contains at most
+/// the requested number of original/correction records; [hasOlder] signals an
+/// additional matching record without exposing it in this page.
+typedef CumulativeQuantityPage = ({
+  List<GoalProgressRecord> rows,
+  bool hasOlder,
+});
+
 /// Contract for task goal storage/queries. Implementations enforce ownership without
 /// leaking database rows.
 abstract interface class TaskGoalRepository {
@@ -95,6 +103,17 @@ abstract interface class TaskGoalRepository {
   ///
   /// [goalId]: Stable goal identity linking its target/progress history.
   EResultFuture<List<GoalProgressRecord>> history(String goalId);
+
+  /// Reads at most [limit] (1–100) cumulative quantity audit rows, newest first.
+  /// [before] is the last row of the previous page; its timestamp and ID form
+  /// an exclusive stable cursor even when several records share a timestamp.
+  /// This read never changes progress or historical attribution. Other scopes
+  /// and owners are excluded; the full-history contract remains unchanged.
+  EResultFuture<CumulativeQuantityPage> cumulativeHistoryPage(
+    String goalId, {
+    GoalProgressRecord? before,
+    int limit = 25,
+  });
 
   /// Computes raw scoped quantity or saved effective-time progress. Use
   /// [OccurrenceGoalRepository] for authoritative historical attainment.

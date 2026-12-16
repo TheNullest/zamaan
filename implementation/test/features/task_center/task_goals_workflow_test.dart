@@ -557,6 +557,196 @@ void main() {
     },
   );
 
+  // Same-millisecond identities must remain distinct at a page boundary. An
+  // append between page reads must not shift older rows as an OFFSET would.
+  test(
+    'cumulative audit keyset pages preserve ties and original corrections',
+    () async {
+      final unit = QuantityUnit(
+        id: 'page-unit',
+        label: 'Pages',
+        decimalPlaces: 0,
+      );
+      expect((await repository.createUnit(unit)).isRight(), isTrue);
+      final goal = (await repository.create(
+        id: 'paged',
+        target: target,
+        scope: TaskGoalScope.cumulative,
+        value: QuantityGoalTarget(minorUnits: 100, unitId: unit.id),
+      )).getOrElse(() => throw StateError('Goal creation failed'));
+      final stamp = DateTime.utc(2026, 12, 1);
+      final records = [
+        for (var i = 0; i < 7; i++)
+          GoalProgressRecord(
+            id: 'row-$i',
+            goalId: goal.id,
+            goalRevision: goal.revision,
+            delta: 1,
+            recordedAt: stamp,
+          ),
+      ];
+      for (final row in records) {
+        expect((await repository.record(row)).isRight(), isTrue);
+      }
+      final first = (await repository.cumulativeHistoryPage(
+        goal.id,
+        limit: 3,
+      )).getOrElse(() => throw StateError('Page read failed'));
+      expect(first.rows.map((r) => r.id), ['row-6', 'row-5', 'row-4']);
+      expect(first.hasOlder, isTrue);
+      final correction = GoalProgressRecord(
+        id: 'new-correction',
+        goalId: goal.id,
+        goalRevision: goal.revision,
+        delta: -1,
+        recordedAt: stamp.add(const Duration(seconds: 1)),
+        correctionOf: records.first.id,
+      );
+      expect((await repository.record(correction)).isRight(), isTrue);
+      final second = (await repository.cumulativeHistoryPage(
+        goal.id,
+        before: first.rows.last,
+        limit: 3,
+      )).getOrElse(() => throw StateError('Page read failed'));
+      expect(second.rows.map((r) => r.id), ['row-3', 'row-2', 'row-1']);
+      expect(second.hasOlder, isTrue);
+      final last = (await repository.cumulativeHistoryPage(
+        goal.id,
+        before: second.rows.last,
+        limit: 3,
+      )).getOrElse(() => throw StateError('Page read failed'));
+      expect(last.rows.single, records.first);
+      expect(last.hasOlder, isFalse);
+      final latest = (await repository.cumulativeHistoryPage(goal.id))
+          .getOrElse(() => throw StateError('Page read failed'));
+      expect(latest.rows.first, correction);
+      expect(latest.rows.length, 8);
+      expect((await repository.history(goal.id)).getOrElse(() => []).length, 8);
+      expect(
+        ((await repository.progress(goal)).getOrElse(
+          () => throw StateError('Progress read failed'),
+        ) as QuantityProgress).minorUnits,
+        6,
+      );
+      expect(
+        (await repository.cumulativeHistoryPage(goal.id, limit: 0)).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await repository.cumulativeHistoryPage(goal.id, limit: 101)).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await repository.cumulativeHistoryPage(
+          'other',
+          before: records.first,
+        )).isLeft(),
+        isTrue,
+      );
+      final owner = identity.currentUser!;
+      await identity.setCurrentUser(null);
+      await identity.createLocalUser(
+        UserEntity.createLocal(displayName: 'Other'),
+      );
+      final foreign = (await repository.cumulativeHistoryPage(goal.id))
+          .getOrElse(() => throw StateError('Page read failed'));
+      expect(foreign.rows, isEmpty);
+      await identity.setCurrentUser(null);
+      await identity.setCurrentUser(owner);
+    },
+  );
+
+  // The actual goal workspace renders a bounded page and can return from an
+  // older page to the newest without changing any saved activity.
+  testWidgets('cumulative history browses older and newer bounded pages', (
+    tester,
+  ) async {
+    final unit = QuantityUnit(
+      id: 'paged-unit',
+      label: 'Pages',
+      decimalPlaces: 0,
+    );
+    expect((await repository.createUnit(unit)).isRight(), isTrue);
+    final goal = (await repository.create(
+      id: 'paged-view',
+      target: target,
+      scope: TaskGoalScope.cumulative,
+      value: QuantityGoalTarget(minorUnits: 100, unitId: unit.id),
+    )).getOrElse(() => throw StateError('Goal creation failed'));
+    for (var i = 0; i < 26; i++) {
+      expect(
+        (await repository.record(
+          GoalProgressRecord(
+            id: 'page-$i',
+            goalId: goal.id,
+            goalRevision: goal.revision,
+            delta: 1,
+            recordedAt: DateTime.utc(2026).add(Duration(seconds: i)),
+          ),
+        )).isRight(),
+        isTrue,
+      );
+    }
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskGoalsView(
+          createCubit: () =>
+              TaskGoalsCubit(repository: repository, target: target),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Use real hit-tested taps after bringing the toolbar into view.
+    Future<void> tapKey(String key) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      expect(finder.hitTestable(), findsOneWidget);
+      await tester.tap(finder.hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    await tapKey('open-cumulative-quantity-history');
+    expect(
+      find.byKey(const ValueKey('cumulative-quantity-row-page-25')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('cumulative-quantity-row-page-0')),
+      findsNothing,
+    );
+    await tapKey('quantity-history-older');
+    expect(
+      find.byKey(const ValueKey('cumulative-quantity-row-page-0')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('cumulative-quantity-row-page-25')),
+      findsNothing,
+    );
+    expect(
+      tester
+          .widget<TextButton>(
+            find.byKey(const ValueKey('quantity-history-older')),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tapKey('quantity-history-newer');
+    expect(
+      find.byKey(const ValueKey('cumulative-quantity-row-page-25')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('cumulative-quantity-row-page-0')),
+      findsNothing,
+    );
+    expect((await repository.history(goal.id)).getOrElse(() => []).length, 26);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   // Real locale, dark theme and viewport changes exercise one retained draft.
   // The target stays uncommitted throughout resizing; the repository is isolated.
   testWidgets(

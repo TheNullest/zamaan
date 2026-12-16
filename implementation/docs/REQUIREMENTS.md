@@ -507,3 +507,13 @@ FR-TIME-02, FR-HIST-01 and NFR-DATA-01 retain their approved meaning. Scoped aud
 ## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. Scoped history retains exact original/adjusted records and ownership checks. No change to approved time-accounting, goal, recurrence, recovery or future capability policy. Six Drift warnings remain in the full log; separate test databases were identified, not shared-executor corruption. Global History/Reports and quantity history remain unpaginated; generic profile ABA and lifecycle limits, full localization, native Android/accessibility and production recovery/capacity remain open. Schema v10 and archive v3 unchanged. [Evidence](development/milestones/7.17-A.md).
+
+
+## Phase 7.17-B — bounded cumulative quantity audit (candidate)
+
+FR-GOAL-01–03 and FR-HIST-01 retain full historical attribution and correction access. Paging changes presentation and bounded retrieval only; it does not change quantity arithmetic, revision authority, or completion policy.
+
+
+## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. FR-GOAL-01–03 and FR-HIST-01: bounded cumulative audit display does not change quantity arithmetic, immutable revision attribution, correction rules or independent completion. No approved product policy or future scope changes. [Evidence](development/milestones/7.17-B.md).
