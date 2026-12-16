@@ -12,15 +12,22 @@ import 'package:zamaan/core/data/database/installation_lock.dart';
 import 'package:zamaan/core/data/database/open_database_native.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/data/database/workspace_generation.dart';
-import 'package:zamaan/core/data/database/zamaan_database.dart';
+import 'package:zamaan/core/data/database/zamaan_database.dart'
+    show ZamaanDatabase;
 import 'package:zamaan/core/di/init_dependencies.dart';
+import 'package:zamaan/core/utils/typedef.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/features/recovery/recovery_engine.dart';
 import 'package:zamaan/features/recovery/recovery_files_windows.dart';
 import 'package:zamaan/features/reminders/application/reminder_contracts.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/schedule_definition.dart';
 import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
 import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
@@ -28,6 +35,8 @@ import 'package:zamaan/features/task_center/domain/repositories/time_tracking_re
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/materialization_window.dart';
 import 'package:zamaan/features/task_center/domain/services/schedule_timezone.dart';
+import 'package:zamaan/features/task_center/presentation/history/history_filters.dart';
+import 'package:zamaan/features/task_center/presentation/reports/report_summary.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
 
@@ -670,6 +679,341 @@ void main() {
       expect(await fixture.owner(), 'owner');
     } finally {
       await fixture.close();
+    }
+  });
+
+  // One committed workflow crosses scheduling, timer and goal repositories,
+  // the authenticated archive engine and the actual report projection. Source
+  // and destination are independent disposable stores, opened sequentially.
+  test('7.18 saved activity survives archive replacement and reporting', () async {
+    final base = recoveryTestClock.subtract(const Duration(hours: 2));
+    var now = base;
+    final target = WorkTarget.task('ia-task');
+    const slot = 'ia-slot';
+    const durationId = 'ia-duration';
+    const quantityId = 'ia-quantity';
+    final saved = RecoveryTestFile();
+
+    /// Rejects repository failures at the operation boundary instead of
+    /// substituting empty histories or default progress for failed reads.
+    T accepted<T>(EResult<T> result) =>
+        result.fold((failure) => throw failure, (value) => value);
+
+    /// Reconstructs all projections from one store, never from cached values
+    /// belonging to the source graph. The same assertions apply after restore.
+    Future<List<TimeHistoryEntry>> verify(
+      SqlStore store,
+      DriftLocalIdentity identity,
+    ) async {
+      expect(identity.userId, 'owner');
+      final access = WorkRecordAccess(store, identity, clock: () => now);
+      final time = DriftTimeTrackingRepository(access);
+      final goals = DriftTaskGoalRepository(access);
+      final rows = await time.watchHistory().first;
+      expect(rows, hasLength(2));
+      final timer = rows.singleWhere((r) => r.original.sessionId == 'ia-timer');
+      final manual = rows.singleWhere(
+        (r) => r.original.sessionId == 'ia-manual',
+      );
+      expect(timer.target, target);
+      expect(timer.occurrenceId, slot);
+      expect(timer.original.startsAt, base);
+      expect(timer.original.endsAt, base.add(const Duration(minutes: 20)));
+      expect(timer.corrections, hasLength(1));
+      expect(timer.corrections.single.revision, 1);
+      expect(timer.corrections.single.reason, 'Verified interval');
+      expect(timer.duration, const Duration(minutes: 15));
+      expect(manual.target, isNull);
+      expect(manual.occurrenceId, isNull);
+      expect(manual.duration, const Duration(minutes: 30));
+      expect(await time.watchHistory(target: target).first, [timer]);
+
+      final report = ReportSummary.fromHistory(
+        rows,
+        const HistoryFilter(),
+        now,
+      );
+      expect(report.closedCount, 2);
+      expect(report.openCount, 0);
+      expect(report.duration, '00:45:00');
+      expect(report.uniqueDuration, '00:40:00');
+      expect(report.duplicatedDuration, '00:05:00');
+      expect(report.timerDuration, '00:15:00');
+      expect(report.manualDuration, '00:30:00');
+      expect(report.groups, hasLength(2));
+      expect(
+        report.groups.singleWhere((g) => g.target == target).duration,
+        '00:15:00',
+      );
+      expect(
+        report.groups.singleWhere((g) => g.target == null).duration,
+        '00:30:00',
+      );
+      final jalali = ReportSummary.fromHistory(
+        rows,
+        const HistoryFilter(jalali: true),
+        now,
+      );
+      expect(jalali.duration, report.duration);
+      expect(jalali.uniqueDuration, report.uniqueDuration);
+      expect(jalali.duplicatedDuration, report.duplicatedDuration);
+
+      final d = accepted(await goals.occurrenceProgress(durationId, slot));
+      final q = accepted(await goals.occurrenceProgress(quantityId, slot));
+      expect(d.binding?.revision, 1);
+      expect(q.binding?.revision, 1);
+      expect(d.target?.value, DurationGoalTarget(const Duration(minutes: 20)));
+      expect(
+        q.target?.value,
+        QuantityGoalTarget(minorUnits: 100, unitId: 'ia-unit'),
+      );
+      expect(
+        (d.progress as DurationProgress).value,
+        const Duration(minutes: 15),
+      );
+      expect((q.progress as QuantityProgress).minorUnits, 75);
+      expect(d.attained, isFalse);
+      expect(q.attained, isFalse);
+      expect(
+        accepted(await goals.revisions(durationId)).map((r) => r.revision),
+        [1, 2],
+      );
+      expect(
+        accepted(await goals.revisions(quantityId)).map((r) => r.revision),
+        [1, 2],
+      );
+      final quantityRows = accepted(await goals.history(quantityId));
+      expect(quantityRows, hasLength(2));
+      expect(quantityRows.map((r) => r.id), ['ia-credit', 'ia-correction']);
+      expect(quantityRows.map((r) => r.delta), [150, -75]);
+      expect(
+        quantityRows.every(
+          (r) => r.goalRevision == 1 && r.occurrenceId == slot,
+        ),
+        isTrue,
+      );
+      expect(quantityRows.last.correctionOf, 'ia-credit');
+      expect(
+        (await store.select(
+          'SELECT status FROM scheduled_occurrences WHERE id=?',
+          [slot],
+        ).getSingle()).read<String>('status'),
+        'completed',
+      );
+      expect(
+        (await store.select('SELECT status_code FROM tasks WHERE id=?', [
+          target.id,
+        ]).getSingle()).read<String>('status_code'),
+        'pending',
+      );
+      expect(await store.select('PRAGMA foreign_key_check').get(), isEmpty);
+      return rows;
+    }
+
+    // Create a minimal owner and target, then use repository commands for
+    // scheduling, first-activity attribution, edits and explicit completion.
+    final source = await _Workspace.create();
+    final sourceIdentity = DriftLocalIdentity(source.storage);
+    late List<TimeHistoryEntry> before;
+    try {
+      await seedRecoveryOwner(source.storage, 'owner');
+      await source.storage.write(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES(?,?,'Integrated acceptance',1,5,'medium','pending',0)",
+        [target.id, 'owner'],
+        {'tasks'},
+      );
+      await sourceIdentity.load();
+      final access = WorkRecordAccess(
+        source.storage,
+        sourceIdentity,
+        clock: () => now,
+      );
+      final schedules = DriftScheduleRepository(access);
+      final time = DriftTimeTrackingRepository(access);
+      final goals = DriftTaskGoalRepository(access);
+      final date = CivilDate(2029, 12, 31);
+      final schedule = accepted(
+        await schedules.create(
+          id: 'ia-schedule',
+          target: target,
+          rule: RecurrenceRule.once(
+            calendar: ScheduleCalendar.gregorian,
+            anchor: date,
+            time: const ScheduleTime.date(),
+          ),
+        ),
+      );
+      final occurrence = accepted(
+        await schedules.saveOccurrence(
+          ScheduleOccurrence(
+            id: slot,
+            scheduleId: schedule.id,
+            scheduleRevision: schedule.revision,
+            original: OriginalScheduleSlot(
+              originRevision: 1,
+              calendar: ScheduleCalendar.gregorian,
+              date: date,
+            ),
+            placement: SchedulePlacement.date(
+              date.dayNumber(ScheduleCalendar.gregorian),
+            ),
+          ),
+        ),
+      );
+      expect(occurrence.id, slot);
+      final duration = accepted(
+        await goals.create(
+          id: durationId,
+          target: target,
+          scope: TaskGoalScope.occurrence,
+          value: DurationGoalTarget(const Duration(minutes: 20)),
+        ),
+      );
+      accepted(
+        await goals.createUnit(
+          QuantityUnit(id: 'ia-unit', label: 'Pages', decimalPlaces: 2),
+        ),
+      );
+      final quantity = accepted(
+        await goals.create(
+          id: quantityId,
+          target: target,
+          scope: TaskGoalScope.occurrence,
+          value: QuantityGoalTarget(minorUnits: 100, unitId: 'ia-unit'),
+        ),
+      );
+      accepted(
+        await time.start(
+          sessionId: 'ia-timer',
+          target: target,
+          occurrenceId: slot,
+        ),
+      );
+      now = base.add(const Duration(minutes: 20));
+      accepted(await time.stop('ia-timer'));
+      final original = (await time.watchHistory(target: target).first).single;
+      accepted(
+        await goals.record(
+          GoalProgressRecord(
+            id: 'ia-credit',
+            goalId: quantityId,
+            goalRevision: 1,
+            occurrenceId: slot,
+            delta: 150,
+            recordedAt: now,
+          ),
+        ),
+      );
+      expect(
+        accepted(await goals.occurrenceProgress(durationId, slot)).attained,
+        isTrue,
+      );
+      expect(
+        accepted(await goals.occurrenceProgress(quantityId, slot)).attained,
+        isTrue,
+      );
+      expect(
+        (await source.storage.select(
+          'SELECT status FROM scheduled_occurrences WHERE id=?',
+          [slot],
+        ).getSingle()).read<String>('status'),
+        'planned',
+      );
+      accepted(
+        await goals.revise(
+          duration,
+          DurationGoalTarget(const Duration(minutes: 30)),
+        ),
+      );
+      accepted(
+        await goals.revise(
+          quantity,
+          QuantityGoalTarget(minorUnits: 200, unitId: 'ia-unit'),
+        ),
+      );
+
+      now = base.add(const Duration(minutes: 40));
+      final overlap = accepted(
+        await time.recordManual(
+          sessionId: 'ia-manual',
+          from: base.add(const Duration(minutes: 10)),
+          until: now,
+        ),
+      );
+      expect(overlap.overlappingSegmentIds, [original.original.id]);
+      accepted(
+        await time.correct(
+          segmentId: original.original.id,
+          from: base,
+          until: base.add(const Duration(minutes: 15)),
+          reason: 'Verified interval',
+          expectedRevision: 0,
+        ),
+      );
+      accepted(
+        await goals.record(
+          GoalProgressRecord(
+            id: 'ia-correction',
+            goalId: quantityId,
+            goalRevision: 1,
+            occurrenceId: slot,
+            delta: -75,
+            recordedAt: now,
+            correctionOf: 'ia-credit',
+          ),
+        ),
+      );
+      // Attainment never drives completion. Explicit completion remains legal
+      // after a correction reduces historical progress below the bound target.
+      accepted(await schedules.completeOccurrence(slot));
+      before = await verify(source.storage, sourceIdentity);
+      expect(
+        (await source.engine().export(
+          saved,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.exported,
+      );
+    } finally {
+      await sourceIdentity.dispose();
+      await source.close();
+    }
+
+    // The destination is opened only after source disposal. Use authenticated
+    // review and replacement, and then construct fresh readers from that store.
+    final destination = await _Workspace.create();
+    try {
+      await seedRecoveryOwner(destination.storage, 'replaced-owner');
+      final engine = destination.engine();
+      final prepared = await engine.prepare(
+        saved,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      expect(prepared.status, RecoveryStatus.ready);
+      final review = await engine.review(prepared.value!);
+      expect(review.status, RecoveryStatus.ready);
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      final identity = DriftLocalIdentity(destination.storage);
+      try {
+        await identity.load();
+        expect(await verify(destination.storage, identity), before);
+        expect(
+          (await destination.storage
+                  .select('SELECT id FROM local_profiles')
+                  .get())
+              .map((r) => r.read<String>('id')),
+          ['owner'],
+        );
+      } finally {
+        await identity.dispose();
+      }
+    } finally {
+      await destination.close();
     }
   });
 

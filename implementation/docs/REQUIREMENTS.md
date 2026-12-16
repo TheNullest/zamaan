@@ -517,3 +517,13 @@ FR-GOAL-01–03 and FR-HIST-01 retain full historical attribution and correction
 ## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. FR-GOAL-01–03 and FR-HIST-01: bounded cumulative audit display does not change quantity arithmetic, immutable revision attribution, correction rules or independent completion. No approved product policy or future scope changes. [Evidence](development/milestones/7.17-B.md).
+
+
+## Phase 7.18 — integrated functional acceptance candidate (2026-12-16)
+
+Final first-release engineering traceability is reviewed against the approved requirement families; no product policy is changed. Add a combined FR-SCH-01, FR-TIME-01/02, FR-HIST-01, FR-GOAL-01–03 and FR-RECOVERY-01 regression with explicit completion, original activity retention and the real report projection before and after authenticated replacement. FR-LOC-01 remains incomplete; FR-NOT-01 native delivery, NFR-PLAT-01, NFR-SEC-01 and production qualification remain open. No future-capability authorization. Validation pending. [Milestone and acceptance matrix](development/milestones/7.18.md).
+
+
+## Phase 7.18 — reviewed integrated engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for the scoped integrated developer-host engineering acceptance. The named integrated test passed, and the fresh full serial unit/widget suite passed all 550 tests (one focused case included; `recovery-native` excluded). One Dart test file formatted; no-write format reported zero changes; `flutter analyze --no-pub` found zero issues. Full command elapsed 185.64 seconds. No independent SDK rerun is claimed. The actual repository-to-authenticated-archive-to-report regression verifies retained occurrence identity, independent completion, historical goal bindings and revisions, signed quantity corrections, original timer and corrected interval, overlap warning, replaced destination owner and foreign keys. Before and after restore: 45 minutes recorded, 40 unique, 5 duplicated, 15 timer and 30 manual. Gregorian/Jalali report display selection does not change totals. Disposable stores and test file/gateway substitutes do not establish native delivery or production recovery qualification. No requirements or policy changes; remaining release gates in [7.18](development/milestones/7.18.md) remain binding.

@@ -418,3 +418,13 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [7.17-B milestone](milestones/7.17-B.md) · [reviewed inventory](manifests/7.17-B-reviewed.json). Publication separately authorized; 7.18 next.
+
+
+## Phase 7.18 — integrated functional acceptance candidate (2026-12-16)
+
+[7.18 integrated functional acceptance](milestones/7.18.md) — candidate, fresh host validation and independent review pending. No production changes. After accepted and separately published 7.18, Phase 8.0 begins guided hands-on development.
+
+
+## Phase 7.18 — reviewed integrated engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for the scoped integrated developer-host engineering acceptance. The named integrated test passed, and the fresh full serial unit/widget suite passed all 550 tests (one focused case included; `recovery-native` excluded). One Dart test file formatted; no-write format reported zero changes; `flutter analyze --no-pub` found zero issues. Full command elapsed 185.64 seconds. No independent SDK rerun is claimed. [7.18 milestone](milestones/7.18.md) · [reviewed inventory](manifests/7.18-reviewed.json). Publication separately authorized; Phase 8.0 begins only after publication.

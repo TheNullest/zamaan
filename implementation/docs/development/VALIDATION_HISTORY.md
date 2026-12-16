@@ -1028,3 +1028,13 @@ Candidate only. Independent archived baseline blob and replacement-anchor checks
 ## Phase 7.17-B — reviewed local engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** on reviewed developer-host execution: 46 focused and 549 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of four Dart files. The full command took 185.48 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. All five commands exited zero; initial format changed all four Dart files. Verified 12 candidate and ten log hashes, eleven live baseline blob identities, original plan/scripts, installation receipt continuity and seven documentation prefixes. Both new pagination tests passed in focused and full runs. No new SDK execution during review. [Evidence](milestones/7.17-B.md).
+
+
+## Phase 7.18 — integrated functional acceptance candidate (2026-12-16)
+
+B published at `d8dcd2e097bd4ab353c6699cd3b7488d27099b62`; 549 full host passes (46 focused included) independently rechecked from archived receipt and logs. Phase 7.18 new combined archive-to-report regression, scoped format and no-write format, full static analysis, targeted named test and full serial suite pending. No new SDK execution by the assistant. [Evidence](milestones/7.18.md).
+
+
+## Phase 7.18 — reviewed integrated engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for the scoped integrated developer-host engineering acceptance. The named integrated test passed, and the fresh full serial unit/widget suite passed all 550 tests (one focused case included; `recovery-native` excluded). One Dart test file formatted; no-write format reported zero changes; `flutter analyze --no-pub` found zero issues. Full command elapsed 185.64 seconds. No independent SDK rerun is claimed. All five host commands exited zero; exact named scenario: `7.18 saved activity survives archive replacement and reporting`. Full command: `flutter test --no-pub --reporter expanded --exclude-tags recovery-native --concurrency=1`. All nine candidate and ten log hashes match. [Evidence](milestones/7.18.md).
