@@ -1023,3 +1023,8 @@ outer startup and inner workspace locale builders retain navigation identity.
 History/Reports calendar selection is display-only, including local overrides.
 R1 is braces-only remediation; R2 changes the routed test interaction only.
 Schema v10/archive v3 are unchanged. [Evidence](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+The published A/R1 goal history and guarded writes preserve repository authority; B/R2 regional preferences own presentation only, independently of recurrence, time accounting, and goal state. Shared calendar display and locale changes retain navigation and draft ownership. Schema v10/archive v3 unchanged. No new executable change or SDK run. [Evidence](development/milestones/7.16-IA.md).

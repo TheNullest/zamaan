@@ -1003,3 +1003,8 @@ Archive review verified all 18 final candidate hashes, 24 historical/current
 log hashes, nested archive members, original and repair scripts/plans, exact
 repair continuity and unrelated status/hash records. No independent SDK run.
 [Milestone](milestones/7.16-B.md) · [Reviewed inventory](manifests/7.16-B-R2-reviewed.json).
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+IA independently rechecked both final validation archives: 35 candidate hashes, 20 command-log hashes, all 19 B publication blobs and nine retained A Dart blobs. A/R1: 543 full/22 focused; B/R2: 545 full/53 focused; all five commands in each final run exited zero, recovery-native excluded. No new SDK execution. Six Drift warnings remain in B full log; native and production qualification open. [Evidence](milestones/7.16-IA.md).

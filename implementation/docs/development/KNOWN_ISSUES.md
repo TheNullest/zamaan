@@ -611,3 +611,8 @@ and ABA limits remain. Full logs retain six Drift multiple-database warnings;
 these alone do not establish shared executor use or corruption. The focused
 run uses synthetic storage, not native secure-storage durability evidence.
 [Milestone](milestones/7.16-B.md).
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+Scoped goal and regional preference engineering acceptance does not qualify full translation, custom Jalali range entry, native preference persistence/accessibility or quantity-history pagination. Six Drift multiple-database warnings remain in the latest full log; investigate fixture/executor ownership without suppressing warnings or inferring corruption. Prior lifecycle/ABA, Android, production recovery and representative capacity gates remain. [Evidence](milestones/7.16-IA.md).

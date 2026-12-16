@@ -492,3 +492,8 @@ a new shared calendar is observed. Full translation completeness, native
 accessibility and custom Jalali range entry remain unqualified. No change
 to approved future capabilities or product rules.
 [Evidence](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+Scoped FR-GOAL-01–03, FR-HIST-01, FR-LOC-01 and FR-DISPLAY-01 engineering acceptance is CONDITIONAL PASS for the implemented A/R1 and B/R2 workflows. This does not close full FR-LOC-01 translation completeness or custom Jalali range entry, nor native/production prerequisites. No product-policy or deferred-capability changes. [Evidence](development/milestones/7.16-IA.md).

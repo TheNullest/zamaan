@@ -1708,3 +1708,8 @@ requires separate authorization. Next: 7.16 integrated acceptance, then 7.17.
 Preserve schema v10/archive v3 and prior qualification gates.
 [Milestone](development/milestones/7.16-B.md) ·
 [Reviewed inventory](development/manifests/7.16-B-R2-reviewed.json).
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+Live B/R2 verified at `abdd963ba80c4ef6b35b177160aa97a531159cc9`. Scoped integrated engineering CONDITIONAL PASS on 545 full host passes (53 focused included, recovery-native excluded), with A/R1 543/22 retained. All 19 B publication identities and nine A Dart identities match archived payloads. Next after separately authorized IA publication: 7.17 targeted integrity/performance. Carry forward complete Persian translation, custom Jalali range entry, native preference persistence/accessibility, unpaginated quantity history, six Drift warnings, Android/production recovery and prior lifecycle/ABA limits. [Evidence](development/milestones/7.16-IA.md).

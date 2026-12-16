@@ -393,3 +393,8 @@ CONDITIONAL PASS, 545 full unit/widget passes (53 focused included), zero
 analyzer issues; recovery-native excluded. [Reviewed inventory](manifests/7.16-B-R2-reviewed.json).
 Earlier B/R1 failure evidence remains historical. Publication requires
 separate authorization; integrated acceptance remains pending.
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+**7.16-IA — CONDITIONAL PASS**: A/R1 and B/R2 published, 545 full serial developer-host passes including 53 focused; no new SDK run. [Milestone](milestones/7.16-IA.md) · [Evidence manifest](manifests/7.16-IA-evidence.json). Documentation-only closeout and separate publication; 7.17 next.

@@ -654,3 +654,8 @@ Next after separately authorized publication: 7.16 integrated acceptance,
 then 7.17 targeted integrity/performance, 7.18 integrated functional acceptance
 and 8.0 production qualification. No future-capability or release-gate change.
 [Milestone](development/milestones/7.16-B.md).
+
+
+## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
+
+7.16-A and B published; 7.16-IA scoped CONDITIONAL PASS on existing 545-test host evidence. Next after authorized IA publication: 7.17 targeted integrity and performance; investigate six Drift warnings and measure representative profiles before broader acceptance. Retain unresolved localization requirements, 7.18, 8.0 and all native and production gates. No deferred capability implemented. [Evidence](development/milestones/7.16-IA.md).
