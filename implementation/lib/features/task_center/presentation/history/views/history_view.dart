@@ -3,6 +3,7 @@
 //
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
@@ -116,6 +117,28 @@ class _HistoryContentState extends State<_HistoryContent> {
   /// Expansion identities survive a responsive layout change or list filtering.
   final Set<String> _expanded = {};
 
+  /// Civil-day observation for retained History views; no query replacement.
+  late final CivilDayRefresh _civilRefresh;
+
+  /// Refreshes relative filters at midnight or after app resume.
+  @override
+  void initState() {
+    super.initState();
+    _civilRefresh = CivilDayRefresh(
+      clock: DateTime.now,
+      onChange: () {
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
+  /// Releases the view-owned timer/observer before disposing this State.
+  @override
+  void dispose() {
+    _civilRefresh.dispose();
+    super.dispose();
+  }
+
   /// Applies a draft transformation while editable, or opens the component draft dialog;
   /// persistence is deferred to save.
   Future<void> _edit([TimeHistoryEntry? entry]) async {
@@ -219,7 +242,9 @@ class _HistoryContentState extends State<_HistoryContent> {
     body: BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
       builder: (context, state) {
         final cubit = context.read<TimeHistoryCubit>();
-        final rows = _filter.apply(state.entries, DateTime.now());
+        final now = DateTime.now();
+        final rows = _filter.apply(state.entries, now);
+        final window = _filter.window(now);
         return SafeArea(
           top: false,
           child: Center(
@@ -230,7 +255,7 @@ class _HistoryContentState extends State<_HistoryContent> {
                   final wide =
                       bounds.maxWidth >=
                       900 * MediaQuery.textScalerOf(context).scale(14) / 14;
-                  final panel = _activityPanel(state, rows, cubit);
+                  final panel = _activityPanel(state, rows, cubit, window);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -315,12 +340,13 @@ class _HistoryContentState extends State<_HistoryContent> {
     );
   }
 
-  /// Activity controls and summary are independent of record filtering. The
-  /// arithmetic sum describes visible closed rows, not unique elapsed time.
+  /// Activity controls keep their original write scope. The summary clips
+  /// visible closed records to the period while row details remain complete.
   Widget _activityPanel(
     TimeHistoryState state,
     List<TimeHistoryEntry> rows,
     TimeHistoryCubit cubit,
+    TimeAccountingWindow window,
   ) {
     final theme = Theme.of(context);
     final selection = cubit.selection;
@@ -436,14 +462,16 @@ class _HistoryContentState extends State<_HistoryContent> {
                             _text('Selected target', 'فعالیت انتخاب‌شده'),
                 ),
               Text(
-                state.loading ? '—' : historyClosedDuration(rows),
+                state.loading
+                    ? '—'
+                    : historyClosedDuration(rows, window: window),
                 key: const ValueKey('history-closed-duration'),
                 style: theme.textTheme.headlineSmall,
               ),
               Text(
                 _text(
-                  'Sum of closed records · overlaps counted · not unique time',
-                  'جمع رکوردهای بسته · با احتساب هم‌پوشانی · نه زمان یکتا',
+                  'Recorded in period · overlaps counted · rows show full intervals',
+                  'زمان ثبت‌شده در بازه · با احتساب هم‌پوشانی · نمایش کامل رکوردها',
                 ),
                 style: theme.textTheme.bodySmall,
               ),

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
@@ -9,21 +12,21 @@ String historyText(BuildContext context, String english, String persian) =>
     ? persian
     : english;
 
-/// Filters effective record starts by device-local civil dates, not duration.
+/// Selects effective intervals intersecting device-local civil dates.
 enum HistoryPeriod {
   /// No date restriction.
   all,
 
-  /// Starts on the current local date.
+  /// Intersects the current local date.
   today,
 
-  /// Starts on today or one of the preceding six civil dates.
+  /// Intersects today or one of the preceding six civil dates.
   lastSeven,
 
-  /// Starts on today or one of the preceding twenty-nine civil dates.
+  /// Intersects today or one of the preceding twenty-nine civil dates.
   lastThirty,
 
-  /// Starts in an explicitly selected inclusive local date range.
+  /// Intersects an explicitly selected inclusive local date range.
   custom,
 }
 
@@ -41,7 +44,7 @@ final class HistoryFilter {
   }) : assert(period != HistoryPeriod.custom || range != null),
        assert(!standaloneOnly || target == null);
 
-  /// Effective start-date restriction.
+  /// Civil-period restriction.
   final HistoryPeriod period;
 
   /// Gregorian local civil dates used for a custom inclusive range.
@@ -60,9 +63,10 @@ final class HistoryFilter {
   bool get restricted =>
       period != HistoryPeriod.all || target != null || standaloneOnly;
 
-  /// Filters only the supplied owner-scoped rows. Local date constructors
-  /// deliberately use civil day arithmetic (not 24-hour subtraction across DST).
-  List<TimeHistoryEntry> apply(List<TimeHistoryEntry> entries, DateTime now) {
+  /// Resolves half-open device-local civil boundaries independently for each
+  /// endpoint. A short or long DST day is not forced into 24 elapsed hours.
+  /// Jalali is a display coordinate for the same selected civil days.
+  TimeAccountingWindow window(DateTime now) {
     final local = now.toLocal();
     final today = DateTime(local.year, local.month, local.day);
     DateTime? first;
@@ -91,12 +95,17 @@ final class HistoryFilter {
         end = DateTime(bounds.end.year, bounds.end.month, bounds.end.day + 1);
         break;
     }
+    return TimeAccountingWindow(start: first?.toUtc(), end: end?.toUtc());
+  }
+
+  /// Selects exact associations and intersecting records without clipping their
+  /// displayed history/audit boundaries. Use [window] for period totals.
+  List<TimeHistoryEntry> apply(List<TimeHistoryEntry> entries, DateTime now) {
+    final bounds = window(now);
     final result = entries.where((entry) {
       if (standaloneOnly && entry.target != null) return false;
       if (target != null && entry.target != target) return false;
-      final start = entry.startsAt.toLocal();
-      return (first == null || !start.isBefore(first)) &&
-          (end == null || start.isBefore(end));
+      return bounds.includes(entry, now);
     }).toList();
     // Revisions may change a start. Sort the effective coordinates, with a
     // stable identity tie-breaker, without mutating the repository snapshot.
@@ -136,15 +145,9 @@ String historyDateLabel(BuildContext context, DateTime instant, bool jalali) {
   return '\u2066$digits\u2069 (${historyText(context, 'Jalali', 'جلالی')})';
 }
 
-/// Formats the exact arithmetic sum of closed rows at whole-second precision.
-/// Overlaps count separately; open records are excluded. This is not a
-/// measure of unique elapsed time, and date filters never clip an interval.
-String historyClosedDuration(Iterable<TimeHistoryEntry> entries) {
-  var micros = BigInt.zero;
-  for (final entry in entries) {
-    final duration = entry.duration;
-    if (duration != null) micros += BigInt.from(duration.inMicroseconds);
-  }
+/// Formats one exact aggregate at whole-second precision, truncating only
+/// after all arithmetic. Each displayed metric is rounded down independently.
+String formatAccountingDuration(BigInt micros) {
   final seconds = micros ~/ BigInt.from(Duration.microsecondsPerSecond);
   final sixty = BigInt.from(60);
   final hours = seconds ~/ BigInt.from(3600);
@@ -152,7 +155,84 @@ String historyClosedDuration(Iterable<TimeHistoryEntry> entries) {
   return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.remainder(sixty).toString().padLeft(2, '0')}';
 }
 
-/// User-facing label for the date filter, retaining its start-date semantics.
+/// Formats the arithmetic closed sum, optionally clipped to a civil window.
+/// Open records never contribute. The record objects remain unchanged.
+String historyClosedDuration(
+  Iterable<TimeHistoryEntry> entries, {
+  TimeAccountingWindow window = const TimeAccountingWindow(),
+}) => formatAccountingDuration(
+  TimeCoverage.recordedOnly(entries, window: window),
+);
+
+/// Schedules a view-only refresh at local midnight and on app resume.
+/// A bounded 30-second recheck detects civil-day or zone changes while the
+/// app is active. It never replaces a repository observation or writes data.
+final class CivilDayRefresh with WidgetsBindingObserver {
+  /// Registers one observer and timer; the view must call [dispose].
+  CivilDayRefresh({required this.clock, required this.onChange}) {
+    WidgetsBinding.instance.addObserver(this);
+    final now = clock().toLocal();
+    _last = _signature(now);
+    _schedule(now);
+  }
+
+  /// Injected current instant, shared with the view's period calculation.
+  final DateTime Function() clock;
+
+  /// Requests a presentation rebuild when local date or zone changes.
+  final VoidCallback onChange;
+
+  /// Last local civil day and offset, not a stored business timestamp.
+  late (int, int, int, Duration, String) _last;
+
+  /// A single pending check, cancelled when the view is disposed.
+  Timer? _timer;
+
+  /// Lifecycle guard against callbacks after disposal.
+  bool _disposed = false;
+
+  /// Identifies a local civil date and observable timezone properties.
+  (int, int, int, Duration, String) _signature(DateTime now) =>
+      (now.year, now.month, now.day, now.timeZoneOffset, now.timeZoneName);
+
+  /// Waits no longer than the next local midnight or the bounded recheck.
+  void _schedule(DateTime now) {
+    _timer?.cancel();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    final remaining = next.difference(now);
+    const cap = Duration(seconds: 30);
+    final delay = remaining <= Duration.zero || remaining > cap
+        ? cap
+        : remaining;
+    _timer = Timer(delay, () => _refresh());
+  }
+
+  /// Rebuilds only when necessary; resume forces fresh local boundaries.
+  void _refresh({bool force = false}) {
+    if (_disposed) return;
+    final now = clock().toLocal();
+    final signature = _signature(now);
+    final changed = signature != _last;
+    _last = signature;
+    _schedule(now);
+    if (changed || force) onChange();
+  }
+
+  /// App resume may follow a timezone or wall-clock change without a new row.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh(force: true);
+  }
+
+  /// Revokes all scheduled view callbacks and unregisters the observer.
+  void dispose() {
+    _disposed = true;
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+  }
+}
+
+/// User-facing label for the civil-date filter.
 String historyPeriodLabel(
   BuildContext context,
   HistoryPeriod period,
@@ -257,8 +337,8 @@ Future<HistoryFilter?> showHistoryFilters({
                 Text(
                   historyText(
                     context,
-                    'Filter by effective local start date. Entire matching records are shown.',
-                    'فیلتر بر اساس تاریخ محلی شروع مؤثر است. رکوردهای منطبق به‌صورت کامل نمایش داده می‌شوند.',
+                    'Show records intersecting the local period. Rows retain full boundaries; the total is clipped to the period.',
+                    'رکوردهای دارای اشتراک با بازهٔ محلی نمایش داده می‌شوند. حدود رکورد کامل است و مجموع به بازه محدود می‌شود.',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -283,8 +363,8 @@ Future<HistoryFilter?> showHistoryFilters({
                         initialDateRange: range,
                         helpText: historyText(
                           context,
-                          'Gregorian start-date range',
-                          'بازهٔ تاریخ شروع میلادی',
+                          'Gregorian date range',
+                          'بازهٔ تاریخ میلادی',
                         ),
                       );
                       if (selected == null || !context.mounted) return;
@@ -310,8 +390,8 @@ Future<HistoryFilter?> showHistoryFilters({
                         initialDateRange: range,
                         helpText: historyText(
                           context,
-                          'Gregorian start-date range',
-                          'بازهٔ تاریخ شروع میلادی',
+                          'Gregorian date range',
+                          'بازهٔ تاریخ میلادی',
                         ),
                       );
                       if (selected != null && context.mounted) {

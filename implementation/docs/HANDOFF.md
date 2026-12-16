@@ -1593,3 +1593,35 @@ reporting, then IA. Retain all native, production archive, lifecycle, generic
 concurrency/ABA and future-capability boundaries. Do not downgrade v10 storage.
 [Milestone](development/milestones/7.15-A2.md) ·
 [Reviewed inventory](development/manifests/7.15-A2-R3-reviewed.json).
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+A2 published at `17fcc4ed6c713bc5aaf217837ec9f6c7f8a1e0d7`;
+remote parent/tree and 29 changed paths verified. B candidate provides exact
+interval intersection, arithmetic/unique/duplicated coverage, period-aware
+source and association sums, English/Persian report copy, custom civil ranges
+and relative refresh in History/Reports. Prior 538 passes are inherited A2
+evidence only. Host format, analysis, regression tests and independent source
+review are pending. Schema v10 and archive v3 unchanged. No goal-accounting,
+future-feature or release changes. Continue to 7.15-IA after separate B review
+and publication; retain native and earlier blockers.
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for B historical interval accounting and reporting.
+Developer-host format/check (7 files, 4 formatted then zero changes), analyzer
+(zero issues), focused history/filter/report tests (23 passes) and full serial
+unit/widget suite (541 passes, 197.34 seconds, `recovery-native` excluded) all
+exited zero. The focused cases are included in the full total. Independent
+archive review matched the live base/tree, 13 existing Git blob identities,
+15 final candidate digests, 10 command-log digests, installer/validation plan
+and script copies, and three unchanged unrelated-path records. Earlier
+pending B wording is historical. No assistant SDK execution or native
+qualification. Schema v10 and archive v3 unchanged. Publication requires
+separate authorization; next assignment is 7.15 integrated acceptance, then
+7.16 goal/localization work. Retain all prior Android, production recovery,
+representative performance, concurrency/ABA and lifecycle limitations.
+[Milestone](development/milestones/7.15-B.md) ·
+[Reviewed inventory](development/manifests/7.15-B-reviewed.json).

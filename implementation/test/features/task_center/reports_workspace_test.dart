@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
@@ -93,6 +94,193 @@ class _Identity implements CurrentUserProvider {
 /// Verifies effective windows, exact associations, lifecycle and responsive UI
 /// independently of database I/O and production user data.
 void main() {
+  // Cross-midnight intervals, a nested correction, triple overlap, a touching
+  // interval, a zero-credit close and an open interval exercise exact coverage.
+  test('period coverage clips and unions without altering records', () {
+    final day = DateTime(2026, 12, 13);
+    final next = DateTime(2026, 12, 14);
+    final rows = [
+      _entry(
+        'cross',
+        DateTime(2026, 12, 12, 23),
+        end: DateTime(2026, 12, 13, 2),
+      ),
+      _entry(
+        'nested',
+        DateTime(2026, 12, 13, 1),
+        end: DateTime(2026, 12, 13, 2),
+      ),
+      _entry(
+        'corrected',
+        DateTime(2026, 12, 1),
+        end: DateTime(2026, 12, 1, 1),
+        corrections: [
+          TimeCorrection(
+            revision: 1,
+            startsAt: DateTime(2026, 12, 13, 1),
+            endsAt: DateTime(2026, 12, 13, 3),
+            reason: 'Reviewed',
+            createdAt: day,
+          ),
+        ],
+      ),
+      _entry(
+        'touch',
+        DateTime(2026, 12, 13, 3),
+        end: DateTime(2026, 12, 13, 4),
+      ),
+      _entry(
+        'tail',
+        DateTime(2026, 12, 13, 23),
+        end: DateTime(2026, 12, 14, 2),
+      ),
+      _entry('outside', next, end: DateTime(2026, 12, 14, 1)),
+      _entry('before', DateTime(2026, 12, 12, 22), end: day),
+      _entry('zero', day, end: day, source: TimeRecordSource.timer),
+      _entry(
+        'open',
+        DateTime(2026, 12, 12, 22),
+        source: TimeRecordSource.timer,
+      ),
+    ];
+    final now = DateTime(2026, 12, 13, 12);
+    final report = ReportSummary.fromHistory(
+      rows,
+      const HistoryFilter(period: HistoryPeriod.today),
+      now,
+    );
+    expect(report.duration, '07:00:00');
+    expect(report.uniqueDuration, '05:00:00');
+    expect(report.duplicatedDuration, '02:00:00');
+    expect(report.closedCount, 6);
+    expect(report.openCount, 1);
+    final equivalent = ReportSummary.fromHistory(
+      rows,
+      HistoryFilter(
+        period: HistoryPeriod.custom,
+        range: DateTimeRange(start: day, end: day),
+        jalali: true,
+      ),
+      now,
+    );
+    expect(equivalent.coverage.recordedMicros, report.coverage.recordedMicros);
+    expect(equivalent.coverage.uniqueMicros, report.coverage.uniqueMicros);
+    expect(rows.first.original.startsAt, DateTime(2026, 12, 12, 23));
+    expect(rows[2].corrections.single.reason, 'Reviewed');
+  });
+
+  // Inject explicit short/long UTC windows representing DST civil-day edges;
+  // the arithmetic must use actual instants, never assume a 24-hour day.
+  test(
+    'coverage honors short and long windows and exact fractional totals',
+    () {
+      final local = DateTime(2026, 3, 29, 12);
+      final civil = const HistoryFilter(period: HistoryPeriod.today)
+          .window(local);
+      expect(civil.start, DateTime(2026, 3, 29).toUtc());
+      expect(civil.end, DateTime(2026, 3, 30).toUtc());
+      final start = DateTime.utc(2026, 3, 29);
+      for (final hours in [23, 25]) {
+        final end = start.add(Duration(hours: hours));
+        final coverage = TimeCoverage.fromEntries([
+          _entry(
+            'spans',
+            start.subtract(const Duration(hours: 1)),
+            end: end.add(const Duration(hours: 1)),
+          ),
+        ], window: TimeAccountingWindow(start: start, end: end));
+        expect(
+          coverage.uniqueMicros,
+          BigInt.from(Duration(hours: hours).inMicroseconds),
+        );
+        expect(coverage.duplicatedMicros, BigInt.zero);
+      }
+      final end = start.add(const Duration(milliseconds: 600));
+      final coverage = TimeCoverage.fromEntries([
+        _entry('one', start, end: end),
+        _entry('two', start, end: end),
+        _entry('three', start, end: end),
+      ]);
+      expect(coverage.recordedMicros, BigInt.from(1800000));
+      expect(coverage.uniqueMicros, BigInt.from(600000));
+      expect(coverage.duplicatedMicros, BigInt.from(1200000));
+    },
+  );
+
+  // A retained report must refresh without new history emissions or replacing
+  // its read subscription, both at a civil-day check and on resume.
+  testWidgets('relative report refreshes at day change and resume', (
+    tester,
+  ) async {
+    final history = _History();
+    final identity = _Identity(UserEntity.createLocal(displayName: 'Local'));
+    var now = DateTime(2026, 12, 13, 23, 59, 50);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReportsView(
+          repository: history,
+          identity: identity,
+          clock: () => now,
+        ),
+      ),
+    );
+    history.events.add([
+      _entry(
+        'first',
+        DateTime(2026, 12, 13, 10),
+        end: DateTime(2026, 12, 13, 11),
+      ),
+      _entry(
+        'overlap',
+        DateTime(2026, 12, 13, 10, 15),
+        end: DateTime(2026, 12, 13, 10, 30),
+      ),
+      _entry(
+        'second',
+        DateTime(2026, 12, 14, 10),
+        end: DateTime(2026, 12, 14, 12),
+      ),
+      _entry(
+        'third',
+        DateTime(2026, 12, 15, 10),
+        end: DateTime(2026, 12, 15, 13),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    final today = find.byKey(const ValueKey('reports-period-today'));
+    await tester.tap(today);
+    await tester.pumpAndSettle();
+    final duration = find.byKey(const ValueKey('reports-duration'));
+    expect(tester.widget<Text>(duration).data, '01:15:00');
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('reports-unique-duration')))
+          .data,
+      '01:00:00',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey('reports-duplicated-duration')),
+          )
+          .data,
+      '00:15:00',
+    );
+    now = DateTime(2026, 12, 14);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(duration).data, '02:00:00');
+    now = DateTime(2026, 12, 15);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(duration).data, '03:00:00');
+    expect(history.subscriptions, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await history.events.close();
+    await identity.events.close();
+  });
+
   test(
     'report totals keep corrections, source and exact association semantics',
     () {
@@ -137,6 +325,8 @@ void main() {
         now,
       );
       expect(report.duration, '01:00:00');
+      expect(report.uniqueDuration, '00:30:00');
+      expect(report.duplicatedDuration, '00:30:00');
       expect(report.timerDuration, '00:20:00');
       expect(report.manualDuration, '00:40:00');
       expect(report.closedCount, 3);

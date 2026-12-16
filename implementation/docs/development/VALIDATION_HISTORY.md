@@ -891,3 +891,34 @@ digests across original/R1/R2/R3 archives, receipt chain, live baseline blob
 identities and unrelated path records matched. Focused passes are included
 in the full count. Host evidence only; no new native release qualification
 or assistant SDK execution. [Reviewed inventory](manifests/7.15-A2-R3-reviewed.json).
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+B candidate: remote A2 checkpoint/tree inspected. Prior A2 538 serial
+unit/widget passes inherited, not repeated. B validation will run scoped Dart
+format/check, Flutter analysis, targeted history/report regressions and full
+serial unit/widget suite excluding recovery-native. No new SDK execution or
+acceptance claimed. [Milestone](milestones/7.15-B.md).
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+Developer-host B validation: all five commands exited zero.
+
+| Check | Result | Receipt elapsed |
+|---|---|---:|
+| Scoped Dart format (7 files) | 4 changed | 0.91 s |
+| No-write Dart format | 7 files, zero changed | 0.83 s |
+| `flutter analyze --no-pub` | Zero issues | 6.51 s |
+| Focused history/filter/report serial tests | 23 passed | 13.22 s |
+| Full serial unit/widget tests | 541 passed | 197.34 s |
+
+Both test commands used `--no-pub --reporter expanded --exclude-tags recovery-native --concurrency=1`.
+The focused suite is included in the full count. Full stdout ends with
+`03:12 +541: All tests passed!`; receipt elapsed includes process overhead.
+Review matched 15 candidate hashes, 10 log hashes, 13 tracked baseline blobs,
+plan/script copies and unchanged unrelated records. Four formatted files
+changed hashes during the reported format command; final exact bytes are
+pinned by the reviewed inventory. No independent SDK execution is claimed.
+[Milestone](milestones/7.15-B.md) · [Manifest](manifests/7.15-B-reviewed.json).

@@ -26,60 +26,82 @@ TimeHistoryEntry _entry(
   corrections: corrections,
 );
 
-/// Covers exact identity, corrected starts, inclusive civil dates, sort order
-/// and arithmetic closed-record totals independently of a live repository.
+/// Covers exact identity, corrected interval intersection, civil dates, stable
+/// ordering and clipped totals independently of a live repository.
 void main() {
-  test('date filters use corrected local start and inclusive civil dates', () {
-    final now = DateTime(2026, 12, 13, 12);
-    final before = _entry(
-      'before',
-      DateTime(2026, 12, 6, 23),
-      end: DateTime(2026, 12, 7, 1),
-    );
-    final edge = _entry(
-      'edge',
-      DateTime(2026, 12, 7),
-      end: DateTime(2026, 12, 7, 1),
-    );
-    final corrected = _entry(
-      'corrected',
-      DateTime(2026, 12, 1),
-      end: DateTime(2026, 12, 1, 1),
-      corrections: [
-        TimeCorrection(
-          revision: 1,
-          startsAt: DateTime(2026, 12, 13, 23),
-          endsAt: DateTime(2026, 12, 14, 1),
-          reason: 'Correct date',
-          createdAt: now,
+  test(
+    'date filters intersect corrected intervals and inclusive civil dates',
+    () {
+      final now = DateTime(2026, 12, 13, 12);
+      final before = _entry(
+        'before',
+        DateTime(2026, 12, 6, 23),
+        end: DateTime(2026, 12, 7, 1),
+      );
+      final edge = _entry(
+        'edge',
+        DateTime(2026, 12, 7),
+        end: DateTime(2026, 12, 7, 1),
+      );
+      final corrected = _entry(
+        'corrected',
+        DateTime(2026, 12, 1),
+        end: DateTime(2026, 12, 1, 1),
+        corrections: [
+          TimeCorrection(
+            revision: 1,
+            startsAt: DateTime(2026, 12, 13, 23),
+            endsAt: DateTime(2026, 12, 14, 1),
+            reason: 'Correct date',
+            createdAt: now,
+          ),
+        ],
+      );
+      final next = _entry(
+        'next',
+        DateTime(2026, 12, 14),
+        end: DateTime(2026, 12, 14, 1),
+      );
+      final rows = [before, edge, corrected, next];
+      final filtered = const HistoryFilter(period: HistoryPeriod.lastSeven)
+          .apply(rows, now);
+      expect(filtered.map((row) => row.original.id), [
+        'corrected',
+        'edge',
+        'before',
+      ]);
+      expect(historyClosedDuration(filtered), '05:00:00');
+      expect(
+        historyClosedDuration(
+          filtered,
+          window: const HistoryFilter(period: HistoryPeriod.lastSeven)
+              .window(now),
         ),
-      ],
-    );
-    final next = _entry(
-      'next',
-      DateTime(2026, 12, 14),
-      end: DateTime(2026, 12, 14, 1),
-    );
-    final rows = [before, edge, corrected, next];
-    final filtered = const HistoryFilter(period: HistoryPeriod.lastSeven)
-        .apply(rows, now);
-    expect(filtered.map((row) => row.original.id), ['corrected', 'edge']);
-    expect(historyClosedDuration(filtered), '03:00:00');
-    final exact = HistoryFilter(
-      period: HistoryPeriod.custom,
-      range: DateTimeRange(
-        start: DateTime(2026, 12, 13),
-        end: DateTime(2026, 12, 13),
-      ),
-      jalali: true,
-    ).apply(rows, now);
-    expect(exact, [corrected]);
-    expect(
-      const HistoryFilter(period: HistoryPeriod.today).apply(rows, now),
-      exact,
-    );
-    expect(rows, [before, edge, corrected, next]);
-  });
+        '03:00:00',
+      );
+      final exact = HistoryFilter(
+        period: HistoryPeriod.custom,
+        range: DateTimeRange(
+          start: DateTime(2026, 12, 13),
+          end: DateTime(2026, 12, 13),
+        ),
+        jalali: true,
+      ).apply(rows, now);
+      expect(exact, [corrected]);
+      expect(
+        historyClosedDuration(
+          exact,
+          window: const HistoryFilter(period: HistoryPeriod.today).window(now),
+        ),
+        '01:00:00',
+      );
+      expect(
+        const HistoryFilter(period: HistoryPeriod.today).apply(rows, now),
+        exact,
+      );
+      expect(rows, [before, edge, corrected, next]);
+    },
+  );
 
   test(
     'exact target and standalone filtering never matches identical titles',

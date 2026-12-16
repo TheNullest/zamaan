@@ -406,3 +406,28 @@ Explicit resolution and provenance preserve prior originals, corrections
 and goal attribution. The approved TA-P01–TA-P18 register is unchanged.
 The B reporting requirements and existing release gates remain outstanding.
 [Evidence](development/milestones/7.15-A2.md).
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+TA-P11–TA-P17 candidate: History selects effective intervals intersecting the
+selected local period, retains full row/audit boundaries, and clips its closed
+sum. Reports expose recorded, unique and duplicated coverage; overlap counts
+remain arithmetic in goals and history records are never rewritten. Open rows
+are informational, zero-credit closes remain visible, and confirmed/recovered
+closed intervals retain A2 evidence. Gregorian civil range entry and Jalali
+labels represent the same period. Relative periods refresh at civil-day checks
+and resume. This is not new advanced analytics or a release claim.
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+The scoped TA-P11–TA-P17 implementation is conditionally accepted on developer-
+host engineering evidence. The policy register is unchanged. History selects
+intersecting effective intervals while preserving full records; closed sums
+are clipped. Reports distinguish recorded, unique and repeated coverage;
+open intervals remain separate, and zero-credit records remain visible.
+Gregorian entry and Jalali display select the same civil dates. Whole-second
+metrics truncate independently; exact arithmetic precedes display formatting.
+Goal accounting and earlier lifecycle/recovery policies are unchanged.
+[Evidence](development/milestones/7.15-B.md).

@@ -935,3 +935,28 @@ wall time is not independent elapsed verification. Archive v3 retains
 clock evidence; authenticated canonical v1/v2 readers remain supported.
 Scope is conditional host engineering acceptance, not native or production
 qualification. See [evidence](development/milestones/7.15-A2.md).
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+The pure domain TimeAccountingWindow clips effective closed intervals to
+half-open UTC bounds. TimeCoverage sums BigInt microseconds and merges sorted
+positive intervals in O(n log n); repeated coverage is arithmetic minus union,
+not time with at least two active records. Association and source recorded sums
+use the same window, but association unions are not additive. Zero-credit
+records remain visible, open records have no credited length. Presentation
+resolves local civil boundaries with independent DateTime constructors, shares
+one captured now per rebuild, and refreshes on resume and a bounded civil-day
+check scheduled at or before midnight. The report/history observation and
+owner guards remain unchanged. No persistence or generated code changes.
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+The B read-only window/coverage projection and bounded civil refresh are
+conditionally accepted in the local engineering scope. The pure domain
+aggregation, existing owner-scoped query, History and Reports remain separate
+from timer, correction, occurrence and goal write authority. The serial full
+suite passed; native timezone changes and representative performance are not
+qualified. No schema, archive, generated-source or dependency changes.
+[Milestone evidence](development/milestones/7.15-B.md).

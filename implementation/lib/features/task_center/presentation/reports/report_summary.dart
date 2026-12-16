@@ -1,3 +1,4 @@
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/presentation/history/history_filters.dart';
@@ -5,9 +6,15 @@ import 'package:zamaan/features/task_center/presentation/history/history_filters
 /// One exact task/subtask association (or standalone bucket) in the selected
 /// history window. Only closed effective records contribute to its duration.
 final class ReportTargetSummary {
-  /// Retains the latest observed label and an immutable set of closed rows.
-  ReportTargetSummary(List<TimeHistoryEntry> rows)
-    : records = List.unmodifiable(rows);
+  /// Retains original closed rows and their exact period-clipped coverage.
+  ReportTargetSummary(
+    List<TimeHistoryEntry> rows, {
+    TimeAccountingWindow window = const TimeAccountingWindow(),
+  }) : records = List.unmodifiable(rows),
+       coverage = TimeCoverage.fromEntries(rows, window: window);
+
+  /// Arithmetic and union coverage for this exact association alone.
+  final TimeCoverage coverage;
 
   /// Nonempty closed rows in effective-start order, newest first.
   final List<TimeHistoryEntry> records;
@@ -18,28 +25,36 @@ final class ReportTargetSummary {
   /// Label from the newest effective record for this identity.
   String get label => records.first.targetLabel;
 
-  /// Arithmetic saved-record duration, with overlaps counted separately.
-  String get duration => historyClosedDuration(records);
+  /// Period-clipped arithmetic duration; groups are additive only for this sum.
+  String get duration => formatAccountingDuration(coverage.recordedMicros);
+
+  /// Union within this exact association, not additive across associations.
+  String get uniqueDuration => formatAccountingDuration(coverage.uniqueMicros);
+
+  /// Repeated coverage within this association.
+  String get duplicatedDuration =>
+      formatAccountingDuration(coverage.duplicatedMicros);
 }
 
-/// Read-only projection of already observed owner-scoped time history. This
-/// is basic FR-HIST-01 reporting, not a profile-wide unique-time policy.
+/// Read-only projection of owner-scoped effective closed intervals. TA-P11–17
+/// govern the period totals; no aggregate modifies timer or goal authority.
 final class ReportSummary {
-  /// Computes the same effective-start window as History; grouping cannot
-  /// merge equally named tasks/subtasks or double count a parent association.
+  /// Computes the selected civil-window intersection and union coverage.
+  /// Exact target grouping cannot merge equally named tasks/subtasks.
   factory ReportSummary.fromHistory(
     List<TimeHistoryEntry> history,
     HistoryFilter filter,
     DateTime now,
   ) {
     final rows = filter.apply(history, now);
+    final window = filter.window(now);
     final closed = <TimeHistoryEntry>[];
     final timer = <TimeHistoryEntry>[];
     final manual = <TimeHistoryEntry>[];
     final groups = <WorkTarget?, List<TimeHistoryEntry>>{};
     var open = 0;
     for (final row in rows) {
-      if (row.duration == null) {
+      if (row.endsAt == null) {
         open++;
         continue;
       }
@@ -57,10 +72,12 @@ final class ReportSummary {
     return ReportSummary._(
       closedCount: closed.length,
       openCount: open,
-      duration: historyClosedDuration(closed),
-      timerDuration: historyClosedDuration(timer),
-      manualDuration: historyClosedDuration(manual),
-      groups: List.unmodifiable(groups.values.map(ReportTargetSummary.new)),
+      coverage: TimeCoverage.fromEntries(closed, window: window),
+      timerDuration: historyClosedDuration(timer, window: window),
+      manualDuration: historyClosedDuration(manual, window: window),
+      groups: List.unmodifiable(
+        groups.values.map((rows) => ReportTargetSummary(rows, window: window)),
+      ),
     );
   }
 
@@ -68,7 +85,7 @@ final class ReportSummary {
   const ReportSummary._({
     required this.closedCount,
     required this.openCount,
-    required this.duration,
+    required this.coverage,
     required this.timerDuration,
     required this.manualDuration,
     required this.groups,
@@ -80,13 +97,23 @@ final class ReportSummary {
   /// Open segments whose elapsed time is excluded from all saved sums.
   final int openCount;
 
-  /// Sum of full closed durations; cross-midnight intervals are not clipped.
-  final String duration;
+  /// Exact aggregate before any display rounding or association grouping.
+  final TimeCoverage coverage;
 
-  /// Closed timer-origin durations within the same effective-start window.
+  /// Arithmetic recorded duration clipped to the selected civil period.
+  String get duration => formatAccountingDuration(coverage.recordedMicros);
+
+  /// Unique coverage across all selected associations, not a sum of groups.
+  String get uniqueDuration => formatAccountingDuration(coverage.uniqueMicros);
+
+  /// Arithmetic recorded duration less unique coverage, before rounding.
+  String get duplicatedDuration =>
+      formatAccountingDuration(coverage.duplicatedMicros);
+
+  /// Closed timer-origin arithmetic duration within the same clipped window.
   final String timerDuration;
 
-  /// Closed manual-origin durations within the same effective-start window.
+  /// Closed manual-origin arithmetic duration within the same clipped window.
   final String manualDuration;
 
   /// Exact association buckets ordered by their latest effective start.

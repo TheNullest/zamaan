@@ -13,7 +13,7 @@ import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 
 import '../report_summary.dart';
 
-/// Basic read-only saved-time reports, bound to the workspace that opened
+/// Period-clipped read-only saved-time reports, bound to the workspace that opened
 /// this branch. Existing History and Goals routes remain the editing authority.
 class ReportsView extends StatefulWidget {
   /// Injects the owner-scoped history query and identity from composition.
@@ -59,6 +59,12 @@ class _ReportsViewState extends State<ReportsView> {
   /// View-local date restriction. All choices use History's civil-date rules.
   HistoryPeriod _period = HistoryPeriod.lastSeven;
 
+  /// Last confirmed inclusive custom civil-date range, retained across presets.
+  DateTimeRange? _range;
+
+  /// Refreshes the retained view without replacing its committed history stream.
+  late final CivilDayRefresh _civilRefresh;
+
   /// View-local display calendar; it never changes the filter's civil dates.
   bool _jalali = false;
 
@@ -70,6 +76,12 @@ class _ReportsViewState extends State<ReportsView> {
     _owner = widget.identity.userId;
     _revoked = _owner.isEmpty;
     _history = _openHistory();
+    _civilRefresh = CivilDayRefresh(
+      clock: () => widget.clock?.call() ?? DateTime.now(),
+      onChange: () {
+        if (mounted && _current) setState(() {});
+      },
+    );
     _profiles = widget.identity.userChanges.listen(
       (user) {
         if (user?.id != _owner) {
@@ -125,9 +137,10 @@ class _ReportsViewState extends State<ReportsView> {
     });
   }
 
-  /// Cancels the identity listener; StreamBuilder owns its history subscription.
+  /// Cancels civil-day and identity observers; StreamBuilder owns history.
   @override
   void dispose() {
+    _civilRefresh.dispose();
     unawaited(_profiles.cancel());
     super.dispose();
   }
@@ -198,7 +211,11 @@ class _ReportsViewState extends State<ReportsView> {
                 final now = (widget.clock?.call() ?? DateTime.now()).toLocal();
                 final report = ReportSummary.fromHistory(
                   snapshot.data!,
-                  HistoryFilter(period: _period),
+                  HistoryFilter(
+                    period: _period,
+                    range: _range,
+                    jalali: _jalali,
+                  ),
                   now,
                 );
                 return _workspace(context, report, now);
@@ -207,7 +224,7 @@ class _ReportsViewState extends State<ReportsView> {
     ),
   );
 
-  /// Shows the exact effective-start window, calendar labels, source sums and
+  /// Shows the exact civil window, coverage metrics, source sums and
   /// lazy target rows. The presentation never derives a goal attainment rate.
   Widget _workspace(
     BuildContext context,
@@ -273,8 +290,8 @@ class _ReportsViewState extends State<ReportsView> {
                       Text(
                         historyText(
                           context,
-                          'Open the history or goal workspace of a recorded task or subtask.',
-                          'تاریخچه یا اهداف کار یا زیرکار ثبت‌شده را باز کنید.',
+                          'Recorded sums by association are additive. Unique coverage by association may overlap other associations.',
+                          'جمع زمان ثبت‌شدهٔ ارتباط‌ها قابل جمع است. پوشش یکتای هر ارتباط ممکن است با ارتباط‌های دیگر هم‌پوشانی داشته باشد.',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -315,8 +332,8 @@ class _ReportsViewState extends State<ReportsView> {
     ),
   );
 
-  /// Offers only bounded presets and all dates. Reuses History's approved
-  /// effective-start selection rather than introducing interval clipping.
+  /// Offers bounded presets, all dates and a cancellable custom civil range.
+  /// Gregorian entry and Jalali labels represent the same interval.
   Widget _filters(BuildContext context, DateTime now) => EditorSection(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,12 +347,19 @@ class _ReportsViewState extends State<ReportsView> {
               HistoryPeriod.lastSeven,
               HistoryPeriod.lastThirty,
               HistoryPeriod.all,
+              HistoryPeriod.custom,
             ])
               ChoiceChip(
                 key: ValueKey('reports-period-${period.name}'),
                 label: Text(historyPeriodLabel(context, period)),
                 selected: _period == period,
-                onSelected: (_) => setState(() => _period = period),
+                onSelected: (_) {
+                  if (period == HistoryPeriod.custom) {
+                    unawaited(_chooseRange(context));
+                  } else {
+                    setState(() => _period = period);
+                  }
+                },
               ),
           ],
         ),
@@ -357,14 +381,37 @@ class _ReportsViewState extends State<ReportsView> {
     ),
   );
 
+  /// Opens a Gregorian date range picker. Cancellation preserves the filter;
+  /// identity revocation prevents a stale dialog from changing the view.
+  Future<void> _chooseRange(BuildContext context) async {
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(1),
+      lastDate: DateTime(9999, 12, 31),
+      initialDateRange: _range,
+      helpText: historyText(
+        context,
+        'Gregorian date range',
+        'بازهٔ تاریخ میلادی',
+      ),
+    );
+    if (!mounted || !_current || range == null) return;
+    setState(() {
+      _range = range;
+      _period = HistoryPeriod.custom;
+    });
+  }
+
   /// Describes the same inclusive local day window used by HistoryFilter.
   String _windowLabel(BuildContext context, DateTime now) {
     if (_period == HistoryPeriod.all) {
-      return historyText(
-        context,
-        'All effective start dates',
-        'همهٔ تاریخ‌های شروع مؤثر',
-      );
+      return historyText(context, 'All dates', 'همهٔ تاریخ‌ها');
+    }
+    if (_period == HistoryPeriod.custom) {
+      final range = _range!;
+      final first = historyDateLabel(context, range.start, _jalali);
+      final last = historyDateLabel(context, range.end, _jalali);
+      return '$first — $last';
     }
     final days = _period == HistoryPeriod.today
         ? 1
@@ -377,12 +424,13 @@ class _ReportsViewState extends State<ReportsView> {
     return days == 1 ? last : '$first — $last';
   }
 
-  /// Main summary excludes open segments and states the arithmetic semantics.
+  /// Main summary distinguishes arithmetic, union and repeated coverage.
+  /// No open segment contributes to these exact period metrics.
   Widget _summary(BuildContext context, ReportSummary report) => EditorSection(
     title: historyText(
       context,
-      'Closed-record duration sum',
-      'جمع مدت رکوردهای بسته',
+      'Recorded duration in period',
+      'مدت ثبت‌شده در بازه',
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,6 +440,22 @@ class _ReportsViewState extends State<ReportsView> {
           key: const ValueKey('reports-duration'),
           textDirection: TextDirection.ltr,
           style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 12),
+        _sourceLine(
+          context,
+          Icons.schedule,
+          historyText(context, 'Unique time coverage', 'پوشش زمانی یکتا'),
+          report.uniqueDuration,
+          'reports-unique-duration',
+        ),
+        const SizedBox(height: 8),
+        _sourceLine(
+          context,
+          Icons.layers_outlined,
+          historyText(context, 'Duplicated duration', 'مدت تکراری'),
+          report.duplicatedDuration,
+          'reports-duplicated-duration',
         ),
         const SizedBox(height: 12),
         Text(
@@ -406,8 +470,8 @@ class _ReportsViewState extends State<ReportsView> {
         Text(
           historyText(
             context,
-            'Overlaps count separately; this is not unique elapsed time. Records are selected by effective start date and their full durations are counted.',
-            'هم‌پوشانی‌ها جداگانه شمرده می‌شوند؛ این مقدار زمان سپری‌شدهٔ یکتا نیست. رکوردها بر اساس تاریخ شروع مؤثر انتخاب می‌شوند و مدت کامل آن‌ها محاسبه می‌شود.',
+            'Recorded counts every closed interval in the period. Unique counts covered time once; duplicated is the difference before rounding. Each value is rounded down to seconds. Open time and goal progress are separate.',
+            'مدت ثبت‌شده همهٔ بازه‌های بسته در دوره را جمع می‌کند. پوشش یکتا هر زمان را یک‌بار می‌شمارد؛ مدت تکراری اختلاف پیش از گرد کردن است. هر مقدار به ثانیهٔ کامل پایین گرد می‌شود. زمان باز و پیشرفت هدف جدا هستند.',
           ),
         ),
         TextButton.icon(
@@ -423,7 +487,11 @@ class _ReportsViewState extends State<ReportsView> {
 
   /// Source categories are exclusive; no new scoring or analytics policy.
   Widget _sources(BuildContext context, ReportSummary report) => EditorSection(
-    title: historyText(context, 'Recording sources', 'منابع ثبت زمان'),
+    title: historyText(
+      context,
+      'Recorded time by source',
+      'زمان ثبت‌شده بر اساس منبع',
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -477,7 +545,8 @@ class _ReportsViewState extends State<ReportsView> {
       ? historyText(context, 'Standalone records', 'رکوردهای مستقل')
       : group.label;
 
-  /// Links existing scoped read/edit routes. Standalone rows have no goal owner.
+  /// Shows period-clipped association metrics and links existing scoped routes.
+  /// Standalone rows have no goal owner; union coverage is not additive.
   Widget _targetCard(
     BuildContext context,
     ReportTargetSummary group,
@@ -500,10 +569,17 @@ class _ReportsViewState extends State<ReportsView> {
           Text(label, style: Theme.of(context).textTheme.titleMedium),
           Text(subtitle),
           const SizedBox(height: 8),
+          Text(historyText(context, 'Recorded duration', 'مدت ثبت‌شده')),
           Text(
             group.duration,
             textDirection: TextDirection.ltr,
             style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(
+            '${historyText(context, 'Unique', 'یکتا')}: ${group.uniqueDuration}',
+          ),
+          Text(
+            '${historyText(context, 'Duplicated', 'تکراری')}: ${group.duplicatedDuration}',
           ),
           Text(
             '${historyText(context, 'Closed records', 'رکوردهای بسته')}: ${group.records.length}',

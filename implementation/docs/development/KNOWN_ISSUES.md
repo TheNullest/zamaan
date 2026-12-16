@@ -521,3 +521,28 @@ is not a capacity measurement. Legacy overlaps are not silently repaired.
 B reporting, generic concurrency/ABA, prior lifecycle issues, Android and
 production recovery gates remain open. No downgrade of v10 or v3 support in
 old readers. [Evidence](milestones/7.15-A2.md).
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+B candidate replaces effective-start filtering in History and Reports with
+intersection accounting, and adds exact unique/duplicated coverage. Pending
+host validation, including widget lifecycle and regression review. Date range
+entry remains Gregorian with equivalent Jalali display, not a separate Jalali
+picker. Actual native timezone-change behavior and representative workload
+performance are not established by synthetic short/long interval vectors.
+Previous A2 recovery limitations, generic concurrency/ABA, prior lifecycle
+limits and native/production gates remain open.
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+The B reporting scope has passed developer-host engineering validation; older
+start-date-only reporting and arithmetic-only report limitations are
+superseded for this scope. Actual native timezone/DST transitions, native
+Android, production recovery and representative workload performance remain
+unqualified. Gregorian date entry with equivalent Jalali display remains the
+current boundary. Display truncation can make independently formatted totals
+differ by one second from the displayed arithmetic identity; exact BigInt
+values satisfy the identity. Prior concurrency/ABA and lifecycle limitations
+remain. [Milestone](milestones/7.15-B.md).

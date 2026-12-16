@@ -580,3 +580,23 @@ Earlier pending wording is historical. Next: separately authorized publication,
 All subsequent milestones, native and production qualification gates and
 deferred product capabilities remain unchanged.
 [Evidence](development/milestones/7.15-A2.md).
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+A2 is published at `17fcc4ed6c713bc5aaf217837ec9f6c7f8a1e0d7`.
+B interval accounting and reporting candidate is prepared, pending host
+validation and review. Schema v10 and archive v3 unchanged; no additional A2
+validation gate. Integrated 7.15 acceptance follows B; Android, recovery and
+other previously recorded gates remain. No deferred capability implemented.
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+B is conditionally accepted on developer-host engineering evidence: 541
+full unit/widget passes, including 23 focused cases, clean analysis and format
+verification. Publication remains separately gated. Next: 7.15 integrated
+acceptance, then 7.16 goal and localization completeness. Schema v10 and
+archive v3 unchanged; no deferred capability implemented. Native Android,
+production recovery and representative performance gates remain open.
+[Milestone](development/milestones/7.15-B.md).

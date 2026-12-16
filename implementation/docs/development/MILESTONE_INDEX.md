@@ -339,3 +339,19 @@ generation, validation and review pending; no new publication authorization.
 zero analyzer issues, `recovery-native` excluded. Schema v10; archive v3.
 [Reviewed inventory](manifests/7.15-A2-R3-reviewed.json).
 Earlier pending wording is historical; publication and B/IA remain separate.
+
+
+## Phase 7.15-B — historical accounting candidate (2026-12-16)
+
+[7.15-B candidate](milestones/7.15-B.md): period accounting, overlap coverage,
+relative date refresh, bilingual report/history updates. Host validation and
+independent acceptance pending; no reviewed manifest yet.
+
+
+## Phase 7.15-B — reviewed local engineering acceptance (2026-12-16)
+
+[7.15-B reviewed local engineering acceptance](milestones/7.15-B.md) —
+CONDITIONAL PASS, 541 full unit/widget passes (23 focused included), zero
+analyzer issues; `recovery-native` excluded. [Reviewed inventory](manifests/7.15-B-reviewed.json).
+Earlier B candidate pending text is historical. Publication requires separate
+authorization; native and production qualification remain open.
