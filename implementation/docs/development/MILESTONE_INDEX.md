@@ -398,3 +398,13 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
 
 **7.16-IA — CONDITIONAL PASS**: A/R1 and B/R2 published, 545 full serial developer-host passes including 53 focused; no new SDK run. [Milestone](milestones/7.16-IA.md) · [Evidence manifest](manifests/7.16-IA-evidence.json). Documentation-only closeout and separate publication; 7.17 next.
+
+
+## Phase 7.17-A — candidate (2026-12-16)
+
+[7.17-A candidate](milestones/7.17-A.md): scoped history integrity and representative workload. Implementation and regression candidate only; host validation, reviewed inventory and publication pending. [Evidence](milestones/7.17-A.md).
+
+
+## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [7.17-A milestone](milestones/7.17-A.md) · [reviewed inventory](manifests/7.17-A-reviewed.json). Publication separately authorized.

@@ -1008,3 +1008,13 @@ repair continuity and unrelated status/hash records. No independent SDK run.
 ## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
 
 IA independently rechecked both final validation archives: 35 candidate hashes, 20 command-log hashes, all 19 B publication blobs and nine retained A Dart blobs. A/R1: 543 full/22 focused; B/R2: 545 full/53 focused; all five commands in each final run exited zero, recovery-native excluded. No new SDK execution. Six Drift warnings remain in B full log; native and production qualification open. [Evidence](milestones/7.16-IA.md).
+
+
+## Phase 7.17-A — candidate (2026-12-16)
+
+Candidate at published 7.16-IA. No new SDK run yet. Planned format/no-write format, analysis, serial focused history/goals/reports suite and full serial suite excluding recovery-native. SQL-only reduced-schema smoke check matched 12/24/12 scoped and 5,000/10,000/5,000 global cardinalities; Dart/Drift and queued-owner tests pending. Retain 545 baseline passes and six warning traces as historical evidence, not new execution. [Evidence](milestones/7.17-A.md).
+
+
+## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. The production-repository test on an isolated synthetic SQLite database returned 12 scoped segments with 36 audit rows, versus 5,000 global segments with 15,000 audit rows (99.76% fewer audit rows than the old owner-wide audit design for this scope). Exact global/scoped equality, subtask isolation, and foreign keys passed. Observed scoped/global read times were 10,656/91,575 microseconds in focused and 11,146/95,623 microseconds in full validation. Different result sizes and one synthetic host workload do not establish a before/after speedup or production capacity. All five command exit codes are zero; 10 candidate and 10 log SHA-256 identities match the supplied archive. The original plan/scripts match the candidate ZIP. Both formatted Dart files were inspected, not independently reformatted. Nine existing baseline Git identities match the live tree. Three unrelated local files were preserved in the receipts. No new SDK run during closeout. [Evidence](milestones/7.17-A.md).

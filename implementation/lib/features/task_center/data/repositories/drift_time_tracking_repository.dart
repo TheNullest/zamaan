@@ -624,63 +624,73 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return _timerValues(await _timerRows(owner).get(), owner);
   });
 
-  /// Observes original segments and ordered correction audits in a read transaction. No
-  /// target includes standalone entries; task filters do not aggregate child history.
+  /// Observes original segments and their ordered audits in one read transaction.
+  /// Null [target] includes standalone entries; a task does not aggregate its
+  /// subtasks. Restrict every result set before materializing rows in Dart.
   @override
   Stream<List<TimeHistoryEntry>> watchHistory({WorkTarget? target}) {
     final owner = access.owner;
+    // All scoped queries use the same fixed SQL predicate and bound parameters.
+    // Avoid a variable-length IN list, which would hit SQLite parameter limits
+    // for large profiles. Target IDs never become SQL syntax.
+    final predicate = target == null
+        ? 's.owner_id=?'
+        : 's.owner_id=? AND s.task_id IS ? AND s.subtask_id IS ?';
+    final args = <Object?>[
+      owner,
+      if (target != null) ...access.columns(target),
+    ];
+    // A global audit already knows the segment owner. Join the session only
+    // when restricting an audit to one target, preserving the global plan.
+    final auditJoin = target == null
+        ? ''
+        : 'JOIN time_sessions s ON s.id=e.session_id AND s.owner_id=e.owner_id ';
+    final auditPredicate = target == null ? 'e.owner_id=?' : predicate;
     return access.sql
-        .select(
-          'SELECT id FROM time_sessions WHERE owner_id=?',
-          [owner],
-          {
-            'time_sessions',
-            'time_segments',
-            'time_corrections',
-            'timer_clock_events',
-            'tasks',
-            'subtasks',
-          },
-        )
+        .select('SELECT s.id FROM time_sessions s WHERE $predicate', args, {
+          'time_sessions',
+          'time_segments',
+          'time_corrections',
+          'timer_clock_events',
+          'tasks',
+          'subtasks',
+        })
         .watch()
-        .asyncMap((_) {
-          if (owner != access.owner) throw StateError('Local profile changed.');
-          return access.sql.transaction(() async {
-            final rows = await access.sql
-                .select(
-                  '''
+        .asyncMap((_) async {
+          if (owner != access.identity.userId) {
+            throw StateError('Local profile changed.');
+          }
+          final entries = await access.sql.transaction(() async {
+            // The connection may have queued this snapshot behind another
+            // operation. Reject an intervening profile change before reading.
+            if (owner != access.identity.userId) {
+              throw StateError('Local profile changed.');
+            }
+            final rows = await access.sql.select('''
           SELECT e.*,s.task_id,s.subtask_id,s.occurrence_id,s.state,s.source,
           CASE WHEN s.task_id IS NOT NULL THEN t.title
             WHEN s.subtask_id IS NOT NULL THEN p.title || ' / ' || c.title
             ELSE 'Standalone' END AS target_label
-          FROM time_segments e JOIN time_sessions s ON s.id=e.session_id
+          FROM time_segments e JOIN time_sessions s ON s.id=e.session_id AND s.owner_id=e.owner_id
           LEFT JOIN tasks t ON t.id=s.task_id AND t.owner_id=s.owner_id
           LEFT JOIN subtasks c ON c.id=s.subtask_id AND c.owner_id=s.owner_id
           LEFT JOIN tasks p ON p.id=c.task_id AND p.owner_id=c.owner_id
-          WHERE s.owner_id=? AND (?=1 OR (s.task_id IS ? AND s.subtask_id IS ?))
+          WHERE $predicate
           ORDER BY e.started_at_ms DESC,e.id
-        ''',
-                  [
-                    owner,
-                    target == null ? 1 : 0,
-                    ...target == null ? [null, null] : access.columns(target),
-                  ],
-                )
-                .get();
-            final revisions = await access.sql
-                .select(
-                  '''
+        ''', args).get();
+            final revisions = await access.sql.select('''
           SELECT c.* FROM time_corrections c JOIN time_segments e ON e.id=c.segment_id
-          WHERE e.owner_id=? ORDER BY c.segment_id,c.revision
-        ''',
-                  [owner],
+          $auditJoin
+          WHERE $auditPredicate ORDER BY c.segment_id,c.revision
+        ''', args).get();
+            final evidence = await access.sql
+                .select(
+                  'SELECT c.* FROM timer_clock_events c JOIN time_segments e ON e.id=c.segment_id '
+                  '$auditJoin'
+                  'WHERE $auditPredicate ORDER BY c.segment_id,c.observed_at_ms,c.id',
+                  args,
                 )
                 .get();
-            final evidence = await access.sql.select(
-              'SELECT c.* FROM timer_clock_events c JOIN time_segments e ON e.id=c.segment_id '
-              'WHERE e.owner_id=? ORDER BY c.segment_id,c.observed_at_ms,c.id',
-              [owner],
-            ).get();
             final byEvidence = <String, List<TimerClockEvent>>{};
             for (final row in evidence) {
               final segmentId = row.read<String>('segment_id');
@@ -754,6 +764,11 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                 )
                 .toList();
           });
+          // Do not publish a completed read for a different selected owner.
+          if (owner != access.identity.userId) {
+            throw StateError('Local profile changed.');
+          }
+          return entries;
         });
   }
 
@@ -801,20 +816,41 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return Duration(milliseconds: row.read<int>('total'));
   });
 
-  /// Finds intersecting owner-scoped half-open effective intervals; adjacent boundaries do
+  /// Finds intersecting half-open effective intervals; adjacent boundaries do
   /// not overlap and open segments end at the current clock for this check.
+  /// [owner] is captured before admission by the enclosing history write.
   Future<List<String>> _overlaps(
+    String owner,
     int from,
     int until, {
     String? excluding,
   }) async => (await access.sql.select(
     'SELECT id FROM effective_time_segments WHERE owner_id=? AND started_at_ms<? AND coalesce(ended_at_ms,?)>? AND (? IS NULL OR id!=?) ORDER BY id',
-    [access.owner, until, access.now, from, excluding, excluding],
+    [owner, until, access.now, from, excluding, excluding],
   ).get()).map((r) => r.read<String>('id')).toList();
 
-  /// Atomically creates a stopped manual session/positive interval. Null target is
-  /// standalone and cannot reference an occurrence. Overlaps remain and are returned as
-  /// warnings.
+  /// Captures the selected owner before SQLite admits the transaction.
+  /// A queued write cannot silently bind to a different profile; the final
+  /// check is inside the transaction so a changed selection rolls back writes.
+  /// This checks owner identity, not a general away-and-back generation token.
+  EResultFuture<T> _historyWrite<T>(Future<T> Function(String owner) write) =>
+      access.sql.attempt(() {
+        final owner = access.owner;
+        return access.sql.transaction(() async {
+          if (owner != access.identity.userId) {
+            throw StateError('Local profile changed. Reopen time history.');
+          }
+          final result = await write(owner);
+          if (owner != access.identity.userId) {
+            throw StateError('Local profile changed. Reopen time history.');
+          }
+          return result;
+        });
+      });
+
+  /// Atomically creates a stopped manual session/positive interval under the
+  /// originally selected owner. Null target is standalone and cannot reference
+  /// an occurrence. Overlaps remain and are returned as warnings.
   @override
   EResultFuture<ManualTimeResult> recordManual({
     required String sessionId,
@@ -822,64 +858,59 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     required DateTime from,
     required DateTime until,
     String? occurrenceId,
-  }) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      final owner = access.owner;
-      if (until.millisecondsSinceEpoch <= from.millisecondsSinceEpoch ||
-          sessionId.isEmpty) {
-        throw ArgumentError('A positive interval and session ID are required.');
+  }) => _historyWrite((owner) async {
+    if (until.millisecondsSinceEpoch <= from.millisecondsSinceEpoch ||
+        sessionId.isEmpty) {
+      throw ArgumentError('A positive interval and session ID are required.');
+    }
+    final now = access.now;
+    if (target == null) {
+      if (occurrenceId != null) {
+        throw ArgumentError(
+          'Standalone entries cannot belong to an occurrence.',
+        );
       }
-      final now = access.now;
-      if (target == null) {
-        if (occurrenceId != null) {
-          throw ArgumentError(
-            'Standalone entries cannot belong to an occurrence.',
-          );
-        }
-      } else {
-        await access.validateTarget(target);
-        await access.validateNewOccurrence(target, occurrenceId);
-        await _bindings.bindDuration(target, occurrenceId, now);
-      }
-      final overlaps = await _overlaps(
+    } else {
+      await access.validateTarget(target);
+      await access.validateNewOccurrence(target, occurrenceId);
+      await _bindings.bindDuration(target, occurrenceId, now);
+    }
+    final overlaps = await _overlaps(
+      owner,
+      from.millisecondsSinceEpoch,
+      until.millisecondsSinceEpoch,
+    );
+    if (owner != access.identity.userId) {
+      throw StateError('The local profile changed. Reopen time history.');
+    }
+    await access.sql.write(
+      "INSERT INTO time_sessions VALUES (?,?,?,?,?,'stopped','manual',?)",
+      [
+        sessionId,
+        owner,
+        ...target == null ? [null, null] : access.columns(target),
+        occurrenceId,
+        now,
+      ],
+      {'time_sessions'},
+    );
+    await access.sql.write(
+      'INSERT INTO time_segments VALUES (?,?,?,?,?)',
+      [
+        const Uuid().v4(),
+        owner,
+        sessionId,
         from.millisecondsSinceEpoch,
         until.millisecondsSinceEpoch,
-      );
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry recording time.');
-      }
-      await access.sql.write(
-        "INSERT INTO time_sessions VALUES (?,?,?,?,?,'stopped','manual',?)",
-        [
-          sessionId,
-          access.owner,
-          ...target == null ? [null, null] : access.columns(target),
-          occurrenceId,
-          now,
-        ],
-        {'time_sessions'},
-      );
-      await access.sql.write(
-        'INSERT INTO time_segments VALUES (?,?,?,?,?)',
-        [
-          const Uuid().v4(),
-          access.owner,
-          sessionId,
-          from.millisecondsSinceEpoch,
-          until.millisecondsSinceEpoch,
-        ],
-        {'time_segments'},
-      );
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry recording time.');
-      }
-      return ManualTimeResult(sessionId, overlaps);
-    }),
-  );
+      ],
+      {'time_segments'},
+    );
+    return ManualTimeResult(sessionId, overlaps);
+  });
 
-  /// Appends a reasoned correction without replacing the original segment. Requires a
-  /// stopped owned session; expectedRevision rejects stale editors. Returns
-  /// retained-overlap warnings.
+  /// Appends a reasoned correction without replacing the original segment.
+  /// Requires a stopped session of the originally selected owner; the expected
+  /// revision rejects stale editors. Returns retained-overlap warnings.
   @override
   EResultFuture<ManualTimeResult> correct({
     required String segmentId,
@@ -887,50 +918,49 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     required DateTime until,
     required String reason,
     int? expectedRevision,
-  }) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      if (until.millisecondsSinceEpoch <= from.millisecondsSinceEpoch ||
-          reason.trim().isEmpty) {
-        throw ArgumentError(
-          'A positive interval and correction reason are required.',
-        );
-      }
-      final row = await access.sql.select(
-        'SELECT s.session_id,t.state FROM time_segments s JOIN time_sessions t ON t.id=s.session_id WHERE s.id=? AND s.owner_id=?',
-        [segmentId, access.owner],
-      ).getSingleOrNull();
-      if (row == null || row.read<String>('state') != 'stopped') {
-        throw StateError('Stop the session before correcting its history.');
-      }
-      final overlaps = await _overlaps(
+  }) => _historyWrite((owner) async {
+    if (until.millisecondsSinceEpoch <= from.millisecondsSinceEpoch ||
+        reason.trim().isEmpty) {
+      throw ArgumentError(
+        'A positive interval and correction reason are required.',
+      );
+    }
+    final row = await access.sql.select(
+      'SELECT s.session_id,t.state FROM time_segments s JOIN time_sessions t ON t.id=s.session_id WHERE s.id=? AND s.owner_id=?',
+      [segmentId, owner],
+    ).getSingleOrNull();
+    if (row == null || row.read<String>('state') != 'stopped') {
+      throw StateError('Stop the session before correcting its history.');
+    }
+    final overlaps = await _overlaps(
+      owner,
+      from.millisecondsSinceEpoch,
+      until.millisecondsSinceEpoch,
+      excluding: segmentId,
+    );
+    final revision = (await access.sql.select(
+      'SELECT coalesce(max(revision),0)+1 AS next FROM time_corrections WHERE segment_id=?',
+      [segmentId],
+    ).getSingle()).read<int>('next');
+    // Compare inside the same write transaction as the append. A stale
+    // editor cannot silently replace the effective interval chosen elsewhere.
+    if (expectedRevision != null && revision != expectedRevision + 1) {
+      throw StateError(
+        'This record changed. Reopen it before adding a correction.',
+      );
+    }
+    await access.sql.write(
+      'INSERT INTO time_corrections VALUES (?,?,?,?,?,?)',
+      [
+        segmentId,
+        revision,
         from.millisecondsSinceEpoch,
         until.millisecondsSinceEpoch,
-        excluding: segmentId,
-      );
-      final revision = (await access.sql.select(
-        'SELECT coalesce(max(revision),0)+1 AS next FROM time_corrections WHERE segment_id=?',
-        [segmentId],
-      ).getSingle()).read<int>('next');
-      // Compare inside the same write transaction as the append. A stale
-      // editor cannot silently replace the effective interval chosen elsewhere.
-      if (expectedRevision != null && revision != expectedRevision + 1) {
-        throw StateError(
-          'This record changed. Reopen it before adding a correction.',
-        );
-      }
-      await access.sql.write(
-        'INSERT INTO time_corrections VALUES (?,?,?,?,?,?)',
-        [
-          segmentId,
-          revision,
-          from.millisecondsSinceEpoch,
-          until.millisecondsSinceEpoch,
-          reason.trim(),
-          access.now,
-        ],
-        {'time_corrections'},
-      );
-      return ManualTimeResult(row.read<String>('session_id'), overlaps);
-    }),
-  );
+        reason.trim(),
+        access.now,
+      ],
+      {'time_corrections'},
+    );
+    return ManualTimeResult(row.read<String>('session_id'), overlaps);
+  });
 }

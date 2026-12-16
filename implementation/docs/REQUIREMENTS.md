@@ -497,3 +497,13 @@ to approved future capabilities or product rules.
 ## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
 
 Scoped FR-GOAL-01–03, FR-HIST-01, FR-LOC-01 and FR-DISPLAY-01 engineering acceptance is CONDITIONAL PASS for the implemented A/R1 and B/R2 workflows. This does not close full FR-LOC-01 translation completeness or custom Jalali range entry, nor native/production prerequisites. No product-policy or deferred-capability changes. [Evidence](development/milestones/7.16-IA.md).
+
+
+## Phase 7.17-A — candidate (2026-12-16)
+
+FR-TIME-02, FR-HIST-01 and NFR-DATA-01 retain their approved meaning. Scoped audit reads and owner checks enforce existing isolation and append-only history, without changing duration, recurrence, overlap or correction policy. No new capacity or acceptance threshold is approved. [Evidence](development/milestones/7.17-A.md).
+
+
+## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. Scoped history retains exact original/adjusted records and ownership checks. No change to approved time-accounting, goal, recurrence, recovery or future capability policy. Six Drift warnings remain in the full log; separate test databases were identified, not shared-executor corruption. Global History/Reports and quantity history remain unpaginated; generic profile ABA and lifecycle limits, full localization, native Android/accessibility and production recovery/capacity remain open. Schema v10 and archive v3 unchanged. [Evidence](development/milestones/7.17-A.md).

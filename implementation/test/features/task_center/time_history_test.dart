@@ -1,9 +1,12 @@
 // Behavior verification for time history. Synthetic fixtures isolate rollback, mapping,
 // integrity and lifecycle assertions from production data.
 //
+import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show QueryRow, Selectable;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/data/database/open_database_native.dart';
@@ -24,6 +27,79 @@ import 'package:zamaan/shared/domain/entities/user_entity.dart';
 /// assertions.
 T right<T>(EResult<T> result) =>
     result.fold((f) => throw StateError(f.message), (value) => value);
+
+/// Measures audit rows actually returned by SQLite, before repository grouping.
+/// Only audit result sets are wrapped; all SQL, arguments and transactions stay
+/// on the real disposable database.
+final class _AuditReadProbe extends SqlStore {
+  /// Uses the suite-owned connection without taking ownership of its lifetime.
+  _AuditReadProbe(super.database);
+
+  /// Last fetched row count per audit result set, independent of elapsed time.
+  final counts = <String, int>{};
+
+  /// Observes the two audit queries while delegating all persistence mechanics.
+  @override
+  Selectable<QueryRow> select(
+    String sql, [
+    List<Object?> args = const [],
+    Set<String> tables = const {},
+  ]) {
+    final query = super.select(sql, args, tables);
+    final key = sql.contains('SELECT c.* FROM time_corrections')
+        ? 'corrections'
+        : sql.contains('SELECT c.* FROM timer_clock_events')
+        ? 'clock'
+        : null;
+    if (key == null) return query;
+    return _CountedAudit(query, (count) => counts[key] = count);
+  }
+}
+
+/// Records actual one-shot result sizes without modifying rows or ordering.
+final class _CountedAudit with Selectable<QueryRow> {
+  /// Wraps the real SQLite query and a fixture-local row-count callback.
+  _CountedAudit(this.query, this.record);
+
+  /// The original query, including all bound parameters.
+  final Selectable<QueryRow> query;
+
+  /// Receives the number of rows before the repository maps any values.
+  final void Function(int count) record;
+
+  /// Retains every row and records the actual result size.
+  @override
+  Future<List<QueryRow>> get() async {
+    final rows = await query.get();
+    record(rows.length);
+    return rows;
+  }
+
+  /// Preserves stream behavior; the production audit queries use get().
+  @override
+  Stream<List<QueryRow>> watch() => query.watch();
+}
+
+/// Pauses one transaction before it enters SQLite, modeling a queued operation
+/// without blocking the separate identity fixture's selection transaction.
+final class _HistoryAdmissionGate extends SqlStore {
+  /// Uses the existing fixture connection; only this repository sees the gate.
+  _HistoryAdmissionGate(super.database);
+
+  /// Signals that the repository has reached transaction admission.
+  final entered = Completer<void>();
+
+  /// Released by the test after the selected profile has changed.
+  final release = Completer<void>();
+
+  /// Delegates to the ordinary real transaction after the controlled delay.
+  @override
+  Future<T> transaction<T>(Future<T> Function() action) async {
+    entered.complete();
+    await release.future;
+    return super.transaction(action);
+  }
+}
 
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
@@ -123,6 +199,165 @@ void main() {
       expect(
         right(await time.recordedDuration(child)),
         const Duration(minutes: 10),
+      );
+    },
+  );
+
+  // Representative synthetic history: 5,000 original intervals, two retained
+  // corrections and one restart observation each. Seed in SQL to avoid timing
+  // thousands of unrelated editor operations; exercise actual production reads.
+  test('7.17-A scoped history fetches only matching audit rows', () async {
+    const total = 5000;
+    const selected = 12;
+    final owner = identity.userId;
+    final epoch = start.millisecondsSinceEpoch;
+    await db.transaction(() async {
+      await db.customStatement(
+        """WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<?)
+        INSERT INTO time_sessions(id,owner_id,task_id,subtask_id,occurrence_id,state,source,created_at_ms)
+        SELECT 'capacity-session-'||i,?,CASE WHEN i<=? THEN 'task' END,
+          CASE WHEN i>? THEN 'child' END,NULL,'stopped','timer',? FROM n""",
+        [total, owner, selected, selected, epoch],
+      );
+      await db.customStatement(
+        """WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<?)
+        INSERT INTO time_segments(id,owner_id,session_id,started_at_ms,ended_at_ms)
+        SELECT 'capacity-segment-'||i,?,'capacity-session-'||i,
+          ?+i*120000,?+i*120000+60000 FROM n""",
+        [total, owner, epoch, epoch],
+      );
+      await db.customStatement(
+        """INSERT INTO time_corrections(segment_id,revision,started_at_ms,ended_at_ms,reason,created_at_ms)
+        SELECT id,1,started_at_ms,ended_at_ms+1000,'First review',ended_at_ms+2000
+        FROM time_segments WHERE owner_id=?""",
+        [owner],
+      );
+      await db.customStatement(
+        """INSERT INTO time_corrections(segment_id,revision,started_at_ms,ended_at_ms,reason,created_at_ms)
+        SELECT id,2,started_at_ms,ended_at_ms+2000,'Second review',ended_at_ms+3000
+        FROM time_segments WHERE owner_id=?""",
+        [owner],
+      );
+      await db.customStatement(
+        """INSERT INTO timer_clock_events(id,segment_id,kind,observed_at_ms)
+        SELECT 'restart-'||id,id,'reconstructed',started_at_ms+1000
+        FROM time_segments WHERE owner_id=?""",
+        [owner],
+      );
+    });
+    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    final probe = _AuditReadProbe(db);
+    final reader = DriftTimeTrackingRepository(
+      WorkRecordAccess(probe, identity, clock: () => clock),
+    );
+    final watch = Stopwatch()..start();
+    final scoped = await reader.watchHistory(target: task).first;
+    watch.stop();
+    final scopedMicros = watch.elapsedMicroseconds;
+    expect(scoped.length, selected);
+    expect(probe.counts, {'corrections': selected * 2, 'clock': selected});
+    expect(scoped.every((entry) => entry.target == task), isTrue);
+    expect(scoped.every((entry) => entry.revision == 2), isTrue);
+    expect(
+      scoped.every((entry) => entry.duration == const Duration(seconds: 62)),
+      isTrue,
+    );
+    expect(
+      scoped.every(
+        (entry) =>
+            entry.clockEvents.single.kind == TimerClockEventKind.reconstructed,
+      ),
+      isTrue,
+    );
+    watch
+      ..reset()
+      ..start();
+    final global = await reader.watchHistory().first;
+    watch.stop();
+    expect(global.length, total);
+    expect(probe.counts, {'corrections': total * 2, 'clock': total});
+    // Exact equality protects all original/corrected fields, audit order and
+    // provenance, not just totals or target IDs.
+    expect(scoped, global.where((entry) => entry.target == task).toList());
+    final subtask = await reader.watchHistory(target: child).first;
+    expect(subtask, global.where((entry) => entry.target == child).toList());
+    expect(probe.counts, {
+      'corrections': (total - selected) * 2,
+      'clock': total - selected,
+    });
+    debugPrint(
+      '7.17-A CAPACITY: segments=$total scoped=$selected '
+      'scopedAuditRows=${selected * 3} globalAuditRows=${total * 3} '
+      'scopedMicros=$scopedMicros globalMicros=${watch.elapsedMicroseconds}',
+    );
+  });
+
+  // A queued standalone write used to capture whichever owner was selected
+  // when SQLite finally admitted it. Exercise read, insert and correction
+  // gates using one real database and a deterministic pre-transaction delay.
+  test(
+    '7.17-A queued history operations reject a different selected owner',
+    () async {
+      right(
+        await time.recordManual(
+          sessionId: 'original',
+          from: start,
+          until: clock,
+        ),
+      );
+      final original = (await time.watchHistory().first).single;
+      final oldOwner = identity.userId;
+      final readGate = _HistoryAdmissionGate(db);
+      final manualGate = _HistoryAdmissionGate(db);
+      final correctionGate = _HistoryAdmissionGate(db);
+      final gates = [readGate, manualGate, correctionGate];
+      final reader = DriftTimeTrackingRepository(
+        WorkRecordAccess(readGate, identity),
+      );
+      final writer = DriftTimeTrackingRepository(
+        WorkRecordAccess(manualGate, identity),
+      );
+      final editor = DriftTimeTrackingRepository(
+        WorkRecordAccess(correctionGate, identity),
+      );
+      final read = expectLater(reader.watchHistory().first, throwsStateError);
+      final manual = writer.recordManual(
+        sessionId: 'queued',
+        from: start,
+        until: clock,
+      );
+      final correction = editor.correct(
+        segmentId: original.original.id,
+        from: start,
+        until: start.add(const Duration(minutes: 5)),
+        reason: 'Queued',
+        expectedRevision: 0,
+      );
+      try {
+        await Future.wait(gates.map((gate) => gate.entered.future))
+            .timeout(const Duration(seconds: 5));
+        await identity.setCurrentUser(null);
+        await identity.setCurrentUser(
+          UserEntity.createLocal(displayName: 'Other'),
+        );
+        expect(identity.userId, isNot(oldOwner));
+      } finally {
+        for (final gate in gates) {
+          gate.release.complete();
+        }
+      }
+      await read;
+      expect((await manual).isLeft(), isTrue);
+      expect((await correction).isLeft(), isTrue);
+      expect(await time.watchHistory().first, isEmpty);
+      final sessions = await db
+          .customSelect('SELECT id,owner_id FROM time_sessions')
+          .get();
+      expect(sessions.single.read<String>('id'), 'original');
+      expect(sessions.single.read<String>('owner_id'), oldOwner);
+      expect(
+        await db.customSelect('SELECT * FROM time_corrections').get(),
+        isEmpty,
       );
     },
   );

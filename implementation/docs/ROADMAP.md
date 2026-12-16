@@ -659,3 +659,13 @@ and 8.0 production qualification. No future-capability or release-gate change.
 ## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
 
 7.16-A and B published; 7.16-IA scoped CONDITIONAL PASS on existing 545-test host evidence. Next after authorized IA publication: 7.17 targeted integrity and performance; investigate six Drift warnings and measure representative profiles before broader acceptance. Retain unresolved localization requirements, 7.18, 8.0 and all native and production gates. No deferred capability implemented. [Evidence](development/milestones/7.16-IA.md).
+
+
+## Phase 7.17-A — candidate (2026-12-16)
+
+Start 7.17-A at published 7.16-IA: scoped history reads, queued owner protection and representative synthetic workload. Reuse earlier acceptance evidence only as baseline; validate this changed source. Next 7.17 integrity/performance work and then 7.18 integrated functional acceptance and 8.0 production qualification. All deferred families remain deferred. [Evidence](development/milestones/7.17-A.md).
+
+
+## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. 7.17-A is ready for separately authorized publication. Continue the remaining 7.17 integrity/performance work and 7.18 integrated functional acceptance with the existing assistant-led implementation and guarded installation/validation workflow. Switch to developer-led coding and assistant guidance upon entry into Phase 8.0, not before. No automatic progression or release approval. Six Drift warnings remain in the full log; separate test databases were identified, not shared-executor corruption. Global History/Reports and quantity history remain unpaginated; generic profile ABA and lifecycle limits, full localization, native Android/accessibility and production recovery/capacity remain open. Schema v10 and archive v3 unchanged. [Evidence](development/milestones/7.17-A.md).

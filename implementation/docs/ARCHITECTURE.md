@@ -1028,3 +1028,13 @@ Schema v10/archive v3 are unchanged. [Evidence](development/milestones/7.16-B.md
 ## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
 
 The published A/R1 goal history and guarded writes preserve repository authority; B/R2 regional preferences own presentation only, independently of recurrence, time accounting, and goal state. Shared calendar display and locale changes retain navigation and draft ownership. Schema v10/archive v3 unchanged. No new executable change or SDK run. [Evidence](development/milestones/7.16-IA.md).
+
+
+## Phase 7.17-A — candidate (2026-12-16)
+
+Candidate scope: one bound owner/target predicate for the scoped time-history snapshot and both scoped audit queries; global audits retain their owner-only query shape; unchanged transaction and ordered immutable audit mapping. Manual/correction admission captures the owner before waiting for SQLite and rechecks inside the transaction. This is owner identity protection, not generic ABA prevention. No schema or contract change. [Evidence](development/milestones/7.17-A.md).
+
+
+## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
+
+Scoped history uses one bound owner/target predicate across original rows and audit reads, keeping the read transaction and full correction/clock provenance. Manual inserts and corrections capture the initiating owner before admission and check it in the transaction; overlap reads use that owner. Queued read/insert/correction rejection for a different selected owner passed. This is not a generic ABA solution. **CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. [Evidence](development/milestones/7.17-A.md).

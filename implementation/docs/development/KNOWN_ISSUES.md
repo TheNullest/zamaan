@@ -616,3 +616,13 @@ run uses synthetic storage, not native secure-storage durability evidence.
 ## Phase 7.16-IA — integrated engineering acceptance (2026-12-16)
 
 Scoped goal and regional preference engineering acceptance does not qualify full translation, custom Jalali range entry, native preference persistence/accessibility or quantity-history pagination. Six Drift multiple-database warnings remain in the latest full log; investigate fixture/executor ownership without suppressing warnings or inferring corruption. Prior lifecycle/ABA, Android, production recovery and representative capacity gates remain. [Evidence](milestones/7.16-IA.md).
+
+
+## Phase 7.17-A — candidate (2026-12-16)
+
+Six warnings from prior B/R2 full log trace to three independent source/destination recovery pairs and three temporary migration opens alongside the suite memory database. No shared executor was found at these sites; warnings remain enabled. The scoped history and queued-owner fixes are unvalidated candidates. Global history/report memory and latency, occurrence-level query scope, quantity pagination, generic ABA, native and production qualification remain open. [Evidence](milestones/7.17-A.md).
+
+
+## Phase 7.17-A — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** on reviewed developer-host execution: 44 focused and 547 full serial unit/widget passes (focused included; `recovery-native` excluded), zero analyzer issues, and no-write format of both Dart files. The full command took 187.97 seconds. This supersedes candidate status, not historical evidence. No independent Flutter rerun. Six Drift warnings remain in the full log; separate test databases were identified, not shared-executor corruption. Global History/Reports and quantity history remain unpaginated; generic profile ABA and lifecycle limits, full localization, native Android/accessibility and production recovery/capacity remain open. Schema v10 and archive v3 unchanged. The 5,000-segment synthetic measurement is not a production benchmark. [Evidence](milestones/7.17-A.md).
