@@ -600,3 +600,13 @@ acceptance, then 7.16 goal and localization completeness. Schema v10 and
 archive v3 unchanged; no deferred capability implemented. Native Android,
 production recovery and representative performance gates remain open.
 [Milestone](development/milestones/7.15-B.md).
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+Phase 7.15-A1, A2 and B are published. Integrated time-accounting and
+clock-recovery engineering acceptance: CONDITIONAL PASS on final B
+541-test host evidence (23 included focused, recovery-native excluded);
+no new SDK run or native release qualification. Next after separately
+authorized IA documentation publication: 7.16 goal and localization
+completeness. Preserve 7.17, 7.18, 8.0 and all existing release gates. [7.15-IA evidence](development/milestones/7.15-IA.md).

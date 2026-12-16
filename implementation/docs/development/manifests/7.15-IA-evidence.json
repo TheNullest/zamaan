@@ -1,0 +1,350 @@
+{
+  "kind": "integrated-engineering-evidence",
+  "status": "CONDITIONAL_PASS",
+  "observedDate": "2026-12-16",
+  "repository": "TheNullest/zamaan",
+  "branch": "feature/presentation-layer",
+  "checkpoint": "d774278e903797e09ebd8641d81f26bf5c961401",
+  "tree": "803261e4d8aeef9071466f61cefbe2baf4f5de66",
+  "parent": "17fcc4ed6c713bc5aaf217837ec9f6c7f8a1e0d7",
+  "a1": "3057b120a563e0123daf8ec1b1e06e43a49e56e0",
+  "a2": "17fcc4ed6c713bc5aaf217837ec9f6c7f8a1e0d7",
+  "sourceInventory": [
+    {
+      "path": "implementation/lib/core/data/database/schema.drift",
+      "blob": "4ecce61f9052afe2b68a26bd24cfffd5e819958d"
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.dart",
+      "blob": "e8a00c7abb38cecf75a533428976e6370c0ca74e"
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.g.dart",
+      "blob": "ebc04e1c66faa8d6af60e5bc112562fe8619b8d2"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_archive.dart",
+      "blob": "fe9534b526414d4f6caaf8e3b10bba0790f3c9d6"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_schema.dart",
+      "blob": "12856f2fed705e728a0a0c07e8b2f9914bbbe42d"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_store.dart",
+      "blob": "0c6a46ca9a4998ec7aa370a588267126e423d63f"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_validation.dart",
+      "blob": "447b00ba04b01a88235634bc04bed62fb66e57eb"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+      "blob": "da1f6c7c66b052c18c55b33a0ebfb045ebb270a3"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/time_session.dart",
+      "blob": "64322e11ff453b5da626f4f038ff3fafff745953"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+      "blob": "1537770d83352d60da35796fff9ecc20aa035604"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+      "blob": "bd28f983794467d4e1eefb04e96903474ca45055"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "blob": "be9f8cd2350553c1a62391d9b3832665a9e99e5e"
+    },
+    {
+      "path": "implementation/test/core/data/database/migration_test.dart",
+      "blob": "9ee38f92131a58ce607534d47b4bdac75d5c6c8f"
+    },
+    {
+      "path": "implementation/test/features/recovery/recovery_engine_test.dart",
+      "blob": "176d6bf63764c3755a7642048a53690d872ae9ad"
+    },
+    {
+      "path": "implementation/test/features/reminders/reminder_migration_test.dart",
+      "blob": "dfb7be9b302e8b692740b2f5be366bc66c433e64"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_goal_attribution_test.dart",
+      "blob": "0269153edc32047ad5375966acf40f0bbcf1a486"
+    },
+    {
+      "path": "implementation/test/features/task_center/timer_widgets_test.dart",
+      "blob": "684d3f7bc6811544b2f1e1f5282fd49b7ba7d95c"
+    },
+    {
+      "path": "implementation/test/features/task_center/timer_workflow_test.dart",
+      "blob": "0d9a8e2137e209a9d2f685f1135f826413689313"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/time_accounting.dart",
+      "blob": "7a7b0d361246812a0b97c5fa9fd57bd6c68daf56"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/history_filters.dart",
+      "blob": "487d4fa86df715cb4c7e9b69d6f9946be0f188d9"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "blob": "60236069cba5580dacbf156ce2e4cd05d2653d60"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/report_summary.dart",
+      "blob": "fe8788d55047b227d2a7dff8117328b30fc01f93"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/views/reports_view.dart",
+      "blob": "5ef4e8376c73c57a9831b34d34b216eca17978f8"
+    },
+    {
+      "path": "implementation/test/features/task_center/history_filters_test.dart",
+      "blob": "e3c38ad82db991b412e5e814f2ce05baf102584e"
+    },
+    {
+      "path": "implementation/test/features/task_center/reports_workspace_test.dart",
+      "blob": "5ffbf29d5819ee68a34f35d33a33417dfcc00b18"
+    }
+  ],
+  "validationArchiveSha256": "ad75ac4ba3c4550f7414bb288d1c2502761be6f567e064b17d3ace4474960881",
+  "validationReceiptSha256": "d49d8e7599234c52b6e6d2895dc186a2fa9a6f372d51b243c319dcf5950f80c3",
+  "validationCandidate": [
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/time_accounting.dart",
+      "baselineBlob": null,
+      "sha256": "9345e33c01aefa68a7bf16f67a06e841ffafd1757f32c118c69470dd08e066b4"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/history_filters.dart",
+      "baselineBlob": "c1a2d96b3055799cadb806db326e2a41ca78e62d",
+      "sha256": "d0c4fee431b4b06288226f32ae8e52be22e10361af94c8accd50f73ec9e93841"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/report_summary.dart",
+      "baselineBlob": "a38a32b1964b8fc599c46fdf52446aab8c1679e4",
+      "sha256": "897644ecc634827e5fce76568da94b60466a9f54e8b79411285ff9f12ab31f5d"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "baselineBlob": "e253a659ff4641c91cf790acbae5c3d0c8e4d633",
+      "sha256": "05f17d1581112f086dd0822b06de1d103343d12ebd0f8af91f1120bedfb57f6e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/views/reports_view.dart",
+      "baselineBlob": "28478323a7d48a04ff0cd55ebd72139583b92fb6",
+      "sha256": "b37b420f0fb7fc9eb6278f8efe583e412dc22dfb9c147001a7746ca366557753"
+    },
+    {
+      "path": "implementation/test/features/task_center/history_filters_test.dart",
+      "baselineBlob": "5180d8ecd3bef99f51a94d45aaa9ff7293f0c5e6",
+      "sha256": "09e3c094e1e231115e6d0050de04b5692c8374572083a3fe6860b19fade1d600"
+    },
+    {
+      "path": "implementation/test/features/task_center/reports_workspace_test.dart",
+      "baselineBlob": "de133f19eee3d4a90a6889fff823cf2706a027bf",
+      "sha256": "47062c057b3f98dda42fbc7938191684e84694cc8f11bdd4452dcc313a7322e8"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "0c4376211f10db0760dc6d9c50e5cbdad186bd32",
+      "sha256": "47befc11faaa1191ce6a83c34553ca81c15b6a17682e75f29fa76acb3b556056"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "2ba375e4d2dd0649e5c429b67a6fdc1f25a231eb",
+      "sha256": "b771f1c80b30266142507cc72e6d9aeacdec535f7cb41f3d41b95407f7e301c8"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "759d4b83c978bed7c7ca0324060e0b17216db12d",
+      "sha256": "83ef5c0cd6c2ce79106511023a4fb8e62bff62803d49727e20fccbb9c9bc1913"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "f4f65c76b1a2a9c56cefa291ba461d75236f4c38",
+      "sha256": "d4391b3fc0052db72a90105c7d9d1f05da739314f5053b0fad9ac4199703bc5e"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "004db685e1aafa16828f41132286c9b45070488f",
+      "sha256": "c8da7fd358c6d0ab4aec9d05c9a756356c4716ba24663269bebf58ccfe8af12c"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "b1aa6026bb25ed6a4f207c1f34ffceed4e57f61d",
+      "sha256": "4d8248b7cd764f66da3402bf49276b91e5cf35c5e8c47b2cdec1bfe47acbd371"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "89e41bdec5191b702ceae47d3cd3152163640ee6",
+      "sha256": "cb77e3d5c03f00892d10c942a08fe1c6ab7dc530b734ccf7cc73094fc745dfbb"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.15-B.md",
+      "baselineBlob": null,
+      "sha256": "df373456d64d5f267e88f427812877e71c5c9deb8bc4762294e3e3ff291f0f34"
+    }
+  ],
+  "commands": [
+    {
+      "name": "01-format",
+      "arguments": [
+        "format",
+        "lib/features/task_center/domain/entities/time_accounting.dart",
+        "lib/features/task_center/presentation/history/history_filters.dart",
+        "lib/features/task_center/presentation/reports/report_summary.dart",
+        "lib/features/task_center/presentation/history/views/history_view.dart",
+        "lib/features/task_center/presentation/reports/views/reports_view.dart",
+        "test/features/task_center/history_filters_test.dart",
+        "test/features/task_center/reports_workspace_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.9079771,
+      "stdoutSha256": "8ca5f425461dfa5f768f2f5f5cdd378c413e04582932843dbd4561d756d5f65d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "02-format-check",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/domain/entities/time_accounting.dart",
+        "lib/features/task_center/presentation/history/history_filters.dart",
+        "lib/features/task_center/presentation/reports/report_summary.dart",
+        "lib/features/task_center/presentation/history/views/history_view.dart",
+        "lib/features/task_center/presentation/reports/views/reports_view.dart",
+        "test/features/task_center/history_filters_test.dart",
+        "test/features/task_center/reports_workspace_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.8252535,
+      "stdoutSha256": "e880aa475f5fa7f1b1ae12d91c4b061193864d5a11c8bb3dbe6d8a8885c1f215",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "03-analyze",
+      "arguments": [
+        "analyze",
+        "--no-pub"
+      ],
+      "exitCode": 0,
+      "seconds": 6.512801,
+      "stdoutSha256": "404d77e42b7d67d4e2e7142a1a5b53ba4a62c04c9c35a7e9308ac15641d9c270",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "04-focused",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native",
+        "--concurrency=1",
+        "test/features/task_center/history_filters_test.dart",
+        "test/features/task_center/reports_workspace_test.dart",
+        "test/features/task_center/time_history_test.dart",
+        "test/features/task_center/time_history_widgets_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 13.215754899999999,
+      "stdoutSha256": "c7ed6ef02e5e54dc86fc1ca1e25c906f83286c86e09fd322be4870882cef028c",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "05-full",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native",
+        "--concurrency=1"
+      ],
+      "exitCode": 0,
+      "seconds": 197.339146,
+      "stdoutSha256": "062b1fdf3056c22b31e650a1a47e000199da7bc5d22eb498141680ea73ecdea1",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    }
+  ],
+  "publishedBPaths": [
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/time_accounting.dart",
+      "reviewedSha256": "9345e33c01aefa68a7bf16f67a06e841ffafd1757f32c118c69470dd08e066b4"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/history_filters.dart",
+      "reviewedSha256": "d0c4fee431b4b06288226f32ae8e52be22e10361af94c8accd50f73ec9e93841"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/report_summary.dart",
+      "reviewedSha256": "897644ecc634827e5fce76568da94b60466a9f54e8b79411285ff9f12ab31f5d"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "reviewedSha256": "05f17d1581112f086dd0822b06de1d103343d12ebd0f8af91f1120bedfb57f6e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/views/reports_view.dart",
+      "reviewedSha256": "b37b420f0fb7fc9eb6278f8efe583e412dc22dfb9c147001a7746ca366557753"
+    },
+    {
+      "path": "implementation/test/features/task_center/history_filters_test.dart",
+      "reviewedSha256": "09e3c094e1e231115e6d0050de04b5692c8374572083a3fe6860b19fade1d600"
+    },
+    {
+      "path": "implementation/test/features/task_center/reports_workspace_test.dart",
+      "reviewedSha256": "47062c057b3f98dda42fbc7938191684e84694cc8f11bdd4452dcc313a7322e8"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "reviewedSha256": "1c4dd0261ad18dcafca3bec4b6da6f924c2e461e67121d988d95ad292dfdd7bd"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "reviewedSha256": "cc087fc6f847efc9159ff5bccefadae5b78897e4bb8607cfbabca38e0f734082"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "reviewedSha256": "0e8ee1c6f6aac62cb8b43475ab8e88299250d800155f22f0a0187eb86375d430"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "reviewedSha256": "ac6dea825ce522306138c63ebe23c0568c59f888ede48456cf1b12a0902aa4f7"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "reviewedSha256": "b60e2643945426b2364e6e57c6eaddedc34a0205756e54e1793776b1cdc33161"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "reviewedSha256": "b7bdb9b9550e9f91e348c6b082a3f34c1d5728b2a5dc9626badfb565d91800c2"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "reviewedSha256": "9a92797ee5ca24f74e926033a8a2d30879024bb663685d4bc104657db22f413c"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.15-B.md",
+      "reviewedSha256": "cf8240b732dc2a72bcd48e2887ad913543c2fbc19f2914a601a8591fb402ba60"
+    },
+    {
+      "path": "implementation/docs/development/manifests/7.15-B-reviewed.json",
+      "reviewedSha256": "3f5c53d1a1b1d934ef5b4b20162d90f4f42f902b5e11c5280afa98b611eab161"
+    }
+  ],
+  "fullPasses": 541,
+  "focusedPassesIncluded": 23,
+  "excludedTag": "recovery-native",
+  "newSdkExecution": false,
+  "nativeAcceptance": false,
+  "notes": "Git source identities and raw SHA256 evidence are distinct. B source verification used final publication payload; this is not a new SDK run."
+}

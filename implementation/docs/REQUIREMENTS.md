@@ -431,3 +431,12 @@ Gregorian entry and Jalali display select the same civil dates. Whole-second
 metrics truncate independently; exact arithmetic precedes display formatting.
 Goal accounting and earlier lifecycle/recovery policies are unchanged.
 [Evidence](development/milestones/7.15-B.md).
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+TA-P01–TA-P18 are conditionally accepted for the scoped integrated
+developer-host engineering evidence at the published B checkpoint. Policies
+and future-capability approvals are unchanged. Physical timezone transitions,
+native Android, production recovery and representative capacity remain
+unqualified. The report union does not replace goal accounting. [7.15-IA evidence](development/milestones/7.15-IA.md).

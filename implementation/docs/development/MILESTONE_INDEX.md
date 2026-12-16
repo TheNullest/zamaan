@@ -355,3 +355,12 @@ CONDITIONAL PASS, 541 full unit/widget passes (23 focused included), zero
 analyzer issues; `recovery-native` excluded. [Reviewed inventory](manifests/7.15-B-reviewed.json).
 Earlier B candidate pending text is historical. Publication requires separate
 authorization; native and production qualification remain open.
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+**7.15-IA — CONDITIONAL PASS**: published B `d774278e903797e09ebd8641d81f26bf5c961401`,
+541 final full host passes (23 focused included), clean analysis/format; no
+new SDK run. [Milestone](milestones/7.15-IA.md) ·
+[Git/evidence manifest](manifests/7.15-IA-evidence.json). Documentation-only
+publication separately authorized; native and production gates remain.

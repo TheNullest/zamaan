@@ -1625,3 +1625,15 @@ separate authorization; next assignment is 7.15 integrated acceptance, then
 representative performance, concurrency/ABA and lifecycle limitations.
 [Milestone](development/milestones/7.15-B.md) ·
 [Reviewed inventory](development/manifests/7.15-B-reviewed.json).
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** — B published at `d774278e903797e09ebd8641d81f26bf5c961401`; 16 reviewed Git identities
+matched. Final B host suite: 541 passes including 23 focused, zero analyzer
+issues, no-write format clean, recovery-native excluded. IA independently
+rechecked evidence and source continuity; no SDK rerun, no new combined
+end-to-end scenario, no native acceptance. Documentation-only closeout and
+separate publication precede 7.16 goal and localization completeness. Keep
+schema v10/archive v3, unrelated Android configuration, prior lifecycle/ABA
+limits, native Android/production recovery and capacity gates. [7.15-IA evidence](development/milestones/7.15-IA.md).

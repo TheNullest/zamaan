@@ -922,3 +922,14 @@ plan/script copies and unchanged unrelated records. Four formatted files
 changed hashes during the reported format command; final exact bytes are
 pinned by the reviewed inventory. No independent SDK execution is claimed.
 [Milestone](milestones/7.15-B.md) · [Manifest](manifests/7.15-B-reviewed.json).
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+IA evidence reuse at `d774278e903797e09ebd8641d81f26bf5c961401`: final B host suite exit 0,
+541 tests, 197.34 seconds, 23 focused included, zero analysis issues, no-write
+format clean. All 15 candidate and ten log hashes checked; all 16 published
+B blob identities match final reviewed payload. A2 history of timeout then
+serial pass remains; the final B suite also passed that test. No new SDK
+execution, no aggregate addition of earlier test counts, no native recovery
+qualification. [Evidence](milestones/7.15-IA.md).

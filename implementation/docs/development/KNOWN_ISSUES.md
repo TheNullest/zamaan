@@ -546,3 +546,15 @@ current boundary. Display truncation can make independently formatted totals
 differ by one second from the displayed arithmetic identity; exact BigInt
 values satisfy the identity. Prior concurrency/ABA and lifecycle limitations
 remain. [Milestone](milestones/7.15-B.md).
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+Phase 7.15 engineering acceptance does not close native Android, actual device
+timezone/DST transitions, production backup/recovery, native process or large
+profile performance gates. Unobserved clock time and pre-commit observations
+remain uncertain. A dedicated combined timer/recovery/report end-to-end test
+was not executed; individual final-suite evidence is retained. Gregorian
+custom date entry/Jalali display, independent second truncation, prior
+lifecycle/concurrency/ABA limits remain. Wireless development Gradle changes
+are outside publication and unqualified. [Evidence](milestones/7.15-IA.md).

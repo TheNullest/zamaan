@@ -960,3 +960,13 @@ from timer, correction, occurrence and goal write authority. The serial full
 suite passed; native timezone changes and representative performance are not
 qualified. No schema, archive, generated-source or dependency changes.
 [Milestone evidence](development/milestones/7.15-B.md).
+
+
+## Phase 7.15-IA — integrated engineering acceptance (2026-12-16)
+
+B is published at `d774278e903797e09ebd8641d81f26bf5c961401`. Integrated engineering acceptance reuses the
+541-pass final B developer-host suite. Pure effective-interval accounting clips
+closed records and merges their union; history retains original and correction
+boundaries, and goal arithmetic remains unchanged. A2 clock evidence and v10/v3
+recovery contracts are unchanged. No new runtime or schema changes. Native
+qualification and representative performance remain open. [7.15-IA evidence](development/milestones/7.15-IA.md).
