@@ -933,3 +933,39 @@ B blob identities match final reviewed payload. A2 history of timeout then
 serial pass remains; the final B suite also passed that test. No new SDK
 execution, no aggregate addition of earlier test counts, no native recovery
 qualification. [Evidence](milestones/7.15-IA.md).
+
+
+## Phase 7.16-A — candidate (2026-12-16)
+
+Published baseline `bd9c6431c15d8c5f133c8e0d3e051cb94ba209f7`; the inherited
+541-test evidence is Phase 7.15 only. Scoped format, no-write format,
+analysis, focused goals/occurrence and full serial unit/widget tests (excluding
+`recovery-native`) are pending. New test definitions do not count as executed
+passes. No new native execution or release qualification.
+[Milestone](milestones/7.16-A.md).
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+Initial A: scoped format and no-write format passed, analysis clean; focused
+20 passes and two failures. Full suite not executed. The failures were
+localized numeric semantics rejected by Flutter and a Future returned by a
+setState callback. R1 repair retained the two failed scenarios and added
+canonical semantics and history refresh assertions.
+
+| R1 command | Result | Receipt elapsed |
+|---|---|---:|
+| Scoped Dart format | 3 files, zero changed | 0.81 s |
+| No-write Dart format | 9 files, zero changed | 0.99 s |
+| `flutter analyze --no-pub` | Zero issues | 5.06 s |
+| Focused goals/occurrence tests | 22 passed | 8.29 s |
+| Full serial unit/widget tests | 543 passed | 210.16 s |
+
+Both test commands used `--no-pub --reporter expanded --exclude-tags recovery-native --concurrency=1`.
+The focused cases are included in the full total. Full stdout ends with
+`03:25 +543: All tests passed!`; receipt duration includes process overhead.
+Independent archive review matched 17 final candidate hashes, 18 current and
+historical command log hashes, original/R1 plan and script copies, the exact
+prior archive members and the three repaired-file digests. No independent
+SDK execution. [Milestone](milestones/7.16-A.md) ·
+[Reviewed inventory](manifests/7.16-A-R1-reviewed.json).

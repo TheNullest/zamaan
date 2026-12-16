@@ -13,7 +13,8 @@ abstract interface class TaskGoalRepository {
   /// Persists a named unit and its decimal precision; no conversion formulas are created.
   ///
   /// [unit]: Selected named unit and fixed decimal precision.
-  EResultFuture<void> createUnit(QuantityUnit unit);
+  /// [current] lets the originating route revoke the pending write.
+  EResultFuture<void> createUnit(QuantityUnit unit, {bool Function()? current});
 
   /// Lists owned named units in label/identity order with fixed decimal precision.
   EResultFuture<List<QuantityUnit>> units();
@@ -80,8 +81,14 @@ abstract interface class TaskGoalRepository {
   /// Appends scoped quantity progress/corrections. Duration targets reject manual quantity
   /// entries; matching repeated identities are idempotent.
   ///
-  /// [progress]: Observed progress keyed by goal identity, not a second stored counter.
-  EResultFuture<void> record(GoalProgressRecord progress);
+  /// [progress] identifies the exact revision and original record for a
+  /// correction. New cumulative entries must use the current revision; retained
+  /// corrections and matching replay retain their original revision.
+  /// [current] must remain true through the owning transaction when supplied.
+  EResultFuture<void> record(
+    GoalProgressRecord progress, {
+    bool Function()? current,
+  });
 
   /// Reads retained owner-scoped history using the segment/progress representation in the
   /// return type.

@@ -154,6 +154,15 @@ void main() {
 
   test('decimal quantities remain exact and reject rounding or overflow', () {
     expect(parseQuantity('0.29', 2), 29);
+    expect(parseQuantity('۱۲٫۳۴', 2), 1234);
+    expect(parseQuantity('١٢.٣٤', 2), 1234);
+    expect(parseQuantity(' ۱۷ ', 0), 17);
+    expect(parseQuantity('۹۰۰۷۱۹۹۲۵۴۷۴۰۹۹۱', 0), 9007199254740991);
+    for (final invalid in ['۱٬۰۰۰', '۱,۲', '۱٫۰۰۱', '−۱', '۱e۳', '۱ ۲', '۰']) {
+      expect(() => parseQuantity(invalid, 2), throwsArgumentError);
+    }
+    expect(() => parseQuantity('1', -1), throwsArgumentError);
+    expect(() => parseQuantity('1', 7), throwsArgumentError);
     expect(parseQuantity('12.3', 3), 12300);
     expect(formatQuantity(29, 2), '0.29');
     expect(formatQuantity(12300, 3), '12.300');
@@ -361,6 +370,193 @@ void main() {
     },
   );
 
+  // An old cumulative definition must not admit new work after revision, but
+  // historical corrections and idempotent replay keep the original revision.
+  test('cumulative quantity correction retains revision and route guard rolls back', () async {
+    final unit = QuantityUnit(id: 'pages', label: 'Pages', decimalPlaces: 2);
+    expect((await repository.createUnit(unit)).isRight(), isTrue);
+    final first = (await repository.create(
+      id: 'cumulative',
+      target: target,
+      scope: TaskGoalScope.cumulative,
+      value: QuantityGoalTarget(minorUnits: 1000, unitId: unit.id),
+    )).getOrElse(() => throw StateError('Goal creation failed'));
+    final original = GoalProgressRecord(
+      id: 'original',
+      goalId: first.id,
+      goalRevision: first.revision,
+      delta: 250,
+      recordedAt: DateTime.utc(2026),
+    );
+    expect((await repository.record(original)).isRight(), isTrue);
+    final current = (await repository.revise(
+      first,
+      QuantityGoalTarget(minorUnits: 2000, unitId: unit.id),
+    )).getOrElse(() => throw StateError('Revision failed'));
+    expect((await repository.record(original)).isRight(), isTrue);
+    expect(
+      (await repository.record(
+        GoalProgressRecord(
+          id: 'stale',
+          goalId: first.id,
+          goalRevision: first.revision,
+          delta: 1,
+          recordedAt: DateTime.utc(2026),
+        ),
+      )).isLeft(),
+      isTrue,
+    );
+    final cubit = TaskGoalsCubit(
+      repository: repository,
+      target: target,
+      identity: identity,
+    );
+    addTearDown(cubit.close);
+    if (cubit.state.loading) {
+      await cubit.stream.firstWhere((s) => !s.loading);
+    }
+    expect(cubit.state.goals.single, current);
+    expect(
+      await cubit.correctCumulative(
+        current,
+        original,
+        '۳٫۰۰',
+        unit,
+        subtract: true,
+      ),
+      isFalse,
+    );
+    expect(
+      await cubit.correctCumulative(
+        current,
+        original,
+        '۲٫۵۰',
+        unit,
+        subtract: true,
+      ),
+      isTrue,
+    );
+    final rows = (await repository.history(first.id)).getOrElse(() => []);
+    expect(rows.length, 2);
+    expect(rows.singleWhere((r) => r.id == original.id), original);
+    final correction = rows.singleWhere((r) => r.correctionOf == original.id);
+    expect(correction.goalRevision, first.revision);
+    expect(correction.delta, -250);
+    expect(
+      ((await repository.progress(current)).getOrElse(
+        () => throw StateError('Progress read failed'),
+      ) as QuantityProgress).minorUnits,
+      0,
+    );
+    // Reject a route revoked during the owning transaction, not just before it.
+    var checks = 0;
+    final blocked = await repository.record(
+      GoalProgressRecord(
+        id: 'revoked',
+        goalId: first.id,
+        goalRevision: current.revision,
+        delta: 1,
+        recordedAt: DateTime.utc(2026),
+      ),
+      current: () => ++checks == 1,
+    );
+    expect(blocked.isLeft(), isTrue);
+    expect(checks, 2);
+    expect((await repository.history(first.id)).getOrElse(() => []).length, 2);
+    expect(
+      (await database
+              .customSelect("SELECT status_code FROM tasks WHERE id='task'")
+              .getSingle())
+          .read<String>('status_code'),
+      'pending',
+    );
+  });
+
+  // Real Persian locale and exact numeric entry. A failed subtraction must
+  // retain both the draft and the original; a subsequent valid one appends.
+  testWidgets(
+    'cumulative audit correction is explicit and retains Persian draft on failure',
+    (tester) async {
+      final unit = QuantityUnit(id: 'pages', label: 'صفحه', decimalPlaces: 2);
+      expect((await repository.createUnit(unit)).isRight(), isTrue);
+      final goal = (await repository.create(
+        id: 'cumulative',
+        target: target,
+        scope: TaskGoalScope.cumulative,
+        value: QuantityGoalTarget(minorUnits: 1000, unitId: unit.id),
+      )).getOrElse(() => throw StateError('Goal creation failed'));
+      final original = GoalProgressRecord(
+        id: 'audit-original',
+        goalId: goal.id,
+        goalRevision: goal.revision,
+        delta: 150,
+        recordedAt: DateTime.utc(2026),
+      );
+      expect((await repository.record(original)).isRight(), isTrue);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          supportedLocales: const [Locale('en'), Locale('fa')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: TaskGoalsView(
+            createCubit: () =>
+                TaskGoalsCubit(repository: repository, target: target),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Bring each control into the single workspace scroll viewport before use.
+      Future<void> tapKey(String key) async {
+        final finder = find.byKey(ValueKey(key));
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder.hitTestable());
+        await tester.pumpAndSettle();
+      }
+
+      // Persian visible digits and canonical range semantics must coexist.
+      expect(find.text('کمتر از هدف · ۱۵%'), findsOneWidget);
+      final meter = find.byWidgetPredicate(
+        (widget) =>
+            widget is LinearProgressIndicator && widget.semanticsValue == '15%',
+      );
+      expect(meter, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tapKey('open-cumulative-quantity-history');
+      final refresh = find.text('تازه‌سازی تاریخچه');
+      await tester.ensureVisible(refresh);
+      await tester.pumpAndSettle();
+      await tester.tap(refresh.hitTestable());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tapKey('correct-cumulative-audit-original');
+      final field = find.byKey(const ValueKey('cumulative-correction-amount'));
+      final save = find.byKey(const ValueKey('save-cumulative-correction'));
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '۲٫۰۰');
+      await tapKey('cumulative-correction-subtract');
+      await tapKey('save-cumulative-correction');
+      expect(tester.widget<TextField>(field).controller!.text, '۲٫۰۰');
+      expect(find.text('پیشرفت نمی‌تواند منفی شود.'), findsWidgets);
+      expect((await repository.history(goal.id)).getOrElse(() => []).length, 1);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '۱٫۵۰');
+      await tapKey('save-cumulative-correction');
+      final history = (await repository.history(goal.id)).getOrElse(() => []);
+      expect(history.length, 2);
+      expect(history.singleWhere((r) => r.id == original.id), original);
+      expect(
+        history.singleWhere((r) => r.correctionOf == original.id).delta,
+        -150,
+      );
+      expect(find.text('پیشرفت: ۰٫۰۰ صفحه'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
+
   // Real locale, dark theme and viewport changes exercise one retained draft.
   // The target stays uncommitted throughout resizing; the repository is isolated.
   testWidgets(
@@ -389,12 +585,12 @@ void main() {
       expect(Directionality.of(tester.element(field)), TextDirection.rtl);
       expect(find.text('افزودن هدف زمانی'), findsOneWidget);
       await tester.ensureVisible(field);
-      await tester.enterText(field, '17');
+      await tester.enterText(field, '۱۷');
       await tester.pumpAndSettle();
       tester.view.physicalSize = const Size(1280, 900);
       await tester.pumpAndSettle();
       expect(tester.widget<Flex>(layout).direction, Axis.horizontal);
-      expect(tester.widget<TextField>(field).controller!.text, '17');
+      expect(tester.widget<TextField>(field).controller!.text, '۱۷');
       final save = find.text('افزودن هدف زمانی');
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();

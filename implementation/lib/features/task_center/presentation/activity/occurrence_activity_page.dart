@@ -59,7 +59,9 @@ final class OccurrenceActivityPage extends StatelessWidget {
     builder: (context, _) => _SelectionGuard(
       selection: selection,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Occurrence activity')),
+        appBar: AppBar(
+          title: Text(goalText(context, 'Occurrence activity', 'فعالیت رخداد')),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -71,14 +73,29 @@ final class OccurrenceActivityPage extends StatelessWidget {
                     selection.label,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  Text('Selected occurrence · ${selection.target.kind.name}'),
+                  Text(
+                    goalText(
+                      context,
+                      'Selected occurrence · ${selection.target.kind.name}',
+                      selection.target.kind.name == 'task'
+                          ? 'رخداد انتخاب‌شده · کار'
+                          : 'رخداد انتخاب‌شده · زیرکار',
+                    ),
+                  ),
                   if (selection.error case final error?) Text(error),
                   if (!selection.allowNew)
-                    const Text(
-                      'New activity is unavailable. Saved history remains accessible.',
+                    Text(
+                      goalText(
+                        context,
+                        'New activity is unavailable. Saved history remains accessible.',
+                        'فعالیت جدید در دسترس نیست. تاریخچهٔ ذخیره‌شده همچنان قابل مشاهده است.',
+                      ),
                     ),
                   const Divider(),
-                  Text('Timer', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    goalText(context, 'Timer', 'زمان‌سنج'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   TargetTimerControls(
                     timer: timer,
                     target: selection.target,
@@ -87,6 +104,7 @@ final class OccurrenceActivityPage extends StatelessWidget {
                     selection: selection,
                     canAct: () => selection.current,
                     allowNew: selection.allowNew,
+                    bilingual: true,
                   ),
                   const Divider(),
                   FilledButton.icon(
@@ -105,7 +123,13 @@ final class OccurrenceActivityPage extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.history),
-                    label: const Text('Add time / view time history'),
+                    label: Text(
+                      goalText(
+                        context,
+                        'Add time / view time history',
+                        'ثبت زمان / مشاهدهٔ تاریخچهٔ زمان',
+                      ),
+                    ),
                   ),
                   FilledButton.tonalIcon(
                     key: const ValueKey('occurrence-quantity-activity'),
@@ -124,12 +148,20 @@ final class OccurrenceActivityPage extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.add_chart),
-                    label: const Text(
-                      'View goals, reconcile targets & record quantity',
+                    label: Text(
+                      goalText(
+                        context,
+                        'View goals, reconcile targets & record quantity',
+                        'مشاهدهٔ اهداف، تعیین هدف تاریخی و ثبت مقدار',
+                      ),
                     ),
                   ),
-                  const Text(
-                    'Actual activity never completes the occurrence automatically.',
+                  Text(
+                    goalText(
+                      context,
+                      'Actual activity never completes the occurrence automatically.',
+                      'فعالیت واقعی هرگز رخداد را به‌طور خودکار تکمیل نمی‌کند.',
+                    ),
                   ),
                 ],
               ),
@@ -158,12 +190,26 @@ final class _SelectionGuard extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: selection,
     child: child,
-    builder: (_, content) => selection.current
+    builder: (context, content) => selection.current
         ? content!
         : Scaffold(
-            appBar: AppBar(title: const Text('Activity unavailable')),
-            body: const Center(
-              child: Text('Profile changed. Close this activity route.'),
+            appBar: AppBar(
+              title: Text(
+                goalText(
+                  context,
+                  'Activity unavailable',
+                  'فعالیت در دسترس نیست',
+                ),
+              ),
+            ),
+            body: Center(
+              child: Text(
+                goalText(
+                  context,
+                  'Profile changed. Close this activity route.',
+                  'نمایه تغییر کرده است. این صفحهٔ فعالیت را ببندید.',
+                ),
+              ),
             ),
           ),
   );
@@ -191,7 +237,9 @@ final class _OccurrenceGoalActivity extends StatelessWidget {
   /// a competing target or progress counter.
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Occurrence goals')),
+    appBar: AppBar(
+      title: Text(goalText(context, 'Occurrence goals', 'اهداف رخداد')),
+    ),
     body: BlocBuilder<TaskGoalsCubit, TaskGoalsState>(
       builder: (context, state) {
         final matching = state.goals.where(
@@ -209,26 +257,49 @@ final class _OccurrenceGoalActivity extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(selection.label),
-                  Text('Occurrence ${selection.occurrence.id}'),
+                  Text(
+                    goalText(
+                      context,
+                      'Occurrence ${selection.occurrence.id}',
+                      'رخداد ${selection.occurrence.id}',
+                    ),
+                  ),
                   if (state.loading || state.saving)
                     const LinearProgressIndicator(),
                   if (state.error case final error?)
-                    Text(error, key: const ValueKey('goal-error')),
+                    Text(
+                      goalErrorText(context, error),
+                      key: const ValueKey('goal-error'),
+                    ),
                   if (selection.error case final error?) Text(error),
                   TextButton(
                     onPressed: state.saving
                         ? null
                         : context.read<TaskGoalsCubit>().load,
-                    child: const Text('Reload goals'),
+                    child: Text(
+                      goalText(
+                        context,
+                        'Reload goals',
+                        'بارگیری دوبارهٔ اهداف',
+                      ),
+                    ),
                   ),
                   if (!state.loading && matching.isEmpty)
-                    const Text(
-                      'Create per-occurrence goals from the saved task or subtask.',
+                    Text(
+                      goalText(
+                        context,
+                        'Create per-occurrence goals from the saved task or subtask.',
+                        'اهداف هر رخداد را در کار یا زیرکار ذخیره‌شده ایجاد کنید.',
+                      ),
                     ),
                   if (!state.loading &&
                       !matching.any((g) => g.value is QuantityGoalTarget))
-                    const Text(
-                      'No existing occurrence quantity goal for this task or subtask.',
+                    Text(
+                      goalText(
+                        context,
+                        'No existing occurrence quantity goal for this task or subtask.',
+                        'برای این کار یا زیرکار هدف مقداری رخداد وجود ندارد.',
+                      ),
                     ),
                   for (final goal in matching)
                     Card(
@@ -371,7 +442,13 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
       if (observation.hasError) {
         return TextButton(
           onPressed: widget.saving ? null : () => setState(_observe),
-          child: const Text('Goal unavailable. Retry'),
+          child: Text(
+            goalText(
+              context,
+              'Goal unavailable. Retry',
+              'هدف در دسترس نیست. دوباره تلاش کنید',
+            ),
+          ),
         );
       }
       final value = observation.data;
@@ -382,12 +459,25 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
           ? widget.units.where((u) => u.id == progress.unitId).firstOrNull
           : null;
       if (progress is QuantityProgress && unit == null) {
-        return const Text('Quantity unit unavailable.');
+        return Text(
+          goalText(
+            context,
+            'Quantity unit unavailable.',
+            'واحد مقدار در دسترس نیست.',
+          ),
+        );
       }
       final actual = switch (progress) {
-        DurationProgress p => 'Saved time: ${elapsedLabel(p.value)}',
-        QuantityProgress p =>
+        DurationProgress p => goalText(
+          context,
+          'Saved time: ${elapsedLabel(p.value)}',
+          'زمان ذخیره‌شده: ${elapsedLabel(p.value, context: context)}',
+        ),
+        QuantityProgress p => goalText(
+          context,
           'Recorded: ${formatQuantity(p.minorUnits, unit!.decimalPlaces)} ${unit.label}',
+          'ثبت‌شده: ${goalNumber(context, formatQuantity(p.minorUnits, unit.decimalPlaces))} ${unit.label}',
+        ),
       };
       final cubit = context.read<TaskGoalsCubit>();
       final disabled = widget.saving || !widget.selection.current;
@@ -397,18 +487,42 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
         children: [
           Text(
             progress is DurationProgress
-                ? 'Duration · Per occurrence'
-                : 'Quantity · Per occurrence',
+                ? goalText(
+                    context,
+                    'Duration · Per occurrence',
+                    'زمانی · برای هر رخداد',
+                  )
+                : goalText(
+                    context,
+                    'Quantity · Per occurrence',
+                    'مقداری · برای هر رخداد',
+                  ),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           Text(actual),
           if (progress is DurationProgress)
-            const Text('Only saved intervals count. Running time is excluded.'),
+            Text(
+              goalText(
+                context,
+                'Only saved intervals count. Running time is excluded.',
+                'فقط بازه‌های ذخیره‌شده محاسبه می‌شوند. زمان فعال محاسبه نمی‌شود.',
+              ),
+            ),
           if (snapshot.attribution == OccurrenceGoalAttribution.unresolved) ...[
-            const Text('Historical target unresolved. Attainment unknown.'),
+            Text(
+              goalText(
+                context,
+                'Historical target unresolved. Attainment unknown.',
+                'هدف تاریخی تعیین نشده است. تحقق هدف نامشخص است.',
+              ),
+            ),
             if (progress is QuantityProgress)
-              const Text(
-                'Choose a target before recording new quantity. Corrections remain available.',
+              Text(
+                goalText(
+                  context,
+                  'Choose a target before recording new quantity. Corrections remain available.',
+                  'پیش از ثبت مقدار جدید هدف را انتخاب کنید. اصلاح رکوردها همچنان ممکن است.',
+                ),
               ),
             GoalDetails(
               goal: widget.goal,
@@ -422,15 +536,33 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
           ],
           if (goal != null) ...[
             Text(
-              '${snapshot.attribution == OccurrenceGoalAttribution.bound ? 'Retained' : 'Preview'} target revision ${goal.revision}',
+              snapshot.attribution == OccurrenceGoalAttribution.bound
+                  ? goalText(
+                      context,
+                      'Retained target revision ${goal.revision}',
+                      'نسخهٔ ثبت‌شدهٔ هدف ${goal.revision}',
+                    )
+                  : goalText(
+                      context,
+                      'Preview target revision ${goal.revision}',
+                      'پیش‌نمایش نسخهٔ هدف ${goal.revision}',
+                    ),
             ),
-            Text(targetLabel(goal.value, unit)),
+            Text(targetLabel(goal.value, unit, context: context)),
             if (snapshot.binding != null)
               Text(
                 snapshot.binding!.source ==
                         OccurrenceGoalBindingSource.historicalAssignment
-                    ? 'Bound by historical assignment'
-                    : 'Bound by first activity',
+                    ? goalText(
+                        context,
+                        'Bound by historical assignment',
+                        'اختصاص‌یافته با تعیین هدف تاریخی',
+                      )
+                    : goalText(
+                        context,
+                        'Bound by first activity',
+                        'اختصاص‌یافته با اولین فعالیت',
+                      ),
               ),
             goalMeter(
               goal.value,
@@ -446,7 +578,13 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: InputDecoration(labelText: 'Amount (${unit.label})'),
+              decoration: InputDecoration(
+                labelText: goalText(
+                  context,
+                  'Amount (${unit.label})',
+                  'مقدار (${unit.label})',
+                ),
+              ),
             ),
             FilledButton(
               onPressed: disabled || !widget.selection.allowNew || goal == null
@@ -459,11 +597,24 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
                         unit,
                       ),
                     ),
-              child: const Text('Record occurrence quantity'),
+              child: Text(
+                goalText(
+                  context,
+                  'Record occurrence quantity',
+                  'ثبت مقدار رخداد',
+                ),
+              ),
             ),
             const Divider(),
-            const Text('Quantity history'),
-            if (value.history.isEmpty) const Text('No recorded quantity yet.'),
+            Text(goalText(context, 'Quantity history', 'تاریخچهٔ مقدار')),
+            if (value.history.isEmpty)
+              Text(
+                goalText(
+                  context,
+                  'No recorded quantity yet.',
+                  'هنوز مقداری ثبت نشده است.',
+                ),
+              ),
             for (final record in value.history)
               Card(
                 child: Padding(
@@ -472,13 +623,27 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        '${formatQuantity(record.delta, unit.decimalPlaces)} ${unit.label} · Revision ${record.goalRevision}',
+                        goalText(
+                          context,
+                          '${formatQuantity(record.delta, unit.decimalPlaces)} ${unit.label} · Revision ${record.goalRevision}',
+                          '${goalNumber(context, formatQuantity(record.delta, unit.decimalPlaces))} ${unit.label} · نسخهٔ ${record.goalRevision}',
+                        ),
                       ),
                       Text(
-                        'Recorded UTC: ${record.recordedAt.toUtc().toIso8601String()}',
+                        goalText(
+                          context,
+                          'Recorded UTC: ${record.recordedAt.toUtc().toIso8601String()}',
+                          'ثبت‌شده به وقت UTC: ${record.recordedAt.toUtc().toIso8601String()}',
+                        ),
                       ),
                       if (record.correctionOf case final original?)
-                        Text('Correction of $original'),
+                        Text(
+                          goalText(
+                            context,
+                            'Correction of $original',
+                            'اصلاح رکورد $original',
+                          ),
+                        ),
                       if (record.correctionOf == null)
                         Wrap(
                           children: [
@@ -494,7 +659,13 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
                                         subtract: false,
                                       ),
                                     ),
-                              child: const Text('Add correction amount'),
+                              child: Text(
+                                goalText(
+                                  context,
+                                  'Add correction amount',
+                                  'افزودن مقدار اصلاح',
+                                ),
+                              ),
                             ),
                             TextButton(
                               onPressed: disabled
@@ -508,7 +679,13 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
                                         subtract: true,
                                       ),
                                     ),
-                              child: const Text('Subtract correction amount'),
+                              child: Text(
+                                goalText(
+                                  context,
+                                  'Subtract correction amount',
+                                  'کاستن مقدار اصلاح',
+                                ),
+                              ),
                             ),
                           ],
                         ),

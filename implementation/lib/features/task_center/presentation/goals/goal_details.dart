@@ -11,13 +11,74 @@ import 'task_goals_cubit.dart';
 String goalText(BuildContext context, String english, String persian) =>
     Localizations.localeOf(context).languageCode == 'fa' ? persian : english;
 
+/// Localizes known goal validation/workflow messages without translating saved
+/// text or guessing at an unknown failure. Unknown sanitized messages retain
+/// their original meaning; localization never changes persistence results.
+String goalErrorText(BuildContext context, String message) {
+  if (Localizations.localeOf(context).languageCode != 'fa') return message;
+  final precision = RegExp(
+    r'^Enter a positive number with up to (\d+) decimal places\.$',
+  ).firstMatch(message);
+  if (precision != null) {
+    return 'عددی مثبت با حداکثر ${precision[1]} رقم اعشار وارد کنید.';
+  }
+  return switch (message) {
+    'The amount must be positive and within the supported range.' =>
+      'مقدار باید مثبت و در محدودهٔ مجاز باشد.',
+    'Invalid measurement unit.' => 'واحد اندازه‌گیری معتبر نیست.',
+    'Duration exceeds the supported range.' =>
+      'مدت زمان از محدودهٔ مجاز بیشتر است.',
+    'Goal changed. Reload before editing.' =>
+      'هدف تغییر کرده است. پیش از ویرایش دوباره بارگیری کنید.',
+    'Goal changed. Reload before recording progress.' =>
+      'هدف تغییر کرده است. پیش از ثبت پیشرفت دوباره بارگیری کنید.',
+    'Reload the goal before recording progress.' =>
+      'پیش از ثبت پیشرفت، هدف را دوباره بارگیری کنید.',
+    'Reload the original quantity entry before correcting.' =>
+      'پیش از اصلاح، رکورد اصلی مقدار را دوباره بارگیری کنید.',
+    'Progress cannot become negative.' => 'پیشرفت نمی‌تواند منفی شود.',
+    'The operation conflicts with existing records or relationships.' =>
+      'عملیات با رکوردها یا ارتباط‌های موجود ناسازگار است.',
+    'The database is busy. Please retry.' =>
+      'پایگاه داده مشغول است. دوباره تلاش کنید.',
+    'Local persistence failed.' => 'ذخیره‌سازی محلی ناموفق بود.',
+    'Progress exceeds the supported integer range.' =>
+      'پیشرفت از محدودهٔ عددی مجاز بیشتر است.',
+    'Correction belongs to another progress scope.' =>
+      'اصلاح به دامنهٔ پیشرفت دیگری تعلق دارد.',
+    'Goal access changed. Reopen the goal.' =>
+      'دسترسی به هدف تغییر کرده است. هدف را دوباره باز کنید.',
+    'Reload the selected occurrence and goal.' =>
+      'رخداد و هدف انتخاب‌شده را دوباره بارگیری کنید.',
+    'Occurrence unavailable. Select it again.' =>
+      'رخداد در دسترس نیست. دوباره آن را انتخاب کنید.',
+    'The correction does not belong to this occurrence.' =>
+      'اصلاح به این رخداد تعلق ندارد.',
+    'Unable to load or save goals. Please retry.' =>
+      'بارگیری یا ذخیرهٔ اهداف ممکن نیست. دوباره تلاش کنید.',
+    _ => message,
+  };
+}
+
+/// Localizes a canonical decimal string for display only. Do not feed localized
+/// identifiers or user-authored labels through this function.
+String goalNumber(BuildContext context, String canonical) {
+  if (Localizations.localeOf(context).languageCode != 'fa') return canonical;
+  return canonical.replaceAllMapped(RegExp(r'[0-9.]'), (match) {
+    final character = match[0]!;
+    return character == '.'
+        ? '٫'
+        : String.fromCharCode(0x06f0 + int.parse(character));
+  });
+}
+
 /// Preserves millisecond precision even for short corrected intervals.
 /// A supplied [context] localizes unit labels without changing the amount.
 String elapsedLabel(Duration d, {BuildContext? context}) {
   final seconds =
       '${d.inSeconds.remainder(60)}${d.inMilliseconds % 1000 == 0 ? '' : '.${(d.inMilliseconds % 1000).toString().padLeft(3, '0')}'}';
   if (context != null && Localizations.localeOf(context).languageCode == 'fa') {
-    return '${d.inMinutes} دقیقه $seconds ثانیه';
+    return '${goalNumber(context, d.inMinutes.toString())} دقیقه ${goalNumber(context, seconds)} ثانیه';
   }
   return '${d.inMinutes}m ${seconds}s';
 }
@@ -35,7 +96,7 @@ String targetLabel(
         ? (context == null
               ? 'Unit unavailable'
               : goalText(context, 'Unit unavailable', 'واحد در دسترس نیست'))
-        : '${formatQuantity(v.minorUnits, unit.decimalPlaces)} ${unit.label}',
+        : '${context == null ? formatQuantity(v.minorUnits, unit.decimalPlaces) : goalNumber(context, formatQuantity(v.minorUnits, unit.decimalPlaces))} ${unit.label}',
 };
 
 /// Renders exact amounts supplied by the caller as a supplementary bar.
@@ -73,7 +134,7 @@ Widget goalMeter(
       final verdict = reached
           ? goalText(context, 'Target reached', 'هدف محقق شد')
           : goalText(context, 'Below target', 'کمتر از هدف');
-      final label = '$verdict · $percent%';
+      final label = '$verdict · ${goalNumber(context, percent.toString())}%';
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -89,6 +150,8 @@ Widget goalMeter(
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),
             semanticsLabel: verdict,
+            // Flutter parses range semantics as canonical numeric values.
+            // Localize the visible label, not this machine-readable percent.
             semanticsValue: '$meterPercent%',
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
           ),
@@ -307,7 +370,9 @@ class _GoalDetailsState extends State<GoalDetails> {
                         'New target (${widget.unit?.label ?? "whole minutes"})',
                         'هدف جدید (${widget.unit?.label ?? "دقیقهٔ کامل"})',
                       ),
-                      errorText: _error,
+                      errorText: _error == null
+                          ? null
+                          : goalErrorText(context, _error!),
                       errorMaxLines: 4,
                     ),
                   ),
@@ -336,7 +401,7 @@ class _GoalDetailsState extends State<GoalDetails> {
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        message,
+                        goalErrorText(context, message),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
                         ),

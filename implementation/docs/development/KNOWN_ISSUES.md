@@ -558,3 +558,29 @@ was not executed; individual final-suite evidence is retained. Gregorian
 custom date entry/Jalali display, independent second truncation, prior
 lifecycle/concurrency/ABA limits remain. Wireless development Gradle changes
 are outside publication and unqualified. [Evidence](milestones/7.15-IA.md).
+
+
+## Phase 7.16-A — candidate limits
+
+Cumulative quantity history was missing a user-facing correction surface, and
+localized numeric input was rejected. This candidate addresses those gaps with
+retained-revision correction and route-guard tests. History reads are lazy but
+unpaginated; representative large-profile performance remains open. Known
+validation messages and the occurrence activity/goal copy are localized; unknown
+sanitized repository errors may remain English. Locale/calendar preferences and
+broader localization are separate remaining work. No new native or production
+recovery qualification. [Evidence](milestones/7.16-A.md).
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+The initial A widget failures are superseded by R1 passing both affected
+scenarios. Keep machine-readable range semantics canonical while localizing
+visible amounts. Lazy cumulative quantity history remains unpaginated;
+large-profile performance is unqualified. Unknown repository errors may
+remain English. Full application localization, preference selection, native
+accessibility and Android/production recovery qualification remain open.
+Existing generic concurrency/ABA and lifecycle issues are not closed by this
+assignment. Drift multiple-database warnings remain in the test logs; the
+warnings alone do not prove a shared executor or data corruption.
+[Milestone](milestones/7.16-A.md).

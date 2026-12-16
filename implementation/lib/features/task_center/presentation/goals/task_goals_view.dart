@@ -8,6 +8,7 @@ import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
 import 'quantity_input.dart';
 import 'goal_details.dart';
+import 'cumulative_quantity_history.dart';
 import 'task_goals_cubit.dart';
 import '../activity/occurrence_activity_picker.dart';
 
@@ -241,7 +242,7 @@ class _GoalsFormState extends State<_GoalsForm> {
                               Semantics(
                                 liveRegion: true,
                                 child: Text(
-                                  state.error!,
+                                  goalErrorText(context, state.error!),
                                   key: const ValueKey('goal-error'),
                                   style: TextStyle(
                                     color: theme.colorScheme.error,
@@ -572,7 +573,8 @@ class _GoalsFormState extends State<_GoalsForm> {
     },
   );
 
-  /// Shows the current definition independently of historical bindings.
+  /// Shows the current definition independently of historical bindings, with
+  /// expandable cumulative quantity history and explicit audit corrections.
   Widget _goalCard(BuildContext context, TaskGoalsState state, TaskGoal goal) {
     final value = state.progress[goal.id];
     final unit = goal.value is QuantityGoalTarget
@@ -650,7 +652,7 @@ class _GoalsFormState extends State<_GoalsForm> {
                       : goalText(
                           context,
                           'Progress: ${formatQuantity(p.minorUnits, unit.decimalPlaces)} ${unit.label}',
-                          'پیشرفت: ${formatQuantity(p.minorUnits, unit.decimalPlaces)} ${unit.label}',
+                          'پیشرفت: ${goalNumber(context, formatQuantity(p.minorUnits, unit.decimalPlaces))} ${unit.label}',
                         ),
                 _ => goalText(
                   context,
@@ -699,6 +701,12 @@ class _GoalsFormState extends State<_GoalsForm> {
                   child: Text(
                     goalText(context, 'Record progress', 'ثبت پیشرفت'),
                   ),
+                ),
+                CumulativeQuantityHistory(
+                  key: ValueKey('cumulative-history-${goal.id}'),
+                  goal: goal,
+                  unit: unit,
+                  progress: value is QuantityProgress ? value : null,
                 ),
               ],
             ],

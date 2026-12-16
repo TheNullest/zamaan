@@ -610,3 +610,26 @@ clock-recovery engineering acceptance: CONDITIONAL PASS on final B
 no new SDK run or native release qualification. Next after separately
 authorized IA documentation publication: 7.16 goal and localization
 completeness. Preserve 7.17, 7.18, 8.0 and all existing release gates. [7.15-IA evidence](development/milestones/7.15-IA.md).
+
+
+## Phase 7.16-A — goal history and localized entry (candidate)
+
+7.15-IA is published at `bd9c6431c15d8c5f133c8e0d3e051cb94ba209f7`.
+A closes the missing cumulative correction surface and improves localized goal
+workflows under existing first-release policy, pending host validation/review.
+Next: remaining 7.16 localization and calendar preference completeness, then
+7.17 targeted integrity/performance, 7.18 integrated functional acceptance and
+8.0 production qualification. No future-feature or release-gate change.
+[Evidence](development/milestones/7.16-A.md).
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+Conditional PASS for 7.16-A through R1: cumulative quantity history and
+signed correction UX, checked goal writes and bilingual goal/occurrence
+activity. 543 full host unit/widget passes (22 focused included), clean
+analysis and format verification; recovery-native excluded. Next after
+separately authorized publication: 7.16-B language and calendar preference
+completeness, then 7.16 integrated acceptance. Existing schema v10/archive v3,
+future capability boundaries and all release gates remain unchanged.
+[Milestone](development/milestones/7.16-A.md).

@@ -364,3 +364,16 @@ authorization; native and production qualification remain open.
 new SDK run. [Milestone](milestones/7.15-IA.md) ·
 [Git/evidence manifest](manifests/7.15-IA-evidence.json). Documentation-only
 publication separately authorized; native and production gates remain.
+
+
+- **7.16-A:** [Goal history and localized entry candidate](milestones/7.16-A.md)
+  — host validation and independent review pending; schema v10/archive v3 unchanged.
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+[7.16-A R1 reviewed engineering acceptance](milestones/7.16-A.md) —
+CONDITIONAL PASS, 543 full unit/widget passes (22 focused included), zero
+analyzer issues; recovery-native excluded. [Reviewed inventory](manifests/7.16-A-R1-reviewed.json).
+Earlier A failure evidence is retained. Publication requires separate
+authorization; 7.16-B and integrated acceptance remain pending.

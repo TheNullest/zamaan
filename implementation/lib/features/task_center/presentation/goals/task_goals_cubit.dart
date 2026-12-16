@@ -327,8 +327,8 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
     ),
   );
 
-  /// Creates a named unit with explicit decimal precision, then reloads choices. Failure
-  /// returns false and keeps the editor draft.
+  /// Creates a named unit with explicit decimal precision under the route guard,
+  /// then reloads choices. Failure returns false and retains the draft.
   Future<bool> createUnit(String label, int decimalPlaces) => _save(() async {
     final result = await repository.createUnit(
       QuantityUnit(
@@ -336,6 +336,7 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
         label: label,
         decimalPlaces: decimalPlaces,
       ),
+      current: _current,
     );
     // Hold the save guard until choices refresh. A read failure after a
     // successful commit must not invite a second insert of the same unit.
@@ -348,14 +349,16 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
     return result;
   });
 
-  /// Parses positive exact quantity input and records scoped progress; stale/mismatched
-  /// goals fail without clearing input.
+  /// Parses positive exact quantity input against the currently observed unit.
+  /// The repository rechecks the revision and route inside its transaction;
+  /// stale or mismatched values fail without clearing input.
   Future<bool> record(TaskGoal goal, String amount, QuantityUnit unit) =>
       _save(() {
         if (!state.goals.contains(goal) ||
             goal.scope != TaskGoalScope.cumulative ||
             goal.value is! QuantityGoalTarget ||
-            (goal.value as QuantityGoalTarget).unitId != unit.id) {
+            (goal.value as QuantityGoalTarget).unitId != unit.id ||
+            !state.units.contains(unit)) {
           throw ArgumentError('Reload the goal before recording progress.');
         }
         return repository.record(
@@ -366,8 +369,49 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
             delta: parseQuantity(amount, unit.decimalPlaces),
             recordedAt: DateTime.now().toUtc(),
           ),
+          current: _current,
         );
       });
+
+  /// Appends an explicit signed correction for a cumulative quantity entry.
+  /// The selected original retains its revision even after a target edit.
+  /// Current observed goal/unit identity is checked before submission; the
+  /// repository validates original identity, scope, nonnegative aggregate and
+  /// route authorization atomically. No history row is overwritten.
+  Future<bool> correctCumulative(
+    TaskGoal goal,
+    GoalProgressRecord original,
+    String amount,
+    QuantityUnit unit, {
+    required bool subtract,
+  }) => _save(() {
+    if (!state.goals.contains(goal) ||
+        goal.target != target ||
+        goal.scope != TaskGoalScope.cumulative ||
+        goal.value is! QuantityGoalTarget ||
+        (goal.value as QuantityGoalTarget).unitId != unit.id ||
+        !state.units.contains(unit) ||
+        original.goalId != goal.id ||
+        original.occurrenceId != null ||
+        original.correctionOf != null ||
+        original.delta <= 0) {
+      throw ArgumentError(
+        'Reload the original quantity entry before correcting.',
+      );
+    }
+    final delta = parseQuantity(amount, unit.decimalPlaces);
+    return repository.record(
+      GoalProgressRecord(
+        id: uuidGenerator,
+        goalId: original.goalId,
+        goalRevision: original.goalRevision,
+        delta: subtract ? -delta : delta,
+        correctionOf: original.id,
+        recordedAt: DateTime.now().toUtc(),
+      ),
+      current: _current,
+    );
+  });
 
   /// Records a positive exact quantity from the observed S8 snapshot. A bound
   /// revision may be older than the current definition. Unresolved history has
@@ -389,7 +433,8 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
         goal.scope != TaskGoalScope.occurrence ||
         !state.goals.any((current) => current.id == goal.id) ||
         goal.value is! QuantityGoalTarget ||
-        (goal.value as QuantityGoalTarget).unitId != unit.id) {
+        (goal.value as QuantityGoalTarget).unitId != unit.id ||
+        !state.units.contains(unit)) {
       throw ArgumentError('Reload the selected occurrence and goal.');
     }
     final delta = parseQuantity(amount, unit.decimalPlaces);
@@ -411,9 +456,10 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
           delta: delta,
           recordedAt: DateTime.now().toUtc(),
         ),
+        current: () => _current() && selection.current,
       ),
     );
-  });
+  }, routeCurrent: () => selection.current);
 
   /// Appends a correction to an existing quantity record. The original slot
   /// and revision are copied verbatim; neither target nor scope is reassigned.
@@ -434,7 +480,8 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
         goal.ownerId != selection.schedule.ownerId ||
         goal.scope != TaskGoalScope.occurrence ||
         goal.value is! QuantityGoalTarget ||
-        (goal.value as QuantityGoalTarget).unitId != unit.id) {
+        (goal.value as QuantityGoalTarget).unitId != unit.id ||
+        !state.units.contains(unit)) {
       throw ArgumentError('The correction does not belong to this occurrence.');
     }
     final delta = parseQuantity(amount, unit.decimalPlaces);
@@ -448,8 +495,9 @@ class TaskGoalsCubit extends Cubit<TaskGoalsState> {
         correctionOf: original.id,
         recordedAt: DateTime.now().toUtc(),
       ),
+      current: () => _current() && selection.current,
     );
-  });
+  }, routeCurrent: () => selection.current);
 
   /// Cancels obsolete goal-progress subscriptions.
   Future<void> _cancelProgress() async {

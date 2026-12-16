@@ -970,3 +970,30 @@ closed records and merges their union; history retains original and correction
 boundaries, and goal arithmetic remains unchanged. A2 clock evidence and v10/v3
 recovery contracts are unchanged. No new runtime or schema changes. Native
 qualification and representative performance remain open. [7.15-IA evidence](development/milestones/7.15-IA.md).
+
+
+## Phase 7.16-A — quantity audit and bilingual goal workflows (candidate)
+
+Cumulative quantity goals expose the existing owner-scoped append-only history
+in a lazy view with explicit signed corrections. Goal revision/scope/identity and
+unit precision are not reassigned. The repository owns the nonnegative aggregate,
+current revision admission for new cumulative entries and in-transaction
+route/owner checks for units and progress. Matching replay and retained-revision
+corrections remain valid. The presentation normalizes Persian/Arabic-Indic
+digits and Arabic decimal separators to the same exact positive minor-unit
+parser; localization never changes stored values. The observed progress stream
+remains authoritative. No SQLite schema, archive format or dependency change.
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+The cumulative quantity audit editor reads retained records through the existing
+repository and delegates signed appends to TaskGoalsCubit. No parallel progress
+authority or persisted counter is introduced. Unit/progress writes reuse the
+transactional goal authorization boundary; the current cumulative revision
+is checked before new activity, not before historical corrections or matching
+replay. Numeric localization remains presentation-only. R1 retains canonical
+numeric range semantics and replaces lazy history futures in synchronous
+state callbacks. Scoped host engineering acceptance is conditional. Schema
+v10 and logical archive v3 are unchanged.
+[Evidence](development/milestones/7.16-A.md).

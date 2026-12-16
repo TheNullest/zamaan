@@ -440,3 +440,31 @@ developer-host engineering evidence at the published B checkpoint. Policies
 and future-capability approvals are unchanged. Physical timezone transitions,
 native Android, production recovery and representative capacity remain
 unqualified. The report union does not replace goal accounting. [7.15-IA evidence](development/milestones/7.15-IA.md).
+
+
+## Phase 7.16-A — goal completeness and localized quantity input candidate
+
+FR-GOAL-01–03 and FR-LOC-01 remain the authority. Cumulative quantity corrections
+use the existing append-only signed-record policy, retaining original revision
+and scope; negative aggregate is forbidden. New cumulative activity admits the
+current target revision, not a stale draft; matching retry remains idempotent.
+No automatic completion, conversion formula, inferred historical binding or
+future family is authorized. Persian and Arabic-Indic numerals with either
+period or Arabic decimal separator map to the existing exact input grammar;
+no grouping or rounding. The candidate does not change application locale or
+calendar preference policies. Host evidence pending.
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+The scoped FR-GOAL-01–03, FR-HIST-01 and FR-LOC-01 candidate is
+conditionally accepted on developer-host unit/widget evidence. Cumulative
+quantity history exposes originals and explicit signed corrections; original
+revision and scope are retained. The existing aggregate constraint and
+immutable attribution remain authoritative. New cumulative activity rejects
+stale revisions, and route authorization guards unit and quantity writes.
+Persian and Arabic-Indic numeric input is normalized to exact minor units;
+visible localized percentages are separate from canonical range semantics.
+No change to completion, unit conversion, calendar semantics, or future
+capability policies. Broader localization remains pending.
+[Evidence](development/milestones/7.16-A.md).

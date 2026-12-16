@@ -1637,3 +1637,40 @@ end-to-end scenario, no native acceptance. Documentation-only closeout and
 separate publication precede 7.16 goal and localization completeness. Keep
 schema v10/archive v3, unrelated Android configuration, prior lifecycle/ABA
 limits, native Android/production recovery and capacity gates. [7.15-IA evidence](development/milestones/7.15-IA.md).
+
+
+## Phase 7.16-A — goal history and localized quantity entry (2026-12-16)
+
+7.15 integrated documentation is published at
+`bd9c6431c15d8c5f133c8e0d3e051cb94ba209f7` on `feature/presentation-layer`.
+Candidate A covers cumulative quantity history/corrections, retained revisions,
+unit/progress route guards, Persian/Arabic-Indic numeric entry and bilingual
+occurrence activity/goal copy. Try the Goals workspace on a saved task/subtask,
+open Quantity history & corrections, choose an original, explicitly choose
+add/subtract, enter a positive amount and save. Failed writes retain the draft.
+Host validation and independent acceptance pending. Locale/calendar preference,
+other remaining first-release localization and physical device checks are not
+accepted by this increment. Existing concurrency/ABA, lifecycle, capacity,
+Android and recovery gates remain. [Milestone](development/milestones/7.16-A.md).
+
+
+## Phase 7.16-A R1 — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for cumulative quantity history/corrections, checked
+quantity and unit writes, exact bilingual numeric input and occurrence activity
+localization. The initial focused run passed 20 tests and failed two widget
+cases (localized progress range semantics and asynchronous setState return);
+full validation did not run. R1 changes only the two affected presentation
+files and the existing goal workflow tests. All five R1 commands exited zero:
+three-file format (zero changed), nine-file no-write format (zero changed),
+analysis (zero issues), 22 focused passes and 543 full serial unit/widget
+passes (focused included, recovery-native excluded). Independent review
+matched the live base/tree, 15 tracked baseline Git identities, all 17 final
+candidate hashes, 18 historical/current log hashes, original/R1 package
+scripts and plans, exact three-file repair continuity and three unchanged
+unrelated path records. No assistant SDK rerun. Earlier candidate wording is
+historical. Publication requires separate authorization. Next: 7.16-B language
+and calendar preferences, then IA. Preserve prior lifecycle/ABA limitations,
+Android, production recovery and performance gates.
+[Milestone](development/milestones/7.16-A.md) ·
+[Reviewed inventory](development/manifests/7.16-A-R1-reviewed.json).

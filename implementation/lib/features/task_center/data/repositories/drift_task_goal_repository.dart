@@ -67,16 +67,19 @@ class DriftTaskGoalRepository
     );
   }
 
-  /// Persists a named unit and its decimal precision; no conversion formulas are created.
+  /// Persists a named unit and its fixed precision under the captured owner
+  /// and optional route guard; no conversion formulas are created.
   @override
-  EResultFuture<void> createUnit(QuantityUnit unit) =>
-      access.sql.attempt(() async {
-        await access.sql.write(
-          'INSERT INTO quantity_units VALUES (?,?,?,?)',
-          [unit.id, access.owner, unit.label.trim(), unit.decimalPlaces],
-          {'quantity_units'},
-        );
-      });
+  EResultFuture<void> createUnit(
+    QuantityUnit unit, {
+    bool Function()? current,
+  }) => _goalWrite(current, () async {
+    await access.sql.write(
+      'INSERT INTO quantity_units VALUES (?,?,?,?)',
+      [unit.id, access.owner, unit.label.trim(), unit.decimalPlaces],
+      {'quantity_units'},
+    );
+  });
 
   /// Lists owned named units in label/identity order with fixed decimal precision.
   @override
@@ -96,8 +99,8 @@ class DriftTaskGoalRepository
             .toList(),
   );
 
-  /// Encloses a definition or historical assignment [write] in one existing
-  /// Drift transaction. Capture the owner before waiting for the connection.
+  /// Encloses a definition, unit, progress or historical assignment [write] in
+  /// one existing Drift transaction. Capture the owner before waiting for it.
   /// [current] additionally detects an intervening route revocation even when
   /// the same owner has returned. Direct repository callers retain owner checks.
   EResultFuture<T> _goalWrite<T>(
@@ -237,98 +240,107 @@ class DriftTaskGoalRepository
     ).get()).map(_goal).toList(),
   );
 
-  /// Appends scoped quantity progress/corrections. Duration targets reject manual quantity
-  /// entries; matching repeated identities are idempotent.
+  /// Appends quantity activity or an audit correction in the owner/route guarded
+  /// transaction. New cumulative entries require the current revision; matching
+  /// replay and historical corrections keep their retained revision. Duration
+  /// progress still derives exclusively from saved time records.
   @override
-  EResultFuture<void> record(GoalProgressRecord p) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      final owner = access.owner;
-      if (p.id.isEmpty || p.delta == 0) {
-        throw ArgumentError(
-          'A progress identity and nonzero amount are required.',
-        );
-      }
-      final goal = await _get(p.goalId, p.goalRevision);
-      if (goal.value is! QuantityGoalTarget) {
-        throw StateError('Duration progress is derived from time records.');
-      }
-      if ((goal.scope == TaskGoalScope.occurrence) !=
-          (p.occurrenceId != null)) {
-        throw ArgumentError('Progress scope does not match the goal.');
-      }
-      await access.validateOccurrence(goal.target, p.occurrenceId);
-      final prior = await access.sql.select(
-        'SELECT * FROM goal_progress WHERE id=?',
-        [p.id],
-      ).getSingleOrNull();
-      // Matching identities are safe retries; mismatched payloads must fail
-      // rather than applying a second quantity change under one identity.
-      if (prior != null) {
-        if (prior.read<String>('owner_id') != access.owner ||
-            prior.read<String>('goal_id') != p.goalId ||
-            prior.read<int>('goal_revision') != p.goalRevision ||
-            prior.read<int>('delta_value') != p.delta ||
-            prior.readNullable<String>('occurrence_id') != p.occurrenceId ||
-            prior.readNullable<String>('correction_of') != p.correctionOf) {
-          throw StateError('Progress identity is already used.');
-        }
-        return;
-      }
-      // Only new activity chooses a target. Historical corrections keep their
-      // own revision, including pre-v7 mixed-revision entries.
-      if (p.correctionOf == null && p.occurrenceId != null) {
-        await access.validateNewOccurrence(goal.target, p.occurrenceId);
-        await _bindings.bindQuantity(goal, p.occurrenceId!);
-      }
-      if (p.delta < 0 && p.correctionOf == null) {
-        throw ArgumentError(
-          'Negative progress must identify the corrected record.',
-        );
-      }
-      // Corrections remain in their original revision/occurrence scope so
-      // editing a target never reattributes old quantity history.
-      if (p.correctionOf != null) {
-        final old = await access.sql.select(
-          'SELECT * FROM goal_progress WHERE id=? AND owner_id=?',
-          [p.correctionOf, access.owner],
-        ).getSingleOrNull();
-        if (old == null ||
-            old.read<String>('goal_id') != p.goalId ||
-            old.read<int>('goal_revision') != p.goalRevision ||
-            old.readNullable<String>('occurrence_id') != p.occurrenceId) {
-          throw ArgumentError('Correction belongs to another progress scope.');
-        }
-      }
-      final total = await _quantityTotal(p.goalId, owner, p.occurrenceId);
-      final next = total + BigInt.from(p.delta);
-      if (next.isNegative) {
-        throw ArgumentError('Progress cannot become negative.');
-      }
-      if (!next.isValidInt) {
-        throw ArgumentError('Progress exceeds the supported integer range.');
-      }
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry recording.');
-      }
-      await access.sql.write(
-        'INSERT INTO goal_progress VALUES (?,?,?,?,?,?,?,?)',
-        [
-          p.id,
-          access.owner,
-          p.goalId,
-          p.goalRevision,
-          p.occurrenceId,
-          p.delta,
-          p.correctionOf,
-          p.recordedAt.toUtc().millisecondsSinceEpoch,
-        ],
-        {'goal_progress'},
+  EResultFuture<void> record(
+    GoalProgressRecord p, {
+    bool Function()? current,
+  }) => _goalWrite(current, () async {
+    final owner = access.owner;
+    if (p.id.isEmpty || p.delta == 0) {
+      throw ArgumentError(
+        'A progress identity and nonzero amount are required.',
       );
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry recording.');
+    }
+    final goal = await _get(p.goalId, p.goalRevision);
+    if (goal.value is! QuantityGoalTarget) {
+      throw StateError('Duration progress is derived from time records.');
+    }
+    if ((goal.scope == TaskGoalScope.occurrence) != (p.occurrenceId != null)) {
+      throw ArgumentError('Progress scope does not match the goal.');
+    }
+    await access.validateOccurrence(goal.target, p.occurrenceId);
+    final prior = await access.sql.select(
+      'SELECT * FROM goal_progress WHERE id=?',
+      [p.id],
+    ).getSingleOrNull();
+    // Matching identities are safe retries; mismatched payloads must fail
+    // rather than applying a second quantity change under one identity.
+    if (prior != null) {
+      if (prior.read<String>('owner_id') != access.owner ||
+          prior.read<String>('goal_id') != p.goalId ||
+          prior.read<int>('goal_revision') != p.goalRevision ||
+          prior.read<int>('delta_value') != p.delta ||
+          prior.readNullable<String>('occurrence_id') != p.occurrenceId ||
+          prior.readNullable<String>('correction_of') != p.correctionOf) {
+        throw StateError('Progress identity is already used.');
       }
-    }),
-  );
+      return;
+    }
+    // Do not rebase a stale cumulative entry onto a new target. The check is
+    // in the same transaction as the append and after matching replay.
+    if (p.correctionOf == null &&
+        p.occurrenceId == null &&
+        goal != (await _current(p.goalId))) {
+      throw StateError('Goal changed. Reload before recording progress.');
+    }
+    // Only new activity chooses a target. Historical corrections keep their
+    // own revision, including pre-v7 mixed-revision entries.
+    if (p.correctionOf == null && p.occurrenceId != null) {
+      await access.validateNewOccurrence(goal.target, p.occurrenceId);
+      await _bindings.bindQuantity(goal, p.occurrenceId!);
+    }
+    if (p.delta < 0 && p.correctionOf == null) {
+      throw ArgumentError(
+        'Negative progress must identify the corrected record.',
+      );
+    }
+    // Corrections remain in their original revision/occurrence scope so
+    // editing a target never reattributes old quantity history.
+    if (p.correctionOf != null) {
+      final old = await access.sql.select(
+        'SELECT * FROM goal_progress WHERE id=? AND owner_id=?',
+        [p.correctionOf, access.owner],
+      ).getSingleOrNull();
+      if (old == null ||
+          old.read<String>('goal_id') != p.goalId ||
+          old.read<int>('goal_revision') != p.goalRevision ||
+          old.readNullable<String>('occurrence_id') != p.occurrenceId) {
+        throw ArgumentError('Correction belongs to another progress scope.');
+      }
+    }
+    final total = await _quantityTotal(p.goalId, owner, p.occurrenceId);
+    final next = total + BigInt.from(p.delta);
+    if (next.isNegative) {
+      throw ArgumentError('Progress cannot become negative.');
+    }
+    if (!next.isValidInt) {
+      throw ArgumentError('Progress exceeds the supported integer range.');
+    }
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry recording.');
+    }
+    await access.sql.write(
+      'INSERT INTO goal_progress VALUES (?,?,?,?,?,?,?,?)',
+      [
+        p.id,
+        access.owner,
+        p.goalId,
+        p.goalRevision,
+        p.occurrenceId,
+        p.delta,
+        p.correctionOf,
+        p.recordedAt.toUtc().millisecondsSinceEpoch,
+      ],
+      {'goal_progress'},
+    );
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry recording.');
+    }
+  });
 
   /// Reads retained owner-scoped history using the segment/progress representation in the
   /// return type.

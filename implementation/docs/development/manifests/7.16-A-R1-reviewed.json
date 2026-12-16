@@ -1,0 +1,336 @@
+{
+  "milestone": "7.16-A-R1",
+  "status": "CONDITIONAL_PASS_HOST_ENGINEERING",
+  "checkpoint": "bd9c6431c15d8c5f133c8e0d3e051cb94ba209f7",
+  "tree": "9244c7994260013008456d86aa98beb6f1637959",
+  "branch": "feature/presentation-layer",
+  "reviewedSnapshot": "pre-closeout candidate; final documentation hashes in external closeout receipt",
+  "archives": [
+    {
+      "name": "7.16-A-validation-20261216T102339097Z-863fa93e.zip",
+      "sha256": "5d8569a365a42936e486fd3198b43c23302786714133d311329d26e2e1d61f18",
+      "receiptSha256": "7696d666acbf0fda96fb5ecb3020cf47119cbc0e84959a142fde19cac48b841f",
+      "installReceiptSha256": "a623f53a623705428fba747801b8d34db23643de9378a40b1d527f9c69c903e0"
+    },
+    {
+      "name": "7.16-A-R1-validation-20261216T102810708Z-8ef395bc.zip",
+      "sha256": "eac2a5c072ec5e141971785546957f7a33c13da10ce0c3d0dca63417bac65524",
+      "receiptSha256": "6fe8889b28b653fcf96c3c019eee882cd1837a1b60ab4bcace35eb2eb4fe95b9"
+    }
+  ],
+  "planSha256": "6dc24b718afaef32b62edb7b3406865ff900ce6653dcd82fa046fd5d2851403e",
+  "repairPlanSha256": "6c9091afffdba0186333fd8e7238f7f3072db26b328acee6ae1712eca35c7c53",
+  "repairs": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/goal_details.dart",
+      "beforeSha256": "ff94118426658d1143917d94f22a2801be48581b6f229475d484f780e76cf4ad",
+      "afterSha256": "5ed56e84123b52e0c1408c80717e297509ffa4f9a968083ac43874d976c9ae32"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+      "beforeSha256": "464c3885fa111cd60d2a834ec02d300005a305464dc6d06650b8cc65455f2afc",
+      "afterSha256": "b83f991a0e23dc9b2530cc4d8e241a1e84c73a72fe74f76ad7fa35b9484d775c"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_goals_workflow_test.dart",
+      "beforeSha256": "7145493b7c740811e3f6a03cbeb02131ab46dccb42c01948e69a65a533174627",
+      "afterSha256": "06036ecaba84752dfd4d65f5bb1301e2143edf26cfa59c1ff81faf723a7e2cc7"
+    }
+  ],
+  "initialHostEvidence": [
+    {
+      "name": "01-format",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+      "arguments": [
+        "format",
+        "lib/features/task_center/presentation/goals/quantity_input.dart",
+        "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+        "lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+        "lib/features/task_center/presentation/goals/goal_details.dart",
+        "lib/features/task_center/presentation/goals/task_goals_view.dart",
+        "lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+        "test/features/task_center/task_goals_workflow_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.9947423,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\01-format.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\01-format.stderr.log",
+      "stdoutSha256": "39a018c249f0907a5df57d7633fac7d07ec5f3bc28a1abcb26a6e0c3d64c2de5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "02-format-check",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/presentation/goals/quantity_input.dart",
+        "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+        "lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+        "lib/features/task_center/presentation/goals/goal_details.dart",
+        "lib/features/task_center/presentation/goals/task_goals_view.dart",
+        "lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+        "test/features/task_center/task_goals_workflow_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.9452811999999999,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\02-format-check.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\02-format-check.stderr.log",
+      "stdoutSha256": "d47ac24f778bf1878de0df1f7f3b32a50a665ffd502d45f5bb06c2d4dd9f891e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "03-analyze",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+      "arguments": [
+        "analyze",
+        "--no-pub"
+      ],
+      "exitCode": 0,
+      "seconds": 7.7114452,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\03-analyze.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\03-analyze.stderr.log",
+      "stdoutSha256": "6686c46b3a68aeffbce6035abd4824ebb8e152046f2b18d66ebb4bec7fdee9bf",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "04-focused",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native",
+        "--concurrency=1",
+        "test/features/task_center/task_goals_workflow_test.dart",
+        "test/features/task_center/occurrence_goal_attribution_test.dart"
+      ],
+      "exitCode": 1,
+      "seconds": 8.8284707,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\04-focused.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-validation-20261216T102339097Z-863fa93e\\logs\\04-focused.stderr.log",
+      "stdoutSha256": "76d9adf56ad4fb06514c6015f6d36c8e69ad6e2a07fd36cd3565abfab08eeb4d",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    }
+  ],
+  "hostEvidence": [
+    {
+      "name": "01-format",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+      "arguments": [
+        "format",
+        "lib/features/task_center/presentation/goals/goal_details.dart",
+        "lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+        "test/features/task_center/task_goals_workflow_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.8141862999999999,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\01-format.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\01-format.stderr.log",
+      "stdoutSha256": "40dda0d6720d5d81c116c7d712e568c462af50b3eb2133b082b66cd05745759b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "02-format-check",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+      "arguments": [
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib/features/task_center/presentation/goals/quantity_input.dart",
+        "lib/features/task_center/domain/repositories/task_goal_repository.dart",
+        "lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+        "lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+        "lib/features/task_center/presentation/goals/goal_details.dart",
+        "lib/features/task_center/presentation/goals/task_goals_view.dart",
+        "lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+        "lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+        "test/features/task_center/task_goals_workflow_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 0.9931344,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\02-format-check.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\02-format-check.stderr.log",
+      "stdoutSha256": "dd4162d45cd28c7ea812d6a31985866f5cc63b2ba41cf52202830085e7bf6b6f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "03-analyze",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+      "arguments": [
+        "analyze",
+        "--no-pub"
+      ],
+      "exitCode": 0,
+      "seconds": 5.0564618999999995,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\03-analyze.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\03-analyze.stderr.log",
+      "stdoutSha256": "87ae3c27ccab67e884028ad1d3eb7222ccdea858604a14f4079b7cf6ce170637",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "04-focused",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native",
+        "--concurrency=1",
+        "test/features/task_center/task_goals_workflow_test.dart",
+        "test/features/task_center/occurrence_goal_attribution_test.dart"
+      ],
+      "exitCode": 0,
+      "seconds": 8.286451,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\04-focused.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\04-focused.stderr.log",
+      "stdoutSha256": "12398574d7f83d16072574f426b1b2460e23f6395b6c30c063364a654c8f6b14",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    },
+    {
+      "name": "05-full",
+      "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+      "arguments": [
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded",
+        "--exclude-tags",
+        "recovery-native",
+        "--concurrency=1"
+      ],
+      "exitCode": 0,
+      "seconds": 210.1569903,
+      "stdout": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\05-full.stdout.log",
+      "stderr": "D:\\OS Folders\\Downloads\\7.16-A-R1-validation-20261216T102810708Z-8ef395bc\\logs\\05-full.stderr.log",
+      "stdoutSha256": "e2a2017cfcf520b6dd96592efc4253f553d853a13c6ee239b29e06a4ea648b24",
+      "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+    }
+  ],
+  "focusedPasses": 22,
+  "fullPasses": 543,
+  "excludedTags": [
+    "recovery-native"
+  ],
+  "fullConcurrency": 1,
+  "unrelatedPreservedCount": 3,
+  "files": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/quantity_input.dart",
+      "baselineBlob": "db7df320d149c4e98f3d7e1a3c10f2d274acdc07",
+      "installedSha256": "0d05d9bb563b6c9ff2e0bf16de324fb33a368f934f79229e9261a652606c2aa2",
+      "sha256": "08ecc7e71eac8b172d9acd12c4eec61d1694cddba7a0e402ddc0b2eaa155d0b1"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/task_goal_repository.dart",
+      "baselineBlob": "e9446533bc5c5e9132575a53ca00ee8c5e51a6d7",
+      "installedSha256": "1cc2a247377db9d5379706aea0eadcbbf0b36d09d1eaab09ef629b8a8e8ed7c0",
+      "sha256": "9634bbf39ea2df31e3c8ef94179c3ac948281fd74ae78584349d6b990a9c263c"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_task_goal_repository.dart",
+      "baselineBlob": "7486b1ccbee6ccbb37ee8510d45a67fc95b80614",
+      "installedSha256": "6b80da622fd5bc4a54822131b30a441095fe74da8930c8fca18500800a9f61e1",
+      "sha256": "18aff44ba7601ff5eaa1f9e6b6e286568e53783d7acce8e5414f613d5cc2e391"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_cubit.dart",
+      "baselineBlob": "19790ed843624f22e76852e91a0c945a304ecb84",
+      "installedSha256": "30a6b13f73bac356042e7a4a191ad9be885a5901a7a05be3f4a452c51d34c55a",
+      "sha256": "5be2840634adfd4b3047caa20cfee5bc79779250112e9f03ab1605c2079cf3e2"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/goal_details.dart",
+      "baselineBlob": "75b2cd08a74cd6f95d63c5eebb87b50e7767986e",
+      "installedSha256": "3f7298c8cd6088d842c448a69cf0e7646a9321801e2885c0b62c63d9494065fa",
+      "sha256": "5ed56e84123b52e0c1408c80717e297509ffa4f9a968083ac43874d976c9ae32"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+      "baselineBlob": "44cf8a96e77106f0db3302c3730a011929cd9f64",
+      "installedSha256": "a3f88f6073f8fffb492420f5a3d00b58935ad8839608e59c69222b5e3419f89b",
+      "sha256": "a3f88f6073f8fffb492420f5a3d00b58935ad8839608e59c69222b5e3419f89b"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/goals/cumulative_quantity_history.dart",
+      "baselineBlob": null,
+      "installedSha256": "7596236c917727abd94530a4feaf27a8164d886fe03f19898db5bff49ee97209",
+      "sha256": "b83f991a0e23dc9b2530cc4d8e241a1e84c73a72fe74f76ad7fa35b9484d775c"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_page.dart",
+      "baselineBlob": "05e267d9a4baba120602db20d48ff64dd65a0a7b",
+      "installedSha256": "55e3cd9ef92d7d5e35b12cfd0b54960e3cd019e48fce5e0bbdcc77b90d9d5217",
+      "sha256": "f5bd2adfd209accea764028b42dbd1231a02ef94ce7842f34f7fca6c2bc75e3a"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_goals_workflow_test.dart",
+      "baselineBlob": "b54512e13450ab94be450feb84c48d6bcd2748d8",
+      "installedSha256": "924eae47c35ff94f809c44cfdf9faeba225eba81235672d20369cf2f2e4bb3b3",
+      "sha256": "06036ecaba84752dfd4d65f5bb1301e2143edf26cfa59c1ff81faf723a7e2cc7"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "a10a7d3f5830ee5c6e1c18eae4b0624429165bb4",
+      "installedSha256": "ddacb64d2468a112cd115046b67e20d0e180f146d6ba5b43b60b1dd9d24e8fd7",
+      "sha256": "ddacb64d2468a112cd115046b67e20d0e180f146d6ba5b43b60b1dd9d24e8fd7"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "0a82aa1d91fe3dac05d4eb389f4ee11f599d4e41",
+      "installedSha256": "c75513bd31bb25e2eb1811bd9eb878962426a7eacee8dfec25daec9f83a15aea",
+      "sha256": "c75513bd31bb25e2eb1811bd9eb878962426a7eacee8dfec25daec9f83a15aea"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "bd333c8c1d1fd2c46f581398784df914dc9b7455",
+      "installedSha256": "5e907c655ba7e8c03cac193b4c19e159b3e2da57624245ce937b35b92fb3f7ca",
+      "sha256": "5e907c655ba7e8c03cac193b4c19e159b3e2da57624245ce937b35b92fb3f7ca"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "c6f4bc0a0c4201e750e4b96915364b7302bb6a49",
+      "installedSha256": "ac3ee9f110c709707df2beac14e951b188704c01c35ecd06b50d2de9e9410765",
+      "sha256": "ac3ee9f110c709707df2beac14e951b188704c01c35ecd06b50d2de9e9410765"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "c7bdf22f456b3dce0650397e6b02bf259c7cd773",
+      "installedSha256": "7072f7b03fc79510076b84163ee94601cead361ef8272660c10de342d66246f8",
+      "sha256": "7072f7b03fc79510076b84163ee94601cead361ef8272660c10de342d66246f8"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "ccdb6be28fc54a417e00af2edcbe5213338ec9ad",
+      "installedSha256": "8354b698ee6ec87463e187f95007b3a559269eaa7dc35db865b47869dce709da",
+      "sha256": "8354b698ee6ec87463e187f95007b3a559269eaa7dc35db865b47869dce709da"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "cf0609987d2b0e4ad7175e8375eb3a5145dd0bb1",
+      "installedSha256": "2c9fb84eea2668b8dacfac0f6f4f429b2a9a228f12a6a5d9cd0390eb728294e4",
+      "sha256": "2c9fb84eea2668b8dacfac0f6f4f429b2a9a228f12a6a5d9cd0390eb728294e4"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.16-A.md",
+      "baselineBlob": null,
+      "installedSha256": "514ced8798d1fef6b51040518de64b92f24e1adaa78bfb67dc58bbcdaa32867b",
+      "sha256": "514ced8798d1fef6b51040518de64b92f24e1adaa78bfb67dc58bbcdaa32867b"
+    }
+  ],
+  "limits": [
+    "Developer-host execution evidence only; no independent SDK rerun.",
+    "Initial host formatted source hashes pinned; not complete transformation reconstruction.",
+    "Native Android, production recovery, representative performance and broader localization remain open.",
+    "No Git publication or release acceptance authorized."
+  ]
+}
