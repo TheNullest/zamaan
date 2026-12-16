@@ -41,7 +41,7 @@ final class TimerState extends Equatable {
   /// the already saved duration is exposed; the open interval is untrusted.
   final Duration elapsed;
 
-  /// Clock inconsistency detected in this process; no automatic repair is made.
+  /// Untrusted open interval: local detection or a persisted unresolved review.
   final bool clockIssue;
 
   /// The single running session, or null. Paused sessions remain in [timers].
@@ -76,8 +76,8 @@ final class TimerState extends Equatable {
 ///
 /// On recovery, the open interval is measured from its stored UTC boundary.
 /// Thereafter monotonic time advances the display, including delayed frames.
-/// Clock divergence only blocks commands and exposes an error: it never changes
-/// historical timestamps or decides an unresolved clock-recovery policy.
+/// Clock divergence latches an exact observation and blocks ordinary writes until
+/// explicit revalidation or terminal resolution. History remains authoritative.
 class TimerCubit extends Cubit<TimerState> {
   /// Starts repository observation. Injectable clocks support deterministic tests.
   /// [clockTolerance] tolerates sampling/precision noise; it is not a policy for
@@ -105,7 +105,7 @@ class TimerCubit extends Cubit<TimerState> {
 
   /// Public-safe rejection used only for a timer blocked by clock divergence.
   static const _clockIssueError =
-      'Device clock changed. Timer data is unchanged; restore/review the clock before continuing.';
+      'Device clock changed. Resolve the clock review before continuing.';
 
   /// Explicit persistence dependency; no service lookup occurs in this workflow.
   final TimeTrackingRepository repository;
@@ -160,6 +160,21 @@ class TimerCubit extends Cubit<TimerState> {
   /// Recovered open interval at observation time; not written back as a counter.
   Duration _recoveredOpen = Duration.zero;
 
+  /// First reconstructed observation for the current anchor, until committed.
+  TimerClockEvent? _reconstructionEvent;
+
+  /// First anomaly detected using this process's original segment anchor.
+  /// A pending incident recovered from SQLite is never assigned this identity.
+  TimerClockEvent? _localAnomaly;
+
+  /// Tracks successful evidence commits; the immutable local event is retained
+  /// until explicit resolution or a change of segment.
+  bool _reconstructionSaved = false;
+  bool _anomalySaved = false;
+
+  /// One in-flight evidence write, drained on command, observation retry and close.
+  Future<bool>? _clockWrite;
+
   /// Whether callbacks/commands may publish state during the current lifecycle.
   bool get _alive => !_closing && !isClosed;
 
@@ -169,30 +184,182 @@ class TimerCubit extends Cubit<TimerState> {
   /// Retries observation after a recoverable read failure without resetting data.
   Future<bool> refresh() async {
     if (!_alive || _commandInFlight) return false;
+    await _flushClockEvidence();
+    if (!_alive || _commandInFlight) return false;
     return _observe();
   }
 
-  /// Rechecks the current running segment against its existing clock anchor.
-  ///
-  /// Returns true only for a ready, live, non-busy observation with consistent
-  /// clock samples. No subscription is replaced, no boundary is changed, and
-  /// no elapsed time is persisted. An unavailable observation requires
-  /// [refresh], not a new clock anchor. Clear only a resolved clock rejection,
-  /// leaving unrelated command or read errors intact.
-  bool recheckClock() {
-    if (!_alive ||
-        !state.ready ||
-        _commandInFlight ||
-        state.active == null ||
-        _anchorWall == null) {
+  /// Revalidates only an incident detected with the still-live original anchor.
+  /// Persisting the resolution does not credit elapsed time or replace the stream.
+  /// A pending incident recovered after restart cannot be revalidated by guessing
+  /// a new monotonic anchor; terminal resolution remains explicitly available.
+  Future<bool> recheckClock() async {
+    if (!_alive || !state.ready || _commandInFlight || state.active == null) {
       return false;
     }
     _tick();
-    if (state.clockIssue) return false;
-    if (state.error == _clockIssueError) {
-      emit(state.copyWith(clearError: true));
+    final anomaly = _localAnomaly;
+    final guard = _guardFor(state.active!.id);
+    if (anomaly == null) return !state.clockIssue;
+    if (guard == null || !guard().consistent) return false;
+    return _run(() async {
+      final result = await repository.resolveClockEvent(
+        eventId: anomaly.id,
+        segmentId: anomaly.segmentId,
+        resolution: TimerClockResolution.revalidated,
+        clockGuard: guard,
+      );
+      if (result.isRight() && identical(_localAnomaly, anomaly)) {
+        _localAnomaly = null;
+        _anomalySaved = false;
+      }
+      return result;
+    }, allowClockReview: true);
+  }
+
+  /// Stops the exact durably blocked segment after an explicit user decision.
+  /// A positive confirmed end needs a reason; absence of an end means zero
+  /// credit for this open interval only. The repository checks the event token.
+  Future<bool> resolveUncertainInterval({
+    required String segmentId,
+    required String eventId,
+    DateTime? confirmedEnd,
+    String? reason,
+  }) async {
+    if (!_alive || !state.ready || _commandInFlight) return false;
+    final running = state.timers
+        .where((t) => t.session.state == TimerSessionState.running)
+        .firstOrNull;
+    if (running?.openSegmentId != segmentId ||
+        running?.clockReviewId != eventId) {
+      return false;
     }
-    return true;
+    return _run(() async {
+      final result = await repository.resolveClockEvent(
+        eventId: eventId,
+        segmentId: segmentId,
+        resolution: confirmedEnd == null
+            ? TimerClockResolution.discarded
+            : TimerClockResolution.confirmed,
+        confirmedEnd: confirmedEnd,
+        reason: reason,
+      );
+      if (result.isRight() && _localAnomaly?.segmentId == segmentId) {
+        _localAnomaly = null;
+        _anomalySaved = false;
+      }
+      return result;
+    }, allowClockReview: true);
+  }
+
+  /// Samples the captured anchor at an actual repository transition boundary.
+  /// The callback keeps immutable anchor readings, so a held command can drain
+  /// during shutdown without reanchoring. A profile change revokes its authority.
+  TimerClockGuard? _guardFor(String sessionId) {
+    final running = state.timers
+        .where(
+          (t) =>
+              t.session.id == sessionId &&
+              t.session.state == TimerSessionState.running,
+        )
+        .firstOrNull;
+    final wall = _anchorWall;
+    final segmentId = _anchorSegment;
+    if (running == null) return null;
+    if (wall == null ||
+        segmentId == null ||
+        running.openSegmentId != segmentId) {
+      throw StateError(
+        'The running clock anchor is unavailable. Reload the timer.',
+      );
+    }
+    final monoAnchor = _anchorMonotonic;
+    final recovered = _recoveredOpen;
+    final owner = _ownerId;
+    final start = running.runningSince!;
+    return () {
+      if (_ownerId != owner) throw StateError('Local profile changed.');
+      final elapsed = _monotonicNow - monoAnchor;
+      final observed = _wallClock().toUtc();
+      final expected = wall.add(elapsed);
+      final consistent =
+          !elapsed.isNegative &&
+          !(recovered + elapsed).isNegative &&
+          !observed.isBefore(start) &&
+          observed.difference(expected).abs() <= clockTolerance;
+      // A failure inside an enclosing occurrence transaction may roll back its
+      // nested evidence write as well. Retain the same observation locally for
+      // a safe retry after the enclosing command has returned.
+      if (!consistent && _anchorSegment == segmentId) {
+        _localAnomaly ??= TimerClockEvent(
+          id: const Uuid().v4(),
+          segmentId: segmentId,
+          kind: TimerClockEventKind.anomaly,
+          observedAt: observed,
+          expectedAt: expected,
+        );
+      }
+      return TimerClockSample(
+        segmentId: segmentId,
+        observedAt: observed,
+        expectedAt: expected,
+        consistent: consistent,
+        anomalyId: !consistent ? _localAnomaly?.id : null,
+      );
+    };
+  }
+
+  /// Commits captured evidence without replacing the existing timer observation.
+  /// Callers share one future. Retained unsaved observations can be retried after
+  /// a write failure; the open interval remains blocked while evidence is pending.
+  Future<bool> _flushClockEvidence() {
+    final inFlight = _clockWrite;
+    if (inFlight != null) return inFlight;
+    final reconstruction = _reconstructionSaved ? null : _reconstructionEvent;
+    final anomaly = _anomalySaved ? null : _localAnomaly;
+    if (reconstruction == null && anomaly == null) return Future.value(true);
+    final write = Future<bool>.microtask(
+      () => _writeClockEvidence(reconstruction, anomaly),
+    );
+    _clockWrite = write;
+    return write;
+  }
+
+  /// Writes the captured identities, preserving the local latch on failure.
+  /// Late responses for another segment cannot mark its observations as saved.
+  Future<bool> _writeClockEvidence(
+    TimerClockEvent? reconstruction,
+    TimerClockEvent? anomaly,
+  ) async {
+    try {
+      for (final event in [reconstruction, anomaly].nonNulls) {
+        final result = await repository.recordClockEvent(event);
+        if (result.isLeft()) {
+          if (_alive && _anchorSegment == event.segmentId) {
+            emit(
+              state.copyWith(
+                error: 'Unable to save clock evidence. Retry clock review without changing history.',
+              ),
+            );
+          }
+          return false;
+        }
+        if (identical(_reconstructionEvent, event)) _reconstructionSaved = true;
+        if (identical(_localAnomaly, event)) _anomalySaved = true;
+      }
+      return true;
+    } on Object {
+      if (_alive) {
+        emit(
+          state.copyWith(
+            error: 'Unable to save clock evidence. Retry clock review.',
+          ),
+        );
+      }
+      return false;
+    } finally {
+      _clockWrite = null;
+    }
   }
 
   /// Removes stale owner data immediately, then reloads after any atomic command
@@ -203,6 +370,14 @@ class TimerCubit extends Cubit<TimerState> {
     if (_initial?.isCompleted == false) _initial!.complete(false);
     emit(TimerState(busy: _commandInFlight));
     if (_commandDone?.isCompleted == false) await _commandDone!.future;
+    final evidence = _clockWrite;
+    if (evidence != null) await evidence;
+    // Do not re-use an anchor from a previously selected profile, even if a
+    // later selection happens to expose the same segment identity.
+    _anchorSegment = null;
+    _anchorWall = null;
+    _localAnomaly = null;
+    _reconstructionEvent = null;
     if (_alive) await _observe();
   }
 
@@ -266,6 +441,18 @@ class TimerCubit extends Cubit<TimerState> {
       _recoveredOpen = running == null
           ? Duration.zero
           : _anchorWall!.difference(running.runningSince!);
+      _localAnomaly = null;
+      _anomalySaved = false;
+      _reconstructionSaved = running?.reconstructed ?? false;
+      _reconstructionEvent =
+          running != null && !_commandInFlight && !_reconstructionSaved
+          ? TimerClockEvent(
+              id: const Uuid().v4(),
+              segmentId: running.openSegmentId!,
+              kind: TimerClockEventKind.reconstructed,
+              observedAt: _anchorWall!,
+            )
+          : null;
     }
     emit(
       state.copyWith(
@@ -284,10 +471,9 @@ class TimerCubit extends Cubit<TimerState> {
     }
   }
 
-  /// Recomputes elapsed display independently of frame/ticker delays. A negative
-  /// open interval or significant clock divergence is shown as untrusted; only
-  /// committed duration is displayed until the clock is consistent again.
-  /// This fallback is presentation-only and never closes or repairs a segment.
+  /// Recomputes elapsed from the process anchor. A discrepancy latches evidence
+  /// immediately; a later apparently consistent sample does not silently clear it.
+  /// Durable evidence and uncommitted time remain separate from saved duration.
   void _tick() {
     if (!_alive) return;
     final running = state.timers
@@ -301,17 +487,31 @@ class TimerCubit extends Cubit<TimerState> {
     final now = _wallClock().toUtc();
     final discrepancy = now.difference(_anchorWall!) - monotonic;
     final openElapsed = _recoveredOpen + monotonic;
-    final issue =
+    final inconsistent =
         now.isBefore(running.runningSince!) ||
         monotonic.isNegative ||
         openElapsed.isNegative ||
         discrepancy.abs() > clockTolerance;
+    // During an admitted command its checked repository callback owns the
+    // boundary sample. Do not start a competing evidence write for a stale row.
+    if (inconsistent && !_commandInFlight && running.clockReviewId == null) {
+      _localAnomaly ??= TimerClockEvent(
+        id: const Uuid().v4(),
+        segmentId: running.openSegmentId!,
+        kind: TimerClockEventKind.anomaly,
+        observedAt: now,
+        expectedAt: _anchorWall!.add(monotonic),
+      );
+    }
+    final issue =
+        inconsistent || _localAnomaly != null || running.clockReviewId != null;
     emit(
       state.copyWith(
         elapsed: issue ? running.recorded : running.recorded + openElapsed,
         clockIssue: issue,
       ),
     );
+    if (!_commandInFlight) unawaited(_flushClockEvidence());
   }
 
   /// Rejects stale switch confirmations, including a changed active session.
@@ -363,6 +563,7 @@ class TimerCubit extends Cubit<TimerState> {
               newSessionId: const Uuid().v4(),
               target: target,
               occurrenceId: occurrenceId,
+              clockGuard: _guardFor(active.id),
             );
       final result = selection == null
           ? await command()
@@ -372,7 +573,8 @@ class TimerCubit extends Cubit<TimerState> {
   }
 
   /// Closes a running interval but retains its session for explicit resumption.
-  Future<bool> pause(String id) => _run(() => repository.pause(id));
+  Future<bool> pause(String id) =>
+      _run(() => repository.pause(id, clockGuard: _guardFor(id)));
 
   /// Resumes this retained session, optionally switching atomically from the
   /// active timer identified in a user confirmation.
@@ -381,7 +583,13 @@ class TimerCubit extends Cubit<TimerState> {
     if (state.active?.id == id) return true;
     if (!_confirm(switchFromSessionId)) return false;
     return _run(
-      () => repository.resume(id, switchingFromSessionId: switchFromSessionId),
+      () => repository.resume(
+        id,
+        switchingFromSessionId: switchFromSessionId,
+        clockGuard: switchFromSessionId == null
+            ? null
+            : _guardFor(switchFromSessionId),
+      ),
     );
   }
 
@@ -389,18 +597,19 @@ class TimerCubit extends Cubit<TimerState> {
   Future<bool> stop([String? id]) async {
     final selected = id ?? state.active?.id;
     if (selected == null) return false;
-    return _run(() => repository.stop(selected));
+    return _run(
+      () => repository.stop(selected, clockGuard: _guardFor(selected)),
+    );
   }
 
   /// Keeps a command busy through its persisted outcome and current snapshot read.
   /// Exceptions and read failures do not unlock a competing in-flight command.
-  Future<bool> _run(Future<EResult<void>> Function() command) async {
+  Future<bool> _run(
+    Future<EResult<void>> Function() command, {
+    bool allowClockReview = false,
+  }) async {
     if (!_alive || !state.ready || _commandInFlight) return false;
     _tick();
-    if (state.clockIssue) {
-      emit(state.copyWith(error: _clockIssueError));
-      return false;
-    }
     // A profile transition invalidates both the command response and its
     // subsequent snapshot, even if the original profile is selected again.
     final generation = _generation;
@@ -409,6 +618,22 @@ class TimerCubit extends Cubit<TimerState> {
     _commandDone = done;
     emit(state.copyWith(busy: true, clearError: true));
     try {
+      if (!await _flushClockEvidence() ||
+          !_alive ||
+          generation != _generation) {
+        return false;
+      }
+      // An anomaly may have been latched while a reconstruction write was in
+      // flight. Drain that distinct observation before allowing resolution.
+      if (!await _flushClockEvidence() ||
+          !_alive ||
+          generation != _generation) {
+        return false;
+      }
+      if (state.clockIssue && !allowClockReview) {
+        emit(state.copyWith(error: _clockIssueError));
+        return false;
+      }
       final result = await command();
       if (!_alive || generation != _generation) return false;
       final failure = result.fold<String?>(
@@ -416,7 +641,13 @@ class TimerCubit extends Cubit<TimerState> {
         (_) => null,
       );
       if (failure != null) {
-        emit(state.copyWith(error: failure));
+        // If a checked boundary fault rolled back with an enclosing command,
+        // persist the exact locally captured observation after that rollback.
+        await _flushClockEvidence();
+        if (_alive && generation == _generation) {
+          _tick();
+          emit(state.copyWith(error: failure));
+        }
         return false;
       }
       // A one-shot query makes the persisted outcome immediately actionable
@@ -462,11 +693,14 @@ class TimerCubit extends Cubit<TimerState> {
     _closing = true;
     ++_generation;
     _ticker?.cancel();
-    _stopwatch.stop();
     if (_initial?.isCompleted == false) _initial!.complete(false);
     await _subscription?.cancel();
     await _ownerSubscription?.cancel();
     if (_commandDone?.isCompleted == false) await _commandDone!.future;
+    final evidence = _clockWrite;
+    if (evidence != null) await evidence;
+    // A held transition samples its original monotonic clock while draining.
+    _stopwatch.stop();
     await super.close();
   }
 }

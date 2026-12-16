@@ -290,6 +290,19 @@ OriginalScheduleSlot _slot(
 /// overlaps, correction branches and unresolved pre-binding attribution.
 Future<void> _validateActivity(SqlStore sql) async {
   await _checkTimers(sql);
+  // The archive cannot assert an unresolved review or credit inconsistent with
+  // the retained original end. A reasoned correction may change effective time,
+  // but must not change the original end against which the resolution is checked.
+  await _rejectRows(sql, """
+    SELECT 1 FROM timer_clock_events c
+    JOIN time_segments e ON e.id=c.segment_id
+    JOIN time_sessions s ON s.id=e.session_id
+    WHERE s.source!='timer' OR e.ended_at_ms IS NULL
+      OR (c.kind='anomaly' AND c.resolution IS NULL)
+      OR (c.resolution IN ('discarded','confirmed') AND (s.state!='stopped' OR c.credited_end_ms!=e.ended_at_ms))
+      OR (c.resolution='discarded' AND c.credited_end_ms!=e.started_at_ms)
+      OR (c.resolution='confirmed' AND c.credited_end_ms<=e.started_at_ms)
+  """);
   // The v8 time window index has no session prefix. Aggregate once so a
   // dense archive cannot trigger a full segment scan for every session.
   await _rejectRows(sql, '''
@@ -456,7 +469,7 @@ Future<void> _validateDeadlines(SqlStore sql) async {
   }
 }
 
-/// Validates the complete archive using the real v9 schema and FK enforcement.
+/// Validates the complete archive using the real v10 schema and FK enforcement.
 /// Re-reading from SQLite also verifies canonical key ordering and exact values.
 Future<_ValidatedDataset> _validate(_Dataset data) async {
   if (data.profiles.isEmpty) throw const _Rejected(RecoveryStatus.noProfiles);

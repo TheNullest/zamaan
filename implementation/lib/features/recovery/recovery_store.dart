@@ -192,7 +192,7 @@ final class _Dataset {
   /// Saved source selection, or null if no selection was stored.
   final String? selection;
 
-  /// Organized according to the closed v9 manifest.
+  /// Organized according to the closed v10 manifest.
   final List<List<_Row>> rows;
 
   /// Supplies all local profiles without exposing private task or time details.
@@ -231,7 +231,7 @@ final class _Dataset {
   }
 }
 
-/// Verifies that every v9 persisted column has a prescribed recovery treatment.
+/// Verifies that every v10 persisted column has a prescribed recovery treatment.
 /// Views and SQLite sequence state are classified explicitly. SQL definitions,
 /// indexes and triggers always belong to the destination schema.
 Future<void> verifyRecoverySchema(SqlStore sql) async {

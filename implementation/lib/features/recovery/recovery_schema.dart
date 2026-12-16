@@ -1,6 +1,6 @@
 part of 'recovery_engine.dart';
 
-/// Closed v9 field allowlist in forward FK dependency order. A hash denotes
+/// Closed v10 field allowlist in forward FK dependency order. A hash denotes
 /// an integer, a question mark denotes SQL NULL, and unmarked fields are text.
 final _sections = [
   _Section(
@@ -123,11 +123,20 @@ final _sections = [
     'id',
     'id owner_id task_id? subtask_id? civil_day# minute_of_day#? timezone_id? due_ms#?',
   ),
+  _Section(
+    'timer_clock_events',
+    'id',
+    'id segment_id kind observed_at_ms# expected_at_ms#? resolution? resolved_at_ms#? credited_end_ms#? reason?',
+  ),
 ];
 
 /// The authenticated payload-v1 manifest ends before v9 deadlines. Never
 /// interpret a v2 payload missing its required deadline section as legacy.
 const _legacySectionCount = 22;
+
+/// The v2 payload has deadlines but no clock evidence. Both legacy formats
+/// map absent newer sections to empty lists only after version-specific checks.
+const _deadlineSectionCount = 23;
 
 /// Other schema objects and their prescribed treatment in v1.
 const _omitted = <String, Set<String>>{

@@ -52,11 +52,12 @@ class ControlledTimerRepository extends DriftTimeTrackingRepository {
   });
 
   @override
-  EResultFuture<void> pause(String id) async {
+  /// Delays the real checked transition, retaining the decision-time clock guard.
+  EResultFuture<void> pause(String id, {TimerClockGuard? clockGuard}) async {
     if (!entered.isCompleted) entered.complete();
     if (release != null) await release!.future;
     if (throwOnPause) throw StateError('Injected transport failure');
-    return super.pause(id);
+    return super.pause(id, clockGuard: clockGuard);
   }
 }
 
@@ -437,13 +438,13 @@ void main() {
       expect(right(await time.recordedDuration(task)), Duration.zero);
       // Rechecking an unchanged anomalous clock cannot release the runner.
       final segmentId = cubit.state.timers.single.openSegmentId;
-      expect(cubit.recheckClock(), isFalse);
+      expect(await cubit.recheckClock(), isFalse);
       expect(cubit.state.clockIssue, isTrue);
       expect(cubit.state.elapsed, Duration.zero);
       // Restoring the clock reuses the same observation and anchor, without
       // granting credit through a guessed historical correction.
       wall = wall.add(const Duration(minutes: 1));
-      expect(cubit.recheckClock(), isTrue);
+      expect(await cubit.recheckClock(), isTrue);
       expect(cubit.state.ready, isTrue);
       expect(cubit.state.clockIssue, isFalse);
       expect(cubit.state.error, isNull);
@@ -455,6 +456,155 @@ void main() {
         right(await time.recordedDuration(task)),
         const Duration(minutes: 5),
       );
+    },
+  );
+
+  // Anomaly evidence remains an owned, durable blocker after closing the
+  // controller; a new monotonic anchor cannot automatically clear it.
+  test('durable clock review survives controller replacement and explicit zero-credit close', () async {
+    final first = await controller();
+    expect(await first.start(task), isTrue);
+    final id = first.state.active!.id;
+    advance(const Duration(minutes: 4));
+    expect(await first.pause(id), isTrue);
+    advance(const Duration(minutes: 1));
+    expect(await first.resume(id), isTrue);
+    wall = wall.add(const Duration(hours: 2));
+    await first.refresh();
+    expect(first.state.clockIssue, isTrue);
+    expect(await first.stop(id), isFalse);
+    await first.close();
+    final blocked = right(await time.timers()).single;
+    expect(blocked.clockReviewId, isNotNull);
+    expect((await time.stop(id)).isLeft(), isTrue);
+    final second = await controller();
+    addTearDown(second.close);
+    expect(second.state.clockIssue, isTrue);
+    expect(await second.recheckClock(), isFalse);
+    expect(
+      await second.resolveUncertainInterval(
+        segmentId: blocked.openSegmentId!,
+        eventId: 'stale',
+      ),
+      isFalse,
+    );
+    expect(
+      await second.resolveUncertainInterval(
+        segmentId: blocked.openSegmentId!,
+        eventId: blocked.clockReviewId!,
+      ),
+      isTrue,
+    );
+    expect(
+      right(await time.recordedDuration(task)),
+      const Duration(minutes: 4),
+    );
+    final history = await time.watchHistory(target: task).first;
+    final closed = history.singleWhere(
+      (r) => r.original.id == blocked.openSegmentId,
+    );
+    expect(closed.duration, Duration.zero);
+    expect(
+      closed.clockEvents.any(
+        (e) => e.resolution == TimerClockResolution.discarded,
+      ),
+      isTrue,
+    );
+    expect(
+      closed.clockEvents.any(
+        (e) => e.kind == TimerClockEventKind.reconstructed,
+      ),
+      isTrue,
+    );
+  });
+
+  // The actual transaction boundary is sampled after a held command is released.
+  // The rejected pause cannot commit a forward jump, even when the previous
+  // presentation sample was consistent.
+  test('clock changes during held command are rejected and retained', () async {
+    final controlled = ControlledTimerRepository(access);
+    addTearDown(controlled.errors.close);
+    final cubit = await controller(controlled);
+    addTearDown(cubit.close);
+    expect(await cubit.start(task), isTrue);
+    final id = cubit.state.active!.id;
+    controlled.release = Completer<void>();
+    final pending = cubit.pause(id);
+    await controlled.entered.future;
+    wall = wall.add(const Duration(hours: 3));
+    controlled.release!.complete();
+    expect(await pending, isFalse);
+    final snapshot = right(await time.timers()).single;
+    expect(snapshot.clockReviewId, isNotNull);
+    expect(snapshot.recorded, Duration.zero);
+    expect((await time.stop(id)).isLeft(), isTrue);
+  });
+
+  // Resolution is a single transaction over the event and the original segment.
+  // A stale token or injected write fault must leave the running timer intact.
+  test(
+    'confirmed clock resolution validates token and rolls back as a unit',
+    () async {
+      right(await time.start(sessionId: 'review', target: task));
+      final snapshot = right(await time.timers()).single;
+      final segmentId = snapshot.openSegmentId!;
+      final event = TimerClockEvent(
+        id: 'evidence',
+        segmentId: segmentId,
+        kind: TimerClockEventKind.anomaly,
+        observedAt: wall.add(const Duration(hours: 1)),
+        expectedAt: wall,
+      );
+      expect(right(await time.recordClockEvent(event)), 'evidence');
+      expect(right(await time.recordClockEvent(event)), 'evidence');
+      final end = wall.add(const Duration(minutes: 3));
+      expect(
+        (await time.resolveClockEvent(
+          eventId: 'stale',
+          segmentId: segmentId,
+          resolution: TimerClockResolution.confirmed,
+          confirmedEnd: end,
+          reason: 'Reviewed',
+        )).isLeft(),
+        isTrue,
+      );
+      await db.customStatement(
+        "CREATE TEMP TRIGGER fail_review BEFORE UPDATE ON timer_clock_events BEGIN SELECT RAISE(ABORT,'Injected failure'); END",
+      );
+      expect(
+        (await time.resolveClockEvent(
+          eventId: 'evidence',
+          segmentId: segmentId,
+          resolution: TimerClockResolution.confirmed,
+          confirmedEnd: end,
+          reason: 'Reviewed',
+        )).isLeft(),
+        isTrue,
+      );
+      expect(right(await time.timers()).single.clockReviewId, 'evidence');
+      expect(right(await time.recordedDuration(task)), Duration.zero);
+      await db.customStatement('DROP TRIGGER fail_review');
+      right(
+        await time.resolveClockEvent(
+          eventId: 'evidence',
+          segmentId: segmentId,
+          resolution: TimerClockResolution.confirmed,
+          confirmedEnd: end,
+          reason: 'Reviewed',
+        ),
+      );
+      expect(
+        right(await time.recordedDuration(task)),
+        const Duration(minutes: 3),
+      );
+      final record = (await time.watchHistory(target: task).first).single;
+      expect(record.original.id, segmentId);
+      expect(record.clockEvents.single.reason, 'Reviewed');
+      expect(
+        record.clockEvents.single.resolution,
+        TimerClockResolution.confirmed,
+      );
+      expect(record.clockEvents.single.creditedEnd, end);
     },
   );
 

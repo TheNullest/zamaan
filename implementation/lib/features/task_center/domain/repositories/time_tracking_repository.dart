@@ -23,9 +23,10 @@ abstract interface class TimeTrackingRepository {
   });
 
   /// Atomically closes the segment and pauses the timer; stopped sessions are rejected.
-  ///
+  /// [clockGuard] samples the original anchor at the transactional decision.
+  /// A pending anomaly blocks ordinary closure even without a supplied guard.
   /// [sessionId]: Stable time-session identity grouping pause/resume segments.
-  EResultFuture<void> pause(String sessionId);
+  EResultFuture<void> pause(String sessionId, {TimerClockGuard? clockGuard});
 
   /// Resumes a paused session with an open segment; uniqueness prevents competing running
   /// timers. Its new original start must be at or after every prior original
@@ -35,20 +36,24 @@ abstract interface class TimeTrackingRepository {
   /// [sessionId]: Stable time-session identity grouping pause/resume segments.
   /// When [switchingFromSessionId] identifies the observed running timer,
   /// pauses it and resumes this session at one atomic boundary. Omitting it
-  /// never silently replaces another active timer.
+  /// never silently replaces another active timer. [clockGuard] validates that
+  /// boundary against the existing runner's original process anchor.
   EResultFuture<void> resume(
     String sessionId, {
     String? switchingFromSessionId,
+    TimerClockGuard? clockGuard,
   });
 
   /// Atomically closes a running segment and stops its session; already-stopped sessions
-  /// add no time.
+  /// add no time. [clockGuard] checks the sampled original-anchor boundary;
+  /// an unresolved incident requires explicit recovery instead.
   ///
   /// [sessionId]: Stable time-session identity grouping pause/resume segments.
-  EResultFuture<void> stop(String sessionId);
+  EResultFuture<void> stop(String sessionId, {TimerClockGuard? clockGuard});
 
   /// Atomically pauses the explicitly identified timer and starts the requested target at
   /// the same clock boundary. Failure preserves the original active timer.
+  /// [clockGuard] supplies the checked sample for that exact original runner.
   ///
   /// [target]: Associated task/subtask; where nullable, null denotes a standalone manual
   /// record.
@@ -58,6 +63,25 @@ abstract interface class TimeTrackingRepository {
     required String newSessionId,
     required WorkTarget target,
     String? occurrenceId,
+    TimerClockGuard? clockGuard,
+  });
+
+  /// Persists an exact owned open-segment observation. Repeated reconstruction
+  /// evidence or unresolved anomaly observations return the already saved identity.
+  /// The operation cannot close, credit, or correct any interval.
+  EResultFuture<String> recordClockEvent(TimerClockEvent event);
+
+  /// Resolves the exact unresolved incident transactionally. Revalidation requires
+  /// a consistent original-anchor [clockGuard] at the decision boundary. Terminal
+  /// resolution stops the session at its original start (discarded) or the explicitly
+  /// supplied [confirmedEnd] with a nonempty [reason] (confirmed).
+  EResultFuture<void> resolveClockEvent({
+    required String eventId,
+    required String segmentId,
+    required TimerClockResolution resolution,
+    DateTime? confirmedEnd,
+    String? reason,
+    TimerClockGuard? clockGuard,
   });
 
   /// Observes the sole running session or null; paused/manual sessions are not active

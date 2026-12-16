@@ -1,4 +1,4 @@
-// Owns schema v9 and startup-only transactional migration from frozen v1-v8 layouts. Unknown
+// Owns schema v10 and startup-only transactional migration from v1-v9 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 8 || to != 9) {
+      if (from < 1 || from > 9 || to != 10) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -96,7 +96,8 @@ class ZamaanDatabase extends _$ZamaanDatabase {
             await migrator.createTable(occurrenceGoalBindings);
           }
           if (from != 1 && from < 8) await _addReminders(migrator);
-          if (from != 1) await _addDeadlines(migrator);
+          if (from != 1 && from < 9) await _addDeadlines(migrator);
+          if (from != 1) await _addClockEvents(migrator);
           if ((await customSelect(
             'PRAGMA foreign_key_check',
           ).get()).isNotEmpty) {
@@ -117,6 +118,24 @@ class ZamaanDatabase extends _$ZamaanDatabase {
       }
     },
   );
+
+  /// Adds only empty clock evidence; existing segments and their accounting are unchanged.
+  /// Unexpected schema objects abort the startup migration rather than being reused.
+  Future<void> _addClockEvents(Migrator migrator) async {
+    final collisions = await customSelect(
+      "SELECT name FROM sqlite_master WHERE name IN ('timer_clock_events', "
+      "'one_pending_clock_review', 'one_clock_reconstruction', 'clock_events_by_segment')",
+    ).get();
+    if (collisions.isNotEmpty) {
+      throw StateError(
+        'Existing schema conflicts with the v10 clock migration.',
+      );
+    }
+    await migrator.createTable(timerClockEvents);
+    await migrator.createIndex(onePendingClockReview);
+    await migrator.createIndex(oneClockReconstruction);
+    await migrator.createIndex(clockEventsBySegment);
+  }
 
   /// Adds the independent v9 deadline table with no inferred legacy deadlines.
   /// Unexpected objects cause the enclosing migration transaction to roll back.

@@ -192,8 +192,9 @@ void main() {
     expect(timer.state.elapsed, Duration.zero);
     wall = wall.subtract(const Duration(hours: 1));
     await tester.tap(find.text('Recheck device clock'));
-    // Recheck is synchronous: do not wait for a replacement database stream
-    // or advance the injected clocks to manufacture a successful result.
+    // The durable review commits asynchronously, without recreating the stream.
+    // Pump only the widget clock; the injected evidence clocks stay unchanged.
+    await tester.pumpAndSettle();
     expect(timer.state.ready, isTrue);
     expect(timer.state.clockIssue, isFalse);
     expect(timer.state.timers.single.openSegmentId, segmentId);
@@ -207,6 +208,57 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Paused: 00:01:05'), findsOneWidget);
     expect(timer.state.timers.single.recorded, const Duration(seconds: 65));
+    await unmount(tester);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  // Exercise the real bilingual-capable dialog and its zero-credit decision.
+  // The committed history must not acquire the simulated one-hour wall jump.
+  testWidgets('clock review dialog explicitly stops without uncertain credit', (
+    tester,
+  ) async {
+    var wall = DateTime.utc(2026, 12, 3, 10);
+    const monotonic = Duration.zero;
+    await initializeFixtures(
+      clock: () => wall,
+      monotonicClock: () => monotonic,
+    );
+    final timer = sl<TimerCubit>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TargetTimerControls(
+            timer: timer,
+            target: WorkTarget.task('task'),
+            bilingual: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start timer'));
+    await tester.pumpAndSettle();
+    wall = wall.add(const Duration(hours: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('clock-resolve-interval')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('clock-resolve-interval')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('clock-discard-interval')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('clock-discard-interval')));
+    await tester.pumpAndSettle();
+    expect(timer.state.active, isNull);
+    expect(
+      (await sl<TimeTrackingRepository>().recordedDuration(
+        WorkTarget.task('task'),
+      )).getOrElse(() => const Duration(days: 1)),
+      Duration.zero,
+    );
     await unmount(tester);
   }, timeout: const Timeout(Duration(minutes: 2)));
 }

@@ -109,7 +109,7 @@ void main() {
     }
   });
 
-  test('classifies every persisted v9 table and column', () async {
+  test('classifies every persisted v10 table and column', () async {
     final fixture = await _Workspace.create();
     try {
       await verifyRecoverySchema(fixture.storage);
@@ -308,6 +308,10 @@ void main() {
         expect(await prepare(), RecoveryStatus.invalidBackup);
         row[7] = DateTime.utc(2030, 1, 2, 8).millisecondsSinceEpoch;
         expect(await prepare(), RecoveryStatus.ready);
+        root[0] = 3;
+        expect(await prepare(), RecoveryStatus.invalidBackup);
+        sections.add(['timer_clock_events', 0, <Object?>[]]);
+        expect(await prepare(), RecoveryStatus.ready);
         expect(fixture.gateway.cancellations, isEmpty);
       } finally {
         await fixture.close();
@@ -341,7 +345,7 @@ void main() {
           RecoveryStatus.invalidBackup,
         ),
         (
-          recoveryGoldenPayload.replaceFirst('[1,', '[3,'),
+          recoveryGoldenPayload.replaceFirst('[1,', '[4,'),
           RecoveryStatus.incompatibleBackup,
         ),
         (
@@ -381,11 +385,22 @@ void main() {
     }
   });
 
-  test('round-trips all v9 sections including deadlines and preserves device-local journal and sequence', () async {
+  test('round-trips all v10 sections including clock evidence and preserves device-local journal and sequence', () async {
     final source = await _Workspace.create();
     final destination = await _Workspace.create();
     try {
       await seedRecoveryHistory(source.storage);
+      // Resolved original-segment evidence is portable; the existing all-table
+      // assertions must retain it exactly, independently of correction history.
+      await source.storage.database.customStatement(
+        "INSERT INTO timer_clock_events VALUES('clock-reconstructed','pause-1','reconstructed',15,NULL,NULL,NULL,NULL,NULL)",
+      );
+      await source.storage.database.customStatement(
+        "UPDATE time_sessions SET state='stopped' WHERE id='paused'",
+      );
+      await source.storage.database.customStatement(
+        "INSERT INTO timer_clock_events VALUES('clock-reviewed','pause-1','anomaly',5000,20,'confirmed',5100,20,'Confirmed synthetic interval')",
+      );
       // The exact civil-only task and timed child deadlines participate in
       // authenticated replacement and the all-table readback assertions below.
       await source.storage.database.customStatement(
@@ -497,10 +512,13 @@ void main() {
     }
   });
 
-  test('authenticated v9 graph rejects cross-owner, cyclic and conflicting historical relationships', () async {
+  test('authenticated v10 graph rejects cross-owner, cyclic and conflicting historical relationships', () async {
     final fixture = await _Workspace.create();
     try {
       await seedRecoveryHistory(fixture.storage);
+      await fixture.storage.database.customStatement(
+        "INSERT INTO timer_clock_events VALUES('clock-review','pause-1','anomaly',5000,20,'revalidated',5100,NULL,NULL)",
+      );
       final output = RecoveryTestFile();
       final engine = fixture.engine();
       expect(
@@ -513,6 +531,27 @@ void main() {
       );
       final payload = await _syntheticPayload(output.bytes!);
       final corruptions = [
+        (
+          table: 'timer_clock_events',
+          row: 'clock-review',
+          column: 1,
+          value: 'manual-1',
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'timer_clock_events',
+          row: 'clock-review',
+          column: 5,
+          value: null,
+          expected: RecoveryStatus.invalidBackup,
+        ),
+        (
+          table: 'timer_clock_events',
+          row: 'clock-review',
+          column: 7,
+          value: 999,
+          expected: RecoveryStatus.invalidBackup,
+        ),
         (
           table: 'tasks',
           row: 'task',
@@ -781,7 +820,7 @@ void main() {
   });
 
   test(
-    'the original v1 SQLite fixture migrates before producing a v9 archive',
+    'the original v1 SQLite fixture migrates before producing a v10 archive',
     () async {
       final folder = await Directory.systemTemp.createTemp(
         'zamaan-recovery-v1-',
@@ -823,7 +862,7 @@ void main() {
                 .data
                 .values
                 .single,
-            9,
+            10,
           );
         } finally {
           await source.close();

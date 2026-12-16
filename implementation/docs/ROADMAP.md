@@ -558,3 +558,25 @@ A2 durable anomaly recovery follows separately authorized A1 publication;
 B historical accounting/reporting and IA remain planned. Existing release
 gates and future capability boundaries remain unchanged.
 [Evidence](development/milestones/7.15-A1.md).
+
+## Phase 7.15-A2 — implementation candidate
+
+A1 published at `3057b120a563e0123daf8ec1b1e06e43a49e56e0` (conditional host
+engineering acceptance). A2 combines schema v10, durable clock observations,
+checked boundaries, explicit bilingual recovery and archive v3 compatibility;
+host generation and acceptance pending. B accounting/reporting and IA remain
+separate. No release-gate or future-capability changes.
+[Evidence](development/milestones/7.15-A2.md).
+
+
+## Phase 7.15-A2 R3 — reviewed local engineering acceptance
+
+Conditional PASS for durable anomaly evidence, explicit interval resolution,
+checked clock boundaries, reconstructed provenance and v10/v3 recovery
+compatibility: 67 focused tests and 538 full serial host unit/widget passes
+(focused included; `recovery-native` excluded), zero analyzer issues.
+Earlier pending wording is historical. Next: separately authorized publication,
+7.15-B historical accounting/reporting, then integrated 7.15 acceptance.
+All subsequent milestones, native and production qualification gates and
+deferred product capabilities remain unchanged.
+[Evidence](development/milestones/7.15-A2.md).

@@ -381,3 +381,28 @@ clock review is conditionally accepted. TA-P01–TA-P18 remain the approved
 policy register, not a claim that every policy is implemented. Durable anomaly
 resolution, restart provenance and period/overlap reporting remain outstanding.
 See [milestone evidence](development/milestones/7.15-A1.md).
+
+## Phase 7.15-A2 — durable clock review candidate
+
+TA-P01–TA-P18 remain the approved policy register. The bounded A2 candidate
+records first restart provenance and each detected unresolved anomaly on the
+exact original timer segment. Revalidation requires the same live anchor that
+observed the incident; an unresolved incident surviving process replacement
+requires an explicit terminal decision. Terminal resolution stops the session:
+zero credit closes at its original start; positive credit uses a user-confirmed
+end and retained reason. Previously closed segments, goal bindings and corrections
+are unchanged. Confirmed and reconstructed time are not independently verified
+monotonic measurements. Historical correction and overlap warnings remain intact.
+No automatic duration invention, profile switching, future capabilities or
+release approval. An abrupt termination before evidence commit or an unobserved
+clock change outside the process cannot be proven from SQLite alone.
+
+
+## Phase 7.15-A2 R3 — reviewed local engineering acceptance
+
+The bounded durable-clock recovery implementation under TA-P01–TA-P08 and
+TA-P18 is conditionally accepted on developer-host unit/widget evidence.
+Explicit resolution and provenance preserve prior originals, corrections
+and goal attribution. The approved TA-P01–TA-P18 register is unchanged.
+The B reporting requirements and existing release gates remain outstanding.
+[Evidence](development/milestones/7.15-A2.md).

@@ -1555,3 +1555,41 @@ concurrency/ABA, prior lifecycle policies, native Android and production
 recovery gates remain open. No future-capability work. Earlier pending A1
 candidate wording is superseded by this scoped acceptance.
 [Milestone](development/milestones/7.15-A1.md) · [Reviewed inventory](development/manifests/7.15-A1-R4-reviewed.json).
+
+## Phase 7.15-A2 — durable clock recovery candidate (2026-12-16)
+
+A1 published at `3057b120a563e0123daf8ec1b1e06e43a49e56e0`; remote parent,
+tree and 15 changed paths verified. Prior 532 unit/widget passes are inherited
+A1 evidence only. A2 proposes additive v10 and authenticated payload v3,
+retained clock observations, guarded transition sampling, exact incident
+resolution, bilingual controls and history provenance. Candidate host generation,
+format, static analysis, regression suite and independent review remain pending.
+Do not use the candidate to open a live user database before review. Existing
+release gates, cross-target lifecycle and generic concurrency/ABA limitations,
+production recovery qualification, B reporting and deferred FV scope remain.
+[Milestone](development/milestones/7.15-A2.md).
+
+
+## Phase 7.15-A2 R3 — reviewed local engineering acceptance (2026-12-16)
+
+**CONDITIONAL PASS** for the scoped durable clock review and explicit resolution
+candidate. Schema v10 and logical archive v3; canonical legacy v1/v2 readers
+remain supported. Developer-host generation passed, R1 corrected ten lint
+issues and passed 67 focused tests. R1 full run: 537 passes, one stale schema
+assertion; R2 corrected only that assertion and passed format/analysis, but
+the full run had 537 passes and one recovery timeout. R3 retained the exact
+R2 bytes and passed all 538 tests with `--concurrency=1`, excluding
+`recovery-native`. No additional focused tests are added to that total.
+
+Independent review matched 27 baseline blob identities, 28 candidate digests,
+32 historical/current command-log digests, the R1-to-R3 receipt chain and
+unchanged unrelated path records. The precise timeout cause is not established.
+No assistant SDK execution or new native qualification. Earlier pending
+candidate entries are historical. The reviewed manifest pins the pre-closeout
+snapshot; documentation-only closeout records final publication bytes separately.
+
+Next: separately authorized publication, then 7.15-B historical accounting and
+reporting, then IA. Retain all native, production archive, lifecycle, generic
+concurrency/ABA and future-capability boundaries. Do not downgrade v10 storage.
+[Milestone](development/milestones/7.15-A2.md) ·
+[Reviewed inventory](development/manifests/7.15-A2-R3-reviewed.json).

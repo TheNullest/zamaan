@@ -614,7 +614,7 @@ void main() {
             .data
             .values
             .single,
-        9,
+        10,
       );
       // Legacy v6 work has no deadline intent. Migration must not invent it.
       expect(

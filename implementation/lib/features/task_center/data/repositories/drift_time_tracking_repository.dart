@@ -11,6 +11,19 @@ import '../../domain/repositories/time_tracking_repository.dart';
 import 'work_record_access.dart';
 import 'occurrence_goal_binding_store.dart';
 
+/// Carries a rejected clock sample out of a rolled-back transition so its
+/// evidence can be committed separately without committing the rejected work.
+final class _ClockFault implements Exception {
+  /// Pins the original profile and exact open-segment observation.
+  const _ClockFault(this.owner, this.event);
+
+  /// Owner whose original segment was inspected inside the transaction.
+  final String owner;
+
+  /// Observation to persist after rolling back the rejected transition.
+  final TimerClockEvent event;
+}
+
 /// Persists timer transitions, manual intervals and correction audits in short
 /// transactions. Overlap warnings do not finalize aggregate reporting policy.
 class DriftTimeTrackingRepository implements TimeTrackingRepository {
@@ -90,17 +103,80 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return session;
   }
 
-  /// Closes the running segment at the boundary; clock reversal fails before changing
-  /// data.
-  Future<void> _closeSegment(String id, int now) async {
-    final open = await access.sql.select(
-      'SELECT started_at_ms FROM time_segments WHERE session_id=? AND owner_id=? AND ended_at_ms IS NULL',
-      [id, access.owner],
+  /// Loads the exact owned original open interval, including its durable blocker.
+  Future<QueryRow> _openSegment(String id, String owner) async {
+    final row = await access.sql.select(
+      "SELECT e.*, (SELECT c.id FROM timer_clock_events c WHERE c.segment_id=e.id "
+      "AND c.kind='anomaly' AND c.resolution IS NULL) AS review_id "
+      "FROM time_segments e JOIN time_sessions s ON s.id=e.session_id AND s.owner_id=e.owner_id "
+      "WHERE e.session_id=? AND e.owner_id=? AND e.ended_at_ms IS NULL "
+      "AND s.source='timer' AND s.state='running'",
+      [id, owner],
     ).getSingleOrNull();
-    if (open == null) throw StateError('Running session has no open segment.');
-    if (now < open.read<int>('started_at_ms')) {
+    if (row == null) throw StateError('Running session has no open segment.');
+    return row;
+  }
+
+  /// Selects one checked UTC boundary before touching either side of a switch.
+  /// A UI guard is sampled synchronously here, not before waiting for SQLite.
+  /// Direct callers still reject impossible boundaries and durable review blockers.
+  Future<int> _checkedBoundary(String id, TimerClockGuard? guard) async {
+    final owner = access.owner;
+    final open = await _openSegment(id, owner);
+    if (owner != access.owner) throw StateError('Local profile changed.');
+    if (open.readNullable<String>('review_id') != null) {
+      throw StateError('Resolve the pending clock review before continuing.');
+    }
+    final segmentId = open.read<String>('id');
+    final sample = guard?.call();
+    if (sample != null && sample.segmentId != segmentId) {
       throw StateError(
-        'The device clock moved backwards. Review the active session before stopping it.',
+        'The running segment changed. Review the current timer.',
+      );
+    }
+    final observed = sample?.observedAt ?? access.clock();
+    final now = observed.toUtc().millisecondsSinceEpoch;
+    if (now < open.read<int>('started_at_ms') || sample?.consistent == false) {
+      throw _ClockFault(
+        owner,
+        TimerClockEvent(
+          id: sample?.anomalyId ?? const Uuid().v4(),
+          segmentId: segmentId,
+          kind: TimerClockEventKind.anomaly,
+          observedAt: observed,
+          expectedAt: sample?.expectedAt,
+        ),
+      );
+    }
+    return now;
+  }
+
+  /// Runs one ordinary transition. If its boundary check fails, the whole
+  /// transition rolls back before attempting to save the detected observation.
+  /// The second transaction rechecks the exact owner/open segment; it cannot
+  /// modify another runner even when a competing command wins the race.
+  EResultFuture<T> _attemptTransition<T>(Future<T> Function() action) =>
+      access.sql.attempt(() async {
+        try {
+          return await access.sql.transaction(action);
+        } on _ClockFault catch (fault) {
+          await access.sql.transaction(
+            () => _recordClockEvent(fault.event, fault.owner),
+          );
+          throw StateError(
+            'Device clock changed. Resolve the saved clock review.',
+          );
+        }
+      });
+
+  /// Closes the running segment at the already checked single UTC boundary.
+  /// A durable blocker cannot be bypassed by a direct repository caller.
+  Future<void> _closeSegment(String id, int now) async {
+    final open = await _openSegment(id, access.owner);
+    if (open.readNullable<String>('review_id') != null ||
+        now < open.read<int>('started_at_ms')) {
+      throw StateError(
+        'Resolve the clock review before closing this interval.',
       );
     }
     await access.sql.write(
@@ -140,9 +216,12 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
 
   /// Atomically closes the segment and pauses the timer; stopped sessions are rejected.
   @override
-  EResultFuture<void> pause(String id) => access.sql.attempt(
-    () => access.sql.transaction(() => _pause(id, access.now)),
-  );
+  EResultFuture<void> pause(String id, {TimerClockGuard? clockGuard}) =>
+      _attemptTransition(() async {
+        final row = await _row(id);
+        if (row.read<String>('state') == 'paused') return;
+        await _pause(id, await _checkedBoundary(id, clockGuard));
+      });
 
   /// Verifies the original segment fence for a paused timer before a resume.
   /// Existing overlaps are retained as history; only a new interval whose start
@@ -183,82 +262,76 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
   EResultFuture<void> resume(
     String id, {
     String? switchingFromSessionId,
-  }) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      final owner = access.owner;
-      final row = await _row(id);
-      if (row.read<String>('source') != 'timer') {
-        throw StateError('Only timer sessions can resume.');
+    TimerClockGuard? clockGuard,
+  }) => _attemptTransition(() async {
+    final owner = access.owner;
+    final row = await _row(id);
+    if (row.read<String>('source') != 'timer') {
+      throw StateError('Only timer sessions can resume.');
+    }
+    QueryRow? switchingFrom;
+    if (switchingFromSessionId != null) {
+      if (switchingFromSessionId == id) {
+        throw ArgumentError('Switching requires a different timer.');
       }
-      QueryRow? switchingFrom;
-      if (switchingFromSessionId != null) {
-        if (switchingFromSessionId == id) {
-          throw ArgumentError('Switching requires a different timer.');
-        }
-        switchingFrom = await _row(switchingFromSessionId);
-        if (switchingFrom.read<String>('source') != 'timer') {
-          throw StateError('Only timer sessions can switch.');
-        }
+      switchingFrom = await _row(switchingFromSessionId);
+      if (switchingFrom.read<String>('source') != 'timer') {
+        throw StateError('Only timer sessions can switch.');
       }
-      if (row.read<String>('state') == 'running') return;
-      if (row.read<String>('state') != 'paused') {
-        throw StateError('Only a paused session can resume.');
+    }
+    if (row.read<String>('state') == 'running') return;
+    if (row.read<String>('state') != 'paused') {
+      throw StateError('Only a paused session can resume.');
+    }
+    final boundary = switchingFromSessionId == null
+        ? access.now
+        : await _checkedBoundary(switchingFromSessionId, clockGuard);
+    // Validate before touching the other runner. The same transaction and
+    // clock sample protect both sides of a confirmed switch.
+    await _validateResumeBoundary(id, owner, boundary);
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry resuming the timer.');
+    }
+    if (switchingFrom != null) {
+      if (switchingFrom.read<String>('state') != 'running') {
+        throw StateError('The active session changed.');
       }
-      final boundary = access.now;
-      // Validate before touching the other runner. The same transaction and
-      // clock sample protect both sides of a confirmed switch.
-      await _validateResumeBoundary(id, owner, boundary);
-      if (owner != access.owner) {
-        throw StateError(
-          'The local profile changed. Retry resuming the timer.',
-        );
-      }
-      if (switchingFrom != null) {
-        if (switchingFrom.read<String>('state') != 'running') {
-          throw StateError('The active session changed.');
-        }
-        await _pause(switchingFromSessionId!, boundary);
-      }
-      if (owner != access.owner) {
-        throw StateError(
-          'The local profile changed. Retry resuming the timer.',
-        );
-      }
-      await access.sql.write(
-        "UPDATE time_sessions SET state='running' WHERE id=? AND owner_id=?",
-        [id, owner],
-        {'time_sessions'},
-      );
-      await access.sql.write(
-        'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
-        [const Uuid().v4(), owner, id, boundary],
-        {'time_segments'},
-      );
-      if (owner != access.owner) {
-        throw StateError(
-          'The local profile changed. Retry resuming the timer.',
-        );
-      }
-    }),
-  );
+      await _pause(switchingFromSessionId!, boundary);
+    }
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry resuming the timer.');
+    }
+    await access.sql.write(
+      "UPDATE time_sessions SET state='running' WHERE id=? AND owner_id=?",
+      [id, owner],
+      {'time_sessions'},
+    );
+    await access.sql.write(
+      'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
+      [const Uuid().v4(), owner, id, boundary],
+      {'time_segments'},
+    );
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry resuming the timer.');
+    }
+  });
 
   /// Atomically closes a running segment and stops its session; already-stopped sessions
   /// add no time.
   @override
-  EResultFuture<void> stop(String id) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      final row = await _row(id);
-      if (row.read<String>('state') == 'stopped') return;
-      if (row.read<String>('state') == 'running') {
-        await _closeSegment(id, access.now);
-      }
-      await access.sql.write(
-        "UPDATE time_sessions SET state='stopped' WHERE id=? AND owner_id=?",
-        [id, access.owner],
-        {'time_sessions'},
-      );
-    }),
-  );
+  EResultFuture<void> stop(String id, {TimerClockGuard? clockGuard}) =>
+      _attemptTransition(() async {
+        final row = await _row(id);
+        if (row.read<String>('state') == 'stopped') return;
+        if (row.read<String>('state') == 'running') {
+          await _closeSegment(id, await _checkedBoundary(id, clockGuard));
+        }
+        await access.sql.write(
+          "UPDATE time_sessions SET state='stopped' WHERE id=? AND owner_id=?",
+          [id, access.owner],
+          {'time_sessions'},
+        );
+      });
 
   /// Atomically pauses the explicitly identified timer and starts the requested target at
   /// the same clock boundary. Failure preserves the original active timer.
@@ -268,51 +341,202 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     required String newSessionId,
     required WorkTarget target,
     String? occurrenceId,
+    TimerClockGuard? clockGuard,
+  }) => _attemptTransition(() async {
+    final owner = access.owner;
+    if (currentSessionId == newSessionId) {
+      throw ArgumentError('Switching requires a new session identity.');
+    }
+    // Validate the old identity even on an idempotent retry; a foreign or
+    // manual session must never be accepted as the switch source.
+    final old = await _row(currentSessionId);
+    if (old.read<String>('source') != 'timer') {
+      throw StateError('Only timer sessions can switch.');
+    }
+    final next = await access.sql.select(
+      'SELECT * FROM time_sessions WHERE id=? AND owner_id=?',
+      [newSessionId, access.owner],
+    ).getSingleOrNull();
+    if (next != null) {
+      if (next.read<String>('source') != 'timer' ||
+          next.read<String>('state') != 'running' ||
+          access.target(next) != target ||
+          next.readNullable<String>('occurrence_id') != occurrenceId) {
+        throw StateError('Session identity is already used.');
+      }
+      return _session(next);
+    }
+    if (old.read<String>('state') != 'running') {
+      throw StateError('The active session changed.');
+    }
+    // Read the clock once: the old close and new start must share one boundary
+    // so explicit switching neither duplicates nor drops time between segments.
+    final boundary = await _checkedBoundary(currentSessionId, clockGuard);
+    await _pause(currentSessionId, boundary);
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry switching timers.');
+    }
+    final session = await _start(newSessionId, target, occurrenceId, boundary);
+    if (owner != access.owner) {
+      throw StateError('The local profile changed. Retry switching timers.');
+    }
+    return session;
+  });
+
+  /// Reads an owned, exact open original segment for an evidence write or resolution.
+  Future<QueryRow> _reviewSegment(String segmentId, String owner) async {
+    final segment = await access.sql.select(
+      "SELECT e.* FROM time_segments e JOIN time_sessions s ON s.id=e.session_id "
+      "AND s.owner_id=e.owner_id WHERE e.id=? AND e.owner_id=? "
+      "AND e.ended_at_ms IS NULL AND s.state='running' AND s.source='timer'",
+      [segmentId, owner],
+    ).getSingleOrNull();
+    if (segment == null || owner != access.owner) {
+      throw StateError(
+        'The original running segment changed. Review the current timer.',
+      );
+    }
+    return segment;
+  }
+
+  /// Inserts an immutable observation after checking the exact active owner/segment.
+  /// The uniqueness rules preserve the first unresolved incident and first restart
+  /// provenance even if a ticker, command failure and read retry race.
+  Future<String> _recordClockEvent(TimerClockEvent event, String owner) async {
+    await _reviewSegment(event.segmentId, owner);
+    if (event.id.isEmpty ||
+        event.resolution != null ||
+        event.resolvedAt != null ||
+        event.creditedEnd != null ||
+        event.reason != null ||
+        (event.kind == TimerClockEventKind.reconstructed &&
+            event.expectedAt != null)) {
+      throw ArgumentError('Invalid clock observation.');
+    }
+    final prior = await access.sql.select(
+      "SELECT id FROM timer_clock_events WHERE segment_id=? AND kind=? "
+      "AND (?='reconstructed' OR resolution IS NULL)",
+      [event.segmentId, event.kind.name, event.kind.name],
+    ).getSingleOrNull();
+    if (prior != null) return prior.read<String>('id');
+    if (owner != access.owner) throw StateError('Local profile changed.');
+    await access.sql.write(
+      'INSERT INTO timer_clock_events VALUES(?,?,?,?,?,NULL,NULL,NULL,NULL)',
+      [
+        event.id,
+        event.segmentId,
+        event.kind.name,
+        event.observedAt.toUtc().millisecondsSinceEpoch,
+        event.expectedAt?.toUtc().millisecondsSinceEpoch,
+      ],
+      {'timer_clock_events'},
+    );
+    if (owner != access.owner) throw StateError('Local profile changed.');
+    return event.id;
+  }
+
+  /// Persists the observation without committing any elapsed time.
+  @override
+  EResultFuture<String> recordClockEvent(TimerClockEvent event) =>
+      access.sql.attempt(() {
+        final owner = access.owner;
+        return access.sql.transaction(() => _recordClockEvent(event, owner));
+      });
+
+  /// Resolves only the displayed pending event, keeping all earlier originals and
+  /// corrections. A terminal decision closes and stops the exact session atomically.
+  @override
+  EResultFuture<void> resolveClockEvent({
+    required String eventId,
+    required String segmentId,
+    required TimerClockResolution resolution,
+    DateTime? confirmedEnd,
+    String? reason,
+    TimerClockGuard? clockGuard,
   }) => access.sql.attempt(
     () => access.sql.transaction(() async {
       final owner = access.owner;
-      if (currentSessionId == newSessionId) {
-        throw ArgumentError('Switching requires a new session identity.');
-      }
-      // Validate the old identity even on an idempotent retry; a foreign or
-      // manual session must never be accepted as the switch source.
-      final old = await _row(currentSessionId);
-      if (old.read<String>('source') != 'timer') {
-        throw StateError('Only timer sessions can switch.');
-      }
-      final next = await access.sql.select(
-        'SELECT * FROM time_sessions WHERE id=? AND owner_id=?',
-        [newSessionId, access.owner],
+      final segment = await _reviewSegment(segmentId, owner);
+      final pending = await access.sql.select(
+        "SELECT id FROM timer_clock_events WHERE id=? AND segment_id=? "
+        "AND kind='anomaly' AND resolution IS NULL",
+        [eventId, segmentId],
       ).getSingleOrNull();
-      if (next != null) {
-        if (next.read<String>('source') != 'timer' ||
-            next.read<String>('state') != 'running' ||
-            access.target(next) != target ||
-            next.readNullable<String>('occurrence_id') != occurrenceId) {
-          throw StateError('Session identity is already used.');
+      if (pending == null) {
+        throw StateError('The clock review changed. Review again.');
+      }
+      final start = segment.read<int>('started_at_ms');
+      final sessionId = segment.read<String>('session_id');
+      int? end;
+      String? explanation;
+      if (resolution == TimerClockResolution.revalidated) {
+        final sample = clockGuard?.call();
+        if (sample == null ||
+            sample.segmentId != segmentId ||
+            !sample.consistent ||
+            sample.observedAt.toUtc().millisecondsSinceEpoch < start ||
+            confirmedEnd != null ||
+            reason != null) {
+          throw StateError('The original clock anchor cannot be revalidated.');
         }
-        return _session(next);
+      } else if (resolution == TimerClockResolution.discarded) {
+        if (confirmedEnd != null || reason != null) {
+          throw ArgumentError('Unexpected recovery input.');
+        }
+        end = start;
+      } else {
+        end = confirmedEnd?.toUtc().millisecondsSinceEpoch;
+        explanation = reason?.trim();
+        if (end == null ||
+            end <= start ||
+            explanation == null ||
+            explanation.isEmpty) {
+          throw ArgumentError(
+            'Confirm a positive interval and supply a reason.',
+          );
+        }
+        // Do not turn a legacy reversed original segment into additional positive
+        // overlapping work. Zero-credit closure and ordinary correction stay available.
+        final earlier = await access.sql.select(
+          'SELECT max(ended_at_ms) AS latest FROM time_segments WHERE owner_id=? '
+          'AND session_id=? AND id!=?',
+          [owner, sessionId, segmentId],
+        ).getSingle();
+        if ((earlier.readNullable<int>('latest') ?? start) > start) {
+          throw StateError(
+            'Previous original segments overlap this start. Close without credit and review History.',
+          );
+        }
       }
-      if (old.read<String>('state') != 'running') {
-        throw StateError('The active session changed.');
+      if (owner != access.owner) throw StateError('Local profile changed.');
+      if (end != null) {
+        if (await access.sql.write(
+              'UPDATE time_segments SET ended_at_ms=? WHERE id=? AND owner_id=? AND ended_at_ms IS NULL',
+              [end, segmentId, owner],
+              {'time_segments'},
+            ) !=
+            1) {
+          throw StateError('The running segment changed.');
+        }
+        if (await access.sql.write(
+              "UPDATE time_sessions SET state='stopped' WHERE id=? AND owner_id=? AND state='running'",
+              [sessionId, owner],
+              {'time_sessions'},
+            ) !=
+            1) {
+          throw StateError('The running session changed.');
+        }
       }
-      // Read the clock once: the old close and new start must share one boundary
-      // so explicit switching neither duplicates nor drops time between segments.
-      final boundary = access.now;
-      await _pause(currentSessionId, boundary);
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry switching timers.');
+      if (await access.sql.write(
+            'UPDATE timer_clock_events SET resolution=?,resolved_at_ms=?,credited_end_ms=?,reason=? '
+            'WHERE id=? AND segment_id=? AND resolution IS NULL',
+            [resolution.name, access.now, end, explanation, eventId, segmentId],
+            {'timer_clock_events'},
+          ) !=
+          1) {
+        throw StateError('The clock review changed.');
       }
-      final session = await _start(
-        newSessionId,
-        target,
-        occurrenceId,
-        boundary,
-      );
-      if (owner != access.owner) {
-        throw StateError('The local profile changed. Retry switching timers.');
-      }
-      return session;
+      if (owner != access.owner) throw StateError('Local profile changed.');
     }),
   );
 
@@ -336,7 +560,13 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         THEN e.ended_at_ms-e.started_at_ms ELSE 0 END),0) AS recorded_ms,
       sum(CASE WHEN e.id IS NOT NULL AND e.ended_at_ms IS NULL THEN 1 ELSE 0 END) AS open_count,
       max(CASE WHEN e.ended_at_ms IS NULL THEN e.started_at_ms END) AS open_start,
-      max(CASE WHEN e.ended_at_ms IS NULL THEN e.id END) AS open_id
+      max(CASE WHEN e.ended_at_ms IS NULL THEN e.id END) AS open_id,
+      (SELECT c.id FROM timer_clock_events c JOIN time_segments x ON x.id=c.segment_id
+       WHERE x.session_id=s.id AND x.owner_id=s.owner_id AND x.ended_at_ms IS NULL
+       AND c.kind='anomaly' AND c.resolution IS NULL) AS review_id,
+      EXISTS(SELECT 1 FROM timer_clock_events c JOIN time_segments x ON x.id=c.segment_id
+       WHERE x.session_id=s.id AND x.owner_id=s.owner_id AND x.ended_at_ms IS NULL
+       AND c.kind='reconstructed') AS reconstructed
       FROM time_sessions s
       LEFT JOIN effective_time_segments e ON e.session_id=s.id AND e.owner_id=s.owner_id
       LEFT JOIN tasks t ON t.id=s.task_id AND t.owner_id=s.owner_id
@@ -345,7 +575,14 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       WHERE s.owner_id=? AND s.source='timer' AND s.state!='stopped'
       GROUP BY s.id ORDER BY s.created_at_ms,s.id''',
     [owner],
-    {'time_sessions', 'time_segments', 'time_corrections', 'tasks', 'subtasks'},
+    {
+      'time_sessions',
+      'time_segments',
+      'time_corrections',
+      'timer_clock_events',
+      'tasks',
+      'subtasks',
+    },
   );
 
   /// Rehydrates a consistent query result and fails rather than repairing an
@@ -367,6 +604,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
         recorded: Duration(milliseconds: row.read<int>('recorded_ms')),
         runningSince: start == null ? null : access.instant(start),
         openSegmentId: row.readNullable<String>('open_id'),
+        clockReviewId: row.readNullable<String>('review_id'),
+        reconstructed: row.read<int>('reconstructed') == 1,
       );
     }).toList();
   }
@@ -398,6 +637,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
             'time_sessions',
             'time_segments',
             'time_corrections',
+            'timer_clock_events',
             'tasks',
             'subtasks',
           },
@@ -436,6 +676,40 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                   [owner],
                 )
                 .get();
+            final evidence = await access.sql.select(
+              'SELECT c.* FROM timer_clock_events c JOIN time_segments e ON e.id=c.segment_id '
+              'WHERE e.owner_id=? ORDER BY c.segment_id,c.observed_at_ms,c.id',
+              [owner],
+            ).get();
+            final byEvidence = <String, List<TimerClockEvent>>{};
+            for (final row in evidence) {
+              final segmentId = row.read<String>('segment_id');
+              final resolution = row.readNullable<String>('resolution');
+
+              /// Converts nullable evidence instants without guessing missing values.
+              DateTime? instant(String column) {
+                final ms = row.readNullable<int>(column);
+                return ms == null ? null : access.instant(ms);
+              }
+
+              (byEvidence[segmentId] ??= []).add(
+                TimerClockEvent(
+                  id: row.read<String>('id'),
+                  segmentId: segmentId,
+                  kind: TimerClockEventKind.values.byName(
+                    row.read<String>('kind'),
+                  ),
+                  observedAt: access.instant(row.read<int>('observed_at_ms')),
+                  expectedAt: instant('expected_at_ms'),
+                  resolution: resolution == null
+                      ? null
+                      : TimerClockResolution.values.byName(resolution),
+                  resolvedAt: instant('resolved_at_ms'),
+                  creditedEnd: instant('credited_end_ms'),
+                  reason: row.readNullable<String>('reason'),
+                ),
+              );
+            }
             // Group the ordered audit rows once, then attach them to original
             // segments inside this read transaction to avoid mixed-revision snapshots.
             final bySegment = <String, List<TimeCorrection>>{};
@@ -475,6 +749,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                     targetLabel: r.read<String>('target_label'),
                     occurrenceId: r.readNullable<String>('occurrence_id'),
                     corrections: bySegment[r.read<String>('id')] ?? [],
+                    clockEvents: byEvidence[r.read<String>('id')] ?? [],
                   ),
                 )
                 .toList();

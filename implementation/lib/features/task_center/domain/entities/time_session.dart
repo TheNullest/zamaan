@@ -91,6 +91,116 @@ final class TimeSegment extends Equatable {
   List<Object?> get props => [id, sessionId, startsAt, endsAt];
 }
 
+/// Identifies the provenance of a clock observation without asserting elapsed work.
+enum TimerClockEventKind {
+  /// The original UTC start was reconstructed after losing its process anchor.
+  reconstructed,
+
+  /// A sampled wall/monotonic discrepancy or impossible boundary was observed.
+  anomaly,
+}
+
+/// Explicit disposition of one observed anomaly. An absent value is unresolved.
+enum TimerClockResolution {
+  /// The original process anchor was revalidated; the interval stays open.
+  revalidated,
+
+  /// The user stopped the interval at its original start without uncertain credit.
+  discarded,
+
+  /// The user confirmed the end of the original interval and supplied a reason.
+  confirmed,
+}
+
+/// Immutable observation and optional committed resolution of one exact segment.
+/// Clock readings are evidence, not independently verified historical instants.
+final class TimerClockEvent extends Equatable {
+  /// Captures an observation identity and, on history reads, its resolution.
+  const TimerClockEvent({
+    required this.id,
+    required this.segmentId,
+    required this.kind,
+    required this.observedAt,
+    this.expectedAt,
+    this.resolution,
+    this.resolvedAt,
+    this.creditedEnd,
+    this.reason,
+  });
+
+  /// Stable event identity, reused for an idempotent write retry.
+  final String id;
+
+  /// Original timer segment to which the evidence belongs.
+  final String segmentId;
+
+  /// Whether this is restart provenance or an anomaly requiring a decision.
+  final TimerClockEventKind kind;
+
+  /// Wall clock reading when the evidence was observed.
+  final DateTime observedAt;
+
+  /// Expected wall reading from the original monotonic anchor, if available.
+  final DateTime? expectedAt;
+
+  /// Explicit resolution, or null while an anomaly remains pending.
+  final TimerClockResolution? resolution;
+
+  /// Observed wall reading when the resolution committed, not a duration.
+  final DateTime? resolvedAt;
+
+  /// Confirmed original close boundary for a terminal recovery action.
+  final DateTime? creditedEnd;
+
+  /// User explanation for a confirmed interval, retained independently of corrections.
+  final String? reason;
+
+  /// Fields participating in identity-independent value comparison.
+  @override
+  List<Object?> get props => [
+    id,
+    segmentId,
+    kind,
+    observedAt,
+    expectedAt,
+    resolution,
+    resolvedAt,
+    creditedEnd,
+    reason,
+  ];
+}
+
+/// Captures a wall sample and original-anchor expectation at a transition decision.
+final class TimerClockSample {
+  /// [consistent] is false when the original monotonic sample is invalid or diverges.
+  const TimerClockSample({
+    required this.segmentId,
+    required this.observedAt,
+    required this.expectedAt,
+    required this.consistent,
+    this.anomalyId,
+  });
+
+  /// The exact open segment whose process anchor supplies the sample.
+  final String segmentId;
+
+  /// UTC boundary to use for a checked transition if consistent.
+  final DateTime observedAt;
+
+  /// Expected UTC instant derived from the process-local monotonic anchor.
+  final DateTime expectedAt;
+
+  /// Whether the original anchor and the current readings agree.
+  final bool consistent;
+
+  /// Stable identity of a newly detected anomaly, retained across rejected writes.
+  final String? anomalyId;
+}
+
+/// Samples the existing process anchor synchronously at the repository decision.
+/// Callers must reject obsolete profile/segment authority rather than reanchor.
+typedef TimerClockGuard = TimerClockSample Function();
+
 /// Persisted state needed to render/recover one running or paused timer.
 ///
 /// Closed elapsed time is derived from effective segments. The open segment is
@@ -105,6 +215,8 @@ final class TimerSnapshot extends Equatable {
     required this.recorded,
     this.runningSince,
     this.openSegmentId,
+    this.clockReviewId,
+    this.reconstructed = false,
   });
 
   /// Stable persisted session and association/lifecycle metadata.
@@ -123,6 +235,13 @@ final class TimerSnapshot extends Equatable {
   /// only when a new segment starts rather than on unrelated query updates.
   final String? openSegmentId;
 
+  /// Exact unresolved incident, if the running segment is durably blocked.
+  final String? clockReviewId;
+
+  /// True if the current open interval has lost its original process anchor.
+  final bool reconstructed;
+
+  /// Fields participating in persisted timer snapshot equality.
   @override
   List<Object?> get props => [
     session,
@@ -130,6 +249,8 @@ final class TimerSnapshot extends Equatable {
     recorded,
     runningSince,
     openSegmentId,
+    clockReviewId,
+    reconstructed,
   ];
 }
 
@@ -214,7 +335,9 @@ final class TimeHistoryEntry extends Equatable {
     this.target,
     this.occurrenceId,
     List<TimeCorrection> corrections = const [],
-  }) : corrections = List.unmodifiable(corrections);
+    List<TimerClockEvent> clockEvents = const [],
+  }) : corrections = List.unmodifiable(corrections),
+       clockEvents = List.unmodifiable(clockEvents);
 
   /// Original persisted segment; append-only corrections never replace it.
   final TimeSegment original;
@@ -236,6 +359,9 @@ final class TimeHistoryEntry extends Equatable {
 
   /// Ordered immutable audit revisions; the last supplies the effective interval.
   final List<TimeCorrection> corrections;
+
+  /// Retained clock observations and explicit resolutions of the original interval.
+  final List<TimerClockEvent> clockEvents;
 
   /// Latest corrected start, or the original segment start when no correction exists.
   DateTime get startsAt =>
@@ -263,5 +389,6 @@ final class TimeHistoryEntry extends Equatable {
     targetLabel,
     occurrenceId,
     corrections,
+    clockEvents,
   ];
 }

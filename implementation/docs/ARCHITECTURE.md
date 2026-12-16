@@ -896,3 +896,42 @@ observation or writing data. During a detected anomaly only committed elapsed
 time is exposed. These scoped changes are conditionally accepted; durable
 anomalies, unobserved interruption changes and the sampling-to-write gap remain
 A2 concerns. No schema or archive format change. [Evidence](development/milestones/7.15-A1.md).
+
+## Phase 7.15-A2 — durable clock recovery candidate
+
+Schema v10 adds timer_clock_events, keyed by stable observation identity and
+referencing the original segment. Partial indexes retain one pending incident
+and one reconstruction observation per segment; resolved incidents remain.
+No elapsed counter, history rewrite or inferred migration data. Original and
+effective interval accounting, goal links and correction authority stay unchanged.
+The Cubit latches and drains evidence asynchronously without replacing its query;
+normal pause/stop/explicit switch use a synchronous original-anchor sample at the
+repository transaction decision. The sample is the shared boundary, not a
+second clock read. A rejected transition rolls back before recording the
+observed fault; if an enclosing occurrence transaction rolls back the evidence,
+the Cubit retains the exact sample for retry after that command. Durable blockers
+are also checked by direct repository transitions. Explicit resolution validates
+the owned open segment and incident ID, then records the disposition with any
+terminal stop in one transaction. Retry, owner change and shutdown retain the
+existing observation/command ownership; no second timer authority is introduced.
+History displays provenance and resolution separately from corrected intervals.
+Recovery adds authenticated logical v3 with a required clock-evidence section;
+v1/v2 decode with empty absent sections after version-specific canonical checks.
+PR3 still blocks running/open timers across all profiles. Archived evidence must
+refer to a timer original; terminal decisions must match its stopped original end.
+Unobserved clock changes before the first anchor or while the process is absent,
+and termination before a pending evidence write commits, remain limits. Host
+generation, formatting, analysis, regressions and independent review are pending.
+
+
+## Phase 7.15-A2 R3 — reviewed local engineering acceptance
+
+Schema v10 adds clock evidence without migrating or inferring old elapsed
+work. The original-anchor guard samples inside ordinary closing/switching
+transactions; exact owned segment/event resolution retains observations.
+Revalidation keeps the open interval; terminal recovery stops it with a
+positive confirmed boundary and reason or a zero-credit end. Reconstructed
+wall time is not independent elapsed verification. Archive v3 retains
+clock evidence; authenticated canonical v1/v2 readers remain supported.
+Scope is conditional host engineering acceptance, not native or production
+qualification. See [evidence](development/milestones/7.15-A2.md).

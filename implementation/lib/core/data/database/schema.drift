@@ -440,3 +440,32 @@ CREATE TABLE work_deadlines (
   FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE CASCADE,
   FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE CASCADE
 );
+
+-- Clock observations attach to the original segment, never a competing elapsed counter.
+-- An anomaly is pending until explicit revalidation or terminal resolution; a
+-- reconstruction observation records provenance without itself blocking ordinary work.
+CREATE TABLE timer_clock_events (
+  id TEXT NOT NULL PRIMARY KEY,
+  segment_id TEXT NOT NULL REFERENCES time_segments(id) ON DELETE RESTRICT,
+  kind TEXT NOT NULL CHECK(kind IN ('reconstructed','anomaly')),
+  observed_at_ms INTEGER NOT NULL,
+  expected_at_ms INTEGER,
+  resolution TEXT CHECK(resolution IN ('revalidated','discarded','confirmed')),
+  resolved_at_ms INTEGER,
+  credited_end_ms INTEGER,
+  reason TEXT,
+  CHECK((kind='reconstructed' AND expected_at_ms IS NULL AND resolution IS NULL
+          AND resolved_at_ms IS NULL AND credited_end_ms IS NULL AND reason IS NULL)
+    OR (kind='anomaly' AND (
+      (resolution IS NULL AND resolved_at_ms IS NULL AND credited_end_ms IS NULL AND reason IS NULL)
+      OR (resolution IS NOT NULL AND resolved_at_ms IS NOT NULL AND (
+        (resolution='revalidated' AND credited_end_ms IS NULL AND reason IS NULL)
+        OR (resolution='discarded' AND credited_end_ms IS NOT NULL AND reason IS NULL)
+        OR (resolution='confirmed' AND credited_end_ms IS NOT NULL AND reason IS NOT NULL AND length(trim(reason))>0)
+      )))))
+);
+CREATE UNIQUE INDEX one_pending_clock_review ON timer_clock_events(segment_id)
+  WHERE kind='anomaly' AND resolution IS NULL;
+CREATE UNIQUE INDEX one_clock_reconstruction ON timer_clock_events(segment_id)
+  WHERE kind='reconstructed';
+CREATE INDEX clock_events_by_segment ON timer_clock_events(segment_id);

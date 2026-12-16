@@ -13473,6 +13473,601 @@ class WorkDeadlinesCompanion extends UpdateCompanion<WorkDeadline> {
   }
 }
 
+class TimerClockEvents extends Table
+    with TableInfo<TimerClockEvents, TimerClockEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TimerClockEvents(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _segmentIdMeta = const VerificationMeta(
+    'segmentId',
+  );
+  late final GeneratedColumn<String> segmentId = GeneratedColumn<String>(
+    'segment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES time_segments(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (kind IN (\'reconstructed\', \'anomaly\'))',
+  );
+  static const VerificationMeta _observedAtMsMeta = const VerificationMeta(
+    'observedAtMs',
+  );
+  late final GeneratedColumn<int> observedAtMs = GeneratedColumn<int>(
+    'observed_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _expectedAtMsMeta = const VerificationMeta(
+    'expectedAtMs',
+  );
+  late final GeneratedColumn<int> expectedAtMs = GeneratedColumn<int>(
+    'expected_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _resolutionMeta = const VerificationMeta(
+    'resolution',
+  );
+  late final GeneratedColumn<String> resolution = GeneratedColumn<String>(
+    'resolution',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'CHECK (resolution IN (\'revalidated\', \'discarded\', \'confirmed\'))',
+  );
+  static const VerificationMeta _resolvedAtMsMeta = const VerificationMeta(
+    'resolvedAtMs',
+  );
+  late final GeneratedColumn<int> resolvedAtMs = GeneratedColumn<int>(
+    'resolved_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _creditedEndMsMeta = const VerificationMeta(
+    'creditedEndMs',
+  );
+  late final GeneratedColumn<int> creditedEndMs = GeneratedColumn<int>(
+    'credited_end_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    segmentId,
+    kind,
+    observedAtMs,
+    expectedAtMs,
+    resolution,
+    resolvedAtMs,
+    creditedEndMs,
+    reason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'timer_clock_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimerClockEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('segment_id')) {
+      context.handle(
+        _segmentIdMeta,
+        segmentId.isAcceptableOrUnknown(data['segment_id']!, _segmentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_segmentIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('observed_at_ms')) {
+      context.handle(
+        _observedAtMsMeta,
+        observedAtMs.isAcceptableOrUnknown(
+          data['observed_at_ms']!,
+          _observedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_observedAtMsMeta);
+    }
+    if (data.containsKey('expected_at_ms')) {
+      context.handle(
+        _expectedAtMsMeta,
+        expectedAtMs.isAcceptableOrUnknown(
+          data['expected_at_ms']!,
+          _expectedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('resolution')) {
+      context.handle(
+        _resolutionMeta,
+        resolution.isAcceptableOrUnknown(data['resolution']!, _resolutionMeta),
+      );
+    }
+    if (data.containsKey('resolved_at_ms')) {
+      context.handle(
+        _resolvedAtMsMeta,
+        resolvedAtMs.isAcceptableOrUnknown(
+          data['resolved_at_ms']!,
+          _resolvedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('credited_end_ms')) {
+      context.handle(
+        _creditedEndMsMeta,
+        creditedEndMs.isAcceptableOrUnknown(
+          data['credited_end_ms']!,
+          _creditedEndMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TimerClockEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimerClockEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      segmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}segment_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      observedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}observed_at_ms'],
+      )!,
+      expectedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_at_ms'],
+      ),
+      resolution: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolution'],
+      ),
+      resolvedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}resolved_at_ms'],
+      ),
+      creditedEndMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}credited_end_ms'],
+      ),
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+    );
+  }
+
+  @override
+  TimerClockEvents createAlias(String alias) {
+    return TimerClockEvents(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((kind = \'reconstructed\' AND expected_at_ms IS NULL AND resolution IS NULL AND resolved_at_ms IS NULL AND credited_end_ms IS NULL AND reason IS NULL)OR(kind = \'anomaly\' AND((resolution IS NULL AND resolved_at_ms IS NULL AND credited_end_ms IS NULL AND reason IS NULL)OR(resolution IS NOT NULL AND resolved_at_ms IS NOT NULL AND((resolution = \'revalidated\' AND credited_end_ms IS NULL AND reason IS NULL)OR(resolution = \'discarded\' AND credited_end_ms IS NOT NULL AND reason IS NULL)OR(resolution = \'confirmed\' AND credited_end_ms IS NOT NULL AND reason IS NOT NULL AND length(trim(reason)) > 0))))))',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TimerClockEvent extends DataClass implements Insertable<TimerClockEvent> {
+  final String id;
+  final String segmentId;
+  final String kind;
+  final int observedAtMs;
+  final int? expectedAtMs;
+  final String? resolution;
+  final int? resolvedAtMs;
+  final int? creditedEndMs;
+  final String? reason;
+  const TimerClockEvent({
+    required this.id,
+    required this.segmentId,
+    required this.kind,
+    required this.observedAtMs,
+    this.expectedAtMs,
+    this.resolution,
+    this.resolvedAtMs,
+    this.creditedEndMs,
+    this.reason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['segment_id'] = Variable<String>(segmentId);
+    map['kind'] = Variable<String>(kind);
+    map['observed_at_ms'] = Variable<int>(observedAtMs);
+    if (!nullToAbsent || expectedAtMs != null) {
+      map['expected_at_ms'] = Variable<int>(expectedAtMs);
+    }
+    if (!nullToAbsent || resolution != null) {
+      map['resolution'] = Variable<String>(resolution);
+    }
+    if (!nullToAbsent || resolvedAtMs != null) {
+      map['resolved_at_ms'] = Variable<int>(resolvedAtMs);
+    }
+    if (!nullToAbsent || creditedEndMs != null) {
+      map['credited_end_ms'] = Variable<int>(creditedEndMs);
+    }
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    return map;
+  }
+
+  TimerClockEventsCompanion toCompanion(bool nullToAbsent) {
+    return TimerClockEventsCompanion(
+      id: Value(id),
+      segmentId: Value(segmentId),
+      kind: Value(kind),
+      observedAtMs: Value(observedAtMs),
+      expectedAtMs: expectedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expectedAtMs),
+      resolution: resolution == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolution),
+      resolvedAtMs: resolvedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAtMs),
+      creditedEndMs: creditedEndMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creditedEndMs),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+    );
+  }
+
+  factory TimerClockEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimerClockEvent(
+      id: serializer.fromJson<String>(json['id']),
+      segmentId: serializer.fromJson<String>(json['segment_id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      observedAtMs: serializer.fromJson<int>(json['observed_at_ms']),
+      expectedAtMs: serializer.fromJson<int?>(json['expected_at_ms']),
+      resolution: serializer.fromJson<String?>(json['resolution']),
+      resolvedAtMs: serializer.fromJson<int?>(json['resolved_at_ms']),
+      creditedEndMs: serializer.fromJson<int?>(json['credited_end_ms']),
+      reason: serializer.fromJson<String?>(json['reason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'segment_id': serializer.toJson<String>(segmentId),
+      'kind': serializer.toJson<String>(kind),
+      'observed_at_ms': serializer.toJson<int>(observedAtMs),
+      'expected_at_ms': serializer.toJson<int?>(expectedAtMs),
+      'resolution': serializer.toJson<String?>(resolution),
+      'resolved_at_ms': serializer.toJson<int?>(resolvedAtMs),
+      'credited_end_ms': serializer.toJson<int?>(creditedEndMs),
+      'reason': serializer.toJson<String?>(reason),
+    };
+  }
+
+  TimerClockEvent copyWith({
+    String? id,
+    String? segmentId,
+    String? kind,
+    int? observedAtMs,
+    Value<int?> expectedAtMs = const Value.absent(),
+    Value<String?> resolution = const Value.absent(),
+    Value<int?> resolvedAtMs = const Value.absent(),
+    Value<int?> creditedEndMs = const Value.absent(),
+    Value<String?> reason = const Value.absent(),
+  }) => TimerClockEvent(
+    id: id ?? this.id,
+    segmentId: segmentId ?? this.segmentId,
+    kind: kind ?? this.kind,
+    observedAtMs: observedAtMs ?? this.observedAtMs,
+    expectedAtMs: expectedAtMs.present ? expectedAtMs.value : this.expectedAtMs,
+    resolution: resolution.present ? resolution.value : this.resolution,
+    resolvedAtMs: resolvedAtMs.present ? resolvedAtMs.value : this.resolvedAtMs,
+    creditedEndMs: creditedEndMs.present
+        ? creditedEndMs.value
+        : this.creditedEndMs,
+    reason: reason.present ? reason.value : this.reason,
+  );
+  TimerClockEvent copyWithCompanion(TimerClockEventsCompanion data) {
+    return TimerClockEvent(
+      id: data.id.present ? data.id.value : this.id,
+      segmentId: data.segmentId.present ? data.segmentId.value : this.segmentId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      observedAtMs: data.observedAtMs.present
+          ? data.observedAtMs.value
+          : this.observedAtMs,
+      expectedAtMs: data.expectedAtMs.present
+          ? data.expectedAtMs.value
+          : this.expectedAtMs,
+      resolution: data.resolution.present
+          ? data.resolution.value
+          : this.resolution,
+      resolvedAtMs: data.resolvedAtMs.present
+          ? data.resolvedAtMs.value
+          : this.resolvedAtMs,
+      creditedEndMs: data.creditedEndMs.present
+          ? data.creditedEndMs.value
+          : this.creditedEndMs,
+      reason: data.reason.present ? data.reason.value : this.reason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimerClockEvent(')
+          ..write('id: $id, ')
+          ..write('segmentId: $segmentId, ')
+          ..write('kind: $kind, ')
+          ..write('observedAtMs: $observedAtMs, ')
+          ..write('expectedAtMs: $expectedAtMs, ')
+          ..write('resolution: $resolution, ')
+          ..write('resolvedAtMs: $resolvedAtMs, ')
+          ..write('creditedEndMs: $creditedEndMs, ')
+          ..write('reason: $reason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    segmentId,
+    kind,
+    observedAtMs,
+    expectedAtMs,
+    resolution,
+    resolvedAtMs,
+    creditedEndMs,
+    reason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimerClockEvent &&
+          other.id == this.id &&
+          other.segmentId == this.segmentId &&
+          other.kind == this.kind &&
+          other.observedAtMs == this.observedAtMs &&
+          other.expectedAtMs == this.expectedAtMs &&
+          other.resolution == this.resolution &&
+          other.resolvedAtMs == this.resolvedAtMs &&
+          other.creditedEndMs == this.creditedEndMs &&
+          other.reason == this.reason);
+}
+
+class TimerClockEventsCompanion extends UpdateCompanion<TimerClockEvent> {
+  final Value<String> id;
+  final Value<String> segmentId;
+  final Value<String> kind;
+  final Value<int> observedAtMs;
+  final Value<int?> expectedAtMs;
+  final Value<String?> resolution;
+  final Value<int?> resolvedAtMs;
+  final Value<int?> creditedEndMs;
+  final Value<String?> reason;
+  final Value<int> rowid;
+  const TimerClockEventsCompanion({
+    this.id = const Value.absent(),
+    this.segmentId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.observedAtMs = const Value.absent(),
+    this.expectedAtMs = const Value.absent(),
+    this.resolution = const Value.absent(),
+    this.resolvedAtMs = const Value.absent(),
+    this.creditedEndMs = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimerClockEventsCompanion.insert({
+    required String id,
+    required String segmentId,
+    required String kind,
+    required int observedAtMs,
+    this.expectedAtMs = const Value.absent(),
+    this.resolution = const Value.absent(),
+    this.resolvedAtMs = const Value.absent(),
+    this.creditedEndMs = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       segmentId = Value(segmentId),
+       kind = Value(kind),
+       observedAtMs = Value(observedAtMs);
+  static Insertable<TimerClockEvent> custom({
+    Expression<String>? id,
+    Expression<String>? segmentId,
+    Expression<String>? kind,
+    Expression<int>? observedAtMs,
+    Expression<int>? expectedAtMs,
+    Expression<String>? resolution,
+    Expression<int>? resolvedAtMs,
+    Expression<int>? creditedEndMs,
+    Expression<String>? reason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (segmentId != null) 'segment_id': segmentId,
+      if (kind != null) 'kind': kind,
+      if (observedAtMs != null) 'observed_at_ms': observedAtMs,
+      if (expectedAtMs != null) 'expected_at_ms': expectedAtMs,
+      if (resolution != null) 'resolution': resolution,
+      if (resolvedAtMs != null) 'resolved_at_ms': resolvedAtMs,
+      if (creditedEndMs != null) 'credited_end_ms': creditedEndMs,
+      if (reason != null) 'reason': reason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimerClockEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? segmentId,
+    Value<String>? kind,
+    Value<int>? observedAtMs,
+    Value<int?>? expectedAtMs,
+    Value<String?>? resolution,
+    Value<int?>? resolvedAtMs,
+    Value<int?>? creditedEndMs,
+    Value<String?>? reason,
+    Value<int>? rowid,
+  }) {
+    return TimerClockEventsCompanion(
+      id: id ?? this.id,
+      segmentId: segmentId ?? this.segmentId,
+      kind: kind ?? this.kind,
+      observedAtMs: observedAtMs ?? this.observedAtMs,
+      expectedAtMs: expectedAtMs ?? this.expectedAtMs,
+      resolution: resolution ?? this.resolution,
+      resolvedAtMs: resolvedAtMs ?? this.resolvedAtMs,
+      creditedEndMs: creditedEndMs ?? this.creditedEndMs,
+      reason: reason ?? this.reason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (segmentId.present) {
+      map['segment_id'] = Variable<String>(segmentId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (observedAtMs.present) {
+      map['observed_at_ms'] = Variable<int>(observedAtMs.value);
+    }
+    if (expectedAtMs.present) {
+      map['expected_at_ms'] = Variable<int>(expectedAtMs.value);
+    }
+    if (resolution.present) {
+      map['resolution'] = Variable<String>(resolution.value);
+    }
+    if (resolvedAtMs.present) {
+      map['resolved_at_ms'] = Variable<int>(resolvedAtMs.value);
+    }
+    if (creditedEndMs.present) {
+      map['credited_end_ms'] = Variable<int>(creditedEndMs.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimerClockEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('segmentId: $segmentId, ')
+          ..write('kind: $kind, ')
+          ..write('observedAtMs: $observedAtMs, ')
+          ..write('expectedAtMs: $expectedAtMs, ')
+          ..write('resolution: $resolution, ')
+          ..write('resolvedAtMs: $resolvedAtMs, ')
+          ..write('creditedEndMs: $creditedEndMs, ')
+          ..write('reason: $reason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ZamaanDatabase extends GeneratedDatabase {
   _$ZamaanDatabase(QueryExecutor e) : super(e);
   $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
@@ -13574,6 +14169,19 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     'CREATE INDEX device_reminders_with_effect ON device_reminder_requests (id) WHERE fingerprint IS NOT NULL',
   );
   late final WorkDeadlines workDeadlines = WorkDeadlines(this);
+  late final TimerClockEvents timerClockEvents = TimerClockEvents(this);
+  late final Index onePendingClockReview = Index(
+    'one_pending_clock_review',
+    'CREATE UNIQUE INDEX one_pending_clock_review ON timer_clock_events (segment_id) WHERE kind = \'anomaly\' AND resolution IS NULL',
+  );
+  late final Index oneClockReconstruction = Index(
+    'one_clock_reconstruction',
+    'CREATE UNIQUE INDEX one_clock_reconstruction ON timer_clock_events (segment_id) WHERE kind = \'reconstructed\'',
+  );
+  late final Index clockEventsBySegment = Index(
+    'clock_events_by_segment',
+    'CREATE INDEX clock_events_by_segment ON timer_clock_events (segment_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13621,6 +14229,10 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     deviceReminderRequests,
     deviceRemindersWithEffect,
     workDeadlines,
+    timerClockEvents,
+    onePendingClockReview,
+    oneClockReconstruction,
+    clockEventsBySegment,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -20659,6 +21271,27 @@ final class $TimeSegmentsReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<TimerClockEvents, List<TimerClockEvent>>
+  _timerClockEventsRefsTable(_$ZamaanDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.timerClockEvents,
+        aliasName: 'time_segments__id__timer_clock_events__segment_id',
+      );
+
+  $TimerClockEventsProcessedTableManager get timerClockEventsRefs {
+    final manager = $TimerClockEventsTableManager(
+      $_db,
+      $_db.timerClockEvents,
+    ).filter((f) => f.segmentId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _timerClockEventsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $TimeSegmentsFilterComposer
@@ -20711,6 +21344,31 @@ class $TimeSegmentsFilterComposer
           }) => $TimeCorrectionsFilterComposer(
             $db: $db,
             $table: $db.timeCorrections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> timerClockEventsRefs(
+    Expression<bool> Function($TimerClockEventsFilterComposer f) f,
+  ) {
+    final $TimerClockEventsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerClockEvents,
+      getReferencedColumn: (t) => t.segmentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimerClockEventsFilterComposer(
+            $db: $db,
+            $table: $db.timerClockEvents,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -20806,6 +21464,31 @@ class $TimeSegmentsAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> timerClockEventsRefs<T extends Object>(
+    Expression<T> Function($TimerClockEventsAnnotationComposer a) f,
+  ) {
+    final $TimerClockEventsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerClockEvents,
+      getReferencedColumn: (t) => t.segmentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimerClockEventsAnnotationComposer(
+            $db: $db,
+            $table: $db.timerClockEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $TimeSegmentsTableManager
@@ -20821,7 +21504,10 @@ class $TimeSegmentsTableManager
           $TimeSegmentsUpdateCompanionBuilder,
           (TimeSegment, $TimeSegmentsReferences),
           TimeSegment,
-          PrefetchHooks Function({bool timeCorrectionsRefs})
+          PrefetchHooks Function({
+            bool timeCorrectionsRefs,
+            bool timerClockEventsRefs,
+          })
         > {
   $TimeSegmentsTableManager(_$ZamaanDatabase db, TimeSegments table)
     : super(
@@ -20874,38 +21560,61 @@ class $TimeSegmentsTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({timeCorrectionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (timeCorrectionsRefs) db.timeCorrections,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (timeCorrectionsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      TimeSegment,
-                      TimeSegments,
-                      TimeCorrection,
-                      TimeCorrections
-                    >(
-                      currentTable: table,
-                      referencedTable: $TimeSegmentsReferences
-                          ._timeCorrectionsRefsTable(db),
-                      managerFromTypedResult: (p0) => $TimeSegmentsReferences(
-                        db,
-                        table,
-                        p0,
-                      ).timeCorrectionsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'segment_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({timeCorrectionsRefs = false, timerClockEventsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (timeCorrectionsRefs) db.timeCorrections,
+                    if (timerClockEventsRefs) db.timerClockEvents,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (timeCorrectionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TimeSegment,
+                          TimeSegments,
+                          TimeCorrection,
+                          TimeCorrections
+                        >(
+                          currentTable: table,
+                          referencedTable: $TimeSegmentsReferences
+                              ._timeCorrectionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $TimeSegmentsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timeCorrectionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'segment_id',
+                          typedResults: items,
+                        ),
+                      if (timerClockEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TimeSegment,
+                          TimeSegments,
+                          TimerClockEvent,
+                          TimerClockEvents
+                        >(
+                          currentTable: table,
+                          referencedTable: $TimeSegmentsReferences
+                              ._timerClockEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $TimeSegmentsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timerClockEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'segment_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -20922,7 +21631,10 @@ typedef $TimeSegmentsProcessedTableManager =
       $TimeSegmentsUpdateCompanionBuilder,
       (TimeSegment, $TimeSegmentsReferences),
       TimeSegment,
-      PrefetchHooks Function({bool timeCorrectionsRefs})
+      PrefetchHooks Function({
+        bool timeCorrectionsRefs,
+        bool timerClockEventsRefs,
+      })
     >;
 typedef $TimeCorrectionsCreateCompanionBuilder =
     TimeCorrectionsCompanion Function({
@@ -22907,6 +23619,408 @@ typedef $WorkDeadlinesProcessedTableManager =
       WorkDeadline,
       PrefetchHooks Function({bool ownerId})
     >;
+typedef $TimerClockEventsCreateCompanionBuilder =
+    TimerClockEventsCompanion Function({
+      required String id,
+      required String segmentId,
+      required String kind,
+      required int observedAtMs,
+      Value<int?> expectedAtMs,
+      Value<String?> resolution,
+      Value<int?> resolvedAtMs,
+      Value<int?> creditedEndMs,
+      Value<String?> reason,
+      Value<int> rowid,
+    });
+typedef $TimerClockEventsUpdateCompanionBuilder =
+    TimerClockEventsCompanion Function({
+      Value<String> id,
+      Value<String> segmentId,
+      Value<String> kind,
+      Value<int> observedAtMs,
+      Value<int?> expectedAtMs,
+      Value<String?> resolution,
+      Value<int?> resolvedAtMs,
+      Value<int?> creditedEndMs,
+      Value<String?> reason,
+      Value<int> rowid,
+    });
+
+final class $TimerClockEventsReferences
+    extends
+        BaseReferences<_$ZamaanDatabase, TimerClockEvents, TimerClockEvent> {
+  $TimerClockEventsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static TimeSegments _segmentIdTable(_$ZamaanDatabase db) => db.timeSegments
+      .createAlias('timer_clock_events__segment_id__time_segments__id');
+
+  $TimeSegmentsProcessedTableManager get segmentId {
+    final $_column = $_itemColumn<String>('segment_id')!;
+
+    final manager = $TimeSegmentsTableManager(
+      $_db,
+      $_db.timeSegments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_segmentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TimerClockEventsFilterComposer
+    extends Composer<_$ZamaanDatabase, TimerClockEvents> {
+  $TimerClockEventsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get observedAtMs => $composableBuilder(
+    column: $table.observedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedAtMs => $composableBuilder(
+    column: $table.expectedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolution => $composableBuilder(
+    column: $table.resolution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get resolvedAtMs => $composableBuilder(
+    column: $table.resolvedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get creditedEndMs => $composableBuilder(
+    column: $table.creditedEndMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $TimeSegmentsFilterComposer get segmentId {
+    final $TimeSegmentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsFilterComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimerClockEventsOrderingComposer
+    extends Composer<_$ZamaanDatabase, TimerClockEvents> {
+  $TimerClockEventsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get observedAtMs => $composableBuilder(
+    column: $table.observedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedAtMs => $composableBuilder(
+    column: $table.expectedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolution => $composableBuilder(
+    column: $table.resolution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get resolvedAtMs => $composableBuilder(
+    column: $table.resolvedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get creditedEndMs => $composableBuilder(
+    column: $table.creditedEndMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $TimeSegmentsOrderingComposer get segmentId {
+    final $TimeSegmentsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsOrderingComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimerClockEventsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, TimerClockEvents> {
+  $TimerClockEventsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get observedAtMs => $composableBuilder(
+    column: $table.observedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedAtMs => $composableBuilder(
+    column: $table.expectedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resolution => $composableBuilder(
+    column: $table.resolution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get resolvedAtMs => $composableBuilder(
+    column: $table.resolvedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get creditedEndMs => $composableBuilder(
+    column: $table.creditedEndMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  $TimeSegmentsAnnotationComposer get segmentId {
+    final $TimeSegmentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsAnnotationComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimerClockEventsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TimerClockEvents,
+          TimerClockEvent,
+          $TimerClockEventsFilterComposer,
+          $TimerClockEventsOrderingComposer,
+          $TimerClockEventsAnnotationComposer,
+          $TimerClockEventsCreateCompanionBuilder,
+          $TimerClockEventsUpdateCompanionBuilder,
+          (TimerClockEvent, $TimerClockEventsReferences),
+          TimerClockEvent,
+          PrefetchHooks Function({bool segmentId})
+        > {
+  $TimerClockEventsTableManager(_$ZamaanDatabase db, TimerClockEvents table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TimerClockEventsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TimerClockEventsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TimerClockEventsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> segmentId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> observedAtMs = const Value.absent(),
+                Value<int?> expectedAtMs = const Value.absent(),
+                Value<String?> resolution = const Value.absent(),
+                Value<int?> resolvedAtMs = const Value.absent(),
+                Value<int?> creditedEndMs = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimerClockEventsCompanion(
+                id: id,
+                segmentId: segmentId,
+                kind: kind,
+                observedAtMs: observedAtMs,
+                expectedAtMs: expectedAtMs,
+                resolution: resolution,
+                resolvedAtMs: resolvedAtMs,
+                creditedEndMs: creditedEndMs,
+                reason: reason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String segmentId,
+                required String kind,
+                required int observedAtMs,
+                Value<int?> expectedAtMs = const Value.absent(),
+                Value<String?> resolution = const Value.absent(),
+                Value<int?> resolvedAtMs = const Value.absent(),
+                Value<int?> creditedEndMs = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimerClockEventsCompanion.insert(
+                id: id,
+                segmentId: segmentId,
+                kind: kind,
+                observedAtMs: observedAtMs,
+                expectedAtMs: expectedAtMs,
+                resolution: resolution,
+                resolvedAtMs: resolvedAtMs,
+                creditedEndMs: creditedEndMs,
+                reason: reason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<TimerClockEvents, TimerClockEvent>(table),
+                  $TimerClockEventsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({segmentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (segmentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.segmentId,
+                        referencedTable: $TimerClockEventsReferences
+                            ._segmentIdTable(db),
+                        referencedColumn: $TimerClockEventsReferences
+                            ._segmentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TimerClockEventsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TimerClockEvents,
+      TimerClockEvent,
+      $TimerClockEventsFilterComposer,
+      $TimerClockEventsOrderingComposer,
+      $TimerClockEventsAnnotationComposer,
+      $TimerClockEventsCreateCompanionBuilder,
+      $TimerClockEventsUpdateCompanionBuilder,
+      (TimerClockEvent, $TimerClockEventsReferences),
+      TimerClockEvent,
+      PrefetchHooks Function({bool segmentId})
+    >;
 
 class $ZamaanDatabaseManager {
   final _$ZamaanDatabase _db;
@@ -22962,4 +24076,6 @@ class $ZamaanDatabaseManager {
       $DeviceReminderRequestsTableManager(_db, _db.deviceReminderRequests);
   $WorkDeadlinesTableManager get workDeadlines =>
       $WorkDeadlinesTableManager(_db, _db.workDeadlines);
+  $TimerClockEventsTableManager get timerClockEvents =>
+      $TimerClockEventsTableManager(_db, _db.timerClockEvents);
 }

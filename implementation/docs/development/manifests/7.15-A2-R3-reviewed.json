@@ -1,0 +1,551 @@
+{
+  "milestone": "7.15-A2",
+  "revision": "R3",
+  "status": "CONDITIONAL_PASS_HOST_ENGINEERING",
+  "checkpoint": "3057b120a563e0123daf8ec1b1e06e43a49e56e0",
+  "tree": "6ae6ea2df6e75857d64ac9120280aeae1ed4f55e",
+  "branch": "feature/presentation-layer",
+  "reviewedSnapshot": "pre-closeout candidate; final documentation hashes in external closeout receipt",
+  "archives": [
+    {
+      "name": "7.15-A2-R1-validation-20261216T075202492Z-838a4a2d.zip",
+      "sha256": "725ec61d3a6c2c3869c7ee572f890dbc560476b370a11142d77b4427b60ea991",
+      "receiptSha256": "2617b73e15b376895add5bf8a9c2feedc1b1a9a44ce9a39b5cb7994a81e94522"
+    },
+    {
+      "name": "7.15-A2-R2-validation-20261216T075941807Z-5eed11a9.zip",
+      "sha256": "1a753c2589206dcf6311c35d55e29cafcb4affc7dafbed3de7137e28b2e419a2",
+      "receiptSha256": "474c0e24cd93bbf5310b8c2aafeff41dc72f285d59784641b3eb0c7e756f488a"
+    },
+    {
+      "name": "7.15-A2-R3-validation-20261216T080525806Z-60edb675.zip",
+      "sha256": "8adcade6f9b507d80458785232ea49819ce69a3e29437c45dd43c016de16974a",
+      "receiptSha256": "e303ab21e85e0538a9d9a357c36cf469228677af66a94ae163945d0abbcd84ee"
+    }
+  ],
+  "hostEvidence": {
+    "initial": [
+      {
+        "name": "00-generate",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "run",
+          "build_runner",
+          "build",
+          "--build-filter",
+          "lib/core/data/database/zamaan_database.g.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 4.4461846,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\00-generate.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\00-generate.stderr.log",
+        "stdoutSha256": "be74e44744a8e9d0d0543a020efb36392f9270a5d414c1edb4ffa13521715589",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "01-format",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "lib/core/data/database/zamaan_database.dart",
+          "lib/features/recovery/recovery_schema.dart",
+          "lib/features/recovery/recovery_archive.dart",
+          "lib/features/recovery/recovery_validation.dart",
+          "lib/features/task_center/domain/entities/time_session.dart",
+          "lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+          "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+          "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+          "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+          "lib/features/task_center/presentation/history/views/history_view.dart",
+          "test/features/task_center/timer_workflow_test.dart",
+          "test/features/task_center/timer_widgets_test.dart",
+          "test/core/data/database/migration_test.dart",
+          "test/features/reminders/reminder_migration_test.dart",
+          "test/features/recovery/recovery_engine_test.dart",
+          "lib/features/recovery/recovery_store.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 1.0788271,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\01-format.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\01-format.stderr.log",
+        "stdoutSha256": "7340e9263769d12bb6fb4a3df85570ed8c9e6af5dfa59445345cb06f31e0359d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "02-format-check",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "--output=none",
+          "--set-exit-if-changed",
+          "lib/core/data/database/zamaan_database.dart",
+          "lib/features/recovery/recovery_schema.dart",
+          "lib/features/recovery/recovery_archive.dart",
+          "lib/features/recovery/recovery_validation.dart",
+          "lib/features/task_center/domain/entities/time_session.dart",
+          "lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+          "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+          "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+          "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+          "lib/features/task_center/presentation/history/views/history_view.dart",
+          "test/features/task_center/timer_workflow_test.dart",
+          "test/features/task_center/timer_widgets_test.dart",
+          "test/core/data/database/migration_test.dart",
+          "test/features/reminders/reminder_migration_test.dart",
+          "test/features/recovery/recovery_engine_test.dart",
+          "lib/features/recovery/recovery_store.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 0.9519409,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\02-format-check.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\02-format-check.stderr.log",
+        "stdoutSha256": "4b5d6f6fd693c6ed05fa3550d58f197707a95e6aa7ede7bef7f3357f275d4ec2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "03-analyze",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "analyze",
+          "--no-pub"
+        ],
+        "exitCode": 1,
+        "seconds": 7.3864228,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\03-analyze.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-validation-20261216T074758642Z-2770717a\\logs\\03-analyze.stderr.log",
+        "stdoutSha256": "77e565fed4b757c61c2b0bb2c9b791639f3764856dc11957dd85af93782c0279",
+        "stderrSha256": "5b4e10f6a78f178f2db4f3efffa9abfe9c2e1686d34c93c5aacb1c5916cd0bf2"
+      }
+    ],
+    "R1": [
+      {
+        "name": "00-fix-repository",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "fix",
+          "--apply",
+          "--code=curly_braces_in_flow_control_structures",
+          "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\data\\repositories\\drift_time_tracking_repository.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 1.8545430999999999,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\00-fix-repository.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\00-fix-repository.stderr.log",
+        "stdoutSha256": "dbb874a1239f313e61fb603118e290ece8693ad56ae8cbd11f0f4561e27de067",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "01-fix-cubit",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "fix",
+          "--apply",
+          "--code=curly_braces_in_flow_control_structures",
+          "E:\\Flutter.Dart\\Zamaan\\implementation\\lib\\features\\task_center\\presentation\\tasks\\bloc\\timer_cubit.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 1.3212677,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\01-fix-cubit.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\01-fix-cubit.stderr.log",
+        "stdoutSha256": "34b4130c75c27bfe7ad7a5b9507fa5b03257560b0605e434ab85e1c8303aedac",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "02-fix-migration-test",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "fix",
+          "--apply",
+          "--code=curly_braces_in_flow_control_structures",
+          "E:\\Flutter.Dart\\Zamaan\\implementation\\test\\core\\data\\database\\migration_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 4.553948999999999,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\02-fix-migration-test.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\02-fix-migration-test.stderr.log",
+        "stdoutSha256": "17115c657ebe4c825e0f6b010d7de04ec224cd2177748508f716cff42aa81e42",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "03-format",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+          "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+          "test/core/data/database/migration_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 0.7981844,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\03-format.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\03-format.stderr.log",
+        "stdoutSha256": "0fbe1182e7031539aacf08482dd0672ef2eb7adb3b6f4e71667ed9eb5cc6297b",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "04-format-check",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "--output=none",
+          "--set-exit-if-changed",
+          "lib/core/data/database/zamaan_database.dart",
+          "lib/features/recovery/recovery_schema.dart",
+          "lib/features/recovery/recovery_archive.dart",
+          "lib/features/recovery/recovery_validation.dart",
+          "lib/features/task_center/domain/entities/time_session.dart",
+          "lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+          "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+          "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+          "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+          "lib/features/task_center/presentation/history/views/history_view.dart",
+          "test/features/task_center/timer_workflow_test.dart",
+          "test/features/task_center/timer_widgets_test.dart",
+          "test/core/data/database/migration_test.dart",
+          "test/features/reminders/reminder_migration_test.dart",
+          "test/features/recovery/recovery_engine_test.dart",
+          "lib/features/recovery/recovery_store.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 0.8358251,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\04-format-check.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\04-format-check.stderr.log",
+        "stdoutSha256": "4b5d6f6fd693c6ed05fa3550d58f197707a95e6aa7ede7bef7f3357f275d4ec2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "05-analyze",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "analyze",
+          "--no-pub"
+        ],
+        "exitCode": 0,
+        "seconds": 3.8160795,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\05-analyze.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\05-analyze.stderr.log",
+        "stdoutSha256": "7ac36fd7bb87e90915de59842e718d1d231d49f7a14d2622144204b43b961b00",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "06-focused",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native",
+          "test/features/task_center/timer_workflow_test.dart",
+          "test/features/task_center/timer_widgets_test.dart",
+          "test/core/data/database/migration_test.dart",
+          "test/features/reminders/reminder_migration_test.dart",
+          "test/features/recovery/recovery_engine_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 50.1462949,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\06-focused.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\06-focused.stderr.log",
+        "stdoutSha256": "3a6b0417e9757c9005433833784e9c263d5e21c7f242ed84e67c368bb213a2e5",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "07-full",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native"
+        ],
+        "exitCode": 1,
+        "seconds": 68.9914696,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\07-full.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R1-validation-20261216T075202492Z-838a4a2d\\logs\\07-full.stderr.log",
+        "stdoutSha256": "ae26ad8410a9fa659601b41e9b52aa7390076f05e9e865d1faad55b66d6407ef",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      }
+    ],
+    "R2": [
+      {
+        "name": "01-format-check",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\dart.bat",
+        "arguments": [
+          "format",
+          "--output=none",
+          "--set-exit-if-changed",
+          "lib/core/data/database/zamaan_database.dart",
+          "lib/features/recovery/recovery_schema.dart",
+          "lib/features/recovery/recovery_archive.dart",
+          "lib/features/recovery/recovery_validation.dart",
+          "lib/features/task_center/domain/entities/time_session.dart",
+          "lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+          "lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+          "lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+          "lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+          "lib/features/task_center/presentation/history/views/history_view.dart",
+          "test/features/task_center/timer_workflow_test.dart",
+          "test/features/task_center/timer_widgets_test.dart",
+          "test/core/data/database/migration_test.dart",
+          "test/features/reminders/reminder_migration_test.dart",
+          "test/features/recovery/recovery_engine_test.dart",
+          "lib/features/recovery/recovery_store.dart",
+          "test/features/task_center/occurrence_goal_attribution_test.dart"
+        ],
+        "exitCode": 0,
+        "seconds": 0.9441934,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R2-validation-20261216T075941807Z-5eed11a9\\logs\\01-format-check.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R2-validation-20261216T075941807Z-5eed11a9\\logs\\01-format-check.stderr.log",
+        "stdoutSha256": "489ce70cab6bbc1094cbc50b9207c229df0ac1aebf0f56726e891e64510010f1",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "02-analyze",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "analyze",
+          "--no-pub"
+        ],
+        "exitCode": 0,
+        "seconds": 5.4777149,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R2-validation-20261216T075941807Z-5eed11a9\\logs\\02-analyze.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R2-validation-20261216T075941807Z-5eed11a9\\logs\\02-analyze.stderr.log",
+        "stdoutSha256": "2c076be291e442b561c3a174fd43e662c984a92eebe943e757cdfd99d0193e27",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      },
+      {
+        "name": "03-full",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native"
+        ],
+        "exitCode": 1,
+        "seconds": 84.96182879999999,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R2-validation-20261216T075941807Z-5eed11a9\\logs\\03-full.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R2-validation-20261216T075941807Z-5eed11a9\\logs\\03-full.stderr.log",
+        "stdoutSha256": "616a03402426d0f20c864868ce2fc913bbc4eb64ed39f65eb5f238a223e9b57e",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      }
+    ],
+    "R3": [
+      {
+        "name": "01-full-serial",
+        "executable": "C:\\FlutterDev\\Flutter\\bin\\flutter.bat",
+        "arguments": [
+          "test",
+          "--no-pub",
+          "--reporter",
+          "expanded",
+          "--exclude-tags",
+          "recovery-native",
+          "--concurrency=1"
+        ],
+        "exitCode": 0,
+        "seconds": 184.6169316,
+        "stdout": "D:\\OS Folders\\Downloads\\7.15-A2-R3-validation-20261216T080525806Z-60edb675\\logs\\01-full-serial.stdout.log",
+        "stderr": "D:\\OS Folders\\Downloads\\7.15-A2-R3-validation-20261216T080525806Z-60edb675\\logs\\01-full-serial.stderr.log",
+        "stdoutSha256": "d713ae551f3f9951b91d3effa8621185196399b52e488123dae5e9b155d13baa",
+        "stderrSha256": "643ca00db20d5d5e516ab56f1a206d4f12359acd0366a351fc253923a09e2e5a"
+      }
+    ],
+    "focusedPasses": 67,
+    "fullPasses": 538,
+    "nativeExcluded": "recovery-native",
+    "assistantSdkExecution": false
+  },
+  "files": [
+    {
+      "path": "implementation/lib/core/data/database/schema.drift",
+      "baselineBlob": "6f65061ebe7f7f58e6a35605a646992aef8799d5",
+      "installedSha256": "ab6ba43db6ade552ebe20ba5db60b423c3f7d70eed1fb3e17e55b2a4e9eee67b",
+      "sha256": "ab6ba43db6ade552ebe20ba5db60b423c3f7d70eed1fb3e17e55b2a4e9eee67b"
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.dart",
+      "baselineBlob": "acc96aa2bfcbbcbe75baa9fc25a73168e7f0b864",
+      "installedSha256": "777af11fff5f6e32e81a10a79f8e3084eaf9034d4c3071c0fdf2502db8118754",
+      "sha256": "2af47cafcf70e5b5ac2bcd5ff8e0792b505696035d46352916e41f32caf5c451"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_schema.dart",
+      "baselineBlob": "b57a3aae6b861fd3a3f5a3c6c28e6fdaaf445580",
+      "installedSha256": "489fd196ae4fe10aee7b1bbc143376315fc9e1bfc81ed7991eb431146673b59d",
+      "sha256": "489fd196ae4fe10aee7b1bbc143376315fc9e1bfc81ed7991eb431146673b59d"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_archive.dart",
+      "baselineBlob": "519456b0a00b752c455a0b252d74a046a0da7693",
+      "installedSha256": "1231a633533e88fdf841e2b0a301585a288f8522545dde270ebfde985cb52f33",
+      "sha256": "1231a633533e88fdf841e2b0a301585a288f8522545dde270ebfde985cb52f33"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_validation.dart",
+      "baselineBlob": "ebdc4ad04897772abc45931f7d652545667754c6",
+      "installedSha256": "efacd3533babe618af165324cb2078842f0d9f9c6d2a1539ec82f5a89f73ace9",
+      "sha256": "efacd3533babe618af165324cb2078842f0d9f9c6d2a1539ec82f5a89f73ace9"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/entities/time_session.dart",
+      "baselineBlob": "057779efbe5437435af50a36ff532936d049af3b",
+      "installedSha256": "ce4c0eb411c67fe0b3b6940e0d4eda80e0deef7176bec66b44545f56fecb93aa",
+      "sha256": "0b1b124686d8f959db56f0c1026211c81910875c486f766123091f771c125edd"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/time_tracking_repository.dart",
+      "baselineBlob": "5386725d5bcc41560ed6540463855fd5e5956e47",
+      "installedSha256": "910d08275a5a0804b2441b5328d55ec92dba10a3baf24f40df11069a695a9ddb",
+      "sha256": "910d08275a5a0804b2441b5328d55ec92dba10a3baf24f40df11069a695a9ddb"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_time_tracking_repository.dart",
+      "baselineBlob": "1f906cfd197d2b47ab07a72cde690e90d1c0fb2b",
+      "installedSha256": "73f7df3e114af0da3b52f31d918c4badb625ebb8fee82ef5c0eb66cdc0c73d5a",
+      "sha256": "b531e68e7b9dcdf65af1411207504a7c544694d072abf62e31389527df8a011f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/bloc/timer_cubit.dart",
+      "baselineBlob": "ecc9e2ddac68a53dd79b983a1ba4130a6bfeae40",
+      "installedSha256": "3ad7d4d90ce7d1b2f7639469ef0027a0cb536c20f252b8e22e3af0c698a5c9b2",
+      "sha256": "34657355ac557cc8d4e9d5c2441becba1c2b19e9c97bc4855acbca1c956458a8"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "baselineBlob": "907ac59fc1d1db417e8d3443ccd654dc35e0b031",
+      "installedSha256": "8a62a41f974f21a99d686704cc5e366768b6ef18de8a59f64fb4c48962cb7af8",
+      "sha256": "abc5806f176b15e5736953cc1e6ab2391531b4d8f3e2eddc3d09a634d51a9b6c"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "baselineBlob": "a7ed840c825a1027874ba7c8f95db59165f764fc",
+      "installedSha256": "499d680b507503c6e409b7ae8b3de9fa81d39ba0099bbfb11b88325be2839293",
+      "sha256": "8f1eac3733f34453bcb3967b6a0b7522ddfc75b28d1218f2a7a76bf2f9ca082a"
+    },
+    {
+      "path": "implementation/test/features/task_center/timer_workflow_test.dart",
+      "baselineBlob": "e3decba9897624fd6b8ded5fc2c2b15c3728f80b",
+      "installedSha256": "195f3c50c1b71db012eb38cdd1ab492601e66240918ebc849a7b30a021f23e7f",
+      "sha256": "ab12da4e3e118b4f11f5bc8558880458ccf2c8374f0b8d6eb2c5fe9414013c9f"
+    },
+    {
+      "path": "implementation/test/features/task_center/timer_widgets_test.dart",
+      "baselineBlob": "45fa2103aa06f93a335b20f4c004aea62458c0e0",
+      "installedSha256": "2f9d946c6f05c22d3fe66be341ffa3d83534177196e8adc3ad41eef320b3e863",
+      "sha256": "0bfda874287b3acc866585650aff75ccd3f6ad8644c9a1136e968d7e0c72571c"
+    },
+    {
+      "path": "implementation/test/core/data/database/migration_test.dart",
+      "baselineBlob": "34e6b5cd0365583af942ab49fdabdeb0a72370d3",
+      "installedSha256": "61a51530e3c7a023a25c8325516b6c0473a69f7dd3f2f974a916cc1f07455c21",
+      "sha256": "91bf0752e2afe5d8bfd3695d12ba688b7fbcb96765244af955d71593ed9c472d"
+    },
+    {
+      "path": "implementation/test/features/reminders/reminder_migration_test.dart",
+      "baselineBlob": "d30065496faf9f7da9acebe799355cf7869fea0d",
+      "installedSha256": "4cae27cb1f07c7b2175812685202240a975a462db66abfccd4e44213556ddb2b",
+      "sha256": "4cae27cb1f07c7b2175812685202240a975a462db66abfccd4e44213556ddb2b"
+    },
+    {
+      "path": "implementation/test/features/recovery/recovery_engine_test.dart",
+      "baselineBlob": "da83db3f83691cd0fc9e04dfb9af422a82244887",
+      "installedSha256": "113ed40a3ff1486d03115f44a301f4643de8f7c7baf3264463001e44075c5145",
+      "sha256": "cb598c328d8df1f0a124e116fb06c454eabb29ad22e522d12a17d95f24024d75"
+    },
+    {
+      "path": "implementation/lib/features/recovery/recovery_store.dart",
+      "baselineBlob": "c56855f0a113ecc0ff6d30e149b4cb07806b79f7",
+      "installedSha256": "3bb118ad952649fb1d394f5570cccdaa27498f3d19801d4aaa32900b21296028",
+      "sha256": "3bb118ad952649fb1d394f5570cccdaa27498f3d19801d4aaa32900b21296028"
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.g.dart",
+      "baselineBlob": "77755f5210e4a903d0c0c228a024e699d045b351",
+      "installedSha256": "13172f97aec67435792cfaf5ae3231090d75c98b170c9e32e292461bebc8b173",
+      "sha256": "22899f05fa73baaf4913ba0b0df4ca6e39dfbf2435048d86722856c61788907a"
+    },
+    {
+      "path": "implementation/docs/REQUIREMENTS.md",
+      "baselineBlob": "fc66cd281a6b150998e59a3df89bf22592d6cbc9",
+      "installedSha256": "cbec5f8efe06dc908133ba5c9e6278251ba426f56354265a395a0079551c4d59",
+      "sha256": "cbec5f8efe06dc908133ba5c9e6278251ba426f56354265a395a0079551c4d59"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "baselineBlob": "5174b0a1b4c01a3fe30c9de9e9b1da96f5a25ab6",
+      "installedSha256": "aba133b45d5d5c21b77e8b3d36edf8bb1784a99b4e35986eba36425eaac6fa10",
+      "sha256": "aba133b45d5d5c21b77e8b3d36edf8bb1784a99b4e35986eba36425eaac6fa10"
+    },
+    {
+      "path": "implementation/docs/adr/027-portable-recovery.md",
+      "baselineBlob": "eec4ac367c78eb1c9bb80530685978dc3538933b",
+      "installedSha256": "72a3f652a38e1f8e0332930e0ad92faf3f0061c26d471f51c313093f304c36fd",
+      "sha256": "72a3f652a38e1f8e0332930e0ad92faf3f0061c26d471f51c313093f304c36fd"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "baselineBlob": "28753dd3a329b9b042ee76d05930066d87c91c92",
+      "installedSha256": "7737198a34abd0ca76a5a424230f3b6af9e6ac5c03e056cf9a7d8b7b22025968",
+      "sha256": "7737198a34abd0ca76a5a424230f3b6af9e6ac5c03e056cf9a7d8b7b22025968"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "baselineBlob": "e89bcdfae94d2c051603da4583ca1e55b395f29f",
+      "installedSha256": "d8929d0283eae03e3a48c6ccb0c00c8f4c6eec28c3480595cd68981809852fd9",
+      "sha256": "d8929d0283eae03e3a48c6ccb0c00c8f4c6eec28c3480595cd68981809852fd9"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "baselineBlob": "965dbbea8747d236aad0331cfd0e6f2d270c8bd9",
+      "installedSha256": "f46ad0c7ba230b702b86f56977450037d707b16b6657c2a1e3181209958d5b0e",
+      "sha256": "f46ad0c7ba230b702b86f56977450037d707b16b6657c2a1e3181209958d5b0e"
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "baselineBlob": "8bf057317be6f32693fa3b4d84d042f9410c76af",
+      "installedSha256": "472f3a1a71a7bbfcf8bdee2a449b568351656e3834ebdb926dc4028685caf75f",
+      "sha256": "472f3a1a71a7bbfcf8bdee2a449b568351656e3834ebdb926dc4028685caf75f"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "baselineBlob": "fa385ab8fe89ef2f2f99a7063f346ec700d5a1c1",
+      "installedSha256": "9fa9d71a09832638bf7824e5a423ee27023e6b3c8e0a82a203f1725c59525776",
+      "sha256": "9fa9d71a09832638bf7824e5a423ee27023e6b3c8e0a82a203f1725c59525776"
+    },
+    {
+      "path": "implementation/docs/development/milestones/7.15-A2.md",
+      "baselineBlob": null,
+      "installedSha256": "921c5c81381e564c3d0eb448affd1fe075bbe81f3b601f41b3c825271757c039",
+      "sha256": "921c5c81381e564c3d0eb448affd1fe075bbe81f3b601f41b3c825271757c039"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_goal_attribution_test.dart",
+      "baselineBlob": "d0cd920eb4b379754c88c7e8491f8de038ab00d5",
+      "installedSha256": "c61f9b54921904020e5d43fbc072686b29e5eec0ceeac952ca67369a02f6edac",
+      "sha256": "c61f9b54921904020e5d43fbc072686b29e5eec0ceeac952ca67369a02f6edac"
+    }
+  ],
+  "unrelated": [
+    {
+      "path": "Implementation/.vscode/launch.json",
+      "status": "??",
+      "sha256": "81764acfed0ff1635c6142142e330044ab75adcdfe661df5b9fa1ec4ef138e88"
+    },
+    {
+      "path": "implementation/android/gradle.properties",
+      "status": " M",
+      "sha256": "5539cf5f17c53900a72cf0065e450f0a8ba5b929dd2b364724c1296d0285d9dc"
+    },
+    {
+      "path": "pubspec.yaml",
+      "status": "??",
+      "sha256": "7329b7eb125609b6e6455c91f116c3fbdea8ac4f8a78c2574e6d3804f4c18aec"
+    }
+  ]
+}

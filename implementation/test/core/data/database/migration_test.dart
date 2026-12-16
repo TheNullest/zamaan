@@ -11,6 +11,109 @@ import 'package:zamaan/core/data/database/zamaan_database.dart';
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Reconstruct the exact published v9 shape from the immutable v8 fixture
+  // and its additive deadline DDL. Keep all old fixtures unchanged.
+  for (final conflict in [false, true]) {
+    test(
+      'v9 clock migration ${conflict ? "rolls back a collision" : "preserves original history"}',
+      () async {
+        final folder = await Directory.systemTemp.createTemp(
+          'zamaan-clock-v10-',
+        );
+        final file = File('${folder.path}/v9.sqlite');
+        try {
+          final raw = sqlite.sqlite3.open(file.path);
+          try {
+            raw.execute(
+              await File('test/fixtures/schema_v8.sql').readAsString(),
+            );
+            raw.execute('''
+CREATE TABLE work_deadlines (
+  id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE RESTRICT,
+  task_id TEXT,
+  subtask_id TEXT,
+  civil_day INTEGER NOT NULL CHECK(civil_day BETWEEN -719162 AND 2932896),
+  minute_of_day INTEGER,
+  timezone_id TEXT,
+  due_ms INTEGER,
+  CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND id='task:'||task_id)
+    OR (subtask_id IS NOT NULL AND task_id IS NULL AND id='subtask:'||subtask_id)),
+  CHECK((minute_of_day IS NULL AND timezone_id IS NULL AND due_ms IS NULL)
+    OR (minute_of_day IS NOT NULL AND minute_of_day BETWEEN 0 AND 1439
+      AND timezone_id IS NOT NULL AND length(timezone_id)>0 AND due_ms IS NOT NULL
+      AND abs(due_ms - (civil_day*86400000 + minute_of_day*60000))<=93600000)),
+  FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE CASCADE,
+  FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE CASCADE
+);
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES('task','owner','Existing',0,1,'medium','pending',0);
+          INSERT INTO time_sessions VALUES('timer','owner','task',NULL,NULL,'running','timer',1000);
+          INSERT INTO time_segments VALUES('open','owner','timer',1000,NULL);
+          INSERT INTO work_deadlines VALUES('task:task','owner','task',NULL,21916,NULL,NULL,NULL);
+          PRAGMA user_version=9;
+          ''');
+            if (conflict) {
+              raw.execute(
+                'CREATE TABLE timer_clock_events(unexpected INTEGER)',
+              );
+            }
+          } finally {
+            raw.close();
+          }
+          final db = ZamaanDatabase(NativeDatabase(file));
+          try {
+            if (conflict) {
+              await expectLater(db.initialize(), throwsA(isA<StateError>()));
+            } else {
+              await db.initialize();
+              expect(
+                await db.customSelect('SELECT * FROM timer_clock_events').get(),
+                isEmpty,
+              );
+              expect(
+                await db.customSelect('PRAGMA foreign_key_check').get(),
+                isEmpty,
+              );
+            }
+          } finally {
+            await db.close();
+          }
+          final reopened = sqlite.sqlite3.open(file.path);
+          try {
+            expect(
+              reopened.select('PRAGMA user_version').single.values.single,
+              conflict ? 9 : 10,
+            );
+            expect(
+              reopened
+                  .select(
+                    'SELECT id,started_at_ms,ended_at_ms FROM time_segments',
+                  )
+                  .single,
+              {'id': 'open', 'started_at_ms': 1000, 'ended_at_ms': null},
+            );
+            expect(
+              reopened.select('SELECT id FROM work_deadlines').single['id'],
+              'task:task',
+            );
+            if (conflict) {
+              expect(
+                reopened
+                    .select('PRAGMA table_info(timer_clock_events)')
+                    .single['name'],
+                'unexpected',
+              );
+            }
+          } finally {
+            reopened.close();
+          }
+        } finally {
+          await folder.delete(recursive: true);
+        }
+      },
+    );
+  }
   // Frozen v8 bytes are copied from the exact published schema object; only
   // the new table may appear on upgrade. Conflicts preserve the old version.
   for (final conflict in [false, true]) {
@@ -53,7 +156,7 @@ void main() {
                     .data
                     .values
                     .single,
-                9,
+                10,
               );
               expect(
                 await db.customSelect('PRAGMA foreign_key_check').get(),
@@ -76,7 +179,7 @@ void main() {
           try {
             expect(
               reopened.select('PRAGMA user_version').single.values.single,
-              conflict ? 8 : 9,
+              conflict ? 8 : 10,
             );
             expect(
               reopened.select('SELECT title FROM tasks').single.values.single,
@@ -150,7 +253,7 @@ void main() {
                 .data
                 .values
                 .single,
-            9,
+            10,
           );
           expect(
             await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -213,7 +316,7 @@ void main() {
               .data
               .values
               .single,
-          9,
+          10,
         );
         expect(
           await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -270,7 +373,7 @@ void main() {
             .data
             .values
             .single,
-        9,
+        10,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -494,7 +597,7 @@ void main() {
               .data
               .values
               .single,
-          9,
+          10,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(

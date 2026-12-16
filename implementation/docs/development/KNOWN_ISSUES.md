@@ -495,3 +495,29 @@ restart provenance, sampling-to-write race, legacy overlapping open segments,
 reporting semantics, generic concurrency/ABA and prior lifecycle policies remain
 open. Android and production recovery qualification are unchanged.
 [Evidence](milestones/7.15-A1.md).
+
+## Phase 7.15-A2 — candidate limits
+
+The proposed durable review survives process replacement after evidence commit;
+a sudden kill before the observation is committed cannot guarantee that evidence.
+UTC reconstruction before the first process anchor and while the process is
+absent cannot independently verify elapsed work. Unobserved changes are not
+invented or repaired. Native Android lifecycle, process and production archive
+qualification remain open. No unique-coverage or civil-period reporting change;
+7.15-B remains pending. Earlier generic concurrency/ABA and lifecycle issues
+remain open. Host generation/validation and independent review are pending.
+
+
+## Phase 7.15-A2 R3 — reviewed limits
+
+The scoped durable-clock candidate passed developer-host engineering checks.
+A recovered wall interval remains reconstructed, and observations not committed
+before abrupt termination cannot be guaranteed durable. Do not infer detection
+of clock changes while the process is absent or before an anchor exists.
+The R2 authenticated recovery test timed out at its existing 30-second limit;
+R3 passed the unchanged test in a serial full run. Contention is plausible,
+not established; retain the failed execution as evidence. Serial validation
+is not a capacity measurement. Legacy overlaps are not silently repaired.
+B reporting, generic concurrency/ABA, prior lifecycle issues, Android and
+production recovery gates remain open. No downgrade of v10 or v3 support in
+old readers. [Evidence](milestones/7.15-A2.md).

@@ -553,6 +553,44 @@ class _HistoryContentState extends State<_HistoryContent> {
     );
   }
 
+  /// Formats observed clock readings separately from effective interval timestamps.
+  /// Explicitly labels reconstructed and user-confirmed time as evidence, not
+  /// a verified monotonic measurement of an interrupted interval.
+  String _clockEvidence(TimerClockEvent event) {
+    final label = switch (event.resolution) {
+      TimerClockResolution.revalidated => _text(
+        'Original clock anchor revalidated',
+        'اعتبارسنجی دوبارهٔ ساعت اصلی',
+      ),
+      TimerClockResolution.discarded => _text(
+        'Stopped without uncertain time',
+        'پایان بدون ثبت زمان نامطمئن',
+      ),
+      TimerClockResolution.confirmed => _text(
+        'User-confirmed interval',
+        'بازهٔ تأییدشده توسط کاربر',
+      ),
+      null =>
+        event.kind == TimerClockEventKind.reconstructed
+            ? _text(
+                'Reconstructed wall-clock estimate',
+                'برآورد بازسازی‌شده از ساعت دستگاه',
+              )
+            : _text('Unresolved clock anomaly', 'ناهنجاری حل‌نشدهٔ ساعت'),
+    };
+    return [
+      label,
+      '${_text('Observed UTC', 'زمان مشاهده‌شده UTC')}: ${event.observedAt.toIso8601String()}',
+      if (event.expectedAt != null)
+        '${_text('Expected UTC', 'زمان مورد انتظار UTC')}: ${event.expectedAt!.toIso8601String()}',
+      if (event.resolvedAt != null)
+        '${_text('Resolution clock reading', 'خوانش ساعت هنگام رفع ابهام')}: ${event.resolvedAt!.toIso8601String()}',
+      if (event.creditedEnd != null)
+        '${_text('Confirmed original end', 'پایان اصلی تأییدشده')}: ${event.creditedEnd!.toIso8601String()}',
+      if (event.reason != null) event.reason!,
+    ].join('\n');
+  }
+
   /// A record's original identity, effective interval, exact association and
   /// every retained correction remain available. No history is shortened.
   Widget _record(
@@ -603,6 +641,8 @@ class _HistoryContentState extends State<_HistoryContent> {
                 ),
                 if (entry.corrections.isNotEmpty)
                   Text(_text('Corrected', 'اصلاح‌شده')),
+                if (entry.clockEvents.isNotEmpty)
+                  Text(_text('Clock evidence', 'شواهد ساعت')),
               ],
             ),
             Text(_instant(entry.startsAt)),
@@ -636,6 +676,11 @@ class _HistoryContentState extends State<_HistoryContent> {
           Text(
             '${_text('Original:', 'اصلی:')} ${entry.original.startsAt.toIso8601String()} ${_text('to', 'تا')} ${entry.original.endsAt?.toIso8601String() ?? _text('Open', 'باز')}',
           ),
+          for (final event in entry.clockEvents)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_clockEvidence(event)),
+            ),
           for (final correction in entry.corrections)
             Padding(
               padding: const EdgeInsets.only(top: 8),

@@ -860,3 +860,34 @@ package provenance, remote baseline objects and formatting-only diffs. The
 mirror warning is retained, not an analyzer/test failure. No new native
 Android, production recovery or independent SDK execution is claimed.
 [Reviewed inventory](manifests/7.15-A1-R4-reviewed.json).
+
+## Phase 7.15-A2 candidate
+
+Live A1 checkpoint `3057b120a563e0123daf8ec1b1e06e43a49e56e0` inspected.
+A1's 532 passes are historical; no Flutter/Dart execution by the assistant.
+Host scoped generation, format/check, analysis, targeted tests and the full
+unit/widget suite (recovery-native excluded) are pending. Record actual receipts
+and exact post-generation source bytes before engineering acceptance.
+
+
+## Phase 7.15-A2 R3 — developer-host validation and independent review
+
+| Execution | Result |
+|---|---|
+| Initial scoped Drift generation | Exit 0 |
+| Initial format/check | Exit 0; 16 files, ten changed, then zero |
+| Initial analyzer | Exit 1; ten brace lints |
+| R1 lint fixes and format/check/analysis | Exit 0; zero analyzer issues |
+| R1 focused five test files | Exit 0; 67 passes (50.15 s) |
+| R1 full unit/widget suite | Exit 1; 537 passes, one stale v9 expectation |
+| R2 format/check (17 files) and analyzer | Exit 0; zero changes, zero issues |
+| R2 full unit/widget suite | Exit 1; 537 passes, one 30-second recovery timeout (84.96 s) |
+| R3 full `flutter test --no-pub --reporter expanded --exclude-tags recovery-native --concurrency=1` | Exit 0; 538 passes (184.62 s) |
+
+R2 adds the existing occurrence goal migration test's v10 expectation to the
+inventory; the original 27 candidate files are unchanged after R1.
+R3 changes no source or timeout. All 28 R3 payload hashes, 32 command-log
+digests across original/R1/R2/R3 archives, receipt chain, live baseline blob
+identities and unrelated path records matched. Focused passes are included
+in the full count. Host evidence only; no new native release qualification
+or assistant SDK execution. [Reviewed inventory](manifests/7.15-A2-R3-reviewed.json).

@@ -324,3 +324,18 @@ full A clock recovery, B reporting and integrated acceptance remain open.
 and 532 full developer-host unit/widget passes (focused included), zero analyzer
 issues, `recovery-native` excluded. [Reviewed inventory](manifests/7.15-A1-R4-reviewed.json).
 Publication requires separate authorization. A2, B and IA remain outstanding.
+
+## Phase 7.15-A2 — durable clock recovery
+
+[7.15-A2](milestones/7.15-A2.md): implementation candidate from published A1;
+schema v10, archive v3, original-anchor checks and explicit resolution. Host
+generation, validation and review pending; no new publication authorization.
+
+
+## Phase 7.15-A2 R3 — reviewed local engineering acceptance (2026-12-16)
+
+[7.15-A2](milestones/7.15-A2.md) — **CONDITIONAL PASS**, 67 focused and
+538 full serial developer-host unit/widget passes (focused included),
+zero analyzer issues, `recovery-native` excluded. Schema v10; archive v3.
+[Reviewed inventory](manifests/7.15-A2-R3-reviewed.json).
+Earlier pending wording is historical; publication and B/IA remain separate.

@@ -411,3 +411,27 @@ invariants. Record exact scope, raw hashes, tests and provenance in the mileston
 record, handoff and roadmap with targeted formatting, static analysis and
 regression evidence. Record any new policy decision before implementing it.
 Git publication remains separately authorized.
+
+## Phase 7.15-A2 compatibility candidate
+
+The evaluation envelope and cryptographic parameters are unchanged. Logical v3
+appends the required timer_clock_events section to the v2 positional manifest.
+Authenticate and check the exact canonical version-specific section list before
+mapping legacy v1/v2 to empty newer sections. Existing goldens remain immutable;
+older readers explicitly reject v3. PR3 still rejects any running/open timer,
+including a clock-blocked timer. Resolved clock evidence must reference an
+original closed timer segment; terminal credit matches its original stopped
+interval, not a later correction. No new restore capability or production
+format/security/capacity approval. Migration and compatibility require host tests.
+
+
+## Phase 7.15-A2 R3 — clock-evidence compatibility (2026-12-16)
+
+Scoped conditional engineering acceptance: schema v10 and logical payload v3
+carry the retained timer clock observations and decisions. Canonical v1/v2
+input maps absent newer sections to empty lists; old readers cannot read v3.
+PR3 remains unchanged: unresolved running/open intervals block backup and
+replacement, and imported active state is rejected. Explicit resolution must
+occur in the normal timer workflow. No production encryption parameters,
+format freeze, resource limits or native interoperability qualification are
+approved by this host evidence. See [A2 evidence](../development/milestones/7.15-A2.md).

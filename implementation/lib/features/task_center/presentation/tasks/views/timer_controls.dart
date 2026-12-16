@@ -126,9 +126,8 @@ Future<bool> _confirmSwitch(
     ) ??
     false;
 
-/// Offers a read-only clock recheck on both retained-timer surfaces.
-/// Samples the existing process-local anchor without restarting observation;
-/// it does not authorize an uncertain close or a historical correction.
+/// Offers explicit revalidation of the original process anchor without replacing
+/// its observation. A durable resolution may require review after restart.
 Widget _clockRecheck(
   BuildContext context,
   TimerCubit timer,
@@ -151,6 +150,196 @@ Widget _clockRecheck(
     ),
   ),
 );
+
+/// Parses whole seconds, accepting ordinary, Persian and Arabic-Indic digits.
+/// The result is a draft only; the transaction validates the exact interval.
+int? _clockSeconds(String value) {
+  const persian = '۰۱۲۳۴۵۶۷۸۹';
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  final normalized = value.trim().replaceAllMapped(RegExp('[۰-۹٠-٩]'), (match) {
+    final digit = match[0]!;
+    final index = persian.indexOf(digit);
+    return (index >= 0 ? index : arabic.indexOf(digit)).toString();
+  });
+  if (!RegExp(r'^\d+$').hasMatch(normalized)) return null;
+  return int.tryParse(normalized);
+}
+
+/// The exact observed open segment/event is captured before showing the dialog.
+/// Neither dismissing the dialog nor entering a draft changes recorded time.
+Future<void> _reviewClockInterval(
+  BuildContext context,
+  TimerCubit timer,
+  TimerSnapshot snapshot,
+  bool bilingual,
+  bool Function()? canAct,
+) async {
+  final segmentId = snapshot.openSegmentId!;
+  final eventId = snapshot.clockReviewId!;
+  final start = snapshot.runningSince!;
+  String secondsText = '';
+  String explanation = '';
+  final decision = await showDialog<({DateTime? end, String? reason})>(
+    context: context,
+    builder: (dialog) => StatefulBuilder(
+      builder: (context, update) {
+        final seconds = _clockSeconds(secondsText);
+        // Bound the conversion before multiplying to avoid integer overflow and
+        // keep the confirmed end within the supported DateTime/backup range.
+        final maxSeconds =
+            (8640000000000000 - start.millisecondsSinceEpoch) ~/ 1000;
+        final end = seconds == null || seconds <= 0 || seconds > maxSeconds
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(
+                start.millisecondsSinceEpoch + seconds * 1000,
+                isUtc: true,
+              );
+        return AlertDialog(
+          title: Text(
+            _timerText(
+              context,
+              bilingual,
+              'Resolve uncertain interval',
+              'رفع ابهام بازهٔ زمانی',
+            ),
+          ),
+          content: SizedBox(
+            width: 440,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _timerText(
+                      context,
+                      bilingual,
+                      'Only this open interval is uncertain. Previously saved time will be preserved. Confirmed time is your estimate, not a verified clock measurement.',
+                      'فقط بازهٔ باز فعلی نامطمئن است. زمان‌های قبلی حفظ می‌شوند. مدت تأییدشده برآورد شماست، نه اندازه‌گیری تأییدشدهٔ ساعت.',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${_timerText(context, bilingual, 'Original start (UTC)', 'شروع اصلی (UTC)')}: ${start.toUtc().toIso8601String()}',
+                  ),
+                  Text(
+                    '${_timerText(context, bilingual, 'Saved time', 'زمان ثبت‌شده')}: ${formatTimerDuration(snapshot.recorded)}',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const ValueKey('clock-confirmed-seconds'),
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: _timerText(
+                        context,
+                        bilingual,
+                        'Confirmed duration (seconds)',
+                        'مدت تأییدشده (ثانیه)',
+                      ),
+                    ),
+                    onChanged: (value) => update(() => secondsText = value),
+                  ),
+                  TextField(
+                    key: const ValueKey('clock-confirmed-reason'),
+                    decoration: InputDecoration(
+                      labelText: _timerText(
+                        context,
+                        bilingual,
+                        'Reason',
+                        'دلیل',
+                      ),
+                    ),
+                    maxLines: 2,
+                    onChanged: (value) => update(() => explanation = value),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: Text(_timerText(context, bilingual, 'Cancel', 'انصراف')),
+            ),
+            TextButton(
+              key: const ValueKey('clock-discard-interval'),
+              onPressed: () => Navigator.pop(dialog, (end: null, reason: null)),
+              child: Text(
+                _timerText(
+                  context,
+                  bilingual,
+                  'Stop without uncertain time',
+                  'پایان بدون ثبت زمان نامطمئن',
+                ),
+              ),
+            ),
+            FilledButton(
+              key: const ValueKey('clock-confirm-interval'),
+              onPressed: end == null || explanation.trim().isEmpty
+                  ? null
+                  : () {
+                      Navigator.pop(dialog, (
+                        end: end,
+                        reason: explanation.trim(),
+                      ));
+                    },
+              child: Text(
+                _timerText(
+                  context,
+                  bilingual,
+                  'Confirm time and stop',
+                  'تأیید زمان و پایان',
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+  if (decision == null || !context.mounted || canAct?.call() == false) return;
+  await timer.resolveUncertainInterval(
+    segmentId: segmentId,
+    eventId: eventId,
+    confirmedEnd: decision.end,
+    reason: decision.reason,
+  );
+}
+
+/// Exposes terminal recovery only for a durable pending incident belonging to
+/// the exact currently displayed runner. Ordinary controls remain blocked.
+Widget _clockResolution(
+  BuildContext context,
+  TimerCubit timer,
+  TimerState state,
+  bool bilingual,
+  bool Function()? canAct,
+) {
+  final snapshot = state.timers
+      .where((t) => t.session.state == TimerSessionState.running)
+      .firstOrNull;
+  if (snapshot == null ||
+      snapshot.clockReviewId == null ||
+      snapshot.openSegmentId == null) {
+    return const SizedBox.shrink();
+  }
+  return TextButton.icon(
+    key: const ValueKey('clock-resolve-interval'),
+    onPressed: !state.ready || state.busy || canAct?.call() == false
+        ? null
+        : () =>
+              _reviewClockInterval(context, timer, snapshot, bilingual, canAct),
+    icon: const Icon(Icons.fact_check_outlined),
+    label: Text(
+      _timerText(
+        context,
+        bilingual,
+        'Resolve uncertain interval',
+        'رفع ابهام بازهٔ زمانی',
+      ),
+    ),
+  );
+}
 
 /// Running/paused session actions shared by task/subtask and overview views.
 class TimerSessionActions extends StatelessWidget {
@@ -341,6 +530,8 @@ class TargetTimerControls extends StatelessWidget {
             ),
           if (state.clockIssue)
             _clockRecheck(context, timer, state, bilingual, canAct),
+          if (state.clockIssue && matches.any((t) => t.clockReviewId != null))
+            _clockResolution(context, timer, state, bilingual, canAct),
           if (occurrenceId == null && openOccurrence != null)
             TextButton.icon(
               onPressed: state.busy || canAct?.call() == false
@@ -392,6 +583,16 @@ class TargetTimerControls extends StatelessWidget {
                         '${snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Running', 'فعال') : _timerText(context, bilingual, 'Paused', 'متوقف‌شده')}: '
                         '${state.clockIssue && snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Clock review required', 'بررسی ساعت لازم است') : formatTimerDuration(snapshot.session.state == TimerSessionState.running ? state.elapsed : snapshot.recorded)}',
                       ),
+                      if (snapshot.reconstructed &&
+                          snapshot.session.state == TimerSessionState.running)
+                        Text(
+                          _timerText(
+                            context,
+                            bilingual,
+                            'Includes reconstructed wall-clock time',
+                            'شامل زمان بازسازی‌شده از ساعت دستگاه',
+                          ),
+                        ),
                       if (snapshot.session.occurrenceId case final id?)
                         if (selection != null)
                           Text(selection!.label)
@@ -511,6 +712,20 @@ class TimerOverview extends StatelessWidget {
             ),
           if (state.clockIssue)
             _clockRecheck(context, timer, state, bilingual, canAct),
+          if (state.clockIssue && snapshots.any((t) => t.clockReviewId != null))
+            _clockResolution(context, timer, state, bilingual, canAct),
+          if (snapshots.any(
+            (t) =>
+                t.reconstructed && t.session.state == TimerSessionState.running,
+          ))
+            Text(
+              _timerText(
+                context,
+                bilingual,
+                'Running estimate includes reconstructed wall-clock time',
+                'برآورد زمان‌سنج فعال شامل زمان بازسازی‌شده از ساعت دستگاه است',
+              ),
+            ),
           if (snapshots.isNotEmpty)
             SizedBox(
               height: tileHeight * (snapshots.length == 1 ? 1 : 2),
