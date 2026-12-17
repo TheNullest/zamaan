@@ -428,3 +428,8 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 7.18 — reviewed integrated engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** for the scoped integrated developer-host engineering acceptance. The named integrated test passed, and the fresh full serial unit/widget suite passed all 550 tests (one focused case included; `recovery-native` excluded). One Dart test file formatted; no-write format reported zero changes; `flutter analyze --no-pub` found zero issues. Full command elapsed 185.64 seconds. No independent SDK rerun is claimed. [7.18 milestone](milestones/7.18.md) · [reviewed inventory](manifests/7.18-reviewed.json). Publication separately authorized; Phase 8.0 begins only after publication.
+
+
+## Phase 8.0-A — Android build stabilization and physical-device qualification (2026-12-17)
+
+[Host build and physical-device smoke evidence](milestones/8.0-A.md) · [Local working-byte manifest](manifests/8.0-A-local.json). The host debug build passed. Physical qualification is limited to the recorded isolated Android 13 smoke. Android release and production recovery gates remain outstanding.

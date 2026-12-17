@@ -1,0 +1,66 @@
+{
+    "milestone":  "8.0-A",
+    "status":  "DEBUG_BUILD_PASS_ISOLATED_ANDROID_SMOKE_RELEASE_OPEN",
+    "baseline":  {
+                     "branch":  "feature/presentation-layer",
+                     "commit":  "2c677a9f3e24a0e96be7e8253894b3374cf5178f",
+                     "tree":  "9a0337872d49f7a6f6c04a89b0e1503d526522b2"
+                 },
+    "provenance":  "Local working-byte SHA-256, with baseline Git blob IDs recorded separately. APKs are ignored local artifacts.",
+    "inventory":  [
+                      {
+                          "path":  "implementation/docs/HANDOFF.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "3d6e494db8fd8633c61a14072b179ff5ad321185",
+                          "sha256":  "628b6f37c9bf82b39969bef642b3cb3041f616bc347a450d3a7be4aa047f4a08"
+                      },
+                      {
+                          "path":  "implementation/docs/ROADMAP.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "1b80e4f124b02ad1b58222c4c5b0b4b04beb9b58",
+                          "sha256":  "50a62c2a0d4d3c55f0dc2fd97dfe3ef2fa5ec7f66560d2f86d2ad2701cef46c9"
+                      },
+                      {
+                          "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "9d3f6bd8fc71830568f682dec74d278b2c63a68e",
+                          "sha256":  "fdff9e083cf1cdd998217e0ea49814319b141fdf422f057fb425f686ab995bb8"
+                      },
+                      {
+                          "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "3e8a89b4006a3cdebfc3b47ae1d7440e11f2ac25",
+                          "sha256":  "13101210dd6c87cea359af78884f37b930a87a8b49208e4924a8ed07104830a5"
+                      },
+                      {
+                          "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "e7118244a0a80b34b56220fed2021def7ac6ceaa",
+                          "sha256":  "a1ff04bf55bb10593467825ae86750488545a7947233c89b73b79309eaac6b36"
+                      },
+                      {
+                          "path":  "implementation/docs/development/milestones/8.0-A.md",
+                          "change":  "added",
+                          "baselineGitBlob":  null,
+                          "sha256":  "5cd641366625b85a33492b16c77c1d6eb5053e9323721ec73a5972ecca19c88d"
+                      }
+                  ],
+    "manifestPath":  "implementation/docs/development/manifests/8.0-A-local.json",
+    "artifacts":  [
+                      {
+                          "localPath":  "build/app/outputs/flutter-apk/zamaan-standard-debug.apk",
+                          "sha256":  "b65e8e8430eca44a9593aba4c2f63f147aade1964170c1d94792d83086b3cd63",
+                          "bytes":  218644969
+                      },
+                      {
+                          "localPath":  "build/app/outputs/apk/debug/app-debug.apk",
+                          "sha256":  "c311c2afdf0fa9c90dc0d5ecb8578a05bf5cbec5514812009765675a0b4ba95e",
+                          "bytes":  105710883
+                      }
+                  ],
+    "excludedPreexistingPaths":  [
+                                     "implementation/android/gradle.properties",
+                                     "Implementation/.vscode/launch.json",
+                                     "pubspec.yaml"
+                                 ]
+}

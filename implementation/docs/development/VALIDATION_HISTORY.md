@@ -1038,3 +1038,8 @@ B published at `d8dcd2e097bd4ab353c6699cd3b7488d27099b62`; 549 full host passes 
 ## Phase 7.18 — reviewed integrated engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** for the scoped integrated developer-host engineering acceptance. The named integrated test passed, and the fresh full serial unit/widget suite passed all 550 tests (one focused case included; `recovery-native` excluded). One Dart test file formatted; no-write format reported zero changes; `flutter analyze --no-pub` found zero issues. Full command elapsed 185.64 seconds. No independent SDK rerun is claimed. All five host commands exited zero; exact named scenario: `7.18 saved activity survives archive replacement and reporting`. Full command: `flutter test --no-pub --reporter expanded --exclude-tags recovery-native --concurrency=1`. All nine candidate and ten log hashes match. [Evidence](milestones/7.18.md).
+
+
+## Phase 8.0-A — host build and isolated Android smoke (2026-12-17)
+
+Direct executions verified the published Git checkpoint, built the normal debug APK with Flutter and built the isolated debug APK with the Gradle wrapper. Build Tools verified APK identity and notification manifest declarations before ADB installation of the disposable package. The [milestone](milestones/8.0-A.md) lists exact commands, current physical results and limits. Phase 7's 550 unit/widget passes and clean analysis remain inherited evidence. No new Dart source validation was needed for this documentation increment.
