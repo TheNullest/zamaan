@@ -433,3 +433,8 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 8.0-A — Android build stabilization and physical-device qualification (2026-12-17)
 
 [Host build and physical-device smoke evidence](milestones/8.0-A.md) · [Local working-byte manifest](manifests/8.0-A-local.json). The host debug build passed. Physical qualification is limited to the recorded isolated Android 13 smoke. Android release and production recovery gates remain outstanding.
+
+
+## Phase 8.0-A R1 — reminder time entry and Android qualification
+
+[Local R1 milestone](milestones/8.0-A-R1.md) · [working-byte inventory](manifests/8.0-A-R1-local.json). The original seven-path 8.0-A documentation checkpoint is published at `ae017756adca11ae2f93ab74937df477084f0726`. R1 source and evidence require separate publication authorization.

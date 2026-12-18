@@ -296,12 +296,14 @@ final class _DefinitionDialogState extends State<_DefinitionDialog> {
     super.dispose();
   }
 
-  /// Offers Flutter's locale-aware time picker. Its initial value is a cursor,
-  /// and only explicit confirmation supplies a stored wall minute.
+  /// Opens the localized dial and text modes in a keyboard-aware viewport.
+  /// Only explicit confirmation replaces the current draft wall minute.
   Future<void> _pickTime() async {
     final selected = await showTimePicker(
       context: context,
       initialTime: _wall ?? const TimeOfDay(hour: 9, minute: 0),
+      builder: (context, picker) =>
+          _ReminderTimePickerViewport(picker: picker!),
     );
     if (!mounted || selected == null) return;
     setState(() {
@@ -458,6 +460,52 @@ final class _DefinitionDialogState extends State<_DefinitionDialog> {
           child: Text(ReminderText.apply.of(context)),
         ),
       ],
+    );
+  }
+}
+
+/// Keeps the Material time picker usable with small text and keyboard insets.
+final class _ReminderTimePickerViewport extends StatelessWidget {
+  /// Wraps the same [picker] across keyboard and dial/input mode changes.
+  const _ReminderTimePickerViewport({required this.picker});
+
+  /// The framework dialog that owns selection, validation and localization.
+  final Widget picker;
+
+  /// Applies keyboard insets outside the scroll view and keeps the picker's
+  /// text at least its default size so its fixed minimum height is attainable.
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: media.viewInsets,
+      child: MediaQuery(
+        data: media
+            .removeViewInsets(
+              removeLeft: true,
+              removeTop: true,
+              removeRight: true,
+              removeBottom: true,
+            )
+            // The input dialog scales its preferred height with text size but
+            // keeps a fixed minimum. At 0.81 its preferred 252 dp becomes 204
+            // dp, below the 216 dp minimum even when the screen has room.
+            .copyWith(textScaler: media.textScaler.clamp(minScaleFactor: 1)),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Reserve enough height for either entry mode after dialog padding.
+            // When the IME leaves less room, scroll instead of shrinking it.
+            const minimumLayoutHeight = 360.0;
+            final height = constraints.maxHeight < minimumLayoutHeight
+                ? minimumLayoutHeight
+                : constraints.maxHeight;
+            return SingleChildScrollView(
+              primary: false,
+              child: SizedBox(height: height, child: picker),
+            );
+          },
+        ),
+      ),
     );
   }
 }

@@ -1,0 +1,73 @@
+{
+    "milestone":  "8.0-A-R1",
+    "status":  "LOCAL_CANDIDATE_ANDROID_RELEASE_OPEN",
+    "baseline":  {
+                     "branch":  "feature/presentation-layer",
+                     "commit":  "ae017756adca11ae2f93ab74937df477084f0726",
+                     "tree":  "fa834f1909db4f4962eec9ac547be99cc373f557"
+                 },
+    "provenance":  "Local working-byte SHA-256 with separate baseline Git blob identities. APK remains an ignored local artifact.",
+    "inventory":  [
+                      {
+                          "path":  "implementation/docs/HANDOFF.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "2525078377db00d36c7f9ae754d5e65e42d50318",
+                          "sha256":  "5629d17aa212f82f18ab79f6781e58e2829d1d8addac0ebc31303b04521530a6"
+                      },
+                      {
+                          "path":  "implementation/docs/ROADMAP.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "44198c8b84b0d6ef327e480beff78305aa66585e",
+                          "sha256":  "698e3904cadb6ec12fe1a6849a49ef082a9fc03924bdc9fccab75cbde19cb15d"
+                      },
+                      {
+                          "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "5f8540f49ee804c513ab679200ee74d346443178",
+                          "sha256":  "8a4ec8281664771b1683d41179a5245a93aa2957fb77fb241352d1070e1040c7"
+                      },
+                      {
+                          "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "497ab841359e0b4063a6d79ba6fb223fe43fb007",
+                          "sha256":  "11c55a39e605ebed45d281470809130877b319c47cf50d00a3b1bac85ebad9ce"
+                      },
+                      {
+                          "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "f4fe6ac20b572a266aa1d29f4445979f92efd24e",
+                          "sha256":  "588fceaa244b37f2c036fa094d8c60d2bbbe9fbc32b4e13b9c100047ee9a6242"
+                      },
+                      {
+                          "path":  "implementation/docs/development/milestones/8.0-A-R1.md",
+                          "change":  "added",
+                          "baselineGitBlob":  null,
+                          "sha256":  "1f0c7ec63325c39ca99d64f7581f61dc09385025320eb5cd0071c1d15110554d"
+                      },
+                      {
+                          "path":  "implementation/lib/features/reminders/presentation/reminder_definitions.dart",
+                          "change":  "modified",
+                          "baselineGitBlob":  "2006863ad03f00e050aebd57706835f603b488fe",
+                          "sha256":  "0ddd841e1e44a12d3f461a4fbe4d493409d49c3b2586540320bc46987adb4312"
+                      },
+                      {
+                          "path":  "implementation/test/features/reminders/reminder_time_picker_test.dart",
+                          "change":  "added",
+                          "baselineGitBlob":  null,
+                          "sha256":  "f69f2e1e62fa013c8e09ba93b5a30a713361ed44f4f6c34069598a5bc112dc9d"
+                      }
+                  ],
+    "manifestPath":  "implementation/docs/development/manifests/8.0-A-R1-local.json",
+    "artifacts":  [
+                      {
+                          "localPath":  "build/app/outputs/apk/debug/app-debug.apk",
+                          "sha256":  "5163b4b426a0416b1f2c5416601cb14f6c1f5f69cc23eaa9352e1d646fcd778e",
+                          "bytes":  143620144
+                      }
+                  ],
+    "excludedPreexistingPaths":  [
+                                     "implementation/android/gradle.properties",
+                                     "Implementation/.vscode/launch.json",
+                                     "pubspec.yaml"
+                                 ]
+}

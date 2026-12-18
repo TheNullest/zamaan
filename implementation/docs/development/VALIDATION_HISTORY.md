@@ -1043,3 +1043,8 @@ B published at `d8dcd2e097bd4ab353c6699cd3b7488d27099b62`; 549 full host passes 
 ## Phase 8.0-A — host build and isolated Android smoke (2026-12-17)
 
 Direct executions verified the published Git checkpoint, built the normal debug APK with Flutter and built the isolated debug APK with the Gradle wrapper. Build Tools verified APK identity and notification manifest declarations before ADB installation of the disposable package. The [milestone](milestones/8.0-A.md) lists exact commands, current physical results and limits. Phase 7's 550 unit/widget passes and clean analysis remain inherited evidence. No new Dart source validation was needed for this documentation increment.
+
+
+## Phase 8.0-A R1 — focused reminder validation
+
+The two constrained reminder time-entry cases failed before the fix and passed afterward in English and Persian. The final focused run passed 38 unit/widget tests, analysis found zero issues, and the two Dart files passed no-write formatting. [8.0-A R1](milestones/8.0-A-R1.md) records exact host commands and distinguishes the Android installation, alarm and notification evidence from mocked coverage.

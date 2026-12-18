@@ -698,3 +698,8 @@ Production code, schema v10, logical archive v3 and approved product policies re
 ## Phase 8.0-A — Android build stabilization and physical-device qualification (2026-12-17)
 
 **In progress.** Host debug packaging passed and an isolated physical Android 13 smoke baseline was exercised. Continue from the [device results and outstanding checks](development/milestones/8.0-A.md), including the reproduced reminder time-picker text-entry defect. Android release remains open and production recovery remains gated.
+
+
+## Phase 8.0-A R1 — reminder picker and physical Android checks
+
+**Local candidate.** The time-entry layout remedy and targeted device qualification are recorded in [8.0-A R1](development/milestones/8.0-A-R1.md). Android release qualification remains open and production recovery remains gated.

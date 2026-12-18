@@ -651,3 +651,8 @@ The new combined test is pending. Carry forward complete Persian localization an
 ## Phase 8.0-A — Android smoke findings (2026-12-17)
 
 **Confirmed on the physical Android 13 phone:** New schedule → Add reminder → At a local time → Choose time → Switch to text input mode produced a Flutter error surface. The reported height limits were min 216.0 and max 204.1. Back dismissed the failed picker and the dial accepted a time. Text entry requires a focused layout follow-up and native retest. The [milestone](milestones/8.0-A.md) records the current smoke, the remaining notification/lifecycle/accessibility/performance matrix and the production recovery gate.
+
+
+## Phase 8.0-A R1 — reminder qualification boundaries
+
+The reminder time-entry failure was reproduced at the phone's reduced text scale as well as with a short keyboard viewport. The local candidate addresses both constraints and passed typed reminder time entry on the physical phone. Android reported notification permission denied after the observed reboot. Explicit regrant recovered both pending reminders. The cause and reboot behavior with a retained grant remain open. See [R1 physical results and remaining checks](milestones/8.0-A-R1.md) for native status, including delivery and recovery scope. Release signing, broader Android coverage, accessibility, performance and production recovery remain gated or open.
