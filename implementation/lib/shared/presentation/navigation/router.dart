@@ -22,8 +22,10 @@ import 'package:zamaan/features/task_center/presentation/goals/task_goals_view.d
 import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/history/history_filters.dart';
 import 'package:zamaan/features/task_center/presentation/history/views/history_view.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/views/workspace_timer_strip.dart';
 import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
 
 import 'occurrence_activity_composition.dart';
@@ -54,6 +56,19 @@ GoRouter createAppRouter(
     },
     routes: [
       GoRoute(
+        path: RoutePaths.reportHistory,
+        builder: (_, state) => HistoryView(
+          initialFilter: state.extra is HistoryFilter
+              ? state.extra as HistoryFilter
+              : null,
+          timer: services<TimerCubit>(),
+          createCubit: () => services<TimeHistoryCubit>(),
+          loadTargets: () => loadTimeTargets(services),
+          openOccurrence: activities.open,
+          readReference: activities.reference,
+        ),
+      ),
+      GoRoute(
         path: RoutePaths.targetHistory,
         redirect: (_, state) =>
             WorkTargetKind.values.any(
@@ -62,6 +77,9 @@ GoRouter createAppRouter(
             ? null
             : RoutePaths.home,
         builder: (_, state) => HistoryView(
+          initialFilter: state.extra is HistoryFilter
+              ? state.extra as HistoryFilter
+              : null,
           timer: services<TimerCubit>(),
           createCubit: () => services<TimeHistoryCubit>(
             param1: WorkTarget(
@@ -106,8 +124,15 @@ GoRouter createAppRouter(
       ),
       // Indexed branches retain tab state during task navigation.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            HomeScreen(navigationShell: navigationShell, tabs: tabs),
+        builder: (context, state, navigationShell) => HomeScreen(
+          navigationShell: navigationShell,
+          tabs: tabs,
+          timerStrip: WorkspaceTimerStrip(
+            timer: services<TimerCubit>(),
+            identity: provider,
+            readReference: activities.reference,
+          ),
+        ),
         branches: tabs.map((tab) {
           return StatefulShellBranch(
             routes: [

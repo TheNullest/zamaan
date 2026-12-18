@@ -715,4 +715,8 @@ Production code, schema v10, logical archive v3 and approved product policies re
 
 ## Phase 8.0-C - Task, Subtask & Organization Experience
 
-Locally accepted. This increment includes task discovery and quick lifecycle actions, child metadata and progress, protected removal feedback, and create-and-assign organization workflows. See the [milestone](development/milestones/8.0-C.md). Publication and platform qualification remain open.
+Locally accepted. This increment includes task discovery and quick lifecycle actions, child metadata and progress, protected removal feedback, and create-and-assign organization workflows. See the [milestone](development/milestones/8.0-C.md). Published at `2baace1230500a8f8aed04f259f22dbbf0e8b4b1`. Platform qualification remains open.
+
+## Phase 8.0-D - Time Tracking, Goals, History & Reporting Experience
+
+Locally accepted. Shared timers, Gregorian/Jalali report periods, daily breakdowns and exact history drill-down are ready for review. Physical Android qualification remains open within this assignment. See the [milestone](development/milestones/8.0-D.md).

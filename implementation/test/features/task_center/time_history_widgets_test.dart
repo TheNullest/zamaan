@@ -10,6 +10,8 @@ import 'package:zamaan/core/data/database/zamaan_database.dart'
     show ZamaanDatabase;
 import 'package:zamaan/core/di/init_dependencies.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_entry_editor.dart';
@@ -54,6 +56,85 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  // A routed report opens the same absolute period in History and returns
+  // to the retained report without broadening the visible audit.
+  testWidgets('report drill-down carries its civil range into history', (
+    tester,
+  ) async {
+    final today = DateTime.now();
+    final recent = DateTime(today.year, today.month, today.day - 1, 9);
+    final old = DateTime(today.year, today.month, today.day - 14, 9);
+    final repository = sl<TimeTrackingRepository>();
+    for (final (id, from) in [
+      ('recent-drilldown', recent),
+      ('older-drilldown', old),
+    ]) {
+      final result = await repository.recordManual(
+        sessionId: id,
+        target: WorkTarget.task('task'),
+        from: from,
+        until: from.add(const Duration(minutes: 30)),
+      );
+      expect(result.isRight(), isTrue);
+    }
+    final rows = await repository.watchHistory().first;
+    final recentRow = rows.singleWhere(
+      (entry) => entry.original.sessionId == 'recent-drilldown',
+    );
+    final oldRow = rows.singleWhere(
+      (entry) => entry.original.sessionId == 'older-drilldown',
+    );
+    final router = sl<GoRouter>();
+    router.go(RoutePaths.reports);
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+    final drillDown = find.text('Open time history');
+    await Scrollable.ensureVisible(tester.element(drillDown), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(drillDown.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(HistoryView), findsOneWidget);
+    expect(router.canPop(), isTrue);
+    expect(
+      find.byKey(ValueKey('time-record-${recentRow.original.id}')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ValueKey('time-record-${oldRow.original.id}')),
+      findsNothing,
+    );
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, RoutePaths.reports);
+
+    // Duration goals lead to the exact target's full saved audit. This scoped
+    // path deliberately has no report period attached.
+    final goal = await sl<TaskGoalRepository>().create(
+      id: 'history-drilldown-goal',
+      target: WorkTarget.task('task'),
+      scope: TaskGoalScope.cumulative,
+      value: DurationGoalTarget(const Duration(hours: 2)),
+    );
+    expect(goal.isRight(), isTrue);
+    router.go(RoutePaths.goalsFor('task', 'task'));
+    await tester.pumpAndSettle();
+    final source = find.byKey(const ValueKey('goal-source-history'));
+    await Scrollable.ensureVisible(tester.element(source), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(source.hitTestable());
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(ValueKey('time-record-${recentRow.original.id}')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ValueKey('time-record-${oldRow.original.id}')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   /// Persists the requested draft/command before reporting success; failed writes preserve
   /// existing data.
   Future<void> save(WidgetTester tester) async {
@@ -88,7 +169,8 @@ void main() {
         find.text('Enter a positive duration in whole minutes.'),
         findsOneWidget,
       );
-      await duration(tester, '60');
+      // Persian digits follow the same whole-minute validation and persistence.
+      await duration(tester, '۶۰');
       await save(tester);
       expect(find.text('Standalone'), findsOneWidget);
       final first =
@@ -133,7 +215,7 @@ void main() {
       );
       await save(tester);
       expect(find.text('A correction reason is required.'), findsOneWidget);
-      await duration(tester, '20');
+      await duration(tester, '٢٠');
       await tester.ensureVisible(
         find.byKey(const ValueKey('correction-reason')),
       );
@@ -151,6 +233,7 @@ void main() {
       expect(corrected.duration, const Duration(minutes: 20));
       expect(find.textContaining('Original:'), findsOneWidget);
       expect(find.textContaining('Correction 1:'), findsOneWidget);
+      expect(find.text('Originally recorded: 01:00:00'), findsOneWidget);
       await unmount(tester);
     },
   );
@@ -235,7 +318,23 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Read'));
+      final read = find.descendant(
+        of: find.byKey(const ValueKey(('dashboard-task', 'task'))),
+        matching: find.text('Read'),
+      );
+      await tester.scrollUntilVisible(
+        read,
+        180,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const PageStorageKey('tasks-dashboard-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await Scrollable.ensureVisible(tester.element(read), alignment: .5);
+      await tester.pumpAndSettle();
+      await tester.tap(read.hitTestable());
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Task time history'));
       await tester.tap(find.text('Task time history'));

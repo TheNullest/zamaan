@@ -406,6 +406,59 @@ void main() {
     history.events.add([rows.first]);
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(duration).data, '00:25:00');
+
+    // The Persian custom dialog rejects an impossible month day and accepts
+    // mixed numeral blocks for the last date of the Jalali leap year.
+    final scroll = find
+        .descendant(
+          of: find.byKey(const PageStorageKey('reports-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    tester.state<ScrollableState>(scroll).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('reports-jalali')).hitTestable(),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('reports-period-custom')).hitTestable(),
+    );
+    await tester.pumpAndSettle();
+    final first = find.byKey(const ValueKey('jalali-range-start'));
+    final last = find.byKey(const ValueKey('jalali-range-end'));
+    final apply = find.byKey(const ValueKey('apply-jalali-range'));
+    await tester.enterText(first, '۱۴۰۳-۱۲-۳۱');
+    await tester.enterText(last, '١٤٠٣-١٢-٣٠');
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    expect(apply, findsOneWidget);
+    await tester.enterText(first, '۱۴۰۳-۱۲-۳۰');
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    final midnight = DateTime(2025, 3, 20);
+    history.events.add([
+      _entry(
+        'boundary',
+        DateTime(2025, 3, 19, 23),
+        end: DateTime(2025, 3, 20, 1),
+      ),
+      _entry('next-day', DateTime(2025, 3, 21), end: DateTime(2025, 3, 21, 1)),
+    ]);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(duration).data, '01:00:00');
+    final days = find.byKey(const PageStorageKey('reports-daily-breakdown'));
+    await Scrollable.ensureVisible(tester.element(days), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: days, matching: find.byType(ListTile)).first,
+    );
+    await tester.pumpAndSettle();
+    final day = find.byKey(ValueKey(('report-day', midnight)));
+    expect(
+      find.descendant(of: day, matching: find.textContaining('01:00:00')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await history.events.close();

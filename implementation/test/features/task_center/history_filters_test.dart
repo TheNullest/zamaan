@@ -103,6 +103,28 @@ void main() {
     },
   );
 
+  // Esfand 1403 includes a leap day. Explicit month calendars stay distinct
+  // even when a report labels both windows in Jalali.
+  test('Jalali month uses leap-day boundaries independent of display', () {
+    final local = DateTime(2025, 3, 20, 12);
+    final jalali = const HistoryFilter(period: HistoryPeriod.jalaliMonth);
+    final gregorian = const HistoryFilter(
+      period: HistoryPeriod.gregorianMonth,
+      jalali: true,
+    );
+    expect(jalali.window(local).start, DateTime(2025, 2, 19).toUtc());
+    expect(jalali.window(local).end, DateTime(2025, 3, 21).toUtc());
+    expect(gregorian.window(local).start, DateTime(2025, 3, 1).toUtc());
+    expect(gregorian.window(local).end, DateTime(2025, 4, 1).toUtc());
+    expect(jalali.availableAt(DateTime(5000, 1, 1)), isFalse);
+    expect(
+      jalali.apply([
+        _entry('outside', local, end: DateTime(2025, 3, 21)),
+      ], DateTime(5000)),
+      isEmpty,
+    );
+  });
+
   test(
     'exact target and standalone filtering never matches identical titles',
     () {

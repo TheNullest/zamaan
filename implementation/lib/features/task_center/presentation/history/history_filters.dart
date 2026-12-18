@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+
+import '../scheduling/schedule_draft.dart' show normalizeScheduleDigits;
 
 /// Localizes history-owned copy independently of the selected display calendar.
 String historyText(BuildContext context, String english, String persian) =>
@@ -25,6 +28,12 @@ enum HistoryPeriod {
 
   /// Intersects today or one of the preceding twenty-nine civil dates.
   lastThirty,
+
+  /// Intersects the current Gregorian civil month.
+  gregorianMonth,
+
+  /// Intersects the current Jalali civil month.
+  jalaliMonth,
 
   /// Intersects an explicitly selected inclusive local date range.
   custom,
@@ -65,42 +74,91 @@ final class HistoryFilter {
 
   /// Resolves half-open device-local civil boundaries independently for each
   /// endpoint. A short or long DST day is not forced into 24 elapsed hours.
-  /// Jalali is a display coordinate for the same selected civil days.
+  /// Calendar-label changes do not reinterpret a selected period.
   TimeAccountingWindow window(DateTime now) {
+    final dates = inclusiveDates(now);
+    final end = dates?.end;
+    // An unsupported month must never silently become an unbounded interval.
+    if (dates == null && period == HistoryPeriod.jalaliMonth) {
+      final instant = now.toUtc();
+      return TimeAccountingWindow(start: instant, end: instant);
+    }
+    return TimeAccountingWindow(
+      start: dates?.start.toUtc(),
+      end: end == null
+          ? null
+          : DateTime(end.year, end.month, end.day + 1).toUtc(),
+    );
+  }
+
+  /// Resolves inclusive local dates using civil arithmetic. Month presets
+  /// name their calendar explicitly so changing date labels cannot change totals.
+  /// Null is unrestricted, or an unsupported Jalali month (see [availableAt]).
+  DateTimeRange? inclusiveDates(DateTime now) {
     final local = now.toLocal();
     final today = DateTime(local.year, local.month, local.day);
-    DateTime? first;
-    DateTime? end;
-    switch (period) {
-      case HistoryPeriod.all:
-        break;
-      case HistoryPeriod.today:
-      case HistoryPeriod.lastSeven:
-      case HistoryPeriod.lastThirty:
-        final days = switch (period) {
-          HistoryPeriod.today => 1,
-          HistoryPeriod.lastSeven => 7,
-          _ => 30,
-        };
-        first = DateTime(today.year, today.month, today.day - days + 1);
-        end = DateTime(today.year, today.month, today.day + 1);
-        break;
-      case HistoryPeriod.custom:
-        final bounds = range!;
-        first = DateTime(
-          bounds.start.year,
-          bounds.start.month,
-          bounds.start.day,
-        );
-        end = DateTime(bounds.end.year, bounds.end.month, bounds.end.day + 1);
-        break;
+    return switch (period) {
+      HistoryPeriod.all => null,
+      HistoryPeriod.today => DateTimeRange(start: today, end: today),
+      HistoryPeriod.lastSeven => DateTimeRange(
+        start: DateTime(today.year, today.month, today.day - 6),
+        end: today,
+      ),
+      HistoryPeriod.lastThirty => DateTimeRange(
+        start: DateTime(today.year, today.month, today.day - 29),
+        end: today,
+      ),
+      HistoryPeriod.gregorianMonth => DateTimeRange(
+        start: DateTime(today.year, today.month),
+        end: DateTime(today.year, today.month + 1, 0),
+      ),
+      HistoryPeriod.jalaliMonth => _jalaliMonth(today),
+      HistoryPeriod.custom => DateTimeRange(
+        start: DateTime(
+          range!.start.year,
+          range!.start.month,
+          range!.start.day,
+        ),
+        end: DateTime(range!.end.year, range!.end.month, range!.end.day),
+      ),
+    };
+  }
+
+  /// Guards historical dates outside the supported Jalali calendar.
+  bool availableAt(DateTime now) =>
+      period != HistoryPeriod.jalaliMonth || inclusiveDates(now) != null;
+
+  /// Maps the first and last Jalali day through their absolute civil ordinals.
+  /// The resulting Gregorian endpoints each become local civil midnights.
+  DateTimeRange? _jalaliMonth(DateTime today) {
+    const calendar = ScheduleCalendar.jalali;
+    final ordinal = CivilDate(
+      today.year,
+      today.month,
+      today.day,
+    ).dayNumber(ScheduleCalendar.gregorian);
+    if (ordinal < calendar.firstDayNumber || ordinal > calendar.lastDayNumber) {
+      return null;
     }
-    return TimeAccountingWindow(start: first?.toUtc(), end: end?.toUtc());
+    final local = calendar.dateFromDayNumber(ordinal);
+    return DateTimeRange(
+      start: historyLocalDay(
+        CivilDate(local.year, local.month, 1).dayNumber(calendar),
+      ),
+      end: historyLocalDay(
+        CivilDate(
+          local.year,
+          local.month,
+          calendar.daysInMonth(local.year, local.month),
+        ).dayNumber(calendar),
+      ),
+    );
   }
 
   /// Selects exact associations and intersecting records without clipping their
   /// displayed history/audit boundaries. Use [window] for period totals.
   List<TimeHistoryEntry> apply(List<TimeHistoryEntry> entries, DateTime now) {
+    if (!availableAt(now)) return const [];
     final bounds = window(now);
     final result = entries.where((entry) {
       if (standaloneOnly && entry.target != null) return false;
@@ -245,6 +303,16 @@ String historyPeriodLabel(
     'Last 30 days',
     '۳۰ روز اخیر',
   ),
+  HistoryPeriod.gregorianMonth => historyText(
+    context,
+    'This Gregorian month',
+    'این ماه میلادی',
+  ),
+  HistoryPeriod.jalaliMonth => historyText(
+    context,
+    'This Jalali month',
+    'این ماه جلالی',
+  ),
   HistoryPeriod.custom => historyText(context, 'Custom range', 'بازهٔ دلخواه'),
 };
 
@@ -252,12 +320,14 @@ String historyPeriodLabel(
 typedef _HistoryChoice = ({WorkTarget? target, bool standalone, String label});
 
 /// Opens a draft filter dialog. Cancellation does not change the active list;
-/// the date picker remains explicitly Gregorian regardless of display format.
+/// custom entry uses the selected calendar while preserving absolute days.
+/// [revoked] hides observed association labels after the opening owner departs.
 Future<HistoryFilter?> showHistoryFilters({
   required BuildContext context,
   required HistoryFilter current,
   required List<TimeHistoryEntry> entries,
   required bool scoped,
+  ValueListenable<bool>? revoked,
 }) {
   final choices = <_HistoryChoice>[
     (
@@ -320,170 +390,348 @@ Future<HistoryFilter?> showHistoryFilters({
   var period = current.period;
   var range = current.range;
   var jalali = current.jalali;
-  return showDialog<HistoryFilter>(
-    context: context,
-    builder: (dialog) => StatefulBuilder(
-      builder: (context, update) => AlertDialog(
-        title: Text(
-          historyText(context, 'History filters', 'فیلترهای تاریخچه'),
-        ),
-        content: SizedBox(
-          width: 440,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  historyText(
-                    context,
-                    'Show records intersecting the local period. Rows retain full boundaries; the total is clipped to the period.',
-                    'رکوردهای دارای اشتراک با بازهٔ محلی نمایش داده می‌شوند. حدود رکورد کامل است و مجموع به بازه محدود می‌شود.',
-                  ),
+  // Keep the draft in the dialog while a separate owner guard can hide it.
+  Widget formFor(BuildContext dialog) => StatefulBuilder(
+    builder: (context, update) => AlertDialog(
+      title: Text(historyText(context, 'History filters', 'فیلترهای تاریخچه')),
+      content: SizedBox(
+        width: 440,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                historyText(
+                  context,
+                  'Show records intersecting the local period. Rows retain full boundaries; the total is clipped to the period.',
+                  'رکوردهای دارای اشتراک با بازهٔ محلی نمایش داده می‌شوند. حدود رکورد کامل است و مجموع به بازه محدود می‌شود.',
                 ),
-                const SizedBox(height: 12),
-                DropdownButton<HistoryPeriod>(
-                  key: const ValueKey('history-period'),
-                  isExpanded: true,
-                  value: period,
-                  items: [
-                    for (final item in HistoryPeriod.values)
-                      DropdownMenuItem(
-                        value: item,
-                        child: Text(historyPeriodLabel(context, item)),
-                      ),
-                  ],
-                  onChanged: (item) async {
-                    if (item == null) return;
-                    if (item == HistoryPeriod.custom) {
-                      final selected = await showDateRangePicker(
-                        context: dialog,
-                        firstDate: DateTime(1),
-                        lastDate: DateTime(9999, 12, 31),
-                        initialDateRange: range,
-                        helpText: historyText(
-                          context,
-                          'Gregorian date range',
-                          'بازهٔ تاریخ میلادی',
-                        ),
-                      );
-                      if (selected == null || !context.mounted) return;
-                      update(() {
-                        period = item;
-                        range = selected;
-                      });
-                    } else {
-                      update(() => period = item);
+              ),
+              const SizedBox(height: 12),
+              DropdownButton<HistoryPeriod>(
+                key: const ValueKey('history-period'),
+                isExpanded: true,
+                value: period,
+                items: [
+                  for (final item in HistoryPeriod.values)
+                    DropdownMenuItem(
+                      value: item,
+                      child: Text(historyPeriodLabel(context, item)),
+                    ),
+                ],
+                onChanged: (item) async {
+                  if (item == null) return;
+                  if (item == HistoryPeriod.custom) {
+                    final selected = await showHistoryRange(
+                      dialog,
+                      current: range,
+                      jalali: jalali,
+                    );
+                    if (selected == null || !context.mounted) return;
+                    update(() {
+                      period = item;
+                      range = selected;
+                    });
+                  } else {
+                    update(() => period = item);
+                  }
+                },
+              ),
+              if (period == HistoryPeriod.custom && range != null) ...[
+                Text(
+                  '${historyDateLabel(context, range!.start, jalali)} – ${historyDateLabel(context, range!.end, jalali)}',
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final selected = await showHistoryRange(
+                      dialog,
+                      current: range,
+                      jalali: jalali,
+                    );
+                    if (selected != null && context.mounted) {
+                      update(() => range = selected);
                     }
                   },
-                ),
-                if (period == HistoryPeriod.custom && range != null) ...[
-                  Text(
-                    '${historyDateLabel(context, range!.start, jalali)} – ${historyDateLabel(context, range!.end, jalali)}',
-                  ),
-                  TextButton(
-                    onPressed: () async {
-                      final selected = await showDateRangePicker(
-                        context: dialog,
-                        firstDate: DateTime(1),
-                        lastDate: DateTime(9999, 12, 31),
-                        initialDateRange: range,
-                        helpText: historyText(
-                          context,
-                          'Gregorian date range',
-                          'بازهٔ تاریخ میلادی',
-                        ),
-                      );
-                      if (selected != null && context.mounted) {
-                        update(() => range = selected);
-                      }
-                    },
-                    child: Text(
-                      historyText(context, 'Change range', 'تغییر بازه'),
-                    ),
-                  ),
-                ],
-                if (!scoped) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    historyText(
-                      context,
-                      'Task or subtask',
-                      'وظیفه یا زیروظیفه',
-                    ),
-                  ),
-                  DropdownButton<int>(
-                    key: const ValueKey('history-target-filter'),
-                    value: choice,
-                    isExpanded: true,
-                    items: [
-                      for (var index = 0; index < choices.length; index++)
-                        DropdownMenuItem(
-                          value: index,
-                          child: Text(
-                            choices[index].label,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) update(() => choice = value);
-                    },
-                  ),
-                ],
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  key: const ValueKey('history-jalali'),
-                  contentPadding: EdgeInsets.zero,
-                  value: jalali,
-                  onChanged: (value) => update(() => jalali = value),
-                  title: Text(
-                    historyText(
-                      context,
-                      'Show Jalali dates',
-                      'نمایش تاریخ جلالی',
-                    ),
-                  ),
-                  subtitle: Text(
-                    historyText(
-                      context,
-                      'Date entry stays Gregorian.',
-                      'ورود تاریخ همچنان میلادی است.',
-                    ),
+                  child: Text(
+                    historyText(context, 'Change range', 'تغییر بازه'),
                   ),
                 ),
               ],
-            ),
+              if (!scoped) ...[
+                const SizedBox(height: 8),
+                Text(
+                  historyText(context, 'Task or subtask', 'وظیفه یا زیروظیفه'),
+                ),
+                DropdownButton<int>(
+                  key: const ValueKey('history-target-filter'),
+                  value: choice,
+                  isExpanded: true,
+                  items: [
+                    for (var index = 0; index < choices.length; index++)
+                      DropdownMenuItem(
+                        value: index,
+                        child: Text(
+                          choices[index].label,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) update(() => choice = value);
+                  },
+                ),
+              ],
+              const SizedBox(height: 8),
+              SwitchListTile(
+                key: const ValueKey('history-jalali'),
+                contentPadding: EdgeInsets.zero,
+                value: jalali,
+                onChanged: (value) => update(() => jalali = value),
+                title: Text(
+                  historyText(
+                    context,
+                    'Show Jalali dates',
+                    'نمایش تاریخ جلالی',
+                  ),
+                ),
+                subtitle: Text(
+                  historyText(
+                    context,
+                    'Custom dates use this calendar.',
+                    'تاریخ‌های دلخواه با این تقویم وارد می‌شوند.',
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: Text(historyText(context, 'Cancel', 'انصراف')),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: Text(historyText(context, 'Cancel', 'انصراف')),
+        ),
+        TextButton(
+          onPressed: () =>
+              Navigator.pop(dialog, HistoryFilter(jalali: current.jalali)),
+          child: Text(
+            historyText(context, 'Reset filters', 'پاک کردن فیلترها'),
           ),
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(dialog, HistoryFilter(jalali: current.jalali)),
-            child: Text(
-              historyText(context, 'Reset filters', 'پاک کردن فیلترها'),
+        ),
+        FilledButton(
+          key: const ValueKey('apply-history-filters'),
+          onPressed: () => Navigator.pop(
+            dialog,
+            HistoryFilter(
+              period: period,
+              range: range,
+              target: choices[choice].target,
+              standaloneOnly: choices[choice].standalone,
+              jalali: jalali,
             ),
           ),
-          FilledButton(
-            key: const ValueKey('apply-history-filters'),
-            onPressed: () => Navigator.pop(
-              dialog,
-              HistoryFilter(
-                period: period,
-                range: range,
-                target: choices[choice].target,
-                standaloneOnly: choices[choice].standalone,
-                jalali: jalali,
-              ),
-            ),
-            child: Text(historyText(context, 'Apply filters', 'اعمال فیلترها')),
-          ),
+          child: Text(historyText(context, 'Apply filters', 'اعمال فیلترها')),
+        ),
+      ],
+    ),
+  );
+  return showDialog<HistoryFilter>(
+    context: context,
+    builder: (dialog) {
+      final form = formFor(dialog);
+      final ownership = revoked;
+      if (ownership == null) return form;
+      return ValueListenableBuilder<bool>(
+        valueListenable: ownership,
+        builder: (context, lost, child) => lost
+            ? AlertDialog(
+                content: Text(
+                  historyText(
+                    context,
+                    'Workspace unavailable.',
+                    'فضای کاری در دسترس نیست.',
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    child: Text(historyText(context, 'Close', 'بستن')),
+                  ),
+                ],
+              )
+            : child!,
+        child: form,
+      );
+    },
+  );
+}
+
+/// Converts an absolute day to a device-local midnight without adding 24 hours.
+DateTime historyLocalDay(int ordinal) {
+  final date = ScheduleCalendar.gregorian.dateFromDayNumber(ordinal);
+  return DateTime(date.year, date.month, date.day);
+}
+
+/// Opens calendar-appropriate input and returns inclusive local civil dates.
+Future<DateTimeRange?> showHistoryRange(
+  BuildContext context, {
+  required DateTimeRange? current,
+  required bool jalali,
+}) {
+  if (jalali) {
+    return showDialog<DateTimeRange>(
+      context: context,
+      builder: (_) => _JalaliRangeDialog(current: current),
+    );
+  }
+  return showDateRangePicker(
+    context: context,
+    firstDate: DateTime(1),
+    lastDate: DateTime(9999, 12, 31),
+    initialDateRange: current,
+    helpText: historyText(
+      context,
+      'Gregorian date range',
+      'بازهٔ تاریخ میلادی',
+    ),
+  );
+}
+
+/// Holds two typed Jalali coordinates until the range is confirmed.
+final class _JalaliRangeDialog extends StatefulWidget {
+  /// [current] is an absolute civil range, possibly selected in Gregorian.
+  const _JalaliRangeDialog({required this.current});
+
+  /// Last confirmed date selection.
+  final DateTimeRange? current;
+
+  @override
+  State<_JalaliRangeDialog> createState() => _JalaliRangeDialogState();
+}
+
+/// Validates dates against the existing calendar before constructing midnights.
+final class _JalaliRangeDialogState extends State<_JalaliRangeDialog> {
+  /// Owns the form and the raw start and end inputs.
+  final _form = GlobalKey<FormState>();
+
+  /// Retains the raw start coordinate until submission.
+  late final _first = TextEditingController(text: _seed(widget.current?.start));
+
+  /// Retains the raw end coordinate until submission.
+  late final _last = TextEditingController(text: _seed(widget.current?.end));
+
+  /// Seeds an equivalent supported Jalali coordinate without changing the range.
+  String _seed(DateTime? date) {
+    if (date == null) return '';
+    final day = CivilDate(
+      date.year,
+      date.month,
+      date.day,
+    ).dayNumber(ScheduleCalendar.gregorian);
+    const jalali = ScheduleCalendar.jalali;
+    return day >= jalali.firstDayNumber && day <= jalali.lastDayNumber
+        ? jalali.dateFromDayNumber(day).coordinate
+        : '';
+  }
+
+  /// Rejects invalid civil inputs before normalizing them to local dates.
+  DateTime? _parse(String text) {
+    final match = RegExp(r'^([0-9]{1,4})-([0-9]{1,2})-([0-9]{1,2})$')
+        .firstMatch(normalizeScheduleDigits(text.trim()));
+    if (match == null) return null;
+    try {
+      final day = CivilDate(
+        int.parse(match[1]!),
+        int.parse(match[2]!),
+        int.parse(match[3]!),
+      ).dayNumber(ScheduleCalendar.jalali);
+      return historyLocalDay(day);
+    } on ArgumentError {
+      return null;
+    }
+  }
+
+  /// Releases the dialog's raw coordinate drafts.
+  @override
+  void dispose() {
+    _first.dispose();
+    _last.dispose();
+    super.dispose();
+  }
+
+  /// Keeps both inputs scrollable under the keyboard or enlarged text.
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: Text(historyText(context, 'Jalali date range', 'بازهٔ تاریخ جلالی')),
+    content: Form(
+      key: _form,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _field(context, _first, false),
+          const SizedBox(height: 12),
+          _field(context, _last, true),
         ],
       ),
     ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(historyText(context, 'Cancel', 'انصراف')),
+      ),
+      FilledButton(
+        key: const ValueKey('apply-jalali-range'),
+        onPressed: () {
+          if (!_form.currentState!.validate()) return;
+          Navigator.pop(
+            context,
+            DateTimeRange(
+              start: _parse(_first.text)!,
+              end: _parse(_last.text)!,
+            ),
+          );
+        },
+        child: Text(historyText(context, 'Use range', 'انتخاب بازه')),
+      ),
+    ],
+  );
+
+  /// Identifies each civil coordinate and rejects reversed ranges.
+  Widget _field(
+    BuildContext context,
+    TextEditingController controller,
+    bool last,
+  ) => TextFormField(
+    key: ValueKey(last ? 'jalali-range-end' : 'jalali-range-start'),
+    controller: controller,
+    textDirection: TextDirection.ltr,
+    textInputAction: last ? TextInputAction.done : TextInputAction.next,
+    decoration: InputDecoration(
+      labelText: last
+          ? historyText(context, 'End date', 'تاریخ پایان')
+          : historyText(context, 'Start date', 'تاریخ آغاز'),
+      hintText: '1405-01-01',
+    ),
+    validator: (value) {
+      final date = _parse(value ?? '');
+      if (date == null) {
+        return historyText(
+          context,
+          'Enter a valid Jalali date (YYYY-MM-DD).',
+          'تاریخ جلالی معتبر به‌شکل سال-ماه-روز وارد کنید.',
+        );
+      }
+      final first = last ? _parse(_first.text) : null;
+      if (first != null && date.isBefore(first)) {
+        return historyText(
+          context,
+          'End date must be on or after start.',
+          'تاریخ پایان نباید پیش از تاریخ آغاز باشد.',
+        );
+      }
+      return null;
+    },
   );
 }

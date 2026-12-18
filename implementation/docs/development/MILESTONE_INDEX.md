@@ -450,4 +450,8 @@ separate authorization; integrated acceptance remains pending.
 
 ## Phase 8.0-C - Task, Subtask & Organization Experience
 
-[Local candidate and validation](milestones/8.0-C.md) and [raw-byte inventory](manifests/8.0-C-local.json). Baseline is the independently verified Phase 8.0-B publication.
+[Local candidate and validation](milestones/8.0-C.md) and [raw-byte inventory](manifests/8.0-C-local.json). Published at `2baace1230500a8f8aed04f259f22dbbf0e8b4b1` on the Phase 8.0-B baseline.
+
+## Phase 8.0-D - Time Tracking, Goals, History & Reporting Experience
+
+[Local acceptance](milestones/8.0-D.md) and [raw-byte inventory](manifests/8.0-D-local.json). Baseline is the verified Phase 8.0-C checkpoint.

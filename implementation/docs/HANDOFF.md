@@ -1771,4 +1771,8 @@ R1 was published on `feature/presentation-layer` and independently verified at `
 
 ## Phase 8.0-C - Task, Subtask & Organization Experience
 
-The dashboard now supports task search, lifecycle and organization filters, sorting, and checked list completion and reopening. The task editor supports in-place organization creation and assignment, independent task and subtask priority, child notes and progress, and explicit subtask removal with linked-record guidance. Organization tabs keep independent English/Persian-capable search. See the [milestone](development/milestones/8.0-C.md) for validation and open release gates. Phase 8.0-C publication requires separate authorization.
+The dashboard now supports task search, lifecycle and organization filters, sorting, and checked list completion and reopening. The task editor supports in-place organization creation and assignment, independent task and subtask priority, child notes and progress, and explicit subtask removal with linked-record guidance. Organization tabs keep independent English/Persian-capable search. See the [milestone](development/milestones/8.0-C.md) for validation and open release gates. Phase 8.0-C was published and independently verified at `2baace1230500a8f8aed04f259f22dbbf0e8b4b1`.
+
+## Phase 8.0-D - Time Tracking, Goals, History & Reporting Experience
+
+Locally accepted on 36 distinct focused cases. Workspace timer access, localized civil periods and manual duration input, corrected-time audit display, daily report totals and exact report/goal history links are available. No Android device was online. The [milestone](development/milestones/8.0-D.md) records validation, next device checks and decisions still needed. Publication requires separate authorization.

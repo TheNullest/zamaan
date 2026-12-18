@@ -15,6 +15,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     required this.navigationShell,
     required this.tabs,
+    this.timerStrip,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class HomeScreen extends StatelessWidget {
 
   /// Destinations in the router's branch order.
   final List<TabConfig> tabs;
+
+  /// Shared retained-session access, supplied by the workspace composition.
+  final Widget? timerStrip;
 
   /// First width at which a side rail leaves a useful content viewport.
   static const railBreakpoint = 1000.0;
@@ -68,7 +72,18 @@ class HomeScreen extends StatelessWidget {
                 shellOwnsAction: side,
                 child: TaskCreationScope(
                   shellOwnsAction: side || !dashboard,
-                  child: navigationShell,
+                  child: SafeArea(
+                    bottom: false,
+                    left: false,
+                    right: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!dashboard) ?timerStrip,
+                        Expanded(child: navigationShell),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -1065,3 +1065,7 @@ Reused 174 passes from two inspected developer logs. Independently ran the three
 ## Phase 8.0-C local engineering acceptance (2026-12-19)
 
 34 distinct focused cases passed across inspected host executions, including 9 routed widget cases and 25 domain/repository cases. Static analysis and the 12-file no-write format check passed. Inspected rendered desktop, mobile and Persian RTL captures. Phase 8.0-B publication was independently verified at `08afd90c4899cb0bb8548624ee2ffa0aee96f9b9`. Native and full-regression execution were outside this acceptance. [Commands and evidence](milestones/8.0-C.md).
+
+## Phase 8.0-D local engineering acceptance (2026-12-19)
+
+36 distinct focused unit/widget cases passed across one six-suite run and targeted repairs. Analysis found zero issues, and 14 changed Dart paths passed no-write formatting. Phase 8.0-C was published and independently verified at `2baace1230500a8f8aed04f259f22dbbf0e8b4b1` using its accepted validation evidence. ADB reported no device. [Commands and evidence](milestones/8.0-D.md).

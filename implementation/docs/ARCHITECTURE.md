@@ -1064,3 +1064,7 @@ No production architecture or code changes. The test exercises actual schedule, 
 ## Phase 8.0-C task and organization workflows
 
 Dashboard filtering and sorting project the observed task list and organization catalog. List completion and reopening instantiate a route-owned TaskFormCubit, compare the displayed task to its loaded snapshot and reuse checked Save with the captured child set and live owner. Explicit removal of a subtask with schedules, goals or time records fails within the task transaction, rolling back parent edits. The organization editor returns a committed record ID. The task form uses it only while the opening draft and owner still authorize assignment, and membership commits with task Save.
+
+## Phase 8.0-D time workspace integration
+
+The shell timer strip observes the existing TimerCubit and reuses retained-session controls under the originating profile. History resolves civil dates and report windows through the shared filter. The report daily breakdown clips the effective closed intervals to separate local midnight bounds through TimeCoverage. Report drill-down passes absolute local dates and association to an independently owned history route. Goal history links use the same checked target routes. The projection introduces no persistence owner or accounting policy.

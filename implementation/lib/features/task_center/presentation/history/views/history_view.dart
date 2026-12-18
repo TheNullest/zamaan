@@ -33,6 +33,7 @@ class HistoryView extends StatelessWidget {
     required this.createCubit,
     required this.loadTargets,
     this.embedded = false,
+    this.initialFilter,
     this.timer,
     this.openOccurrence,
     this.readReference,
@@ -46,6 +47,9 @@ class HistoryView extends StatelessWidget {
 
   /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
+
+  /// Optional exact period selected in Reports, copied into this history view.
+  final HistoryFilter? initialFilter;
 
   /// Shared timer workflow; the history view does not own its disposal.
   final TimerCubit? timer;
@@ -64,6 +68,7 @@ class HistoryView extends StatelessWidget {
     child: _HistoryContent(
       loadTargets: loadTargets,
       embedded: embedded,
+      initialFilter: initialFilter,
       timer: timer,
       openOccurrence: openOccurrence,
       readReference: readReference,
@@ -81,6 +86,7 @@ class _HistoryContent extends StatefulWidget {
   const _HistoryContent({
     required this.loadTargets,
     required this.embedded,
+    required this.initialFilter,
     this.timer,
     this.openOccurrence,
     this.readReference,
@@ -91,6 +97,9 @@ class _HistoryContent extends StatefulWidget {
 
   /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
+
+  /// Initial report filter applied once; local controls can edit it thereafter.
+  final HistoryFilter? initialFilter;
 
   /// Application-owned timer shown for this history target, if provided.
   final TimerCubit? timer;
@@ -114,7 +123,7 @@ class _HistoryContentState extends State<_HistoryContent> {
 
   /// View-local restrictions and calendar display choice; never persisted as
   /// business data or applied to timer commands.
-  HistoryFilter _filter = const HistoryFilter();
+  late HistoryFilter _filter = widget.initialFilter ?? const HistoryFilter();
 
   /// Last observed profile calendar default. Route-local overrides survive
   /// unrelated preference notifications and retained filter/viewport changes.
@@ -129,7 +138,10 @@ class _HistoryContentState extends State<_HistoryContent> {
     if (regional == null || !regional.available || regional.busy) return;
     final next = (regional.owner, regional.calendar);
     if (next == _regionalDefault) return;
+    final keepReportCalendar =
+        _regionalDefault == null && widget.initialFilter != null;
     _regionalDefault = next;
+    if (keepReportCalendar) return;
     _filter = HistoryFilter(
       period: _filter.period,
       range: _filter.range,
@@ -285,6 +297,13 @@ class _HistoryContentState extends State<_HistoryContent> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _toolbar(state, cubit),
+                      if (!_filter.availableAt(now))
+                        Text(
+                          _text(
+                            'Jalali month unavailable for this date.',
+                            'ماه جلالی برای این تاریخ در دسترس نیست.',
+                          ),
+                        ),
                       Expanded(
                         child: wide
                             ? Row(
@@ -713,6 +732,14 @@ class _HistoryContentState extends State<_HistoryContent> {
         childrenPadding: const EdgeInsets.all(12),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (entry.corrections.isNotEmpty)
+            if (entry.original.recordedDuration case final original?)
+              Text(
+                _text(
+                  'Originally recorded: ${formatTimerDuration(original)}',
+                  'مدت اولیهٔ ثبت‌شده: ${formatTimerDuration(original)}',
+                ),
+              ),
           Text(
             '${_text('Effective:', 'مؤثر:')} ${_instant(entry.startsAt)} ${_text('to', 'تا')} ${entry.endsAt == null ? _text('Running', 'در حال اجرا') : _instant(entry.endsAt!)}',
           ),

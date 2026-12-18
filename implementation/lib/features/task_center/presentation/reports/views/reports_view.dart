@@ -56,13 +56,22 @@ class _ReportsViewState extends State<ReportsView> {
   int _generation = 0;
 
   /// Terminal guard against rendering an old owner's history.
-  bool _revoked = false;
+  final _revoked = ValueNotifier(false);
 
   /// View-local date restriction. All choices use History's civil-date rules.
   HistoryPeriod _period = HistoryPeriod.lastSeven;
 
   /// Last confirmed inclusive custom civil-date range, retained across presets.
   DateTimeRange? _range;
+
+  /// Exact association selected from this profile's committed history.
+  WorkTarget? _target;
+
+  /// Whether to include only activity with no task or subtask association.
+  bool _standalone = false;
+
+  /// Daily detail is calculated only when requested and for bounded periods.
+  bool _showDays = false;
 
   /// Refreshes the retained view without replacing its committed history stream.
   late final CivilDayRefresh _civilRefresh;
@@ -98,8 +107,8 @@ class _ReportsViewState extends State<ReportsView> {
   void initState() {
     super.initState();
     _owner = widget.identity.userId;
-    _revoked = _owner.isEmpty;
-    _history = _openHistory();
+    _revoked.value = _owner.isEmpty;
+    _history = _observeHistory();
     _civilRefresh = CivilDayRefresh(
       clock: () => widget.clock?.call() ?? DateTime.now(),
       onChange: () {
@@ -124,15 +133,15 @@ class _ReportsViewState extends State<ReportsView> {
     super.didUpdateWidget(oldWidget);
     if (!identical(widget.repository, oldWidget.repository) ||
         !identical(widget.identity, oldWidget.identity)) {
-      _revoked = true;
+      _revoked.value = true;
     }
   }
 
   /// Verifies the captured owner both on stream notifications and on rebuilds.
-  bool get _current => !_revoked && widget.identity.userId == _owner;
+  bool get _current => !_revoked.value && widget.identity.userId == _owner;
 
   /// Converts synchronous query initialization errors into observable failures.
-  Stream<List<TimeHistoryEntry>> _openHistory() {
+  Stream<List<TimeHistoryEntry>> _observeHistory() {
     if (!_current) {
       return const Stream<List<TimeHistoryEntry>>.empty();
     }
@@ -145,8 +154,8 @@ class _ReportsViewState extends State<ReportsView> {
 
   /// Clears the rendered stream by removing its builder on the next frame.
   void _revoke() {
-    if (mounted && !_revoked) {
-      setState(() => _revoked = true);
+    if (mounted && !_revoked.value) {
+      setState(() => _revoked.value = true);
     }
   }
 
@@ -157,7 +166,7 @@ class _ReportsViewState extends State<ReportsView> {
     }
     setState(() {
       _generation++;
-      _history = _openHistory();
+      _history = _observeHistory();
     });
   }
 
@@ -165,6 +174,7 @@ class _ReportsViewState extends State<ReportsView> {
   @override
   void dispose() {
     _civilRefresh.dispose();
+    _revoked.dispose();
     unawaited(_profiles.cancel());
     super.dispose();
   }
@@ -233,16 +243,16 @@ class _ReportsViewState extends State<ReportsView> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final now = (widget.clock?.call() ?? DateTime.now()).toLocal();
-                final report = ReportSummary.fromHistory(
-                  snapshot.data!,
-                  HistoryFilter(
-                    period: _period,
-                    range: _range,
-                    jalali: _jalali,
-                  ),
-                  now,
+                final filter = HistoryFilter(
+                  period: _period,
+                  range: _range,
+                  jalali: _jalali,
+                  target: _target,
+                  standaloneOnly: _standalone,
                 );
-                return _workspace(context, report, now);
+                final entries = snapshot.data!;
+                final report = ReportSummary.fromHistory(entries, filter, now);
+                return _workspace(context, report, entries, filter, now);
               },
             ),
     ),
@@ -253,6 +263,8 @@ class _ReportsViewState extends State<ReportsView> {
   Widget _workspace(
     BuildContext context,
     ReportSummary report,
+    List<TimeHistoryEntry> entries,
+    HistoryFilter filter,
     DateTime now,
   ) => Center(
     child: ConstrainedBox(
@@ -262,7 +274,7 @@ class _ReportsViewState extends State<ReportsView> {
           final inset = bounds.maxWidth < 600 ? 12.0 : 24.0;
           final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
           final split = bounds.maxWidth >= 820 * scale.clamp(1.0, 1.5);
-          final summary = _summary(context, report);
+          final summary = _summary(context, report, filter, now);
           final sources = _sources(context, report);
           // Distinguish duplicate display names with the stable identity only
           // when needed. Group membership never depends on translated labels.
@@ -285,7 +297,7 @@ class _ReportsViewState extends State<ReportsView> {
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 8),
-                      _filters(context, now),
+                      _filters(context, now, entries, filter),
                       const SizedBox(height: 16),
                       if (split)
                         Row(
@@ -301,6 +313,8 @@ class _ReportsViewState extends State<ReportsView> {
                         const SizedBox(height: 12),
                         sources,
                       ],
+                      const SizedBox(height: 12),
+                      _dailyDetail(context, report, filter, now),
                       const SizedBox(height: 20),
                       Text(
                         historyText(
@@ -344,6 +358,8 @@ class _ReportsViewState extends State<ReportsView> {
                         context,
                         group,
                         labels[_targetLabel(context, group)]! > 1,
+                        filter,
+                        now,
                       ),
                     );
                   }, childCount: report.groups.length),
@@ -357,8 +373,13 @@ class _ReportsViewState extends State<ReportsView> {
   );
 
   /// Offers bounded presets, all dates and a cancellable custom civil range.
-  /// Gregorian entry and Jalali labels represent the same interval.
-  Widget _filters(BuildContext context, DateTime now) => EditorSection(
+  /// Full filters include exact association and explicit calendar month presets.
+  Widget _filters(
+    BuildContext context,
+    DateTime now,
+    List<TimeHistoryEntry> entries,
+    HistoryFilter filter,
+  ) => EditorSection(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -398,26 +419,35 @@ class _ReportsViewState extends State<ReportsView> {
               selected: _jalali,
               onSelected: (value) => setState(() => _jalali = value),
             ),
-            Text(_windowLabel(context, now)),
+            Text(_windowLabel(context, filter, now)),
+            TextButton.icon(
+              key: const ValueKey('reports-more-filters'),
+              onPressed: () => _moreFilters(context, entries, filter),
+              icon: const Icon(Icons.filter_list),
+              label: Text(
+                historyText(context, 'Filters and months', 'فیلترها و ماه‌ها'),
+              ),
+            ),
+            if (_target != null || _standalone)
+              Text(
+                historyText(
+                  context,
+                  'Association filter applied',
+                  'فیلتر ارتباط اعمال شده است',
+                ),
+              ),
           ],
         ),
       ],
     ),
   );
 
-  /// Opens a Gregorian date range picker. Cancellation preserves the filter;
-  /// identity revocation prevents a stale dialog from changing the view.
+  /// Selects a custom civil range, leaving the previous period on cancellation.
   Future<void> _chooseRange(BuildContext context) async {
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(1),
-      lastDate: DateTime(9999, 12, 31),
-      initialDateRange: _range,
-      helpText: historyText(
-        context,
-        'Gregorian date range',
-        'بازهٔ تاریخ میلادی',
-      ),
+    final range = await showHistoryRange(
+      context,
+      current: _range,
+      jalali: _jalali,
     );
     if (!mounted || !_current || range == null) return;
     setState(() {
@@ -426,31 +456,57 @@ class _ReportsViewState extends State<ReportsView> {
     });
   }
 
-  /// Describes the same inclusive local day window used by HistoryFilter.
-  String _windowLabel(BuildContext context, DateTime now) {
-    if (_period == HistoryPeriod.all) {
-      return historyText(context, 'All dates', 'همهٔ تاریخ‌ها');
-    }
-    if (_period == HistoryPeriod.custom) {
-      final range = _range!;
-      final first = historyDateLabel(context, range.start, _jalali);
-      final last = historyDateLabel(context, range.end, _jalali);
-      return '$first — $last';
-    }
-    final days = _period == HistoryPeriod.today
-        ? 1
-        : _period == HistoryPeriod.lastSeven
-        ? 7
-        : 30;
-    final start = DateTime(now.year, now.month, now.day - days + 1);
-    final first = historyDateLabel(context, start, _jalali);
-    final last = historyDateLabel(context, now, _jalali);
-    return days == 1 ? last : '$first — $last';
+  /// Uses the same association and civil-period editor as history.
+  Future<void> _moreFilters(
+    BuildContext context,
+    List<TimeHistoryEntry> entries,
+    HistoryFilter filter,
+  ) async {
+    final result = await showHistoryFilters(
+      context: context,
+      current: filter,
+      entries: entries,
+      scoped: false,
+      revoked: _revoked,
+    );
+    if (!mounted || !_current || result == null) return;
+    setState(() {
+      _period = result.period;
+      _range = result.range;
+      _target = result.target;
+      _standalone = result.standaloneOnly;
+      _jalali = result.jalali;
+    });
   }
 
-  /// Main summary distinguishes arithmetic, union and repeated coverage.
+  /// Describes exactly the inclusive local dates selected for accounting.
+  String _windowLabel(
+    BuildContext context,
+    HistoryFilter filter,
+    DateTime now,
+  ) {
+    final dates = filter.inclusiveDates(now);
+    if (dates == null) {
+      return filter.availableAt(now)
+          ? historyText(context, 'All dates', 'همهٔ تاریخ‌ها')
+          : historyText(
+              context,
+              'Jalali month unavailable for this date.',
+              'ماه جلالی برای این تاریخ در دسترس نیست.',
+            );
+    }
+    final first = historyDateLabel(context, dates.start, filter.jalali);
+    final last = historyDateLabel(context, dates.end, filter.jalali);
+    return dates.start == dates.end ? first : '$first — $last';
+  }
+
   /// No open segment contributes to these exact period metrics.
-  Widget _summary(BuildContext context, ReportSummary report) => EditorSection(
+  Widget _summary(
+    BuildContext context,
+    ReportSummary report,
+    HistoryFilter filter,
+    DateTime now,
+  ) => EditorSection(
     title: historyText(
       context,
       'Recorded duration in period',
@@ -490,6 +546,11 @@ class _ReportsViewState extends State<ReportsView> {
           '${historyText(context, 'Open records excluded', 'رکوردهای بازِ محاسبه‌نشده')}: ${report.openCount}',
           key: const ValueKey('reports-open-count'),
         ),
+        if (report.correctedCount > 0)
+          Text(
+            '${historyText(context, 'Corrected records', 'رکوردهای اصلاح‌شده')}: ${report.correctedCount}',
+            key: const ValueKey('reports-corrected-count'),
+          ),
         const SizedBox(height: 12),
         Text(
           historyText(
@@ -499,7 +560,9 @@ class _ReportsViewState extends State<ReportsView> {
           ),
         ),
         TextButton.icon(
-          onPressed: () => context.go(RoutePaths.history),
+          onPressed: filter.availableAt(now)
+              ? () => _openHistory(context, filter, now)
+              : null,
           icon: const Icon(Icons.history),
           label: Text(
             historyText(context, 'Open time history', 'باز کردن تاریخچهٔ زمان'),
@@ -526,6 +589,11 @@ class _ReportsViewState extends State<ReportsView> {
           report.timerDuration,
           'reports-timer-duration',
         ),
+        _distributionBar(
+          context,
+          report.timerMicros,
+          report.coverage.recordedMicros,
+        ),
         const Divider(height: 24),
         _sourceLine(
           context,
@@ -534,9 +602,133 @@ class _ReportsViewState extends State<ReportsView> {
           report.manualDuration,
           'reports-manual-duration',
         ),
+        _distributionBar(
+          context,
+          report.manualMicros,
+          report.coverage.recordedMicros,
+        ),
       ],
     ),
   );
+
+  /// Shows saved arithmetic coverage by civil day only for ranges up to 31
+  /// days. Day labels and drill-down use the same local date boundaries.
+  Widget _dailyDetail(
+    BuildContext context,
+    ReportSummary report,
+    HistoryFilter filter,
+    DateTime now,
+  ) {
+    final dates = filter.inclusiveDates(now);
+    if (dates == null ||
+        dates.end.isAfter(
+          DateTime(dates.start.year, dates.start.month, dates.start.day + 30),
+        )) {
+      return Text(
+        historyText(
+          context,
+          'Select up to 31 days to see the daily breakdown.',
+          'برای جزئیات روزانه، حداکثر ۳۱ روز انتخاب کنید.',
+        ),
+      );
+    }
+    final days = <({DateTime day, BigInt amount})>[];
+    if (_showDays) {
+      // Work is bounded by the day count. Calendar construction advances the
+      // civil date without assuming DST days contain 24 elapsed hours.
+      for (
+        var day = dates.start;
+        !day.isAfter(dates.end);
+        day = DateTime(day.year, day.month, day.day + 1)
+      ) {
+        days.add((day: day, amount: report.recordedOn(day)));
+      }
+    }
+    final peak = days.fold(
+      BigInt.zero,
+      (max, row) => row.amount > max ? row.amount : max,
+    );
+    return Material(
+      child: ExpansionTile(
+        key: const PageStorageKey('reports-daily-breakdown'),
+        title: Text(
+          historyText(
+            context,
+            'Recorded time by day',
+            'زمان ثبت‌شده بر اساس روز',
+          ),
+        ),
+        initiallyExpanded: _showDays,
+        onExpansionChanged: (value) => setState(() => _showDays = value),
+        children: [
+          for (final row in days)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextButton(
+                    key: ValueKey(('report-day', row.day)),
+                    onPressed: () =>
+                        _openHistory(context, filter, now, day: row.day),
+                    child: Text(
+                      '${historyDateLabel(context, row.day, filter.jalali)} · ${formatAccountingDuration(row.amount)}',
+                    ),
+                  ),
+                  _distributionBar(context, row.amount, peak),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Visualizes a ratio using integer arithmetic until the final paint value.
+  /// Adjacent text exposes the exact duration without relying on the bar length.
+  Widget _distributionBar(BuildContext context, BigInt amount, BigInt total) {
+    final ratio = total == BigInt.zero
+        ? 0.0
+        : (amount * BigInt.from(1000) ~/ total).toInt() / 1000;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ExcludeSemantics(
+        child: LinearProgressIndicator(
+          value: ratio,
+          minHeight: 5,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+  }
+
+  /// Preserves the report's absolute dates and exact association in history.
+  void _openHistory(
+    BuildContext context,
+    HistoryFilter filter,
+    DateTime now, {
+    DateTime? day,
+    ReportTargetSummary? group,
+  }) {
+    if (!_current || !filter.availableAt(now)) return;
+    final dates = day == null
+        ? filter.inclusiveDates(now)
+        : DateTimeRange(start: day, end: day);
+    final target = group?.target;
+    final path = target == null
+        ? RoutePaths.reportHistory
+        : RoutePaths.historyFor(target.kind.name, target.id);
+    context.push(
+      path,
+      extra: HistoryFilter(
+        period: dates == null ? HistoryPeriod.all : HistoryPeriod.custom,
+        range: dates,
+        jalali: filter.jalali,
+        target: group == null ? filter.target : null,
+        standaloneOnly: group == null ? filter.standaloneOnly : target == null,
+      ),
+    );
+  }
 
   /// A bounded wrapping source row stays readable with scaled or RTL text.
   Widget _sourceLine(
@@ -575,6 +767,8 @@ class _ReportsViewState extends State<ReportsView> {
     BuildContext context,
     ReportTargetSummary group,
     bool duplicate,
+    HistoryFilter filter,
+    DateTime now,
   ) {
     final target = group.target;
     final kind = switch (target?.kind) {
@@ -608,24 +802,23 @@ class _ReportsViewState extends State<ReportsView> {
           Text(
             '${historyText(context, 'Closed records', 'رکوردهای بسته')}: ${group.records.length}',
           ),
-          if (target != null)
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton(
-                  onPressed: () => context.push(
-                    RoutePaths.historyFor(target.kind.name, target.id),
-                  ),
-                  child: Text(historyText(context, 'History', 'تاریخچه')),
-                ),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton(
+                onPressed: () =>
+                    _openHistory(context, filter, now, group: group),
+                child: Text(historyText(context, 'History', 'تاریخچه')),
+              ),
+              if (target != null)
                 TextButton(
                   onPressed: () => context.push(
                     RoutePaths.goalsFor(target.kind.name, target.id),
                   ),
                   child: Text(historyText(context, 'Goals', 'اهداف')),
                 ),
-              ],
-            ),
+            ],
+          ),
         ],
       ),
     );

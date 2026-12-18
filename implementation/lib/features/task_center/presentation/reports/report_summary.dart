@@ -53,12 +53,14 @@ final class ReportSummary {
     final manual = <TimeHistoryEntry>[];
     final groups = <WorkTarget?, List<TimeHistoryEntry>>{};
     var open = 0;
+    var corrected = 0;
     for (final row in rows) {
       if (row.endsAt == null) {
         open++;
         continue;
       }
       closed.add(row);
+      if (row.corrections.isNotEmpty) corrected++;
       // Sources are mutually exclusive. Paused/running sessions may already
       // have closed segments, which are saved records even before stop.
       switch (row.source) {
@@ -72,9 +74,11 @@ final class ReportSummary {
     return ReportSummary._(
       closedCount: closed.length,
       openCount: open,
+      correctedCount: corrected,
+      closed: List.unmodifiable(closed),
       coverage: TimeCoverage.fromEntries(closed, window: window),
-      timerDuration: historyClosedDuration(timer, window: window),
-      manualDuration: historyClosedDuration(manual, window: window),
+      timerMicros: TimeCoverage.recordedOnly(timer, window: window),
+      manualMicros: TimeCoverage.recordedOnly(manual, window: window),
       groups: List.unmodifiable(
         groups.values.map((rows) => ReportTargetSummary(rows, window: window)),
       ),
@@ -85,9 +89,11 @@ final class ReportSummary {
   const ReportSummary._({
     required this.closedCount,
     required this.openCount,
+    required this.correctedCount,
+    required this.closed,
     required this.coverage,
-    required this.timerDuration,
-    required this.manualDuration,
+    required this.timerMicros,
+    required this.manualMicros,
     required this.groups,
   });
 
@@ -96,6 +102,12 @@ final class ReportSummary {
 
   /// Open segments whose elapsed time is excluded from all saved sums.
   final int openCount;
+
+  /// Closed records whose effective interval comes from an appended correction.
+  final int correctedCount;
+
+  /// Closed records, retained for drill-down before presentation rounding.
+  final List<TimeHistoryEntry> closed;
 
   /// Exact aggregate before any display rounding or association grouping.
   final TimeCoverage coverage;
@@ -110,11 +122,27 @@ final class ReportSummary {
   String get duplicatedDuration =>
       formatAccountingDuration(coverage.duplicatedMicros);
 
-  /// Closed timer-origin arithmetic duration within the same clipped window.
-  final String timerDuration;
+  /// Exact timer-origin arithmetic duration within the selected period.
+  final BigInt timerMicros;
 
-  /// Closed manual-origin arithmetic duration within the same clipped window.
-  final String manualDuration;
+  /// Exact manual-origin arithmetic duration within the selected period.
+  final BigInt manualMicros;
+
+  /// Timer-origin time formatted after clipping and summation.
+  String get timerDuration => formatAccountingDuration(timerMicros);
+
+  /// Manual-origin time formatted after clipping and summation.
+  String get manualDuration => formatAccountingDuration(manualMicros);
+
+  /// Computes one day's arithmetic total using the canonical clip operation.
+  /// [day] is a local date and the next midnight can be 23 or 25 hours away.
+  BigInt recordedOn(DateTime day) => TimeCoverage.recordedOnly(
+    closed,
+    window: TimeAccountingWindow(
+      start: DateTime(day.year, day.month, day.day).toUtc(),
+      end: DateTime(day.year, day.month, day.day + 1).toUtc(),
+    ),
+  );
 
   /// Exact association buckets ordered by their latest effective start.
   final List<ReportTargetSummary> groups;

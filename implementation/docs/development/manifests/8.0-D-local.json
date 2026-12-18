@@ -1,0 +1,152 @@
+{
+  "checkpoint": "2baace1230500a8f8aed04f259f22dbbf0e8b4b1",
+  "targetBranch": "feature/presentation-layer",
+  "status": "Local engineering PASS; unstaged",
+  "provenance": "SHA-256 of exact Windows working bytes before Git filters. The manifest does not hash itself.",
+  "pathCount": 23,
+  "execution": {
+    "flutter": "3.50.1",
+    "dart": "3.14.0",
+    "staticAnalysisIssues": 0,
+    "formatPaths": 14,
+    "distinctFocusedPassed": 36,
+    "physicalAndroidDevices": 0,
+    "runs": [
+      {
+        "file": "focused.log",
+        "passed": 31,
+        "failed": 5,
+        "sha256": "8c5a7e01ec1d91416af81abe3d862a0461cbf765550ecef1a2c968326ce60f7c"
+      },
+      {
+        "file": "focused-repair.log",
+        "passed": 4,
+        "failed": 1,
+        "sha256": "e404bc7d07abd02d9a6d3dafb70b24d70cb15618a6cdc8931617de419b0885d9"
+      },
+      {
+        "file": "report-final.log",
+        "passed": 2,
+        "failed": 0,
+        "sha256": "74e3ebcd3f6927ff393ba555144e3534326a6204317e33af5ab8033f980c5afe"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "change": "modify",
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "sha256": "ed1e7155efd1c9e6a166362b2a66f2b13f8450297377a2610575c85d6a81e349"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "sha256": "6af8af206ecaf5c2d32c409162c7a98d73e0aa4d663cf6ede7bd10850fe39046"
+    },
+    {
+      "change": "add",
+      "path": "implementation/docs/development/manifests/8.0-D-local.json",
+      "sha256": null
+    },
+    {
+      "change": "modify",
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "sha256": "392aac5d336ced71156209c72a7c1eba7a0da3c74e0e11c065aa1e5fa3ab8261"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/docs/development/milestones/8.0-C.md",
+      "sha256": "0b3f1385df550842ca763eb27d9a2e70efa68e1cecd407b86ca194041a33de72"
+    },
+    {
+      "change": "add",
+      "path": "implementation/docs/development/milestones/8.0-D.md",
+      "sha256": "657fa24f6c2d9396b92628d598db7790ab5252a3efc50a4d6928f68e86b6a7f0"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "sha256": "36034bb2f20734c673e32b524738819a9d7ca9628fa01cc9e0b6b7d8219f2d61"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/docs/HANDOFF.md",
+      "sha256": "cea41b464c0d2798a53fae93542d6c20e61dee50db4985d5e696a53bedf0fae4"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/docs/ROADMAP.md",
+      "sha256": "9818c61d1e5698de6f75d7e87ab5c4afec570f115bffdee660abfbab29d76927"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+      "sha256": "a5306b19526ff0efffa3c8c227d81f834b028d8e7617c622f02b29326abae30d"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/features/task_center/presentation/history/history_filters.dart",
+      "sha256": "74d59ba76b8a480331f8f964704cf0d94832be8a7e35116859aee03f9840a308"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/features/task_center/presentation/history/time_entry_editor.dart",
+      "sha256": "f7c0411f9d5347f69869073b5a5e360e1ab9c673b55080af1969e1228d03a9c2"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+      "sha256": "9dee2cfb7d239ced6482cded71e77f81b869208107320ab69b274521db79497f"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/features/task_center/presentation/reports/report_summary.dart",
+      "sha256": "c3762c90604350381b8f94cef8ce1a286a7f58f26ec85da9bdff9724f9c79209"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/features/task_center/presentation/reports/views/reports_view.dart",
+      "sha256": "0f53c241dcb2fcfb0d60ee327b8a125cd64ddc4c495cfd6726e759f6f3b6007b"
+    },
+    {
+      "change": "add",
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/workspace_timer_strip.dart",
+      "sha256": "7fd437d1c971badc3df7c0677860a846c396617d24aa65bcfcfec767be341a01"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+      "sha256": "6bcf91af701c09f8e3f476a010c3940f4a614ccb1ed0db2e06417c119379d40e"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/shared/presentation/navigation/route_paths.dart",
+      "sha256": "3e07078d3067c74b057359536bbea4de926da2adb3523984843303a9327e7519"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/lib/shared/presentation/navigation/router.dart",
+      "sha256": "952a32219cfaabb286f5a15e17501abe6e63e7dc96c37963b3a20258165f767d"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/test/features/task_center/history_filters_test.dart",
+      "sha256": "a88d26f3c856996b5c3c0c0010be13c304fa0bc47ed798b5764f4aa06c44b270"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/test/features/task_center/reports_workspace_test.dart",
+      "sha256": "438f4fc316ef2b231834d9073d97e058b7ef8e7f251a25599820c1abaffb6b79"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/test/features/task_center/time_history_widgets_test.dart",
+      "sha256": "f70e908384bde3eb10e6822f74be900a1765b0b349f3fcaa187631a6720bd9df"
+    },
+    {
+      "change": "modify",
+      "path": "implementation/test/features/task_center/timer_widgets_test.dart",
+      "sha256": "f3b734633eddf5c252ed948176c4f1d61c2651098c99c4ab7e5bde1c29999b69"
+    }
+  ]
+}

@@ -669,3 +669,7 @@ Local Flutter analysis and focused widget and SQLite coverage are complete. Jala
 ## Phase 8.0-C task and organization limits
 
 Task/subtask cancellation, archive and historical reassociation still need approved policies. Generic snapshot ABA, native Android and accessibility qualification, production signing and production recovery remain open. See the [milestone](milestones/8.0-C.md).
+
+## Phase 8.0-D time and reporting limits
+
+Custom Jalali range entry and explicit civil-month presets passed focused host tests. Physical Android keyboard, timer recovery, accessibility and offline checks remain pending. Historical organization grouping and reassociation require an attribution decision. Global History and Reports still read the existing unpaginated observation. Carry forward cancellation/archive policy, native release, signing and production recovery gates. [Milestone](milestones/8.0-D.md).

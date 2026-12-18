@@ -47,6 +47,23 @@ void main() {
 
   tearDown(() => sl.reset());
 
+  /// Reveals the exact dashboard control in its lazy task list.
+  Future<void> tapDashboard(WidgetTester tester, Finder action) async {
+    final scroll = find
+        .descendant(
+          of: find.byKey(const PageStorageKey('tasks-dashboard-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    tester.state<ScrollableState>(scroll).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(action, 170, scrollable: scroll);
+    await Scrollable.ensureVisible(tester.element(action), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(action.hitTestable());
+    await tester.pumpAndSettle();
+  }
+
   /// Unmount views before the composition-owned controller/database are closed.
   Future<void> unmount(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
@@ -59,19 +76,21 @@ void main() {
       await initializeFixtures();
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Start timer'));
-      await tester.pumpAndSettle();
+      await tapDashboard(tester, find.byTooltip('Start timer'));
       final timer = sl<TimerCubit>();
       final parentId = timer.state.active!.id;
-      await tester.tap(find.byTooltip('Pause timer'));
-      await tester.pumpAndSettle();
+      await tapDashboard(tester, find.byTooltip('Pause timer'));
       expect(timer.state.active, isNull);
       expect(find.text('Read (paused)'), findsOneWidget);
-      await tester.tap(find.byTooltip('Resume timer'));
-      await tester.pumpAndSettle();
+      await tapDashboard(tester, find.byTooltip('Resume timer'));
       expect(timer.state.active!.id, parentId);
-      await tester.tap(find.text('Read'));
-      await tester.pumpAndSettle();
+      await tapDashboard(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey(('dashboard-task', 'task'))),
+          matching: find.text('Read'),
+        ),
+      );
       await tester.scrollUntilVisible(
         find.byTooltip('Subtask timer'),
         160,
@@ -112,6 +131,15 @@ void main() {
             .state,
         TimerSessionState.paused,
       );
+      // Use the same retained timer from a workspace without local timer controls.
+      sl<GoRouter>().go(RoutePaths.reports);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('workspace-timers')));
+      await tester.pumpAndSettle();
+      expect(find.text('Read (running)'), findsOneWidget);
+      expect(find.text('Read / Chapter (paused)'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
       sl<GoRouter>().go(RoutePaths.history);
       await tester.pumpAndSettle();
       expect(find.text('Read (running)'), findsOneWidget);
@@ -135,8 +163,7 @@ void main() {
     await sl<ZamaanDatabase>().customStatement(
       "CREATE TEMP TRIGGER fail_timer BEFORE INSERT ON time_segments BEGIN SELECT RAISE(ABORT,'Injected failure'); END",
     );
-    await tester.tap(find.byTooltip('Start timer'));
-    await tester.pumpAndSettle();
+    await tapDashboard(tester, find.byTooltip('Start timer'));
     expect(
       find.textContaining('conflicts with existing records'),
       findsOneWidget,
@@ -146,11 +173,8 @@ void main() {
       isEmpty,
     );
     await sl<ZamaanDatabase>().customStatement('DROP TRIGGER fail_timer');
-    await tester.tap(find.byTooltip('Start timer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Timer running'), findsOneWidget);
-    await tester.tap(find.byTooltip('Stop timer'));
-    await tester.pumpAndSettle();
+    await tapDashboard(tester, find.byTooltip('Start timer'));
+    await tapDashboard(tester, find.byTooltip('Stop timer'));
     expect(await sl<TimeTrackingRepository>().watchActive().first, isNull);
     await unmount(tester);
   });

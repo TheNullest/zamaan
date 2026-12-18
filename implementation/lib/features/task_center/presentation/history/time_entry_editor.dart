@@ -8,6 +8,7 @@ import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 
 import 'time_history_cubit.dart';
 import 'history_filters.dart';
+import '../scheduling/schedule_draft.dart' show normalizeScheduleDigits;
 
 /// Typed time target option callback/result shape keeping dependencies and return values
 /// explicit.
@@ -126,7 +127,12 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         firstDate: DateTime(1),
         lastDate: DateTime(9999, 12, 31),
       );
-      if (selected == null || !mounted) return;
+      if (selected == null ||
+          !mounted ||
+          DateUtils.isSameDay(selected, value)) {
+        return;
+      }
+      // Selecting the same date retains the original offset during a repeated hour.
       next = DateTime(
         selected.year,
         selected.month,
@@ -135,6 +141,7 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         value.minute,
         value.second,
         value.millisecond,
+        value.microsecond,
       );
       // DateTime normalizes impossible wall times. Detect that normalization
       // explicitly so entering a DST-gap time is not a silent historical edit.
@@ -150,7 +157,12 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
         context: context,
         initialTime: TimeOfDay.fromDateTime(value),
       );
-      if (selected == null || !mounted) return;
+      if (selected == null ||
+          !mounted ||
+          selected == TimeOfDay.fromDateTime(value)) {
+        return;
+      }
+      // An unchanged minute retains the original instant and seconds.
       next = DateTime(
         value.year,
         value.month,
@@ -183,7 +195,10 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
   /// Applies positive whole-minute elapsed duration; UTC/offset previews expose
   /// timezone-boundary changes.
   void _applyDuration() {
-    final minutes = int.tryParse(_minutes.text.trim());
+    final raw = normalizeScheduleDigits(_minutes.text.trim());
+    final minutes = RegExp(r'^[0-9]+$').hasMatch(raw)
+        ? int.tryParse(raw)
+        : null;
     if (minutes == null ||
         minutes <= 0 ||
         minutes > 9007199254740991 ~/ Duration.microsecondsPerMinute) {

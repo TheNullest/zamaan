@@ -2,6 +2,8 @@
 // never completes a task.
 //
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
@@ -211,6 +213,30 @@ class _GoalsFormState extends State<_GoalsForm> {
                                       'هدف هر رخداد برای هر نوبت زمان‌بندی‌شده جداگانه بررسی می‌شود.',
                                     ),
                                   ),
+                                  if (state.goals.any(
+                                    (goal) => goal.value is DurationGoalTarget,
+                                  ))
+                                    TextButton.icon(
+                                      key: const ValueKey(
+                                        'goal-source-history',
+                                      ),
+                                      onPressed: state.saving
+                                          ? null
+                                          : () => context.push(
+                                              RoutePaths.historyFor(
+                                                cubit.target.kind.name,
+                                                cubit.target.id,
+                                              ),
+                                            ),
+                                      icon: const Icon(Icons.history),
+                                      label: Text(
+                                        goalText(
+                                          context,
+                                          'View recorded time',
+                                          'مشاهدهٔ زمان ثبت‌شده',
+                                        ),
+                                      ),
+                                    ),
                                   if (widget.openOccurrence != null) ...[
                                     const SizedBox(height: 8),
                                     FilledButton.tonalIcon(
@@ -625,8 +651,7 @@ class _GoalsFormState extends State<_GoalsForm> {
                 'نسخهٔ فعلی ${goal.revision} · ${goal.scope == TaskGoalScope.cumulative ? "تجمعی" : "برای هر رخداد"}',
               ),
             ),
-            if (goal.value is DurationGoalTarget || unit != null)
-              GoalDetails(key: ValueKey(goal.id), goal: goal, unit: unit),
+
             if (goal.scope == TaskGoalScope.occurrence)
               Text(
                 goalText(
@@ -702,14 +727,17 @@ class _GoalsFormState extends State<_GoalsForm> {
                     goalText(context, 'Record progress', 'ثبت پیشرفت'),
                   ),
                 ),
-                CumulativeQuantityHistory(
-                  key: ValueKey('cumulative-history-${goal.id}'),
-                  goal: goal,
-                  unit: unit,
-                  progress: value is QuantityProgress ? value : null,
-                ),
               ],
             ],
+            if (goal.value is DurationGoalTarget || unit != null)
+              GoalDetails(key: ValueKey(goal.id), goal: goal, unit: unit),
+            if (goal.scope == TaskGoalScope.cumulative && unit != null)
+              CumulativeQuantityHistory(
+                key: ValueKey('cumulative-history-${goal.id}'),
+                goal: goal,
+                unit: unit,
+                progress: value is QuantityProgress ? value : null,
+              ),
           ],
         ),
       ),

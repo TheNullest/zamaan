@@ -60,6 +60,9 @@ abstract class RoutePaths {
   /// History/activity log screen.
   static const String history = '/history';
 
+  /// Pushed history from Reports, preserving the report's selected period.
+  static const String reportHistory = '/reports/history';
+
   /// Retained target history configuration.
   static const String targetHistory = '/time-history/:kind/:id';
 
