@@ -703,3 +703,8 @@ Production code, schema v10, logical archive v3 and approved product policies re
 ## Phase 8.0-A R1 — reminder picker and physical Android checks
 
 **Local candidate.** The time-entry layout remedy and targeted device qualification are recorded in [8.0-A R1](development/milestones/8.0-A-R1.md). Android release qualification remains open and production recovery remains gated.
+
+
+## Phase 8.0-A — Android qualification continuation
+
+**In progress.** R1 is published. The [qualification continuation](development/milestones/8.0-A-qualification.md) records retained-permission reboot recovery, closed-activity approximate delivery, physical screen-off light-idle delivery, compact Persian and TalkBack coverage, representative workload observations, and local debug-signed release packaging. Compact navigation label sizing has a validated local candidate. Production signing and Android release qualification remain open. Production recovery remains separately gated.

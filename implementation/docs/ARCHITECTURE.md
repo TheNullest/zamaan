@@ -681,6 +681,8 @@ branch state, workflow ownership and persistence continue to belong to the
 existing composition. The breakpoints are candidate presentation choices;
 no domain or platform-release contract changes. [Scope and validation](development/milestones/adaptive-home-navigation.md).
 
+Compact navigation reserves minimum touch widths and allocates extra width using localized label measurements. It reserves selected-weight text width so route selection does not shift neighboring targets. The existing semantic destination names and router-owned branch identity still apply. [Android qualification evidence](development/milestones/8.0-A-qualification.md).
+
 ## Organization workspace redesign
 
 TaskCreationScope is an inherited presentation-only value from HomeScreen's

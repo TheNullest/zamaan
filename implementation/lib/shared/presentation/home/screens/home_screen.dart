@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/presentation/home/widgets/nav_bar_item.dart';
@@ -94,8 +96,8 @@ class HomeScreen extends StatelessWidget {
     },
   );
 
-  /// Flat, non-overlapping bottom bar; labels may ellipsize but every branch
-  /// retains its entire touch target and accessible name.
+  /// Lays out the bottom bar using the full width inside its horizontal insets.
+  /// Shorter labels share unused space before longer labels need to ellipsize.
   Widget _bottomNavigation(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final labelHeight = MediaQuery.textScalerOf(context).scale(13.2);
@@ -111,16 +113,63 @@ class HomeScreen extends StatelessWidget {
         elevation: 0,
         height: 80 + extraHeight,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(
-          children: [
-            for (final (index, tab) in tabs.indexed)
-              Expanded(
-                child: _destination(context, index, tab, NavItemLayout.compact),
-              ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final widths = _compactDestinationWidths(
+              context,
+              constraints.maxWidth,
+            );
+            return Row(
+              children: [
+                for (final (index, tab) in tabs.indexed)
+                  SizedBox(
+                    width: widths[index],
+                    child: _destination(
+                      context,
+                      index,
+                      tab,
+                      NavItemLayout.compact,
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
+  }
+
+  /// Returns compact slot widths in branch order within [availableWidth].
+  /// Equal slots are retained when every label fits. Otherwise each branch
+  /// first receives its touch target, then shares width according to label need.
+  List<double> _compactDestinationWidths(
+    BuildContext context,
+    double availableWidth,
+  ) {
+    final equalWidth = availableWidth / tabs.length;
+    final preferred = [
+      for (final tab in tabs)
+        NavBarItem.preferredCompactWidth(context, _label(context, tab)),
+    ];
+    const minimumTouchWidth = 48.0;
+    if (equalWidth <= minimumTouchWidth ||
+        preferred.every((width) => width <= equalWidth)) {
+      return List.filled(tabs.length, equalWidth);
+    }
+
+    final requested = [
+      for (final width in preferred) math.max(0.0, width - minimumTouchWidth),
+    ];
+    final totalRequested = requested.fold(0.0, (sum, width) => sum + width);
+    final remaining = availableWidth - minimumTouchWidth * tabs.length;
+    // Distribute any shortage across the text space, leaving the touch targets
+    // intact. Extra space after every label fits is divided evenly.
+    final ratio = math.min(1.0, remaining / totalRequested);
+    final surplus = (remaining - totalRequested * ratio) / tabs.length;
+    return [
+      for (final width in requested)
+        minimumTouchWidth + width * ratio + surplus,
+    ];
   }
 
   /// Side chrome uses a scrollable column so short desktop windows and large

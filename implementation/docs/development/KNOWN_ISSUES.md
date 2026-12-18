@@ -656,3 +656,8 @@ The new combined test is pending. Carry forward complete Persian localization an
 ## Phase 8.0-A R1 — reminder qualification boundaries
 
 The reminder time-entry failure was reproduced at the phone's reduced text scale as well as with a short keyboard viewport. The local candidate addresses both constraints and passed typed reminder time entry on the physical phone. Android reported notification permission denied after the observed reboot. Explicit regrant recovered both pending reminders. The cause and reboot behavior with a retained grant remain open. See [R1 physical results and remaining checks](milestones/8.0-A-R1.md) for native status, including delivery and recovery scope. Release signing, broader Android coverage, accessibility, performance and production recovery remain gated or open.
+
+
+## Phase 8.0-A — Android qualification continuation
+
+The earlier post-reboot denial cause remains undetermined. Active-user notification permission survived the repeat physical reboot and startup reinstalled the future alarm. The physical OS applied a separate delay policy, then posted the approximate reminder after a screen wake. Avoidable clipping of Calendar and Organize at large text size was corrected in the local candidate. Extremely narrow viewports can still truncate the visible label when aggregate space is insufficient. Some scheduling and occurrence controls still display English when Persian is selected. Physical light-idle delivery passed in the observed interval. A 30-minute continuous physical idle trial, full physical TalkBack coverage, representative hardware performance, production Android signing, and production recovery remain open. [Direct results and limitations](milestones/8.0-A-qualification.md)

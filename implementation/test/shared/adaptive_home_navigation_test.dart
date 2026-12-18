@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,40 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('home-new-task')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('create-page')), findsOneWidget);
+    } finally {
+      await _dispose(tester, router);
+    }
+  });
+
+  testWidgets('large compact labels share spare width without clipping', (
+    tester,
+  ) async {
+    // The test font is wider than the Android font. Choose a compact width
+    // that fits the combined labels but clips Calendar in five equal slots.
+    _viewport(tester, const Size(664, 720));
+    final router = _router();
+    try {
+      await _mount(tester, router, scale: 1.5);
+      final initialBounds = {
+        for (final (path, _) in _destinations)
+          path: tester.getRect(_destination(path)),
+      };
+      final calendar = _destination(RoutePaths.calendar);
+      await tester.tap(calendar);
+      await tester.pumpAndSettle();
+
+      for (final (path, label) in _destinations) {
+        final item = _destination(path);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: item, matching: find.text(label)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+        expect(tester.getSize(item).width, greaterThanOrEqualTo(48));
+        // The bolder selected label must fit without moving touch targets.
+        expect(tester.getRect(item), initialBounds[path], reason: label);
+      }
+      expect(tester.widget<NavBarItem>(calendar).isSelected, isTrue);
+      expect(tester.takeException(), isNull);
     } finally {
       await _dispose(tester, router);
     }

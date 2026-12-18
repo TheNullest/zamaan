@@ -40,6 +40,28 @@ class NavBarItem extends StatelessWidget {
   /// Optional distinct tooltip for a shortcut that is not a branch.
   final String? tooltip;
 
+  /// Insets on either side of a compact navigation label.
+  static const _compactHorizontalPadding = 4.0;
+
+  /// Measures a full compact [label] at its selected weight and current scale.
+  /// Reserving the bolder width keeps slots stable when selection moves.
+  static double preferredCompactWidth(BuildContext context, String label) {
+    final style = DefaultTextStyle.of(context).style.merge(
+      Theme.of(context).textTheme.labelSmall
+          ?.copyWith(fontWeight: FontWeight.w700),
+    );
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble() + 2 * _compactHorizontalPadding;
+    painter.dispose();
+    return width;
+  }
+
   /// Uses semantic theme colors and a flat selected surface. Visual truncation
   /// never removes the complete tooltip, accessible name or hit surface.
   @override
@@ -86,7 +108,7 @@ class NavBarItem extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: horizontal ? 12 : 4,
+                  horizontal: horizontal ? 12 : _compactHorizontalPadding,
                   vertical: 6,
                 ),
                 child: ExcludeSemantics(

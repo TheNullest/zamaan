@@ -438,3 +438,8 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 8.0-A R1 — reminder time entry and Android qualification
 
 [Local R1 milestone](milestones/8.0-A-R1.md) · [working-byte inventory](manifests/8.0-A-R1-local.json). The original seven-path 8.0-A documentation checkpoint is published at `ae017756adca11ae2f93ab74937df477084f0726`. R1 source and evidence require separate publication authorization.
+
+
+## Phase 8.0-A — Android qualification continuation
+
+[Local qualification record](milestones/8.0-A-qualification.md) · [working-byte inventory](manifests/8.0-A-qualification-local.json). R1 is published at `4ed44e7c80660e81341ef3261d0dc02cfd0309dc`. The record distinguishes physical Android 13, API 34 emulator, and host packaging evidence. Publication of the continuation requires separate authorization.

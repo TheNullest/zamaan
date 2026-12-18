@@ -1,0 +1,90 @@
+{
+    "milestone":  "8.0-A Android qualification continuation",
+    "status":  "LOCAL_CANDIDATE_ANDROID_RELEASE_OPEN",
+    "baseline":  {
+                     "branch":  "feature/presentation-layer",
+                     "commit":  "4ed44e7c80660e81341ef3261d0dc02cfd0309dc",
+                     "tree":  "4e5fd07605dad617cb113393bbaf120333c7c215"
+                 },
+    "provenance":  "Local working-byte SHA-256, with baseline Git blob identities recorded separately. Release artifacts use the existing Android Debug signature and are excluded from Git.",
+    "inventory":  [
+                      {
+                          "path":  "implementation/docs/ARCHITECTURE.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "d29f87098b9a50acd82e2e875b3b73e574580b6b",
+                          "sha256":  "e388b22980fe1de9c39dd37de669e76bdaadedaa1324cb1abb71d1ecdf8bdc0a"
+                      },
+                      {
+                          "path":  "implementation/docs/HANDOFF.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "90d68801389a70d5bd3d8fe24496a4bab0a7c0a5",
+                          "sha256":  "59f34ef200a83c7ed7436a4aa0a728da06c0f1fd3f85bf29e638a8faf145fbe1"
+                      },
+                      {
+                          "path":  "implementation/docs/ROADMAP.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "23ac838871c93621d883eec0b042e051826dc6db",
+                          "sha256":  "ea328be07ed07b04a21225625732d08ff53be3482c97be0505063e0bcc83e0d4"
+                      },
+                      {
+                          "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "86b27de7bd586498d96e866c508c3fa1eb613c26",
+                          "sha256":  "2dc54d478aed7981ff855a009827912794c4531385478748298958e3a4e10edc"
+                      },
+                      {
+                          "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "751dd9f51ef4261effb8a4a4aba7cc161e4ae0c9",
+                          "sha256":  "4a0524fd957e58ccfc6fb1d02a789638705d94a5519651de43c374a7522ff52b"
+                      },
+                      {
+                          "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                          "change":  "modified",
+                          "baselineGitBlob":  "b9e9ee55570d9f333792f11abefb6ffec69634b9",
+                          "sha256":  "69d2f5e8fb81e3b1573ec5fc66cd99fdffcdd62b274398655ca3d35792e28da4"
+                      },
+                      {
+                          "path":  "implementation/docs/development/milestones/8.0-A-qualification.md",
+                          "change":  "added",
+                          "baselineGitBlob":  null,
+                          "sha256":  "b078fb9efdbd80b6fbc613c7893edca54bce02a4e8720c5158a000dd41778f09"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+                          "change":  "modified",
+                          "baselineGitBlob":  "fd5f0058b6e24b27f068ae061516259bf9ba3642",
+                          "sha256":  "4f60e41a17ca167820ff3f84a7336606d6e6ac4d073d0dfc561cf12e2afe5b78"
+                      },
+                      {
+                          "path":  "implementation/lib/shared/presentation/home/widgets/nav_bar_item.dart",
+                          "change":  "modified",
+                          "baselineGitBlob":  "9d3bfb15316e8102952311a92e1b18b9fb4903da",
+                          "sha256":  "d560ee56e21555ff2890c081ff1d0316d1bf4c73a6b4c30973dfbad9edbf2e58"
+                      },
+                      {
+                          "path":  "implementation/test/shared/adaptive_home_navigation_test.dart",
+                          "change":  "modified",
+                          "baselineGitBlob":  "6d8acfa745d90a1aee9908334e84d7399ad61ce3",
+                          "sha256":  "9a237c4149d043c7945681f105e5b49c6720c50d5e0826921d74f1aeda3888a4"
+                      }
+                  ],
+    "manifestPath":  "implementation/docs/development/manifests/8.0-A-qualification-local.json",
+    "artifacts":  [
+                      {
+                          "localPath":  "build/app/outputs/flutter-apk/app-release.apk",
+                          "sha256":  "628c54def859e68e9bfc523c79663ce457dc650fc8b4a560d5def3b134b52a8e",
+                          "bytes":  49633370
+                      },
+                      {
+                          "localPath":  "build/app/outputs/bundle/release/app-release.aab",
+                          "sha256":  "cfeeda2ec815b055223f02b690338dcfe5592cef91bdb75305503244bdb9fdf2",
+                          "bytes":  69308015
+                      }
+                  ],
+    "excludedPreexistingPaths":  [
+                                     "implementation/android/gradle.properties",
+                                     "Implementation/.vscode/launch.json",
+                                     "pubspec.yaml"
+                                 ]
+}

@@ -1048,3 +1048,8 @@ Direct executions verified the published Git checkpoint, built the normal debug 
 ## Phase 8.0-A R1 — focused reminder validation
 
 The two constrained reminder time-entry cases failed before the fix and passed afterward in English and Persian. The final focused run passed 38 unit/widget tests, analysis found zero issues, and the two Dart files passed no-write formatting. [8.0-A R1](milestones/8.0-A-R1.md) records exact host commands and distinguishes the Android installation, alarm and notification evidence from mocked coverage.
+
+
+## Phase 8.0-A — Android qualification continuation
+
+The nine-path R1 publication verified the accepted hashes and live Git ref and reused the prior R1 tests. The [continuation](milestones/8.0-A-qualification.md) records new device runs, direct emulator checks with disposable data and executed APK/AAB commands. The compact navigation regression failed before the remedy. Four adaptive-navigation and 31 calendar unit/widget cases passed afterward. No-write formatting passed on all three Dart paths and analysis reported zero issues. The Android emulator results and physical release qualification have different scopes.
