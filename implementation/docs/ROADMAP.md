@@ -711,4 +711,8 @@ Production code, schema v10, logical archive v3 and approved product policies re
 
 ## Phase 8.0-B — scheduling workflow and regional presentation
 
-**Locally accepted, publication pending.** Bilingual task and subtask schedule editing, occurrence moves, skipped recovery and series review include localized numerals, validated Gregorian picker inputs and calendar-consistent placement labels. Native qualification remains open. See the [milestone](development/milestones/8.0-B.md).
+**Published at `08afd90c4899cb0bb8548624ee2ffa0aee96f9b9`.** Bilingual task and subtask schedule editing, occurrence moves, skipped recovery and series review include localized numerals, validated Gregorian picker inputs and calendar-consistent placement labels. Native qualification remains open. See the [milestone](development/milestones/8.0-B.md).
+
+## Phase 8.0-C - Task, Subtask & Organization Experience
+
+Locally accepted. This increment includes task discovery and quick lifecycle actions, child metadata and progress, protected removal feedback, and create-and-assign organization workflows. See the [milestone](development/milestones/8.0-C.md). Publication and platform qualification remain open.

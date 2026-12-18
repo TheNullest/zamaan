@@ -119,6 +119,23 @@ void main() {
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();
     expect(find.text('پروژه آزمایشی'), findsOneWidget);
+    // Arabic yeh matches a Persian record across independent tab searches.
+    final search = find.byKey(
+      const ValueKey(('organization-search', OrganizationKind.project)),
+    );
+    await tester.enterText(search, 'آزمايشي');
+    await tester.pumpAndSettle();
+    expect(find.text('پروژه آزمایشی'), findsOneWidget);
+    await tester.enterText(search, 'نام دیگر');
+    await tester.pumpAndSettle();
+    expect(find.text('مورد مطابقی یافت نشد.'), findsOneWidget);
+    await tester.tap(find.text('دسته‌ها'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('پروژه‌ها'));
+    await tester.pumpAndSettle();
+    expect(find.text('مورد مطابقی یافت نشد.'), findsOneWidget);
+    await tester.enterText(search, '');
+    await tester.pumpAndSettle();
     expect(find.byTooltip('ویرایش پروژه').hitTestable(), findsOneWidget);
     expect(find.byTooltip('حذف پروژه').hitTestable(), findsOneWidget);
     tester.view.physicalSize = const Size(1440, 900);
@@ -305,7 +322,21 @@ void main() {
             .title,
         'Child',
       );
-      await tester.tap(find.text('Organized task'));
+      // The routed task list is lazy beneath the mobile agenda and filters.
+      final organized = find.text('Organized task');
+      await tester.scrollUntilVisible(
+        organized,
+        180,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const PageStorageKey('tasks-dashboard-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await Scrollable.ensureVisible(tester.element(organized), alignment: .5);
+      await tester.pumpAndSettle();
+      await tester.tap(organized.hitTestable());
       await tester.pumpAndSettle();
       // Rename while the task draft is open; selections retain IDs and refresh labels.
       await sl<ProjectRepository>().update(

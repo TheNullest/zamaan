@@ -191,6 +191,36 @@ void main() {
       await tester.pumpAndSettle();
       unawaited(router.push<void>(RoutePaths.taskFormEdit('task')));
       await tester.pumpAndSettle();
+      // Create a reusable tag from the task editor. Its membership remains
+      // part of the unsaved draft until checked Save commits the task.
+      final inlineCreate = find.byKey(const ValueKey('create-task-assignment'));
+      await tester.ensureVisible(inlineCreate);
+      await tester.tap(inlineCreate);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New tag'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('organization-title')),
+        'Priority work',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      final tag = find.widgetWithText(FilterChip, 'Priority work');
+      expect(tester.widget<FilterChip>(tag).selected, isTrue);
+      expect(
+        await db.customSelect('SELECT tag_id FROM task_tags').get(),
+        isEmpty,
+      );
+
+      await sl<DisplayPreferences>().setMode(DisplayMode.advanced);
+      await tester.pumpAndSettle();
+      final notes = find.byKey(
+        const ValueKey(('subtask-description', 'child')),
+      );
+      await tester.ensureVisible(notes);
+      await tester.enterText(notes, 'Independent child notes');
+      await tester.pumpAndSettle();
+
       final taskAction = find.descendant(
         of: find.byKey(const ValueKey('task-completion-draft')),
         matching: find.byType(TextButton),
@@ -199,7 +229,15 @@ void main() {
         of: find.byKey(const ValueKey('subtask-completion-child')),
         matching: find.byType(TextButton),
       );
-      // Reveal exact controls rather than relying on repeated localized labels.
+      // Return to the top after notes editing so the lazy list mounts the task action.
+      final editorScroll = find
+          .descendant(
+            of: find.byKey(const PageStorageKey('task-editor-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      tester.state<ScrollableState>(editorScroll).position.jumpTo(0);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(taskAction);
       await tester.pumpAndSettle();
       expect(taskAction.hitTestable(), findsOneWidget);
@@ -212,7 +250,11 @@ void main() {
             .read<String>('status_code'),
         'pending',
       );
-      await tester.ensureVisible(childAction);
+      await tester.scrollUntilVisible(
+        childAction,
+        180,
+        scrollable: editorScroll,
+      );
       await tester.pumpAndSettle();
       expect(childAction.hitTestable(), findsOneWidget);
       await tester.tap(childAction.hitTestable());
@@ -243,6 +285,19 @@ void main() {
                 .getSingle())
             .read<String>('status_code'),
         'done',
+      );
+      expect(
+        (await db.customSelect('SELECT tag_id FROM task_tags').get()).length,
+        1,
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT description FROM subtasks WHERE id='child'",
+                )
+                .getSingle())
+            .read<String>('description'),
+        'Independent child notes',
       );
       unawaited(router.push<void>(RoutePaths.taskFormEdit('task')));
       await tester.pumpAndSettle();
@@ -392,6 +447,39 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await _capture(tester, surface, 'mobile-persian-advanced');
+
+      // Removing a child with a committed schedule must roll back both the
+      // removal and the parent edit in the same checked Save.
+      await tester.binding.setSurfaceSize(const Size(1000, 900));
+      await tester.pumpWidget(_app(router, surface));
+      await tester.pumpAndSettle();
+      final remove = find.byKey(const ValueKey(('remove-subtask', 'child')));
+      await tester.scrollUntilVisible(remove, 180, scrollable: scroll);
+      await Scrollable.ensureVisible(tester.element(remove), alignment: .5);
+      await tester.pumpAndSettle();
+      await tester.tap(remove.hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Save task').hitTestable(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('still has a schedule'), findsOneWidget);
+      expect(
+        (await db
+                .customSelect("SELECT title FROM tasks WHERE id='task'")
+                .getSingle())
+            .read<String>('title'),
+        'Plan the research brief',
+      );
+      expect(
+        (await db
+                .customSelect("SELECT id FROM subtasks WHERE id='child'")
+                .getSingle())
+            .read<String>('id'),
+        'child',
+      );
     } finally {
       await tester.binding.setSurfaceSize(null);
       await tester.pumpWidget(const SizedBox.shrink());

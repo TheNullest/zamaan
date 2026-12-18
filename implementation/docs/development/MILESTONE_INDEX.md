@@ -446,4 +446,8 @@ separate authorization; integrated acceptance remains pending.
 
 ## Phase 8.0-B — Scheduling workflow and regional presentation
 
-[Local acceptance](milestones/8.0-B.md) and [Cloud and local working-byte inventory](manifests/8.0-B-cloud-candidate.json). The 23-path candidate passed scoped local engineering acceptance at baseline `d8195ee3cda46b824965024e36de27b149ca1edc`. Publication requires separate authorization.
+[Local acceptance](milestones/8.0-B.md) and [Cloud and local working-byte inventory](manifests/8.0-B-cloud-candidate.json). The 23-path candidate passed scoped local engineering acceptance at baseline `d8195ee3cda46b824965024e36de27b149ca1edc`. Published to `feature/presentation-layer` and verified at `08afd90c4899cb0bb8548624ee2ffa0aee96f9b9`.
+
+## Phase 8.0-C - Task, Subtask & Organization Experience
+
+[Local candidate and validation](milestones/8.0-C.md) and [raw-byte inventory](manifests/8.0-C-local.json). Baseline is the independently verified Phase 8.0-B publication.

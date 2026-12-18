@@ -1767,4 +1767,8 @@ R1 was published on `feature/presentation-layer` and independently verified at `
 
 ## Phase 8.0-B — scheduling workflow and regional presentation
 
-**Local engineering acceptance PASS, 2026-12-19.** The 23-path candidate in the detached `Zamaan-8.0-B` worktree adds bilingual schedule, occurrence and series editing, localized civil input and display-calendar placement. Reused 174 logged passes. The three repaired cases and a strengthened profile-loss regression passed locally, with clean analysis and formatting. See the [milestone](development/milestones/8.0-B.md) for publication procedure and native gates. Phase 8.0-C has not started.
+**Local engineering acceptance PASS, 2026-12-19.** The 23-path candidate in the detached `Zamaan-8.0-B` worktree adds bilingual schedule, occurrence and series editing, localized civil input and display-calendar placement. Reused 174 logged passes. The three repaired cases and a strengthened profile-loss regression passed locally, with clean analysis and formatting. See the [milestone](development/milestones/8.0-B.md) for publication procedure and native gates. The 23 approved paths were published to `feature/presentation-layer` and independently verified at `08afd90c4899cb0bb8548624ee2ffa0aee96f9b9`.
+
+## Phase 8.0-C - Task, Subtask & Organization Experience
+
+The dashboard now supports task search, lifecycle and organization filters, sorting, and checked list completion and reopening. The task editor supports in-place organization creation and assignment, independent task and subtask priority, child notes and progress, and explicit subtask removal with linked-record guidance. Organization tabs keep independent English/Persian-capable search. See the [milestone](development/milestones/8.0-C.md) for validation and open release gates. Phase 8.0-C publication requires separate authorization.

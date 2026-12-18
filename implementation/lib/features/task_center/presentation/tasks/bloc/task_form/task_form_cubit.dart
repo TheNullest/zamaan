@@ -195,6 +195,30 @@ class TaskFormCubit extends Cubit<TaskFormState> {
         : task;
   });
 
+  /// Whether this route still owns the same committed task shown in the list.
+  /// Derived time can change while the confirmation is open.
+  bool canChangeListCompletion(TaskEntity visible) {
+    final baseline = _baseline;
+    return _active &&
+        baseline != null &&
+        TaskDraftSnapshot.sameTask(baseline.task, visible) &&
+        !visible.archived &&
+        (visible.taskStatus.isCompleted || visible.taskStatus.canComplete);
+  }
+
+  /// Applies the explicit list action to the original task and child snapshot.
+  /// A failed save can be retried without toggling the pending status back.
+  Future<void> saveListCompletion(TaskEntity visible) async {
+    final draft = state;
+    if (draft is! TaskFormLoaded ||
+        draft.isSaving ||
+        !canChangeListCompletion(visible)) {
+      return;
+    }
+    if (draft.task.taskStatus == visible.taskStatus) toggleTaskCompletion();
+    await saveTask();
+  }
+
   /// Applies a draft transform only while the route owns editable input.
   void _edit(TaskEntity Function(TaskEntity) transform) {
     final s = state;
@@ -231,6 +255,14 @@ class TaskFormCubit extends Cubit<TaskFormState> {
   /// Edits a child's title using its current draft index.
   void updateSubtask(int index, String title) =>
       _editChild(index, (child) => child.copyWith(title: title));
+
+  /// Edits the description of the current child, retaining its raw draft.
+  void updateSubtaskDescription(int index, String value) =>
+      _editChild(index, (child) => child.copyWith(description: value));
+
+  /// Changes the child's priority independently of the parent task.
+  void updateSubtaskPriority(int index, Priority value) =>
+      _editChild(index, (child) => child.copyWith(priority: value));
 
   /// Changes only this child's completion; the parent and sibling states are
   /// untouched. A second press before Save restores its original status.
@@ -284,6 +316,15 @@ class TaskFormCubit extends Cubit<TaskFormState> {
       return;
     }
     emit(s.copyWith(subtasks: [...s.subtasks]..removeAt(index)));
+  }
+
+  /// Removes exactly the child whose removal was confirmed. A delayed result
+  /// cannot delete a different child after indices shift or the draft reloads.
+  void removeConfirmedSubtask(SubtaskEntity child) {
+    final draft = state;
+    if (draft is! TaskFormLoaded) return;
+    final index = draft.subtasks.indexWhere((item) => identical(item, child));
+    removeSubtask(index);
   }
 
   /// Validates and commits against the original snapshot. A failed save keeps

@@ -1061,3 +1061,7 @@ Dart 3.14.0 formatting and isolated analysis plus six schedule-input smoke check
 ## Phase 8.0-B local acceptance (2026-12-19)
 
 Reused 174 passes from two inspected developer logs. Independently ran the three repaired cases and the strengthened recovery profile-loss case. All four passed, covering 177 distinct focused cases across inherited and current runs. Static analysis and the 16-file no-write format check passed. Native and full-regression execution were outside this acceptance. [Commands and evidence](milestones/8.0-B.md).
+
+## Phase 8.0-C local engineering acceptance (2026-12-19)
+
+34 distinct focused cases passed across inspected host executions, including 9 routed widget cases and 25 domain/repository cases. Static analysis and the 12-file no-write format check passed. Inspected rendered desktop, mobile and Persian RTL captures. Phase 8.0-B publication was independently verified at `08afd90c4899cb0bb8548624ee2ffa0aee96f9b9`. Native and full-regression execution were outside this acceptance. [Commands and evidence](milestones/8.0-C.md).

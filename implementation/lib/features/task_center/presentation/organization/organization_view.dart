@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
+import '../work_search.dart';
 import 'organization_cubit.dart';
 
 /// Reactive organization management with validated draft dialogs and confirmed
@@ -40,9 +41,8 @@ class OrganizationView extends StatelessWidget {
   );
 }
 
-/// Internal organization content view lifecycle/draft state; resources are released on
-/// disposal.
-class _OrganizationContent extends StatelessWidget {
+/// Organization tabs retain their independent search text while mounted.
+class _OrganizationContent extends StatefulWidget {
   /// Creates _OrganizationContent from its explicit dependencies and values.
   ///
   /// [embedded]: Whether the view is inside the tab shell rather than a pushed route.
@@ -51,11 +51,20 @@ class _OrganizationContent extends StatelessWidget {
   /// Whether the view is inside the tab shell rather than a pushed route.
   final bool embedded;
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Retains search terms for each tab independently.
+  @override
+  State<_OrganizationContent> createState() => _OrganizationContentState();
+}
+
+/// Owns presentation-only search text for each organization kind.
+class _OrganizationContentState extends State<_OrganizationContent> {
+  /// Raw text is retained across tab switches and reactive catalog updates.
+  final _queries = <OrganizationKind, String>{};
+
+  /// Builds the organization workspace from its profile-scoped catalog.
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: embedded
+    appBar: widget.embedded
         ? const MainTabAppBar(title: 'Organize')
         : AppBar(title: Text(_text(context, 'Organize', 'سازمان‌دهی'))),
     body: Column(
@@ -83,7 +92,7 @@ class _OrganizationContent extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(state.error!),
+                      Text(_organizationError(context, state.error!)),
                       TextButton(
                         onPressed: cubit.load,
                         child: Text(_text(context, 'Retry', 'تلاش دوباره')),
@@ -98,7 +107,7 @@ class _OrganizationContent extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: Text(
-                        state.error!,
+                        _organizationError(context, state.error!),
                         key: const ValueKey('organization-error'),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
@@ -198,6 +207,10 @@ class _OrganizationContent extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final terms = workSearchTerms(_queries[kind] ?? '');
+    final visible = items.where(
+      (item) => matchesWorkSearch(terms, [item.title, item.description]),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = constraints.maxWidth < 600 ? 12.0 : 24.0;
@@ -250,6 +263,33 @@ class _OrganizationContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                if (items.isNotEmpty) ...[
+                  TextFormField(
+                    key: ValueKey(('organization-search', kind)),
+                    initialValue: _queries[kind],
+                    onChanged: (value) =>
+                        setState(() => _queries[kind] = value),
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      labelText: _text(
+                        context,
+                        'Search ${_plural(context, kind).toLowerCase()}',
+                        'جست‌وجوی ${_plural(context, kind)}',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (items.isNotEmpty && visible.isEmpty)
+                  EditorSection(
+                    child: Text(
+                      _text(
+                        context,
+                        'No matching records.',
+                        'مورد مطابقی یافت نشد.',
+                      ),
+                    ),
+                  ),
                 if (items.isEmpty)
                   EditorSection(
                     child: Column(
@@ -279,7 +319,7 @@ class _OrganizationContent extends StatelessWidget {
                       ],
                     ),
                   ),
-                for (final item in items)
+                for (final item in visible)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: _recordCard(
@@ -424,18 +464,12 @@ class _OrganizationContent extends StatelessWidget {
     Future<bool> Function(String, String) save, {
     String? title,
     String? description,
-  }) => showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => BlocProvider.value(
-      value: context.read<OrganizationCubit>(),
-      child: _OrganizationEditor(
-        kind: kind,
-        title: title,
-        description: description,
-        save: save,
-      ),
-    ),
+  }) => openOrganizationEditor(
+    context,
+    kind,
+    save,
+    title: title,
+    description: description,
   );
 
   /// Confirms the captured row, not whatever currently shares its identity.
@@ -486,6 +520,32 @@ class _OrganizationContent extends StatelessWidget {
       await remove();
     }
   }
+}
+
+/// Opens the checked organization form from management or task assignment.
+/// [save] decides whether the committed write closes the dialog. The form
+/// reuses the caller's catalog and retains input on a failed write.
+Future<void> openOrganizationEditor(
+  BuildContext context,
+  OrganizationKind kind,
+  Future<bool> Function(String, String) save, {
+  String? title,
+  String? description,
+}) {
+  final cubit = context.read<OrganizationCubit>();
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => BlocProvider.value(
+      value: cubit,
+      child: _OrganizationEditor(
+        kind: kind,
+        title: title,
+        description: description,
+        save: save,
+      ),
+    ),
+  );
 }
 
 /// Internal organization editor view lifecycle/draft state; resources are released on
@@ -601,7 +661,7 @@ class _OrganizationEditorState extends State<_OrganizationEditor> {
                         ),
                         if (_submitted && state.error != null)
                           Text(
-                            state.error!,
+                            _organizationError(context, state.error!),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -639,6 +699,13 @@ class _OrganizationEditorState extends State<_OrganizationEditor> {
           ),
   );
 }
+
+/// Displays the available English failure or Persian recovery guidance.
+String _organizationError(BuildContext context, String error) => _text(
+  context,
+  error,
+  'عملیات انجام نشد. نام، تخصیص‌ها و تغییرات اخیر را بررسی کنید و دوباره تلاش کنید.',
+);
 
 /// Localized message shown without any retained record or draft information.
 String _revokedOrganizationText(BuildContext context) => _text(

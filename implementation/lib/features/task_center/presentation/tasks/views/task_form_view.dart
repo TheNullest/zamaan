@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zamaan/shared/domain/enums/task_status.dart';
+import 'package:zamaan/shared/domain/enums/priority.dart';
+import 'package:zamaan/features/task_center/domain/entities/task/subtask.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/display_preferences.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart';
@@ -108,7 +110,18 @@ class TaskFormView extends StatelessWidget {
         ),
         body: switch (state) {
           TaskFormLoaded draft => _editor(context, draft),
-          TaskFormError e => Center(child: Text(e.message)),
+          TaskFormError e => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                _editorText(
+                  context,
+                  e.message,
+                  'بارگیری کار ممکن نیست. کار را دوباره باز کنید.',
+                ),
+              ),
+            ),
+          ),
           _ => const Center(child: CircularProgressIndicator()),
         },
       ),
@@ -120,6 +133,9 @@ class TaskFormView extends StatelessWidget {
   Widget _editor(BuildContext context, TaskFormLoaded draft) {
     final theme = Theme.of(context);
     final form = context.read<TaskFormCubit>();
+    final completed = draft.subtasks
+        .where((child) => child.status.isCompleted)
+        .length;
     return SafeArea(
       top: false,
       child: Column(
@@ -145,6 +161,25 @@ class TaskFormView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    if (draft.subtasks.isNotEmpty) ...[
+                      Text(
+                        _editorText(
+                          context,
+                          '$completed of ${draft.subtasks.length} complete',
+                          '$completed از ${draft.subtasks.length} زیرکار تکمیل شده',
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(
+                        value: completed / draft.subtasks.length,
+                        semanticsLabel: _editorText(
+                          context,
+                          'Subtask completion',
+                          'تکمیل زیرکارها',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     if (draft.subtasks.isEmpty)
                       EditorSection(
                         child: Text(
@@ -192,7 +227,7 @@ class TaskFormView extends StatelessWidget {
                   children: [
                     if (draft.error case final error?)
                       Text(
-                        error,
+                        _editorText(context, error, _persianSaveError(error)),
                         style: TextStyle(color: theme.colorScheme.error),
                       ),
                     Align(
@@ -316,6 +351,15 @@ class TaskFormView extends StatelessWidget {
                       ),
                       onChanged: form.updateDescription,
                     ),
+                    if (advanced) ...[
+                      const SizedBox(height: 12),
+                      _priority(
+                        context,
+                        task.priority,
+                        !draft.isSaving,
+                        form.updatePriority,
+                      ),
+                    ],
                     if (saved) ...[
                       const SizedBox(height: 8),
                       Wrap(
@@ -413,6 +457,7 @@ class TaskFormView extends StatelessWidget {
   /// navigation uses the saved child identity and leaves the parent draft open.
   Widget _subtaskCard(BuildContext context, TaskFormLoaded draft, int index) {
     final child = draft.subtasks[index];
+    final recordedMinutes = child.totalSpentTime?.inMinutes ?? 0;
     final target = WorkTarget.subtask(child.id);
     final form = context.read<TaskFormCubit>();
     final theme = Theme.of(context);
@@ -443,10 +488,13 @@ class TaskFormView extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  key: ValueKey(('remove-subtask', child.id)),
                   tooltip: _editorText(context, 'Remove subtask', 'حذف زیرکار'),
                   onPressed: draft.isSaving
                       ? null
-                      : () => form.removeSubtask(index),
+                      : () => child.isNew
+                            ? form.removeConfirmedSubtask(child)
+                            : _confirmSubtaskRemoval(context, child),
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
               ],
@@ -463,6 +511,40 @@ class TaskFormView extends StatelessWidget {
               ),
               onChanged: (value) => form.updateSubtask(index, value),
             ),
+            if (advanced) ...[
+              const SizedBox(height: 8),
+              TextFormField(
+                key: ValueKey(('subtask-description', child.id)),
+                initialValue: child.description,
+                enabled: !draft.isSaving,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: _editorText(
+                    context,
+                    'Subtask notes',
+                    'یادداشت زیرکار',
+                  ),
+                ),
+                onChanged: (value) =>
+                    form.updateSubtaskDescription(index, value),
+              ),
+              const SizedBox(height: 8),
+              _priority(
+                context,
+                child.priority,
+                !draft.isSaving,
+                (value) => form.updateSubtaskPriority(index, value),
+              ),
+            ],
+            if (recordedMinutes > 0)
+              Text(
+                _editorText(
+                  context,
+                  'Recorded time: $recordedMinutes min',
+                  'زمان ثبت‌شده: $recordedMinutes دقیقه',
+                ),
+              ),
             if (!child.isNew) ...[
               const SizedBox(height: 8),
               Align(
@@ -497,11 +579,7 @@ class TaskFormView extends StatelessWidget {
                       ),
                       child: TextButton.icon(
                         onPressed: canOpen
-                            ? () => _openSubtaskTimer(
-                                context,
-                                child.title,
-                                target,
-                              )
+                            ? () => _openSubtaskTimer(context, child, target)
                             : null,
                         icon: const Icon(Icons.timer_outlined),
                         label: Text(_editorText(context, 'Timer', 'زمان‌سنج')),
@@ -559,32 +637,139 @@ class TaskFormView extends StatelessWidget {
     );
   }
 
+  /// Edits priority on the current draft. Simple mode can hide the control
+  /// while the task or subtask retains its selected value.
+  Widget _priority(
+    BuildContext context,
+    Priority priority,
+    bool enabled,
+    ValueChanged<Priority> update,
+  ) => InputDecorator(
+    decoration: InputDecoration(
+      labelText: _editorText(context, 'Priority', 'اولویت'),
+    ),
+    child: DropdownButtonHideUnderline(
+      child: DropdownButton<Priority>(
+        isDense: true,
+        isExpanded: true,
+        value: priority,
+        items: [
+          for (final item in Priority.values)
+            DropdownMenuItem(
+              value: item,
+              child: Text(_editorText(context, item.name, item.nameInPersian)),
+            ),
+        ],
+        onChanged: enabled
+            ? (value) {
+                if (value != null) update(value);
+              }
+            : null,
+      ),
+    ),
+  );
+
+  /// Confirms removal of the exact saved child. The modal hides its title if
+  /// the draft loses ownership. Checked Save applies storage restrictions.
+  Future<void> _confirmSubtaskRemoval(
+    BuildContext context,
+    SubtaskEntity child,
+  ) async {
+    final form = context.read<TaskFormCubit>();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => BlocBuilder<TaskFormCubit, TaskFormState>(
+        bloc: form,
+        builder: (context, state) {
+          final current =
+              state is TaskFormLoaded &&
+              !state.isSaving &&
+              state.subtasks.any((item) => identical(item, child));
+          return AlertDialog(
+            scrollable: true,
+            title: Text(
+              _editorText(context, 'Remove subtask?', 'زیرکار حذف شود؟'),
+            ),
+            content: Text(
+              current
+                  ? _editorText(
+                      context,
+                      'Remove “${child.title}” when you save? Linked records can prevent removal.',
+                      '«${child.title}» هنگام ذخیره حذف شود؟ سوابق مرتبط ممکن است مانع حذف شوند.',
+                    )
+                  : _editorText(
+                      context,
+                      'This subtask is unavailable.',
+                      'این زیرکار در دسترس نیست.',
+                    ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(_editorText(context, 'Close', 'بستن')),
+              ),
+              if (current)
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(_editorText(context, 'Remove', 'حذف')),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (accepted == true && context.mounted) form.removeConfirmedSubtask(child);
+  }
+
   /// Opens the existing timer controls for one saved child without saving
   /// the parent form or creating a second timer workflow.
   Future<void> _openSubtaskTimer(
     BuildContext context,
-    String title,
+    SubtaskEntity child,
     WorkTarget target,
-  ) => showDialog<void>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(title),
-      scrollable: true,
-      content: TargetTimerControls(
-        timer: timer!,
-        target: target,
-        bilingual: true,
-        openOccurrence: openOccurrence,
-        readReference: readReference,
+  ) {
+    final form = context.read<TaskFormCubit>();
+    return showDialog<void>(
+      context: context,
+      builder: (_) => BlocBuilder<TaskFormCubit, TaskFormState>(
+        bloc: form,
+        builder: (dialog, state) {
+          final current =
+              state is TaskFormLoaded &&
+              state.subtasks.any(
+                (item) => item.id == child.id && item.userId == child.userId,
+              );
+          return AlertDialog(
+            title: Text(
+              current
+                  ? child.title
+                  : _editorText(
+                      dialog,
+                      'Subtask unavailable',
+                      'زیرکار در دسترس نیست',
+                    ),
+            ),
+            scrollable: true,
+            content: current
+                ? TargetTimerControls(
+                    timer: timer!,
+                    target: target,
+                    bilingual: true,
+                    openOccurrence: openOccurrence,
+                    readReference: readReference,
+                  )
+                : null,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: Text(_editorText(dialog, 'Close', 'بستن')),
+              ),
+            ],
+          );
+        },
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialog),
-          child: Text(_editorText(context, 'Close', 'بستن')),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
 /// Selects editor copy using locale independently of direction or theme.
@@ -592,6 +777,17 @@ String _editorText(BuildContext context, String english, String persian) =>
     Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
     ? persian
     : english;
+
+/// Keeps recovery guidance visible in Persian while the draft remains open.
+String _persianSaveError(String error) => switch (error) {
+  'A removed subtask still has a schedule, goal, or time history. Reopen the task to keep it.' => 'زیرکار حذف‌شده برنامه، هدف یا تاریخچهٔ زمان دارد. برای حفظ آن کار را دوباره باز کنید.',
+  'Enter a title for the task and each subtask.' =>
+    'برای کار و هر زیرکار عنوانی وارد کنید.',
+  'Task or subtasks changed. Reopen the task before saving.' =>
+    'کار یا زیرکارها تغییر کرده‌اند. کار را دوباره باز کنید.',
+  _ =>
+    'ذخیره انجام نشد. ورودی‌ها و سوابق مرتبط را بررسی کنید و دوباره تلاش کنید.',
+};
 
 /// Explicit, bilingual draft completion action. Save is the only persistence
 /// boundary, and this action never stops timers or changes schedules or goals.

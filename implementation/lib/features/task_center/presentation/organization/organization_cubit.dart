@@ -244,16 +244,25 @@ class OrganizationCubit extends Cubit<OrganizationState> {
 
   /// Serializes asynchronous mutation and clears busy state in finally; failure retains
   /// editable input.
-  Future<bool> _save<T>(Future<EResult<T>> Function() action) async {
+  Future<bool> _save<T>(
+    Future<EResult<T>> Function() action, {
+    void Function(T)? onCommitted,
+  }) async {
     if (!_active || state.saving || state.loading) return false;
     emit(state.copyWith(saving: true, clearError: true));
     try {
       final result = await action();
       if (!_active) return false;
-      return result.fold<bool>((failure) {
-        _failed(failure);
-        return false;
-      }, (_) => true);
+      return result.fold<bool>(
+        (failure) {
+          _failed(failure);
+          return false;
+        },
+        (value) {
+          onCommitted?.call(value);
+          return true;
+        },
+      );
     } on Object catch (error) {
       _failed(error);
       return false;
@@ -262,70 +271,37 @@ class OrganizationCubit extends Cubit<OrganizationState> {
     }
   }
 
-  /// Creates/edits the project through its injected repository. Edit preserves
-  /// identity/other metadata; failure retains input and returns false.
-  Future<bool> saveProject(
-    ProjectEntity? old,
+  /// Creates a record through the checked repository and returns its committed
+  /// ID. Assignment dialogs can select that exact record without title matching.
+  Future<String?> createRecord(
+    OrganizationKind kind,
     String title,
     String description,
-  ) => _save(() {
-    if (old != null) {
-      return projects.updateChecked(
-        old,
-        old.copyWith(title: title, description: description),
-        current: () => _active,
-      );
-    }
-    return projects.createChecked(
-      ProjectEntity.create(
-        userId: _owner,
-        title: title,
-        description: description,
-        colorCode: 0xff6750a4,
-        iconCode: 0xe2c7,
-      ),
-      current: () => _active,
-    );
-  });
-
-  /// Creates/edits the category through its injected repository. Edit preserves
-  /// identity/other metadata; failure retains input and returns false.
-  Future<bool> saveCategory(
-    CategoryEntity? old,
-    String title,
-    String description,
-  ) => _save(() {
-    if (old != null) {
-      return categories.updateChecked(
-        old,
-        old.copyWith(title: title, description: description),
-        current: () => _active,
-      );
-    }
-    return categories.createChecked(
-      CategoryEntity.create(
-        userId: _owner,
-        title: title,
-        description: description,
-        colorCode: 0xff6750a4,
-        iconCode: 0xe574,
-      ),
-      current: () => _active,
-    );
-  });
-
-  /// Creates/edits the tag through its injected repository. Edit preserves identity/other
-  /// metadata; failure retains input and returns false.
-  Future<bool> saveTag(TagEntity? old, String title, String description) =>
-      _save(() {
-        if (old != null) {
-          return tags.updateChecked(
-            old,
-            old.copyWith(title: title, description: description),
-            current: () => _active,
-          );
-        }
-        return tags.createChecked(
+  ) async {
+    String? id;
+    await _save<String>(
+      () => switch (kind) {
+        OrganizationKind.project => projects.createChecked(
+          ProjectEntity.create(
+            userId: _owner,
+            title: title,
+            description: description,
+            colorCode: 0xff6750a4,
+            iconCode: 0xe2c7,
+          ),
+          current: () => _active,
+        ),
+        OrganizationKind.category => categories.createChecked(
+          CategoryEntity.create(
+            userId: _owner,
+            title: title,
+            description: description,
+            colorCode: 0xff6750a4,
+            iconCode: 0xe574,
+          ),
+          current: () => _active,
+        ),
+        OrganizationKind.tag => tags.createChecked(
           TagEntity.create(
             userId: _owner,
             title: title,
@@ -334,8 +310,58 @@ class OrganizationCubit extends Cubit<OrganizationState> {
             iconCode: 0xe892,
           ),
           current: () => _active,
+        ),
+      },
+      onCommitted: (value) => id = value,
+    );
+    return id;
+  }
+
+  /// Creates a project or updates the exact observed project's editable fields.
+  Future<bool> saveProject(
+    ProjectEntity? old,
+    String title,
+    String description,
+  ) async => old == null
+      ? await createRecord(OrganizationKind.project, title, description) != null
+      : _save(
+          () => projects.updateChecked(
+            old,
+            old.copyWith(title: title, description: description),
+            current: () => _active,
+          ),
         );
-      });
+
+  /// Creates a category or updates the exact observed category's editable fields.
+  Future<bool> saveCategory(
+    CategoryEntity? old,
+    String title,
+    String description,
+  ) async => old == null
+      ? await createRecord(OrganizationKind.category, title, description) !=
+            null
+      : _save(
+          () => categories.updateChecked(
+            old,
+            old.copyWith(title: title, description: description),
+            current: () => _active,
+          ),
+        );
+
+  /// Creates a tag or updates the exact observed tag's editable fields.
+  Future<bool> saveTag(
+    TagEntity? old,
+    String title,
+    String description,
+  ) async => old == null
+      ? await createRecord(OrganizationKind.tag, title, description) != null
+      : _save(
+          () => tags.updateChecked(
+            old,
+            old.copyWith(title: title, description: description),
+            current: () => _active,
+          ),
+        );
 
   /// Deletes the project captured when the confirmation was opened.
   Future<bool> deleteProject(ProjectEntity expected) =>

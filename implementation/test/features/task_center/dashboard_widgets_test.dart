@@ -75,6 +75,21 @@ void main() {
           [id, profile.id, title, status],
         );
       }
+      await database.customStatement(
+        "INSERT INTO projects(id,owner_id,title,color_code,icon_code,created_at_ms) VALUES ('research',?,'Research',0,1,0)",
+        [profile.id],
+      );
+      await database.customStatement(
+        "INSERT INTO tags(id,owner_id,title,color_code,icon_code,created_at_ms) VALUES ('focus',?,'Focus',0,1,0)",
+        [profile.id],
+      );
+      await database.customStatement(
+        "UPDATE tasks SET project_id='research' WHERE id IN ('brief','notes')",
+      );
+      await database.customStatement(
+        "INSERT INTO task_tags(task_id,tag_id,owner_id) VALUES ('brief','focus',?),('review','focus',?)",
+        [profile.id, profile.id],
+      );
       for (final (id, day) in [('review', 2), ('plan', 4), ('brief', 9)]) {
         (await sl<ScheduleRepository>().create(
           id: 'schedule-$id',
@@ -203,7 +218,16 @@ void main() {
         await preferences.setMode(DisplayMode.advanced);
         await show(320, 800, const Locale('fa'), scale: 1.8);
         final task = find.byKey(const ValueKey(('dashboard-task', 'brief')));
-        await tester.scrollUntilVisible(task, 240);
+        await tester.scrollUntilVisible(
+          task,
+          240,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const PageStorageKey('tasks-dashboard-scroll')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
         expect(
           find.descendant(of: task, matching: find.textContaining('میانی')),
           findsOneWidget,
@@ -245,6 +269,105 @@ void main() {
         await tester.tap(find.byTooltip('Stop saved timer').hitTestable());
         await tester.pumpAndSettle();
         expect(find.text('Timer running'), findsNothing);
+
+        // Search narrows the lazy task list while the dashboard totals remain.
+        final search = find.byKey(const ValueKey('task-search'));
+        await tester.ensureVisible(search);
+        await tester.enterText(search, 'RESEARCH brief');
+        await tester.pumpAndSettle();
+        expect(task, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey(('dashboard-task', 'notes'))),
+          findsNothing,
+        );
+
+        // A concurrent metadata change defeats the confirmation's snapshot.
+        final action = find.byKey(
+          const ValueKey(('task-status-action', 'brief')),
+        );
+        await tester.ensureVisible(action);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        await database.customStatement(
+          "UPDATE tasks SET description='Newer notes' WHERE id='brief'",
+        );
+        await tester.tap(find.widgetWithText(FilledButton, 'Complete'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(
+          (await database
+                  .customSelect(
+                    "SELECT status_code FROM tasks WHERE id='brief'",
+                  )
+                  .getSingle())
+              .read<String>('status_code'),
+          'in_progress',
+        );
+        await tester.tap(find.widgetWithText(TextButton, 'Close'));
+        await tester.pumpAndSettle();
+
+        // Restore the fixture metadata so its original stream row is current.
+        await database.customStatement(
+          "UPDATE tasks SET description=NULL WHERE id='brief'",
+        );
+        for (final (label, persisted) in [
+          ('Complete', 'done'),
+          ('Reopen', 'pending'),
+        ]) {
+          await tester.ensureVisible(action);
+          await tester.tap(action);
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(FilledButton, label));
+          await tester.pumpAndSettle();
+          expect(
+            (await database
+                    .customSelect(
+                      "SELECT status_code FROM tasks WHERE id='brief'",
+                    )
+                    .getSingle())
+                .read<String>('status_code'),
+            persisted,
+          );
+        }
+        expect(find.text('Task reopened.'), findsOneWidget);
+        expect(find.text('Task completed.'), findsNothing);
+        await _capture(tester, key, 'desktop-filtered-tasks');
+        final reset = find.widgetWithText(TextButton, 'Reset view');
+        await tester.ensureVisible(reset);
+        await tester.tap(reset);
+        await tester.pumpAndSettle();
+
+        // Project and tag filters intersect on stable IDs. The schedule
+        // preview still shows the upcoming task from outside the list filter.
+        final organization = find.text('Organization filters');
+        await tester.ensureVisible(organization);
+        await tester.tap(organization);
+        await tester.pumpAndSettle();
+        for (final (facet, label) in [
+          ('project', 'Research'),
+          ('tag', 'Focus'),
+        ]) {
+          final picker = find.byKey(ValueKey('task-filter-$facet'));
+          await tester.ensureVisible(picker);
+          await tester.tap(picker);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(label).last);
+          await tester.pumpAndSettle();
+        }
+        expect(task, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey(('dashboard-task', 'notes'))),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey(('dashboard-task', 'review'))),
+          findsNothing,
+        );
+        expect(agendaSprint.hitTestable(), findsOneWidget);
+        await tester.ensureVisible(reset);
+        await tester.tap(reset);
+        await tester.tap(organization);
+        await tester.pumpAndSettle();
 
         // Shortcuts stay on the original persistent branches.
         await tester.tap(find.byTooltip('Open calendar').hitTestable());

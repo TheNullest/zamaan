@@ -223,6 +223,28 @@ class DriftTaskRepository implements TaskRepository, CheckedTaskEditor {
     throw StateError('Unsupported task status change.');
   }
 
+  /// Reports the existing foreign-key deletion restrictions before attempting
+  /// removal. The transaction and database constraints still govern rollback.
+  Future<void> _requireRemovableSubtask(String id, String owner) async {
+    final row = await records.sql
+        .select(
+          '''
+      SELECT
+        EXISTS(SELECT 1 FROM schedules WHERE subtask_id=? AND owner_id=?) OR
+        EXISTS(SELECT 1 FROM task_goals WHERE subtask_id=? AND owner_id=?) OR
+        EXISTS(SELECT 1 FROM time_sessions WHERE subtask_id=? AND owner_id=?)
+        AS linked
+      ''',
+          [id, owner, id, owner, id, owner],
+        )
+        .getSingle();
+    if (row.read<int>('linked') != 0) {
+      throw StateError(
+        'A removed subtask still has a schedule, goal, or time history. Reopen the task to keep it.',
+      );
+    }
+  }
+
   /// Saves a complete draft only if its original metadata and child membership
   /// still match the database. Derived time changes do not create conflicts.
   @override
@@ -285,6 +307,8 @@ class DriftTaskRepository implements TaskRepository, CheckedTaskEditor {
       // an explicit draft removal, not a child inserted by another editor.
       final keep = children.map((s) => s.id).toSet();
       for (final old in previous.values.where((s) => !keep.contains(s.id))) {
+        await _requireRemovableSubtask(old.id, owner);
+        requireCurrent();
         if (await records.sql.write(
               'DELETE FROM subtasks WHERE id=? AND owner_id=? AND task_id=?',
               [old.id, owner, draft.id],

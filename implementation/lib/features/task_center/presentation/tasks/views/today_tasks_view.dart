@@ -21,6 +21,10 @@ import 'package:zamaan/shared/presentation/preferences/display_preferences.dart'
 import '../../activity/occurrence_activity_label.dart';
 import '../../activity/occurrence_activity_picker.dart';
 import '../../calendar/calendar_cubit.dart';
+import '../../organization/organization_cubit.dart';
+import '../../work_search.dart';
+import '../bloc/task_form/task_form_cubit.dart';
+import '../bloc/task_form/task_form_state.dart';
 import '../bloc/timer_cubit.dart';
 import 'dashboard_agenda.dart';
 import 'timer_controls.dart';
@@ -36,6 +40,8 @@ class TasksView extends StatefulWidget {
     required this.timer,
     super.key,
     this.createCalendar,
+    this.createTaskForm,
+    this.createOrganizations,
     this.deadlines,
     this.openOccurrence,
     this.readReference,
@@ -49,6 +55,12 @@ class TasksView extends StatefulWidget {
 
   /// Optional agenda factory for hosts with calendar services.
   final CalendarCubit Function()? createCalendar;
+
+  /// Creates an isolated checked editor for an explicit list action.
+  final TaskFormCubit Function(String id)? createTaskForm;
+
+  /// Supplies the profile's live catalog for organization filters.
+  final OrganizationCubit Function()? createOrganizations;
 
   /// Optional committed deadline authority for one shared list subscription.
   final DeadlineRepository? deadlines;
@@ -93,12 +105,38 @@ class _TasksViewState extends State<TasksView> {
   @override
   void dispose() {
     _deadlineRefresh?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
-  /// Renders the dashboard using the current theme, locale and display mode.
+  /// Retains only presentation choices while moving between workspace tabs.
+  final _search = TextEditingController();
+
+  /// Normalized words from the current search text.
+  List<String> _terms = const [];
+
+  /// Lifecycle filter, independent of dashboard-wide totals.
+  _TaskListStatus _status = _TaskListStatus.all;
+
+  /// Optional sort applied to a copy of the committed result.
+  _TaskListSort _sort = _TaskListSort.workspace;
+
+  /// Organization filters use exact IDs and combine with search and status.
+  String? _project, _category, _tag;
+
+  /// Keeps catalog work scoped to this workspace and shares it across the list.
   @override
   Widget build(BuildContext context) {
+    final create = widget.createOrganizations;
+    if (create == null) return _dashboard(context);
+    return BlocProvider(
+      create: (_) => create(),
+      child: Builder(builder: _dashboard),
+    );
+  }
+
+  /// Renders the dashboard using the current theme, locale and display mode.
+  Widget _dashboard(BuildContext context) {
     final theme = Theme.of(context);
     final advanced =
         DisplayModeScope.watch(context)?.mode == DisplayMode.advanced;
@@ -381,8 +419,8 @@ class _TasksViewState extends State<TasksView> {
     );
   }
 
-  /// Preserves all committed tasks and their editor routes in repository order.
-  /// The single sliver stays lazy even when the desktop preview is present.
+  /// Combines the observed tasks with the shared deadline snapshot. The list
+  /// stays lazy and the dashboard totals remain scoped to all committed tasks.
   Widget _taskList(
     BuildContext context,
     AsyncSnapshot<List<TaskEntity>> snapshot,
@@ -410,7 +448,9 @@ class _TasksViewState extends State<TasksView> {
     Map<WorkTarget, DeadlineValue> deadlines,
     bool deadlineError,
   ) {
+    final catalog = context.watch<OrganizationCubit?>()?.state;
     final tasks = snapshot.data;
+    final visible = tasks == null ? const <TaskEntity>[] : _visibleTasks(tasks);
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -425,6 +465,8 @@ class _TasksViewState extends State<TasksView> {
             ),
           ),
         ),
+        if (!snapshot.hasError && tasks != null && tasks.isNotEmpty)
+          SliverToBoxAdapter(child: _listControls(context, catalog)),
         if (deadlineError)
           SliverToBoxAdapter(
             child: Text(
@@ -457,19 +499,350 @@ class _TasksViewState extends State<TasksView> {
                     ),
             ),
           )
+        else if (visible.isEmpty)
+          SliverToBoxAdapter(
+            child: EditorSection(
+              child: Text(
+                dashboardText(
+                  context,
+                  'No matching tasks.',
+                  'کار مطابقی یافت نشد.',
+                ),
+              ),
+            ),
+          )
         else
           SliverList.builder(
-            itemCount: tasks.length,
+            itemCount: visible.length,
             itemBuilder: (context, index) => _taskRow(
               context,
-              tasks[index],
+              visible[index],
               timer,
               advanced,
-              deadlines[WorkTarget.task(tasks[index].id)],
+              deadlines[WorkTarget.task(visible[index].id)],
             ),
           ),
       ],
     );
+  }
+
+  /// Filters only the committed read model. Explicit sorting preserves a
+  /// stable ID tie-break, while the default preserves the repository order.
+  List<TaskEntity> _visibleTasks(List<TaskEntity> tasks) {
+    final visible = tasks
+        .where(
+          (task) =>
+              (_project == null || task.projectId == _project) &&
+              (_category == null || task.categoryId == _category) &&
+              (_tag == null || task.fixedTagIds.contains(_tag)) &&
+              _status.includes(task.taskStatus) &&
+              matchesWorkSearch(_terms, [task.title, task.description]),
+        )
+        .toList();
+    if (_sort == _TaskListSort.workspace) return visible;
+    return visible..sort((a, b) {
+      final order = switch (_sort) {
+        _TaskListSort.workspace => 0,
+        _TaskListSort.title => workSearchKey(
+          a.title,
+        ).compareTo(workSearchKey(b.title)),
+        _TaskListSort.priority => b.priority.index.compareTo(a.priority.index),
+      };
+      return order == 0 ? a.id.compareTo(b.id) : order;
+    });
+  }
+
+  /// Provides local search, lifecycle, ordering and exact organization choices.
+  Widget _listControls(BuildContext context, OrganizationState? catalog) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: EditorSection(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                key: const ValueKey('task-search'),
+                controller: _search,
+                onChanged: (value) =>
+                    setState(() => _terms = workSearchTerms(value)),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  labelText: dashboardText(
+                    context,
+                    'Search tasks',
+                    'جست‌وجوی کارها',
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  DropdownButton<_TaskListStatus>(
+                    key: const ValueKey('task-status-filter'),
+                    value: _status,
+                    items: [
+                      for (final value in _TaskListStatus.values)
+                        DropdownMenuItem(
+                          value: value,
+                          child: Text(value.label(context)),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setState(() => _status = value);
+                    },
+                  ),
+                  DropdownButton<_TaskListSort>(
+                    key: const ValueKey('task-sort'),
+                    value: _sort,
+                    items: [
+                      for (final value in _TaskListSort.values)
+                        DropdownMenuItem(
+                          value: value,
+                          child: Text(value.label(context)),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setState(() => _sort = value);
+                    },
+                  ),
+                  if (_terms.isNotEmpty ||
+                      _search.text.isNotEmpty ||
+                      _status != _TaskListStatus.all ||
+                      _sort != _TaskListSort.workspace ||
+                      _project != null ||
+                      _category != null ||
+                      _tag != null)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _search.clear();
+                        _terms = const [];
+                        _status = _TaskListStatus.all;
+                        _sort = _TaskListSort.workspace;
+                        _project = _category = _tag = null;
+                      }),
+                      child: Text(
+                        dashboardText(context, 'Reset view', 'بازنشانی نما'),
+                      ),
+                    ),
+                ],
+              ),
+              if (catalog != null && !catalog.revoked)
+                Material(
+                  type: MaterialType.transparency,
+                  child: ExpansionTile(
+                    key: const PageStorageKey('task-organization-filters'),
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(
+                      dashboardText(
+                        context,
+                        'Organization filters',
+                        'فیلترهای سازمان‌دهی',
+                      ),
+                    ),
+                    subtitle:
+                        _project == null && _category == null && _tag == null
+                        ? null
+                        : Text(
+                            dashboardText(
+                              context,
+                              'Filters applied',
+                              'فیلترها اعمال شده‌اند',
+                            ),
+                          ),
+                    children: [
+                      if (catalog.error != null)
+                        TextButton(
+                          onPressed: context.read<OrganizationCubit>().load,
+                          child: Text(
+                            dashboardText(
+                              context,
+                              'Retry organization filters',
+                              'بارگیری دوبارهٔ فیلترها',
+                            ),
+                          ),
+                        )
+                      else if (catalog.loading)
+                        const LinearProgressIndicator(),
+                      _facet(
+                        context,
+                        'project',
+                        dashboardText(context, 'Any project', 'همهٔ پروژه‌ها'),
+                        _project,
+                        {for (final p in catalog.projects) p.id: p.title},
+                        (value) => setState(() => _project = value),
+                      ),
+                      _facet(
+                        context,
+                        'category',
+                        dashboardText(context, 'Any category', 'همهٔ دسته‌ها'),
+                        _category,
+                        {for (final c in catalog.categories) c.id: c.title},
+                        (value) => setState(() => _category = value),
+                      ),
+                      _facet(
+                        context,
+                        'tag',
+                        dashboardText(context, 'Any tag', 'همهٔ برچسب‌ها'),
+                        _tag,
+                        {for (final t in catalog.tags) t.id: t.title},
+                        (value) => setState(() => _tag = value),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+
+  /// Keeps a removed filter visible so a live catalog change cannot silently
+  /// broaden the user's results. The empty UI value represents an unset filter.
+  Widget _facet(
+    BuildContext context,
+    String kind,
+    String any,
+    String? selected,
+    Map<String, String> options,
+    ValueChanged<String?> apply,
+  ) => DropdownButton<String>(
+    key: ValueKey('task-filter-$kind'),
+    isExpanded: true,
+    value: selected ?? '',
+    items: [
+      DropdownMenuItem(value: '', child: Text(any)),
+      for (final option in options.entries)
+        DropdownMenuItem(
+          value: option.key,
+          child: Text(option.value, overflow: TextOverflow.ellipsis),
+        ),
+      if (selected != null && !options.containsKey(selected))
+        DropdownMenuItem(
+          value: selected,
+          child: Text(
+            dashboardText(context, 'Unavailable filter', 'فیلتر در دسترس نیست'),
+          ),
+        ),
+    ],
+    onChanged: (value) {
+      if (!context.mounted) return;
+      final live = context.read<OrganizationCubit>().state;
+      if (live.revoked || value == null) return;
+      // A popup can return an option removed since it opened.
+      final exists = switch (kind) {
+        'project' => live.projects.any((item) => item.id == value),
+        'category' => live.categories.any((item) => item.id == value),
+        _ => live.tags.any((item) => item.id == value),
+      };
+      if (value.isEmpty || exists) apply(value.isEmpty ? null : value);
+    },
+  );
+
+  /// Opens a checked confirmation for the visible task. The isolated editor
+  /// pins the owner and compares the list snapshot before accepting input.
+  Future<void> _confirmTaskStatus(BuildContext context, TaskEntity task) async {
+    final create = widget.createTaskForm!;
+    final reopen = task.taskStatus.isCompleted;
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => BlocProvider(
+        create: (_) => create(task.id),
+        child: BlocConsumer<TaskFormCubit, TaskFormState>(
+          listener: (context, state) {
+            if (state is TaskFormSuccess &&
+                ModalRoute.of(context)?.isCurrent == true) {
+              Navigator.of(context).pop(true);
+            }
+          },
+          builder: (context, state) {
+            final form = context.read<TaskFormCubit>();
+            final current = form.canChangeListCompletion(task);
+            final saving = state is TaskFormLoaded && state.isSaving;
+            return PopScope(
+              canPop: !saving,
+              child: AlertDialog(
+                scrollable: true,
+                title: Text(
+                  reopen
+                      ? dashboardText(context, 'Reopen task', 'بازگشایی کار')
+                      : dashboardText(context, 'Complete task', 'تکمیل کار'),
+                ),
+                content: switch (state) {
+                  TaskFormLoading() => const LinearProgressIndicator(),
+                  TaskFormLoaded(error: final error) when current => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(task.title),
+                      if (error != null)
+                        Text(
+                          dashboardText(
+                            context,
+                            error,
+                            'ذخیره انجام نشد. کار را دوباره باز کنید.',
+                          ),
+                        ),
+                    ],
+                  ),
+                  TaskFormSuccess() => Text(
+                    dashboardText(
+                      context,
+                      'Task updated.',
+                      'کار به‌روزرسانی شد.',
+                    ),
+                  ),
+                  _ => Text(
+                    dashboardText(
+                      context,
+                      'The task changed or is unavailable. Reopen it to try again.',
+                      'کار تغییر کرده یا در دسترس نیست. آن را دوباره باز کنید.',
+                    ),
+                  ),
+                },
+                actions: [
+                  TextButton(
+                    onPressed: saving
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    child: Text(dashboardText(context, 'Close', 'بستن')),
+                  ),
+                  if (state is TaskFormLoaded && current)
+                    FilledButton(
+                      onPressed: saving
+                          ? null
+                          : () => form.saveListCompletion(task),
+                      child: Text(
+                        saving
+                            ? dashboardText(context, 'Saving…', 'در حال ذخیره…')
+                            : reopen
+                            ? dashboardText(context, 'Reopen', 'بازگشایی')
+                            : dashboardText(context, 'Complete', 'تکمیل'),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    if (saved == true && context.mounted) {
+      final messenger = ScaffoldMessenger.of(context);
+      // A quick reopen supersedes the visible completion acknowledgement.
+      messenger.removeCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            reopen
+                ? dashboardText(context, 'Task reopened.', 'کار بازگشایی شد.')
+                : dashboardText(context, 'Task completed.', 'کار تکمیل شد.'),
+          ),
+        ),
+      );
+    }
   }
 
   /// Keeps ordinary controls task-only. Linked sessions remain accessible in
@@ -499,6 +872,15 @@ class _TasksViewState extends State<TasksView> {
         matches.firstOrNull;
     final active = current?.session.state == TimerSessionState.running;
     final completed = task.taskStatus.isCompleted;
+    final catalog = context.watch<OrganizationCubit?>()?.state;
+    final project = catalog?.projects
+        .where((p) => p.id == task.projectId)
+        .firstOrNull
+        ?.title;
+    final category = catalog?.categories
+        .where((c) => c.id == task.categoryId)
+        .firstOrNull
+        ?.title;
     final status = switch (task.taskStatus) {
       TaskStatus.inProgress => 'In progress',
       TaskStatus.doneLate => 'Done late',
@@ -509,6 +891,8 @@ class _TasksViewState extends State<TasksView> {
       dashboardText(context, status, task.taskStatus.nameInPersian),
       if (advanced)
         dashboardText(context, task.priority.name, task.priority.nameInPersian),
+      ?project,
+      if (advanced && category != null) category,
     ];
 
     return Padding(
@@ -610,6 +994,17 @@ class _TasksViewState extends State<TasksView> {
             final actions = Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                if (widget.createTaskForm != null &&
+                    !task.archived &&
+                    (completed || task.taskStatus.canComplete))
+                  IconButton(
+                    key: ValueKey(('task-status-action', task.id)),
+                    tooltip: completed
+                        ? dashboardText(context, 'Reopen task', 'بازگشایی کار')
+                        : dashboardText(context, 'Complete task', 'تکمیل کار'),
+                    icon: Icon(completed ? Icons.undo : Icons.task_alt),
+                    onPressed: () => _confirmTaskStatus(context, task),
+                  ),
                 if (current != null)
                   TimerSessionActions(
                     timer: widget.timer,
@@ -699,6 +1094,52 @@ class _TasksViewState extends State<TasksView> {
             bilingual: true,
           ),
   );
+}
+
+/// Visible task status groups. Legacy failed and cancelled tasks remain
+/// discoverable under All without being presented as open work.
+enum _TaskListStatus {
+  /// Includes every committed task.
+  all,
+
+  /// Includes statuses eligible for explicit completion.
+  open,
+
+  /// Includes both retained completion variants.
+  completed;
+
+  /// Checks the domain's existing completion and eligibility semantics.
+  bool includes(TaskStatus status) => switch (this) {
+    all => true,
+    open => status.canComplete,
+    completed => status.isCompleted,
+  };
+
+  /// Localized filter label independent of persisted status names.
+  String label(BuildContext context) => switch (this) {
+    all => dashboardText(context, 'All statuses', 'همهٔ وضعیت‌ها'),
+    open => dashboardText(context, 'Open only', 'فقط کارهای باز'),
+    completed => dashboardText(context, 'Completed tasks', 'کارهای تکمیل‌شده'),
+  };
+}
+
+/// Controls list display order without writing task order to storage.
+enum _TaskListSort {
+  /// Keeps the canonical task repository ordering.
+  workspace,
+
+  /// Sorts by normalized title.
+  title,
+
+  /// Sorts from highest to lowest priority.
+  priority;
+
+  /// Localized name for the current ordering.
+  String label(BuildContext context) => switch (this) {
+    workspace => dashboardText(context, 'Workspace order', 'ترتیب کارها'),
+    title => dashboardText(context, 'By title', 'بر اساس عنوان'),
+    priority => dashboardText(context, 'By priority', 'بر اساس اولویت'),
+  };
 }
 
 /// Compact, themed summary card with an optional saved-completion indicator.

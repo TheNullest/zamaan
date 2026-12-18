@@ -17,6 +17,7 @@ import 'package:zamaan/features/task_center/presentation/history/views/history_v
 import 'package:zamaan/core/di/init_dependencies.dart' show loadTimeTargets;
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/task_form_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_view.dart';
 import 'package:zamaan/features/task_center/presentation/organization/organization_cubit.dart';
 import 'package:zamaan/features/task_center/presentation/reports/views/reports_view.dart';
@@ -52,6 +53,8 @@ class TabConfig {
       details: TabDetails(icon: Icons.check_circle_outline, label: 'Tasks'),
       viewBuilder: (_) => TasksView(
         tasks: services<TaskEditor>(),
+        createTaskForm: (id) => services<TaskFormCubit>(param1: id),
+        createOrganizations: () => services<OrganizationCubit>(),
         timer: services<TimerCubit>(),
         deadlines: services<DeadlineRepository>(),
         createCalendar: () => services<CalendarCubit>(param1: 7),

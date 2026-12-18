@@ -665,3 +665,7 @@ The earlier post-reboot denial cause remains undetermined. Active-user notificat
 ## Phase 8.0-B scheduling candidate
 
 Local Flutter analysis and focused widget and SQLite coverage are complete. Jalali schedule entry uses typed civil dates. Physical-device checks for Persian keyboard input, RTL ordering, constrained layouts and large text remain open, along with full application localization, Android release, signing and production recovery. See the [milestone](milestones/8.0-B.md).
+
+## Phase 8.0-C task and organization limits
+
+Task/subtask cancellation, archive and historical reassociation still need approved policies. Generic snapshot ABA, native Android and accessibility qualification, production signing and production recovery remain open. See the [milestone](milestones/8.0-C.md).
