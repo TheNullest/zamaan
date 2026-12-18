@@ -1,0 +1,210 @@
+{
+  "checkpoint": "d8195ee3cda46b824965024e36de27b149ca1edc",
+  "status": "uncommitted Cloud candidate",
+  "provenance": "SHA-256 of exact Cloud working bytes. Dart production and test inventory.",
+  "paths": [
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_filters.dart",
+      "sha256": "8f846a610463213ba33024a23a346e6b4242a2c8213a6cb18d7c11ca3e96c1d6"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "sha256": "39cb3d5791f059909cc855be255a567c945bb887ee0cf105c3feb0d5ef666a3a"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart",
+      "sha256": "fe1726eba6d4a33f5d84f29b0bee0de7a865620ed2c6fde66d28efde928070db"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_editor.dart",
+      "sha256": "ed9d0e14613642a0e889f8524a0e41f5b8ab6a829258724b47ed43da2d128e1e"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/recurrence_fields.dart",
+      "sha256": "469395cd0e4c33b2a7b32ac7e619bc7e016a33d475d08a18bf9e4f66fd368a30"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+      "sha256": "fff6c0cb82201b04b81a191dde56d7d53660f92aa486508fd42e445e4f3fc2df"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+      "sha256": "cbcca14c582539a334fdb4893383f5b77eeb794524a7ad18aeaa549e281ca83b"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_section.dart",
+      "sha256": "a3234454810e223ef84e1925b30b61a06c94683fcf442d38b1f08ff20105ff78"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_text.dart",
+      "sha256": "4c948f30ed7afc178e5ab13cc080e55d621e81bd4297e92ddd0929f7f18153e9"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+      "sha256": "6b51ed982a89b2d08b38487013ad5185d78e58f5f9f3510b4a931bf91ee8d65a"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+      "sha256": "0e2478fa35a78cbcab0639880221e9c852bfa7c3de662e9904bf3d4fae647df2"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "sha256": "5b153cd467e59482ec18457d50071db5dd9c24d73f1235c2f01fadcaaddc8551"
+    },
+    {
+      "path": "implementation/test/features/task_center/occurrence_editor_test.dart",
+      "sha256": "4feae7a115bf6273e03779b8e33ec941703a80904d0bb5ca2ef9e6713e6ca379"
+    },
+    {
+      "path": "implementation/test/features/task_center/schedule_editor_test.dart",
+      "sha256": "79de19c829fd5f5c78b270ab414bea67497465850774e392ab7f187e79f8af0e"
+    }
+  ],
+  "localAcceptance": {
+    "status": "Local engineering acceptance PASS; publication pending",
+    "date": "2026-12-19",
+    "target": "feature/presentation-layer",
+    "cloudPatchSha256": "6068f2e0a883cb574a5845c3d5e8dd097ab00bde62742818ab0276a63d54c429",
+    "inheritedLogs": [
+      {
+        "file": "8.0-B-calendar-validation.log",
+        "sha256": "36940f7753e57f1c5bb8c4010c204ac5cf41ad84d5de5a698381aa730ed2aa94",
+        "passesReused": 30
+      },
+      {
+        "file": "8.0-B-repair-validation.log",
+        "sha256": "ce4fbe47af42b17be2d876c30a6a95277c9bfb6a844daba2c300effb3397479d",
+        "passesReused": 144
+      }
+    ],
+    "execution": {
+      "flutter": "3.50.1",
+      "dart": "3.14.0",
+      "focusedPassed": 4,
+      "repairedPassed": 3,
+      "overlapWithInherited": 1,
+      "distinctCovered": 177,
+      "analysisIssues": 0,
+      "formattedDartPaths": 16
+    },
+    "provenance": "SHA-256 of exact accepted working bytes, before Git filters. The external ZIP verification also covers this manifest.",
+    "pathCount": 23,
+    "paths": [
+      {
+        "path": "implementation/docs/development/KNOWN_ISSUES.md",
+        "change": "modify",
+        "sha256": "348fd8898dbc8e16ceb4192f208f75f93a8f2ede93af98e7a64e3c1d43726be0"
+      },
+      {
+        "path": "implementation/docs/development/manifests/8.0-B-cloud-candidate.json",
+        "change": "add",
+        "sha256": null
+      },
+      {
+        "path": "implementation/docs/development/MILESTONE_INDEX.md",
+        "change": "modify",
+        "sha256": "98d99da71be9a6cc2a0fd23fe203ec7607a90fdd8347e5365a9241807c5d6e5b"
+      },
+      {
+        "path": "implementation/docs/development/milestones/8.0-B.md",
+        "change": "add",
+        "sha256": "b8eb4e29aec3eeb5b6e7331c484750f802c569c8182908f06f4d72e406c1460f"
+      },
+      {
+        "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+        "change": "modify",
+        "sha256": "63cceed966ec03d748a14105712de608d9b4af0a953e1e16bc7931ff6e0d7ea7"
+      },
+      {
+        "path": "implementation/docs/HANDOFF.md",
+        "change": "modify",
+        "sha256": "3781c83ee0f5c5ec43f095f9bf69c62407b0237ed4796ab36a63ab83f19eb044"
+      },
+      {
+        "path": "implementation/docs/ROADMAP.md",
+        "change": "modify",
+        "sha256": "038cb4816be35e603fc3dae34d5dd472674efba782c1caf362174baa8839b7c1"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_filters.dart",
+        "change": "modify",
+        "sha256": "8f846a610463213ba33024a23a346e6b4242a2c8213a6cb18d7c11ca3e96c1d6"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+        "change": "modify",
+        "sha256": "39cb3d5791f059909cc855be255a567c945bb887ee0cf105c3feb0d5ef666a3a"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart",
+        "change": "modify",
+        "sha256": "3ba83f97e209f5b34f2a6fab15d940c18affd6241bd8070924ce552de5ede299"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/occurrence_editor.dart",
+        "change": "modify",
+        "sha256": "9940a3c309f7505e6cc82ff9ca3d2a88a5607d659e94c6455de80f7506e086e9"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/recurrence_fields.dart",
+        "change": "modify",
+        "sha256": "a6df22fa63bacbb0035c7ba6adaafc17672aacca301ed8022c4024c34a044aed"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_draft.dart",
+        "change": "modify",
+        "sha256": "2beccf8ade11ee5127a5f7570be064fd323d1b7072b059525480ede09b169ec3"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_editor.dart",
+        "change": "modify",
+        "sha256": "b10b32709c17b9d87620d85fcf2672018a34be916148b0b8b9f8a2c6a6b81976"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_section.dart",
+        "change": "modify",
+        "sha256": "a3234454810e223ef84e1925b30b61a06c94683fcf442d38b1f08ff20105ff78"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/schedule_text.dart",
+        "change": "add",
+        "sha256": "4c948f30ed7afc178e5ab13cc080e55d621e81bd4297e92ddd0929f7f18153e9"
+      },
+      {
+        "path": "implementation/lib/features/task_center/presentation/scheduling/series_editor.dart",
+        "change": "modify",
+        "sha256": "306b53bd42ae0aa1de05fbfee5b7b9dea9ccc31ca700d4bbb35db68c206a856e"
+      },
+      {
+        "path": "implementation/test/features/task_center/calendar_series_integration_cases.dart",
+        "change": "modify",
+        "sha256": "0e2478fa35a78cbcab0639880221e9c852bfa7c3de662e9904bf3d4fae647df2"
+      },
+      {
+        "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+        "change": "modify",
+        "sha256": "5b153cd467e59482ec18457d50071db5dd9c24d73f1235c2f01fadcaaddc8551"
+      },
+      {
+        "path": "implementation/test/features/task_center/occurrence_editor_test.dart",
+        "change": "modify",
+        "sha256": "9a8e72529df256cb3af3e12b7a96a272413d237ec2372e7e8ee0f6df735f902b"
+      },
+      {
+        "path": "implementation/test/features/task_center/schedule_editor_test.dart",
+        "change": "modify",
+        "sha256": "79de19c829fd5f5c78b270ab414bea67497465850774e392ab7f187e79f8af0e"
+      },
+      {
+        "path": "implementation/test/features/task_center/series_editor_test.dart",
+        "change": "modify",
+        "sha256": "abde34a9f337f06934601ead83a61088c0ce0f73ae4451d2a11616366c015c38"
+      },
+      {
+        "path": "implementation/test/features/task_center/skipped_occurrence_integration_cases.dart",
+        "change": "modify",
+        "sha256": "7afb5f2a6c35a81d08c4c12c6ae8697ca7afe7d2d86deeff3aa4f926b38c959d"
+      }
+    ]
+  }
+}

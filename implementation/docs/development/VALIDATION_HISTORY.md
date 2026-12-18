@@ -1053,3 +1053,11 @@ The two constrained reminder time-entry cases failed before the fix and passed a
 ## Phase 8.0-A — Android qualification continuation
 
 The nine-path R1 publication verified the accepted hashes and live Git ref and reused the prior R1 tests. The [continuation](milestones/8.0-A-qualification.md) records new device runs, direct emulator checks with disposable data and executed APK/AAB commands. The compact navigation regression failed before the remedy. Four adaptive-navigation and 31 calendar unit/widget cases passed afterward. No-write formatting passed on all three Dart paths and analysis reported zero issues. The Android emulator results and physical release qualification have different scopes.
+
+## Phase 8.0-B Cloud candidate
+
+Dart 3.14.0 formatting and isolated analysis plus six schedule-input smoke checks passed. The CRLF-aware patch check passed. Flutter application analysis, focused Flutter regressions and native checks were unrun. See [check scope and SDK limits](milestones/8.0-B.md).
+
+## Phase 8.0-B local acceptance (2026-12-19)
+
+Reused 174 passes from two inspected developer logs. Independently ran the three repaired cases and the strengthened recovery profile-loss case. All four passed, covering 177 distinct focused cases across inherited and current runs. Static analysis and the 16-file no-write format check passed. Native and full-regression execution were outside this acceptance. [Commands and evidence](milestones/8.0-B.md).

@@ -12,6 +12,7 @@ import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/work_target.dart';
 import 'recurrence_fields.dart';
 import 'schedule_draft.dart';
+import 'schedule_text.dart';
 import 'schedule_editor_cubit.dart';
 
 /// Single adaptive route used for creation and revision in both display modes.
@@ -98,19 +99,29 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   }
 
   /// Offers Flutter's Gregorian picker without reinterpreting a Jalali date.
-  /// Jalali dates always remain editable as civil coordinates.
+  /// Jalali dates always remain editable as civil coordinates. The result
+  /// belongs to the opening route and raw Gregorian field value.
   Future<void> _pickDate() async {
+    if (!_canMutate() || _draft.calendar != ScheduleCalendar.gregorian) return;
     final raw = _draft.text[ScheduleField.date]!;
-    final candidate = DateTime.tryParse(raw);
-    final useCandidate =
-        candidate != null && candidate.year >= 1 && candidate.year <= 9999;
+    final route = ModalRoute.of(context);
+    final initial = _draft.gregorianPickerDate();
     final selected = await showDatePicker(
       context: context,
-      initialDate: useCandidate ? candidate : widget.today,
+      initialDate: initial ?? widget.today,
       firstDate: DateTime(1),
       lastDate: DateTime(9999, 12, 31),
     );
-    if (!mounted || selected == null) return;
+    // The modal can outlive the form's authority. Reselecting the original
+    // coordinate also leaves any localized digits and padding intact.
+    if (selected == null ||
+        !_canMutate() ||
+        route?.isCurrent != true ||
+        _draft.calendar != ScheduleCalendar.gregorian ||
+        raw != _draft.text[ScheduleField.date] ||
+        DateUtils.isSameDay(selected, initial)) {
+      return;
+    }
     final text = CivilDate(
       selected.year,
       selected.month,
@@ -203,6 +214,13 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
           ? validation.fields
           : const <ScheduleField, String>{};
       final theme = Theme.of(context);
+      final modeError = preferences?.error == null
+          ? null
+          : scheduleCopy(
+              context,
+              preferences!.error!,
+              'حالت نمایش در دسترس نیست.',
+            );
       if (status.revoked) {
         return Scaffold(
           body: SafeArea(
@@ -217,7 +235,11 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
         canPop: !status.saving,
         child: Scaffold(
           appBar: AppBar(
-            title: Text(original == null ? 'New schedule' : 'Edit schedule'),
+            title: Text(
+              original == null
+                  ? ScheduleText.newSchedule.of(context)
+                  : ScheduleText.editSchedule.of(context),
+            ),
             actions: const [
               Padding(
                 padding: EdgeInsetsDirectional.only(end: ZamaanDesign.space),
@@ -263,14 +285,20 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                                               .target
                                               .kind ==
                                           WorkTargetKind.task
-                                      ? 'Task schedule'
-                                      : 'Subtask schedule',
+                                      ? ScheduleText.taskSchedule.of(context)
+                                      : ScheduleText.subtaskSchedule.of(
+                                          context,
+                                        ),
                                   style: theme.textTheme.headlineSmall,
                                 ),
                                 if (original != null) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Editing the schedule definition · Revision ${original.revision}',
+                                    scheduleCopy(
+                                      context,
+                                      'Editing the schedule definition · Revision ${original.revision}',
+                                      'ویرایش تعریف برنامه · نسخهٔ ${original.revision}',
+                                    ),
                                   ),
                                 ],
                                 const SizedBox(height: ZamaanDesign.space),
@@ -301,15 +329,17 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                                       ),
                                       label: Text(
                                         _expanded
-                                            ? 'Hide advanced options'
-                                            : 'Advanced options',
+                                            ? ScheduleText.hideAdvanced.of(
+                                                context,
+                                              )
+                                            : ScheduleText.advancedOptions.of(
+                                                context,
+                                              ),
                                       ),
                                     ),
                                   ),
                                   if (!details && _draft.hasDetails)
-                                    const Text(
-                                      'Additional configuration is included in this schedule.',
-                                    ),
+                                    Text(ScheduleText.additional.of(context)),
                                 ],
                               ],
                             ),
@@ -319,11 +349,16 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                             child: Column(
                               children: [
                                 EditorSection(
-                                  title: 'Schedule summary',
+                                  title: ScheduleText.summary.of(context),
                                   child: Text(
                                     validation.rule == null
-                                        ? 'Complete the required options to summarize this rule.'
-                                        : describeSchedule(validation.rule!),
+                                        ? ScheduleText.summaryIncomplete.of(
+                                            context,
+                                          )
+                                        : scheduleRuleLabel(
+                                            context,
+                                            validation.rule!,
+                                          ),
                                   ),
                                 ),
                                 if (details) ...[
@@ -360,12 +395,21 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
               children: [
                 if ((status.reminderSaveFailed
                             ? ReminderText.scheduleFailed.of(context)
-                            : status.error) ??
-                        preferences?.error ??
+                            : status.error == null
+                            ? null
+                            : scheduleCopy(
+                                context,
+                                status.error!,
+                                'ذخیرهٔ برنامه ممکن نیست. دوباره تلاش کنید.',
+                              )) ??
+                        modeError ??
                         (_submitted
-                            ? validation.message ??
+                            ? scheduleValidationText(
+                                    context,
+                                    validation.message,
+                                  ) ??
                                   (validation.fields.isNotEmpty
-                                      ? 'Check the highlighted schedule fields.'
+                                      ? ScheduleText.checkFields.of(context)
                                       : null)
                             : null)
                     case final message?)
@@ -387,7 +431,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                       onPressed: status.saving
                           ? null
                           : () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(ScheduleText.cancel.of(context)),
                     ),
                     FilledButton(
                       onPressed:
@@ -399,7 +443,11 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                               )
                           ? null
                           : _save,
-                      child: Text(status.saving ? 'Saving…' : 'Save schedule'),
+                      child: Text(
+                        status.saving
+                            ? ScheduleText.saving.of(context)
+                            : ScheduleText.saveSchedule.of(context),
+                      ),
                     ),
                   ],
                 ),

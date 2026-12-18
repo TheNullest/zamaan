@@ -443,3 +443,7 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 8.0-A — Android qualification continuation
 
 [Local qualification record](milestones/8.0-A-qualification.md) · [working-byte inventory](manifests/8.0-A-qualification-local.json). R1 is published at `4ed44e7c80660e81341ef3261d0dc02cfd0309dc`. The record distinguishes physical Android 13, API 34 emulator, and host packaging evidence. Publication of the continuation requires separate authorization.
+
+## Phase 8.0-B — Scheduling workflow and regional presentation
+
+[Local acceptance](milestones/8.0-B.md) and [Cloud and local working-byte inventory](manifests/8.0-B-cloud-candidate.json). The 23-path candidate passed scoped local engineering acceptance at baseline `d8195ee3cda46b824965024e36de27b149ca1edc`. Publication requires separate authorization.

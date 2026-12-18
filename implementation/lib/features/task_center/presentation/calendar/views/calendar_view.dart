@@ -19,6 +19,7 @@ import '../../../domain/usecases/schedule/schedule_edits.dart';
 import '../../organization/organization_cubit.dart';
 import '../../activity/occurrence_activity_selection.dart';
 import '../../scheduling/occurrence_editor.dart';
+import '../../scheduling/schedule_text.dart';
 import '../../scheduling/series_editor.dart';
 import '../calendar_cubit.dart';
 import '../calendar_navigation.dart';
@@ -551,15 +552,21 @@ final class _CalendarViewState extends State<CalendarView> {
       Widget? seriesPage;
       await Navigator.of(context, rootNavigator: true).push<bool>(
         MaterialPageRoute<bool>(
-          builder: (_) {
+          builder: (routeContext) {
             if (series) {
               if (seriesPage case final page?) return page;
               if (revoked || identity.userId != owner) {
                 return seriesPage = Scaffold(
-                  appBar: AppBar(title: const Text('Edit series')),
-                  body: const Center(
+                  appBar: AppBar(
+                    title: Text(ScheduleText.editSeries.of(routeContext)),
+                  ),
+                  body: Center(
                     child: Text(
-                      'Profile changed. Close and reopen the editor.',
+                      scheduleCopy(
+                        routeContext,
+                        'Profile changed. Close and reopen the editor.',
+                        'نمایه تغییر کرد. ویرایشگر را ببندید و دوباره باز کنید.',
+                      ),
                     ),
                   ),
                 );
@@ -627,11 +634,11 @@ final class _CalendarViewState extends State<CalendarView> {
               ordinal > nav.calendar.lastDayNumber
           ? ScheduleCalendar.gregorian
           : nav.calendar;
-      return '${calendar.dateFromDayNumber(ordinal).coordinate} (${calendar.name}) ${TimeOfDay.fromDateTime(instant).format(context)}';
+      return '${scheduleDateLabel(context, calendar.dateFromDayNumber(ordinal), calendar)} ${TimeOfDay.fromDateTime(instant).format(context)}';
     }
 
     final timing = start == null
-        ? 'All day'
+        ? scheduleCopy(context, 'All day', 'تمام روز')
         : '${TimeOfDay.fromDateTime(start).format(context)}${end == null || end == start ? '' : ' – ${endLabel(end)}'}';
     _editorOpen = true;
     OccurrenceActivitySelection? selection;
@@ -669,7 +676,15 @@ final class _CalendarViewState extends State<CalendarView> {
           (observed.exception != null &&
               observed.exception!.destination == null)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Occurrence changed. Select it again.')),
+          SnackBar(
+            content: Text(
+              scheduleCopy(
+                context,
+                'Occurrence changed. Select it again.',
+                'رخداد تغییر کرد. دوباره آن را انتخاب کنید.',
+              ),
+            ),
+          ),
         );
         return;
       }
@@ -679,7 +694,7 @@ final class _CalendarViewState extends State<CalendarView> {
         identity: widget.identity,
         observed: observed,
         label:
-            '${source.title} · $date (${displayCalendar.name}) · $timing · ${row.state.name}${row.moved ? ' · Moved' : ''}',
+            '${source.title} · $date (${scheduleCalendarName(context, displayCalendar)}) · $timing · ${scheduleExecutionName(context, row.state)}${row.moved ? ' · ${scheduleCopy(context, 'Moved', 'جابه‌جاشده')}' : ''}',
       );
       selection = captured;
       if (!captured.current) return;
@@ -706,7 +721,7 @@ final class _CalendarViewState extends State<CalendarView> {
     }
     final day = nav.day;
     final calendar = nav.calendar;
-    final dateLabel = '${nav.selected.coordinate} (${calendar.name})';
+    final dateLabel = scheduleDateLabel(context, nav.selected, calendar);
     final filters = nav.filters;
     final identity = widget.identity;
     final edits = widget.edits;
@@ -725,12 +740,20 @@ final class _CalendarViewState extends State<CalendarView> {
     try {
       await Navigator.of(context, rootNavigator: true).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) {
+          builder: (routeContext) {
             if (revoked || identity.userId != owner) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Skipped occurrences')),
-                body: const Center(
-                  child: Text('Profile changed. Close recovery and reopen it.'),
+                appBar: AppBar(
+                  title: Text(ScheduleText.skipped.of(routeContext)),
+                ),
+                body: Center(
+                  child: Text(
+                    scheduleCopy(
+                      routeContext,
+                      'Profile changed. Close recovery and reopen it.',
+                      'نمایه تغییر کرد. صفحهٔ بازیابی را ببندید و دوباره باز کنید.',
+                    ),
+                  ),
                 ),
               );
             }
@@ -775,7 +798,13 @@ final class _CalendarViewState extends State<CalendarView> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            Text(failure.message),
+            Text(
+              scheduleCopy(
+                context,
+                failure.message,
+                'بارگیری رخدادهای تقویم ممکن نیست.',
+              ),
+            ),
             Wrap(
               children: [
                 TextButton(

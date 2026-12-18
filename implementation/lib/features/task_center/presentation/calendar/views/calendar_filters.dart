@@ -110,7 +110,13 @@ class _FilterFormState extends State<_FilterForm> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             if (s.error != null) ...[
-              Text(s.error!),
+              Text(
+                _calendarText(
+                  context,
+                  s.error!,
+                  'بارگیری گزینه‌های فیلتر ممکن نیست.',
+                ),
+              ),
               TextButton(
                 onPressed: context.read<OrganizationCubit>().load,
                 child: Text(_calendarText(context, 'Retry', 'تلاش دوباره')),

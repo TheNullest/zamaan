@@ -11,9 +11,11 @@ import '../../../reminders/presentation/reminder_scope.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/schedule/schedule_definition.dart';
 import '../../domain/entities/schedule/schedule_edit.dart';
+import '../../domain/entities/work_target.dart';
 import '../../domain/usecases/schedule/schedule_edits.dart';
 import 'occurrence_destination_draft.dart';
 import 'schedule_draft.dart';
+import 'schedule_text.dart';
 import 'schedule_edit_cubit.dart';
 
 /// Standalone editor for one captured structured occurrence. The caller pushes
@@ -24,7 +26,7 @@ final class OccurrenceEditor extends StatefulWidget {
   /// Pins [schedule], [occurrenceId], [title] and [identity] to this route.
   /// [clock] must share the repository's civil-time context. [edits] is the
   /// existing application workflow, not a second repository or cache.
-  /// [displayCalendar] affects reminder dates only.
+  /// [displayCalendar] formats effective placement and reminder dates.
   const OccurrenceEditor({
     super.key,
     required this.edits,
@@ -108,6 +110,9 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Safe error from seed lookup or proposal construction, not raw diagnostics.
   String? _seedError;
+
+  /// Typed seed rejection for rendering recovery guidance in the live locale.
+  ScheduleEditError? _seedRejection;
 
   /// Checks live identity as well as the irreversible revocation flag.
   bool get _owned =>
@@ -280,9 +285,10 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
       });
     } catch (error) {
       if (!_currentSeed(generation, state)) return;
-      setState(
-        () => _seedError = error is ScheduleEditFailure ? error.message : 'Could not establish the occurrence’s scheduling intent. Reload before editing.',
-      );
+      setState(() {
+        _seedRejection = error is ScheduleEditFailure ? error.reason : null;
+        _seedError = error is ScheduleEditFailure ? error.message : 'Could not establish the occurrence’s scheduling intent. Reload before editing.';
+      });
     } finally {
       if (mounted && generation == _seedGeneration) {
         setState(() => _seeding = false);
@@ -298,6 +304,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
       _seedGeneration++;
       _seeding = false;
       _seedError = null;
+      _seedRejection = null;
     });
     unawaited(_cubit.reload());
   }
@@ -503,9 +510,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
         children: [
           OutlinedButton(
             onPressed: _owned ? () => _cubit.cancelCompletion(proposal) : null,
-            child: Text(
-              _lifecycleText(context, 'Cancel change', 'انصراف از تغییر'),
-            ),
+            child: Text(ScheduleText.cancelChange.of(context)),
           ),
           FilledButton(
             onPressed: _canReviewCompletion
@@ -540,43 +545,28 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Maps the existing typed edit rejection to a recovery hint without parsing
   /// repository messages. Reload never authorizes or retries a rejected command.
-  String _recoveryHint(ScheduleEditError reason) => switch (reason) {
-    ScheduleEditError.invalid =>
-      'Reload, then correct the destination before confirming again.',
-    ScheduleEditError.notFound =>
-      'The occurrence may no longer be available. Reload or close the editor.',
-    ScheduleEditError.stale =>
-      'Reload to obtain current edit tokens. Your move input is retained.',
-    ScheduleEditError.protected =>
-      'Historical or activity-linked records cannot be changed.',
-    ScheduleEditError.ambiguous =>
-      'The occurrence cannot be safely matched to an editable slot.',
-    ScheduleEditError.timezone => 'Check the destination zone and supported temporal coverage after reloading.',
-    ScheduleEditError.budget =>
-      'This change exceeds the supported scheduling work limit.',
+  String _recoveryHint(
+    BuildContext context,
+    ScheduleEditError reason,
+  ) => switch (reason) {
+    ScheduleEditError.invalid => ScheduleText.invalidOccurrence.of(context),
+    ScheduleEditError.notFound => ScheduleText.missingOccurrence.of(context),
+    ScheduleEditError.stale => ScheduleText.staleOccurrence.of(context),
+    ScheduleEditError.protected => ScheduleText.protectedOccurrence.of(context),
+    ScheduleEditError.ambiguous => ScheduleText.ambiguousOccurrence.of(context),
+    ScheduleEditError.timezone => ScheduleText.zoneOccurrence.of(context),
+    ScheduleEditError.budget => ScheduleText.budgetOccurrence.of(context),
   };
 
-  /// Renders the persisted effective placement independently of wall intent.
-  /// Floating days never become UTC instants; timed values are device-local.
-  String _placement(ScheduleOccurrence row) {
-    final placement = row.placement;
-    if (placement.startsAt == null) {
-      final ordinal = placement.civilDay!;
-      final original = row.original?.calendar ?? ScheduleCalendar.gregorian;
-      final calendar =
-          ordinal >= original.firstDayNumber &&
-              ordinal <= original.lastDayNumber
-          ? original
-          : ScheduleCalendar.gregorian;
-      return '${calendar.dateFromDayNumber(ordinal).coordinate} (${calendarLabel(calendar)}) · Date only';
-    }
-    String local(DateTime instant) {
-      final value = instant.toLocal();
-      return '${CivilDate(value.year, value.month, value.day).coordinate} ${wallTimeLabel(value.hour * 60 + value.minute)}';
-    }
-
-    return '${local(placement.startsAt!)}${placement.endsAt == null ? '' : ' to ${local(placement.endsAt!)}'} (device local, Gregorian)';
-  }
+  /// Formats the persisted placement in the calendar the user opened.
+  String _placement(BuildContext context, ScheduleOccurrence row) =>
+      schedulePlacementLabel(
+        context,
+        row,
+        _route.displayCalendar ??
+            row.original?.calendar ??
+            _route.schedule.rule.calendar,
+      );
 
   /// Responsive route using shared semantic theme and spacing. Confirmation
   /// stays inline so owner revocation hides it together with the old details.
@@ -596,7 +586,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
         canPop: !owned || !submitting,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Occurrence details'),
+            title: Text(ScheduleText.details.of(context)),
             actions: [
               if (owned && !submitting)
                 const Padding(
@@ -607,12 +597,10 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
           ),
           body: SafeArea(
             child: !owned
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.all(ZamaanDesign.space),
-                      child: Text(
-                        'Profile changed. Close this editor and reopen the occurrence.',
-                      ),
+                      padding: const EdgeInsets.all(ZamaanDesign.space),
+                      child: Text(ScheduleText.occProfile.of(context)),
                     ),
                   )
                 : Align(
@@ -662,7 +650,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                                 if (moveVisible)
                                   SizedBox(
                                     width: right,
-                                    child: _form(advanced, _canChange),
+                                    child: _form(context, advanced, _canChange),
                                   ),
                                 if (state.phase ==
                                         ScheduleEditPhase.confirming &&
@@ -728,83 +716,111 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
     return EditorSection(
       title: _route.title,
       child: _stack([
-        Text('This occurrence only · ${_route.schedule.target.kind.name}'),
+        Text(
+          [
+            ScheduleText.onlyOccurrence.of(context),
+            _route.schedule.target.kind == WorkTargetKind.task
+                ? scheduleCopy(context, 'Task', 'کار')
+                : scheduleCopy(context, 'Subtask', 'زیرکار'),
+          ].join(' · '),
+        ),
         if (observed != null) ...[
           Text(
-            skipped ? 'Skipped · Last stored placement' : 'Effective placement',
+            skipped
+                ? ScheduleText.skippedPlacement.of(context)
+                : ScheduleText.effectivePlacement.of(context),
           ),
-          Text(_placement(observed.occurrence)),
+          Text(
+            _placement(context, observed.occurrence),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           Text(
             '${_lifecycleText(context, 'Execution status', 'وضعیت اجرا')}: ${_executionLabel(context, observed)}',
           ),
           if (observed.exception?.destination != null)
-            const Text('Moved occurrence'),
+            Text(ScheduleText.moved.of(context)),
           if (observed.exception?.destination case final destination?)
-            Text('Move intent: ${describeOccurrenceDestination(destination)}'),
+            Text(scheduleDestinationLabel(context, destination)),
           if (advanced) ...[
             if (observed.occurrence.original case final slot?)
               Text(
-                'Original slot: ${slot.date.coordinate} (${calendarLabel(slot.calendar)})${slot.minuteOfDay == null ? '' : ' · ${wallTimeLabel(slot.minuteOfDay!)}'}',
+                '${scheduleCopy(context, 'Original slot', 'نوبت اصلی')}: ${scheduleDateLabel(context, slot.date, slot.calendar)}${slot.minuteOfDay == null ? '' : ' · ${wallTimeLabel(slot.minuteOfDay!)}'}',
               ),
             Text(
-              'Source revision: ${observed.occurrence.scheduleRevision} · Current revision: ${observed.schedule.revision}',
+              '${scheduleCopy(context, 'Source revision', 'نسخهٔ مبدأ')}: ${observed.occurrence.scheduleRevision} · ${scheduleCopy(context, 'Current revision', 'نسخهٔ فعلی')}: ${observed.schedule.revision}',
             ),
-            Text('Exception version: ${observed.version}'),
+            Text(
+              '${scheduleCopy(context, 'Exception version', 'نسخهٔ استثنا')}: ${observed.version}',
+            ),
             if (observed.occurrence.placement.resolvedTimezone case final zone?)
-              Text('Stored resolved zone: $zone'),
+              Text(
+                '${scheduleCopy(context, 'Stored resolved zone', 'منطقهٔ زمانی ثبت‌شده')}: $zone',
+              ),
           ],
           if (readOnly && !committed)
             Text(
               _route.restoreOnly && !skipped
-                  ? 'This occurrence is no longer skipped. Close to refresh recovery.'
-                  : 'Historical or activity-linked occurrence: placement read-only.',
+                  ? ScheduleText.noLongerSkipped.of(context)
+                  : ScheduleText.readOnly.of(context),
             ),
         ],
         if (loading || submitting || _seeding)
           LinearProgressIndicator(
-            semanticsLabel: submitting ? 'Saving change' : 'Loading occurrence',
+            semanticsLabel: submitting
+                ? ScheduleText.savingChange.of(context)
+                : ScheduleText.loadingOccurrence.of(context),
           ),
         if (state.failure case final failure?)
           Text(
-            failure.message,
+            state.editFailure == null
+                ? scheduleCopy(
+                    context,
+                    failure.message,
+                    'عملیات رخداد انجام نشد. دوباره بارگیری کنید.',
+                  )
+                : _recoveryHint(context, state.editFailure!.reason),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        if (state.editFailure case final rejection?)
-          Text(_recoveryHint(rejection.reason)),
         if (_seedError case final error?)
           Text(
-            error,
+            scheduleCopy(
+              context,
+              error,
+              _seedRejection == null
+                  ? 'آماده‌سازی تغییر ممکن نیست. رخداد را دوباره بارگیری کنید.'
+                  : _recoveryHint(context, _seedRejection!),
+            ),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         if (state.phase == ScheduleEditPhase.failed || _seedError != null)
           OutlinedButton(
             onPressed: _reload,
-            child: const Text('Reload occurrence'),
+            child: Text(ScheduleText.reloadOccurrence.of(context)),
           ),
         if (preferences?.error case final error?) ...[
-          Text(error),
+          Text(scheduleCopy(context, error, 'حالت نمایش در دسترس نیست.')),
           TextButton(
             onPressed: preferences!.retry,
-            child: const Text('Reload display mode'),
+            child: Text(ScheduleText.reloadMode.of(context)),
           ),
         ],
         if (committed) ...[
-          const Text('Occurrence change saved.'),
+          Text(ScheduleText.occSaved.of(context)),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Done'),
+            child: Text(ScheduleText.done.of(context)),
           ),
         ] else if (observed != null && !readOnly && historical == null) ...[
           if (!skipped) ...[
             FilledButton(
               onPressed: enabled ? _openMove : null,
-              child: const Text('Move this occurrence'),
+              child: Text(ScheduleText.move.of(context)),
             ),
             OutlinedButton(
               onPressed: enabled
                   ? () => _otherAction(OccurrenceEditAction.skip)
                   : null,
-              child: const Text('Skip this occurrence'),
+              child: Text(ScheduleText.skip.of(context)),
             ),
           ],
           if (observed.exception != null)
@@ -812,7 +828,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
               onPressed: enabled
                   ? () => _otherAction(OccurrenceEditAction.restore)
                   : null,
-              child: const Text('Restore occurrence'),
+              child: Text(ScheduleText.restore.of(context)),
             ),
         ],
         if (!committed && historical != null)
@@ -857,16 +873,23 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
               state.completionProposal != null)
             _executionConfirmation(context, state.completionProposal!),
         ],
-        const Text(
-          'Schedule edits do not change recorded work, completion or goal progress.',
-        ),
+        Text(ScheduleText.retainWork.of(context)),
       ]),
     );
   }
 
+  /// Closes move disclosure without discarding raw input or writing anything.
+  void _closeMove() {
+    if (!_owned || _cubit.state.phase == ScheduleEditPhase.submitting) return;
+    if (_cubit.state.proposal?.action == OccurrenceEditAction.move) {
+      _cancelProposal();
+    }
+    setState(() => _moving = false);
+  }
+
   /// Uses the once-only adapter; hidden values remain in the same controllers.
   /// Calendar changes retain entered numbers, matching the existing editor.
-  Widget _form(bool advanced, bool enabled) {
+  Widget _form(BuildContext context, bool advanced, bool enabled) {
     final draft = _draft!;
     final details = advanced || _expanded;
     final errors = _reviewed ? draft.validate() : null;
@@ -874,31 +897,40 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
     final observed = _cubit.state.observed;
     final editable = enabled && observed != null && !_readOnly(observed);
     return EditorSection(
-      title: 'Move destination',
+      title: ScheduleText.moveDestination.of(context),
       child: _stack([
-        Text('Calendar: ${calendarLabel(draft.calendar)}'),
-        _input(ScheduleField.date, errors, editable, hint: 'YYYY-MM-DD'),
-        _choice<ScheduleShape>('Schedule type', draft.shape, const {
-          ScheduleShape.date: 'Date only',
-          ScheduleShape.point: 'Specific time',
-          ScheduleShape.range: 'Time range',
+        Text(scheduleCalendarName(context, draft.calendar)),
+        _input(
+          context,
+          ScheduleField.date,
+          errors,
+          editable,
+          hint: 'YYYY-MM-DD',
+        ),
+        _choice<ScheduleShape>(ScheduleText.shape.of(context), draft.shape, {
+          ScheduleShape.date: ScheduleText.dateOnly.of(context),
+          ScheduleShape.point: ScheduleText.point.of(context),
+          ScheduleShape.range: ScheduleText.range.of(context),
         }, editable ? (value) => _change(() => draft.shape = value) : null),
         if (draft.shape != ScheduleShape.date)
-          _input(ScheduleField.start, errors, editable, hint: 'HH:MM'),
+          _input(context, ScheduleField.start, errors, editable, hint: 'HH:MM'),
         if (draft.shape == ScheduleShape.range) ...[
-          _input(ScheduleField.end, errors, editable, hint: 'HH:MM'),
+          _input(context, ScheduleField.end, errors, editable, hint: 'HH:MM'),
           _choice<bool>(
-            'Range ends',
+            ScheduleText.rangeEnds.of(context),
             draft.overnight,
-            const {false: 'Same day', true: 'Next day'},
+            {
+              false: ScheduleText.sameDay.of(context),
+              true: ScheduleText.nextDay.of(context),
+            },
             editable ? (value) => _change(() => draft.overnight = value) : null,
           ),
         ],
         if (draft.shape != ScheduleShape.date)
           Text(
             draft.zone == ScheduleZoneMode.fixed
-                ? 'Fixed zone: ${draft.value(ScheduleField.zone)}'
-                : 'Follow device zone',
+                ? '${ScheduleText.fixed.of(context)} · ${draft.value(ScheduleField.zone)}'
+                : ScheduleText.followZone.of(context),
           ),
         if (!advanced)
           TextButton(
@@ -906,35 +938,56 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                 ? () => setState(() => _expanded = !_expanded)
                 : null,
             child: Text(
-              _expanded ? 'Hide advanced options' : 'Show advanced options',
+              _expanded
+                  ? ScheduleText.hideAdvanced.of(context)
+                  : ScheduleText.showAdvanced.of(context),
             ),
           ),
         if (details) ...[
           _choice<ScheduleCalendar>(
-            'Calendar',
+            ScheduleText.calendar.of(context),
             draft.calendar,
             {
               for (final calendar in ScheduleCalendar.values)
-                calendar: calendarLabel(calendar),
+                calendar: scheduleCalendarName(context, calendar),
             },
             editable ? (value) => _change(() => draft.calendar = value) : null,
           ),
-          const Text(
-            'Changing calendars keeps the entered numbers. Enter a date in the selected calendar.',
-          ),
+          Text(ScheduleText.destinationCalendarHelp.of(context)),
           if (draft.shape != ScheduleShape.date) ...[
-            _choice<ScheduleZoneMode>('Time zone', draft.zone, const {
-              ScheduleZoneMode.device: 'Follow device',
-              ScheduleZoneMode.fixed: 'Fixed named zone',
-            }, editable ? (value) => _change(() => draft.zone = value) : null),
+            _choice<ScheduleZoneMode>(
+              ScheduleText.zone.of(context),
+              draft.zone,
+              {
+                ScheduleZoneMode.device: ScheduleText.device.of(context),
+                ScheduleZoneMode.fixed: ScheduleText.fixed.of(context),
+              },
+              editable ? (value) => _change(() => draft.zone = value) : null,
+            ),
             if (draft.zone == ScheduleZoneMode.fixed)
-              _input(ScheduleField.zone, errors, editable, hint: 'Asia/Tehran'),
+              _input(
+                context,
+                ScheduleField.zone,
+                errors,
+                editable,
+                hint: 'Asia/Tehran',
+              ),
           ],
         ],
-        if (errors?.message case final message?) Text(message),
+        if (scheduleValidationText(context, errors?.message)
+            case final message?)
+          Text(message),
         FilledButton(
           onPressed: editable ? _reviewMove : null,
-          child: const Text('Review move'),
+          child: Text(ScheduleText.reviewMove.of(context)),
+        ),
+        TextButton(
+          onPressed: _cubit.state.phase == ScheduleEditPhase.submitting
+              ? null
+              : _closeMove,
+          child: Text(
+            scheduleCopy(context, 'Close move form', 'بستن فرم جابه‌جایی'),
+          ),
         ),
       ]),
     );
@@ -952,10 +1005,26 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
             'Review historical change',
             'بررسی تغییر رخداد گذشته',
           )
-        : 'Confirm ${proposal.action.name}',
+        : switch (proposal.action) {
+            OccurrenceEditAction.move => scheduleCopy(
+              context,
+              'Confirm move',
+              'تأیید جابه‌جایی',
+            ),
+            OccurrenceEditAction.skip => scheduleCopy(
+              context,
+              'Confirm skip',
+              'تأیید رد کردن',
+            ),
+            OccurrenceEditAction.restore => scheduleCopy(
+              context,
+              'Confirm restore',
+              'تأیید بازگردانی',
+            ),
+          },
     child: _stack([
       Text(
-        'Current stored placement: ${_placement(proposal.observed.occurrence)}',
+        '${scheduleCopy(context, 'Current stored placement', 'زمان‌بندی ثبت‌شده')} · ${_placement(context, proposal.observed.occurrence)}',
       ),
       if (proposal.storedPlacement)
         Text(
@@ -974,16 +1043,15 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
       else
         switch (proposal.action) {
           OccurrenceEditAction.move => Text(
-            'Proposed destination: ${describeOccurrenceDestination(proposal.destination!)}. Final timezone and historical checks occur when confirmed.',
+            '${scheduleDestinationLabel(context, proposal.destination!)}\n'
+            '${scheduleCopy(context, 'Final timezone and historical checks occur when confirmed.', 'منطقهٔ زمانی و سوابق هنگام تأیید بررسی می‌شوند.')}',
           ),
-          OccurrenceEditAction.skip => const Text(
-            'This occurrence will be hidden from the normal agenda. Its original identity and recurrence count remain unchanged. Restoration is subject to historical protection.',
-          ),
-          OccurrenceEditAction.restore => const Text(
-            'The active exception will be removed. The applicable base rule determines the restored placement, which may differ from the last stored placement.',
+          OccurrenceEditAction.skip => Text(ScheduleText.skipHelp.of(context)),
+          OccurrenceEditAction.restore => Text(
+            ScheduleText.restoreHelp.of(context),
           ),
         },
-      const Text('Only this occurrence is affected.'),
+      Text(ScheduleText.onlyOccurrence.of(context)),
       Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -992,8 +1060,8 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
             onPressed: _owned ? () => _cubit.cancel(proposal) : null,
             child: Text(
               proposal.storedPlacement
-                  ? _lifecycleText(context, 'Cancel change', 'انصراف از تغییر')
-                  : 'Cancel change',
+                  ? ScheduleText.cancelChange.of(context)
+                  : ScheduleText.cancelChange.of(context),
             ),
           ),
           FilledButton(
@@ -1005,7 +1073,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                       'Confirm historical change',
                       'تأیید تغییر رخداد گذشته',
                     )
-                  : 'Confirm change',
+                  : ScheduleText.confirmChange.of(context),
             ),
           ),
         ],
@@ -1015,6 +1083,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Retains raw values and associates errors with their visible field.
   Widget _input(
+    BuildContext context,
     ScheduleField field,
     DestinationValidation? errors,
     bool enabled, {
@@ -1028,9 +1097,9 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
         ? TextInputType.text
         : TextInputType.datetime,
     decoration: InputDecoration(
-      labelText: field.label,
+      labelText: scheduleFieldName(context, field),
       hintText: hint,
-      errorText: errors?.fields[field],
+      errorText: scheduleValidationText(context, errors?.fields[field]),
       errorMaxLines: 3,
       border: const OutlineInputBorder(),
     ),
@@ -1053,6 +1122,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
       child: DropdownButton<T>(
         value: value,
         isExpanded: true,
+        itemHeight: null,
         items: [
           for (final entry in options.entries)
             DropdownMenuItem(

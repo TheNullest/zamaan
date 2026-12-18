@@ -708,3 +708,7 @@ Production code, schema v10, logical archive v3 and approved product policies re
 ## Phase 8.0-A — Android qualification continuation
 
 **In progress.** R1 is published. The [qualification continuation](development/milestones/8.0-A-qualification.md) records retained-permission reboot recovery, closed-activity approximate delivery, physical screen-off light-idle delivery, compact Persian and TalkBack coverage, representative workload observations, and local debug-signed release packaging. Compact navigation label sizing has a validated local candidate. Production signing and Android release qualification remain open. Production recovery remains separately gated.
+
+## Phase 8.0-B — scheduling workflow and regional presentation
+
+**Locally accepted, publication pending.** Bilingual task and subtask schedule editing, occurrence moves, skipped recovery and series review include localized numerals, validated Gregorian picker inputs and calendar-consistent placement labels. Native qualification remains open. See the [milestone](development/milestones/8.0-B.md).

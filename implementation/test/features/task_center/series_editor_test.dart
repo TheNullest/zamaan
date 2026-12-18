@@ -1174,6 +1174,8 @@ void main() {
     },
   );
 
+  // Open the suffix from an earlier effective rule and verify that the
+  // localized review identifies the original cut across mode and width changes.
   testWidgets(
     'suffix uses earlier effective intent and original cut; raw scopes survive mode and width',
     (tester) async {
@@ -1185,7 +1187,10 @@ void main() {
       expect(request.id, 'slot');
       expect(request.inherit, isTrue);
       expect(request.rule, h.repo.source.rule.withTermination());
-      expect(find.textContaining('2030-01-04/date'), findsOneWidget);
+      expect(
+        find.textContaining('Original slot: 2030-01-04 (Gregorian)'),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('Remaining suffix occurrences: 6'),
         findsOneWidget,

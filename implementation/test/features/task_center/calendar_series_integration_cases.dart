@@ -77,7 +77,9 @@ void _seriesIntegrationCases() {
       // without changing its anchor or original occurrence identity.
       await _tapOccurrenceAction(tester, 'Preview changes');
       expect(
-        find.textContaining('Original slot: ${row.original!.key}'),
+        find.textContaining(
+          'Original slot: ${row.original!.date.coordinate} (Gregorian)',
+        ),
         findsOneWidget,
       );
       expect(
@@ -232,7 +234,9 @@ void _seriesIntegrationCases() {
       expect(editor.occurrenceId, row.id);
       await _tapOccurrenceAction(tester, 'Preview changes');
       expect(
-        find.textContaining('Original slot: ${row.original!.key}'),
+        find.textContaining(
+          'Original slot: ${row.original!.date.coordinate} (Gregorian)',
+        ),
         findsOneWidget,
       );
       await _tapOccurrenceAction(tester, 'Cancel preview');

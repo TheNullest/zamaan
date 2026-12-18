@@ -1764,3 +1764,7 @@ The seven-path initial 8.0-A evidence checkpoint was published and verified on t
 ## Phase 8.0-A — Android qualification continuation
 
 R1 was published on `feature/presentation-layer` and independently verified at `4ed44e7c80660e81341ef3261d0dc02cfd0309dc`. The user-0 notification grant survived the repeat physical Android 13 reboot and startup restored the future alarm. The phone and API 34 emulator both posted approximate reminders while the activity was closed. The phone operator confirmed sound and lock-screen visibility. The physical phone also posted the 15:32 exact reminder during locked, screen-off light idle. The local candidate fixes avoidable label truncation in compact navigation at enlarged text sizes. The [continuation record](development/milestones/8.0-A-qualification.md) records device observations, TalkBack and workload coverage, validation and release packaging. Android release and production recovery remain separately gated.
+
+## Phase 8.0-B — scheduling workflow and regional presentation
+
+**Local engineering acceptance PASS, 2026-12-19.** The 23-path candidate in the detached `Zamaan-8.0-B` worktree adds bilingual schedule, occurrence and series editing, localized civil input and display-calendar placement. Reused 174 logged passes. The three repaired cases and a strengthened profile-loss regression passed locally, with clean analysis and formatting. See the [milestone](development/milestones/8.0-B.md) for publication procedure and native gates. Phase 8.0-C has not started.

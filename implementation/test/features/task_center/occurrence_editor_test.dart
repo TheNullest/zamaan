@@ -285,8 +285,17 @@ final class _Fixture {
   /// Deterministic local civil clock shared by the test editor.
   DateTime clock = DateTime(2030, 1, 2);
 
-  /// Mounts the standalone route with the production design tokens.
-  Widget host({bool rtl = false, double scale = 1}) => MaterialApp(
+  /// Mounts the editor with production theme tokens. [locale] selects its
+  /// copy while [displayCalendar] independently selects placement dates.
+  Widget host({
+    bool rtl = false,
+    double scale = 1,
+    Locale locale = const Locale('en'),
+    ScheduleCalendar? displayCalendar,
+  }) => MaterialApp(
+    locale: locale,
+    supportedLocales: const [Locale('en'), Locale('fa')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: ZamaanDesign.dark,
     builder: (context, child) => DisplayModeScope(
       preferences: preferences,
@@ -304,6 +313,7 @@ final class _Fixture {
       schedule: opening,
       occurrenceId: 'slot',
       title: 'Private task',
+      displayCalendar: displayCalendar,
       identity: identity,
       clock: () => clock,
     ),
@@ -374,6 +384,41 @@ void main() {
     await tester.pumpWidget(fixture.host(rtl: rtl, scale: scale));
     await tester.pumpAndSettle();
   }
+
+  /// Use an English/Gregorian rule in a Persian/Jalali view and verify that
+  /// closing and reopening the move form preserves raw input without editing.
+  testWidgets(
+    'Persian occurrence keeps Jalali display separate from move intent',
+    (tester) async {
+      fixture = _Fixture();
+      await tester.pumpWidget(
+        fixture.host(
+          rtl: true,
+          locale: const Locale('fa'),
+          displayCalendar: ScheduleCalendar.jalali,
+        ),
+      );
+      final row = fixture.repository.snapshot.occurrence;
+      final jalali = ScheduleCalendar.jalali.dateFromDayNumber(
+        row.placement.civilDay!,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('جزئیات رخداد'), findsOneWidget);
+      expect(
+        find.textContaining('${jalali.coordinate} (جلالی)'),
+        findsOneWidget,
+      );
+      await _tap(tester, 'جابه‌جایی این رخداد');
+      expect(_value(tester, ScheduleField.date), '2030-01-05');
+      await _enter(tester, ScheduleField.date, '۲۰۳۰-۰۱-۰۸');
+      await _tap(tester, 'بستن فرم جابه‌جایی');
+      expect(find.byKey(const ValueKey(ScheduleField.date)), findsNothing);
+      await _tap(tester, 'جابه‌جایی این رخداد');
+      expect(_value(tester, ScheduleField.date), '۲۰۳۰-۰۱-۰۸');
+      expect(fixture.repository.commands, isEmpty);
+      await fixture.close(tester);
+    },
+  );
 
   testWidgets(
     'move is seeded from base intent and changing input invalidates confirmation',
@@ -486,6 +531,8 @@ void main() {
     },
   );
 
+  // Simulate a stale write, then reload a newer revision and require a fresh
+  // confirmation while the user's raw move input survives the failure.
   testWidgets(
     'rejected mutation retains raw draft; reload requires new confirmation',
     (tester) async {
@@ -497,7 +544,12 @@ void main() {
         ScheduleEditFailure(ScheduleEditError.stale, 'Reload required.'),
       );
       await _tap(tester, 'Confirm change');
-      expect(find.text('Reload required.'), findsOneWidget);
+      expect(
+        find.text(
+          'Reload to obtain current edit tokens. Your move input is retained.',
+        ),
+        findsOneWidget,
+      );
       expect(_value(tester, ScheduleField.date), '2030-02-09');
       fixture.repository.snapshot = _snapshot(
         fixture.identity.userId,

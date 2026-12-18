@@ -590,7 +590,9 @@ void main() {
       await _openCalendarSeries(tester, row);
       await _tapOccurrenceAction(tester, 'Preview changes');
       expect(
-        find.textContaining('Original slot: ${row.original!.key}'),
+        find.textContaining(
+          'Original slot: ${row.original!.date.coordinate} (Gregorian)',
+        ),
         findsOneWidget,
       );
       await _capture(tester, surface, 'e3-5-series-desktop-advanced-preview');
@@ -601,7 +603,9 @@ void main() {
       await tester.pumpAndSettle();
       await _capture(tester, surface, 'e3-5-series-mobile-simple-preview');
       expect(
-        find.textContaining('Original slot: ${row.original!.key}'),
+        find.textContaining(
+          'Original slot: ${row.original!.date.coordinate} (Gregorian)',
+        ),
         findsOneWidget,
       );
       // A light RTL route rebuild at larger type must still expose the exact

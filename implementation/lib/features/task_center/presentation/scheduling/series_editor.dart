@@ -15,6 +15,7 @@ import '../../domain/entities/schedule/schedule_edit.dart';
 import '../../domain/usecases/schedule/schedule_edits.dart';
 import 'recurrence_fields.dart';
 import 'schedule_draft.dart';
+import 'schedule_text.dart';
 import 'series_edit_cubit.dart';
 
 /// Edits one owned schedule; dismissal does not cancel submitted storage work.
@@ -80,20 +81,39 @@ final class _Form {
 }
 
 /// Public recovery guidance; unclassified failures never expose diagnostics.
-String _failure(ScheduleEditError? reason) => switch (reason) {
-  ScheduleEditError.stale => 'The series changed. Reload and preview again.',
-  ScheduleEditError.notFound => 'This scheduling context is unavailable.',
-  ScheduleEditError.invalid => 'The replacement intent is not valid.',
-  ScheduleEditError.protected => 'Protected history prevents this change.',
-  ScheduleEditError.ambiguous =>
-    'The change cannot be matched safely to existing history.',
-  ScheduleEditError.timezone => 'Check the named timezone and supported dates.',
-  ScheduleEditError.budget => 'This change exceeds the scheduling work limit.',
-  null => 'Could not complete the series edit. Reload before trying again.',
-};
+String _failure(BuildContext context, ScheduleEditError? reason) =>
+    switch (reason) {
+      ScheduleEditError.stale => ScheduleText.staleSeries.of(context),
+      ScheduleEditError.notFound => ScheduleText.missingSeries.of(context),
+      ScheduleEditError.invalid => ScheduleText.invalidSeries.of(context),
+      ScheduleEditError.protected => ScheduleText.protectedSeries.of(context),
+      ScheduleEditError.ambiguous => ScheduleText.ambiguousSeries.of(context),
+      ScheduleEditError.timezone => ScheduleText.zoneSeries.of(context),
+      ScheduleEditError.budget => ScheduleText.budgetSeries.of(context),
+      null => ScheduleText.failedSeries.of(context),
+    };
 
 /// Owns UI context only. Repository and Cubit retain all policy and tokens.
 final class _SeriesEditorState extends State<SeriesEditor> {
+  /// Locates the confirmation section even when it follows the form vertically.
+  final _reviewKey = GlobalKey();
+
+  /// Brings a newly accepted preview into view on constrained layouts. A
+  /// pending callback cannot scroll to a revoked, canceled or replaced review.
+  void _revealReview(SeriesEditState state) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final view = _reviewKey.currentContext;
+      if (!_owned ||
+          view == null ||
+          _openingPage?.isCurrent != true ||
+          !identical(state, _cubit.state)) {
+        return;
+      }
+      // An immediate reveal avoids a scroll animation competing with form edits.
+      unawaited(Scrollable.ensureVisible(view, alignment: 0.1));
+    });
+  }
+
   /// Fixed opening dependencies, independent of subsequent parent rebuilds.
   late final _route = widget;
 
@@ -161,10 +181,10 @@ final class _SeriesEditorState extends State<SeriesEditor> {
 
   /// Scope-specific initialization failures stay latched until explicit reload.
   /// An unavailable suffix need not prevent editing the whole series.
-  final _seedFailures = <bool, String>{};
+  final _seedFailures = <bool, ScheduleEditError?>{};
 
-  /// Public recovery guidance for the active scope.
-  String? get _seedError => _seedFailures[_suffix];
+  /// Whether this scope must reload before preparing another preview.
+  bool get _seedFailed => _seedFailures.containsKey(_suffix);
 
   /// Immediate identity check also covers the interval before stream delivery.
   bool get _owned =>
@@ -291,7 +311,7 @@ final class _SeriesEditorState extends State<SeriesEditor> {
   /// installing controllers. A modal can cover an active editor without
   /// interrupting its initialization. Never seed from moved placement.
   Future<void> _prepare() async {
-    if (_openingPage?.isActive != true || _seedError != null) return;
+    if (_openingPage?.isActive != true || _seedFailed) return;
     final observed = _cubit.state.observed!;
     final suffix = _suffix;
     final form = _forms[suffix];
@@ -379,9 +399,9 @@ final class _SeriesEditorState extends State<SeriesEditor> {
     } catch (error) {
       if (current()) {
         setState(
-          () => _seedFailures[suffix] = _failure(
-            error is ScheduleEditFailure ? error.reason : null,
-          ),
+          () => _seedFailures[suffix] = error is ScheduleEditFailure
+              ? error.reason
+              : null,
         );
       }
     }
@@ -478,27 +498,13 @@ final class _SeriesEditorState extends State<SeriesEditor> {
   /// [canEdit] retains the originating route context across the modal await;
   /// a layout rebuild alone does not invalidate a legitimate picker result.
   Future<void> _pick(_Form form, bool Function() canEdit) async {
-    if (!canEdit() || _picker != null) {
+    if (!canEdit() ||
+        _picker != null ||
+        form.draft.calendar != ScheduleCalendar.gregorian) {
       return;
     }
     final before = form.draft.text[ScheduleField.date];
-    // Preserve valid unpadded input on reselection; do not normalize an invalid
-    // February 31 into a different date without an explicit user selection.
-    final parts = RegExp(r'^(\d{1,4})-(\d{1,2})-(\d{1,2})$')
-        .firstMatch(before?.trim() ?? '');
-    DateTime? initial;
-    if (parts != null) {
-      final year = int.parse(parts[1]!),
-          month = int.parse(parts[2]!),
-          day = int.parse(parts[3]!);
-      final candidate = DateTime(year, month, day);
-      if (year >= 1 &&
-          candidate.year == year &&
-          candidate.month == month &&
-          candidate.day == day) {
-        initial = candidate;
-      }
-    }
+    final initial = form.draft.gregorianPickerDate();
     final picker = DialogRoute<DateTime>(
       context: context,
       builder: (_) => DatePickerDialog(
@@ -558,11 +564,15 @@ final class _SeriesEditorState extends State<SeriesEditor> {
 
   /// Captures the rendered input branches separately from the semantic context.
   /// Inline review binds both buttons to the exact immutable proposal.
-  /// A bounded adaptive workspace separates scope, rule inputs and review
-  /// without changing the route, proposal, raw draft or controller ownership.
+  /// An adaptive workspace retains form ownership and reveals each newly
+  /// accepted preview after its confirmation controls are laid out.
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SeriesEditCubit, SeriesEditState>(
+    return BlocConsumer<SeriesEditCubit, SeriesEditState>(
+      listenWhen: (previous, next) =>
+          next.phase == SeriesEditPhase.confirming &&
+          !identical(previous.proposal, next.proposal),
+      listener: (_, state) => _revealReview(state),
       bloc: _cubit,
       builder: (context, state) {
         final form = _forms[_suffix];
@@ -602,10 +612,13 @@ final class _SeriesEditorState extends State<SeriesEditor> {
         // The review widgets bind the same immutable proposal in either layout.
         final review = <Widget>[
           if (state.phase == SeriesEditPhase.previewing)
-            const Text('Preparing preview…'),
+            Text(ScheduleText.preparing.of(context)),
           if (state.phase == SeriesEditPhase.confirming &&
               proposal != null) ...[
-            Text(_review(proposal)),
+            Semantics(
+              liveRegion: true,
+              child: Text(_review(context, proposal)),
+            ),
             FilledButton(
               onPressed: () {
                 if (!canEdit() || !identical(_cubit.state.proposal, proposal)) {
@@ -614,23 +627,21 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                 _epoch++;
                 unawaited(_cubit.confirm(proposal));
               },
-              child: const Text('Confirm changes'),
+              child: Text(ScheduleText.confirmChanges.of(context)),
             ),
             TextButton(
               onPressed: () {
                 if (canEdit()) _cubit.cancel(proposal);
               },
-              child: const Text('Cancel preview'),
+              child: Text(ScheduleText.cancelPreview.of(context)),
             ),
           ],
           if (state.phase == SeriesEditPhase.submitting)
-            const Text(
-              'Saving changes. Closing the editor will not cancel this write.',
-            ),
+            Text(ScheduleText.savingSeries.of(context)),
         ];
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Edit series'),
+            title: Text(ScheduleText.editSeries.of(context)),
             actions: [if (_owned) const DisplayModePicker(compact: true)],
           ),
           body: SafeArea(
@@ -663,15 +674,13 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (!_owned)
-                            const Text(
-                              'This editor is unavailable for the selected profile.',
-                            )
+                            Text(ScheduleText.unavailableProfile.of(context))
                           else if (state.phase == SeriesEditPhase.committed)
                             EditorSection(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const Text('Series changes saved.'),
+                                  Text(ScheduleText.seriesSaved.of(context)),
                                   FilledButton(
                                     onPressed: () {
                                       if (!current() ||
@@ -684,26 +693,32 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                       _returned = true;
                                       Navigator.of(context).pop(true);
                                     },
-                                    child: const Text('Done'),
+                                    child: Text(ScheduleText.done.of(context)),
                                   ),
                                 ],
                               ),
                             )
                           else ...[
                             EditorSection(
-                              title: 'Editing scope',
+                              title: ScheduleText.scope.of(context),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (_route.occurrenceId != null)
                                     Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
                                       children: [
                                         for (final suffix in [true, false])
                                           ChoiceChip(
                                             label: Text(
                                               suffix
-                                                  ? 'This and future occurrences'
-                                                  : 'Entire series',
+                                                  ? ScheduleText.suffix.of(
+                                                      context,
+                                                    )
+                                                  : ScheduleText.whole.of(
+                                                      context,
+                                                    ),
                                             ),
                                             selected: _suffix == suffix,
                                             onSelected:
@@ -723,16 +738,18 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                       ],
                                     )
                                   else
-                                    const Text('Entire series'),
+                                    Text(ScheduleText.whole.of(context)),
                                   if (!_suffix)
-                                    const Text(
-                                      'Historical and protected records remain subject to preservation rules.',
-                                    ),
+                                    Text(ScheduleText.preserve.of(context)),
                                   if (state.phase == SeriesEditPhase.failed ||
-                                      _seedError != null)
+                                      _seedFailed)
                                     Text(
-                                      _seedError ??
-                                          _failure(state.editFailure?.reason),
+                                      _failure(
+                                        context,
+                                        _seedFailed
+                                            ? _seedFailures[_suffix]
+                                            : state.editFailure?.reason,
+                                      ),
                                     ),
                                   if (state.phase !=
                                           SeriesEditPhase.submitting &&
@@ -741,7 +758,9 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                       onPressed: () {
                                         if (currentAction()) unawaited(_read());
                                       },
-                                      child: const Text('Reload'),
+                                      child: Text(
+                                        ScheduleText.reload.of(context),
+                                      ),
                                     ),
                                 ],
                               ),
@@ -756,7 +775,7 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                   SizedBox(
                                     width: formWidth,
                                     child: EditorSection(
-                                      title: 'Schedule changes',
+                                      title: ScheduleText.changes.of(context),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
@@ -766,22 +785,30 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                               form.initialObservation !=
                                                   observed?.revision)
                                             Text(
-                                              'Draft retained from revision ${form.sourceRevision}. '
-                                              'Observed at initialization: ${form.initialObservation}. '
-                                              'Current observed revision: ${observed?.revision}.',
+                                              scheduleCopy(
+                                                context,
+                                                'Draft retained from revision ${form.sourceRevision}. '
+                                                    'Observed at initialization: ${form.initialObservation}. '
+                                                    'Current observed revision: ${observed?.revision}.',
+                                                'نسخهٔ پیش‌نویس: ${form.sourceRevision} · نسخه در آغاز: ${form.initialObservation} · نسخهٔ فعلی: ${observed?.revision}',
+                                              ),
                                             ),
                                           if (_suffix)
                                             // Keep ink above the colored EditorSection surface.
                                             Material(
                                               type: MaterialType.transparency,
                                               child: SwitchListTile(
-                                                title: const Text(
-                                                  'Inherit remaining ending',
+                                                title: Text(
+                                                  ScheduleText.inherit.of(
+                                                    context,
+                                                  ),
                                                 ),
                                                 subtitle: Text(
                                                   _inherit
-                                                      ? 'Replacement ending fields are ignored.'
-                                                      : 'Use the replacement ending.',
+                                                      ? ScheduleText.inheritYes
+                                                            .of(context)
+                                                      : ScheduleText.inheritNo
+                                                            .of(context),
                                                 ),
                                                 value: _inherit,
                                                 onChanged: _editable
@@ -799,12 +826,18 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                             TextField(
                                               controller: _history,
                                               enabled: _editable,
+                                              textDirection: TextDirection.ltr,
                                               onChanged: (_) {
                                                 if (acceptsInput()) _changed();
                                               },
-                                              decoration: const InputDecoration(
-                                                labelText: 'Historical timezone (optional)',
-                                                helperText: 'Named zone for historical records, not the replacement zone.',
+                                              decoration: InputDecoration(
+                                                labelText: ScheduleText
+                                                    .historicalZone
+                                                    .of(context),
+                                                helperText: ScheduleText
+                                                    .historicalHelp
+                                                    .of(context),
+                                                helperMaxLines: 3,
                                               ),
                                             ),
                                           KeyedSubtree(
@@ -847,8 +880,12 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                                     },
                                                     child: Text(
                                                       advanced
-                                                          ? 'Hide details'
-                                                          : 'Show details',
+                                                          ? ScheduleText
+                                                                .hideDetails
+                                                                .of(context)
+                                                          : ScheduleText
+                                                                .showDetails
+                                                                .of(context),
                                                     ),
                                                   ),
                                                 if (advanced)
@@ -865,7 +902,10 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                               ],
                                             ),
                                           ),
-                                          if (validation?.message
+                                          if (scheduleValidationText(
+                                                context,
+                                                validation?.message,
+                                              )
                                               case final message?)
                                             Text(message),
                                           FilledButton(
@@ -877,8 +917,8 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                                     }
                                                   }
                                                 : null,
-                                            child: const Text(
-                                              'Preview changes',
+                                            child: Text(
+                                              ScheduleText.preview.of(context),
                                             ),
                                           ),
                                         ],
@@ -888,15 +928,18 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                   SizedBox(
                                     width: reviewWidth,
                                     child: EditorSection(
-                                      title: 'Review and confirm',
+                                      title: ScheduleText.review.of(context),
+                                      key: _reviewKey,
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
                                           if (state.phase ==
                                               SeriesEditPhase.ready)
-                                            const Text(
-                                              'Preview changes to review the exact proposal before saving.',
+                                            Text(
+                                              ScheduleText.reviewHelp.of(
+                                                context,
+                                              ),
                                             ),
                                           ...review,
                                         ],
@@ -906,9 +949,9 @@ final class _SeriesEditorState extends State<SeriesEditor> {
                                 ],
                               )
                             else ...[
-                              if (_seedError == null &&
+                              if (!_seedFailed &&
                                   state.phase != SeriesEditPhase.failed)
-                                const Text('Loading scheduling context…'),
+                                Text(ScheduleText.loadingContext.of(context)),
                               // Keep workflow status visible even if a form is not prepared.
                               ...review,
                             ],
@@ -928,27 +971,42 @@ final class _SeriesEditorState extends State<SeriesEditor> {
 }
 
 /// Formats the returned plan, not a projected example window or row forecast.
-String _review(SeriesEditProposal proposal) {
+String _review(BuildContext context, SeriesEditProposal proposal) {
   final rule = switch (proposal) {
     SuffixEditProposal p => p.preview.rule,
     WholeSeriesEditProposal p => p.preview.rule,
   };
   return [
-    describeSchedule(rule),
+    scheduleRuleLabel(context, rule),
     if (rule.frequency != null)
-      'Repeat: ${recurrenceLabel(rule.frequency)}; missing dates: ${rule.invalidDatePolicy!.name}',
+      '${ScheduleText.repeat.of(context)}: ${scheduleRecurrenceName(context, rule.frequency)} · '
+          '${ScheduleText.missingDates.of(context)}: ${(rule.invalidDatePolicy == InvalidDatePolicy.clamp ? ScheduleText.clampInvalid : ScheduleText.skipInvalid).of(context)}',
     if (proposal case SuffixEditProposal(:final preview)) ...[
-      'Original slot: ${preview.cut.occurrence.original!.key}',
+      '${scheduleCopy(context, 'Original slot', 'نوبت اصلی')}: ${_cutLabel(context, preview.cut.occurrence.original!)}',
       if (preview.suffixCount != null)
-        'Remaining suffix occurrences: ${preview.suffixCount}',
+        '${scheduleCopy(context, 'Remaining suffix occurrences', 'رخدادهای باقی‌مانده')}: ${preview.suffixCount}',
       if (rule.occurrenceLimit != null)
-        'Stored anchor-relative count: ${rule.occurrenceLimit}',
+        '${scheduleCopy(context, 'Stored anchor-relative count', 'تعداد ثبت‌شده از تاریخ شروع')}: ${rule.occurrenceLimit}',
     ],
     if (proposal case WholeSeriesEditProposal(:final preview)) ...[
       if (preview.historicalDeviceZone != null)
-        'Historical timezone: ${preview.historicalDeviceZone}',
-      'Stored rows: ${preview.retainedCount} retained, ${preview.retiringCount} retiring, ${preview.updatingCount} updating.',
-      'These actions do not count future occurrences.',
+        '${scheduleCopy(context, 'Historical timezone', 'منطقهٔ زمانی سوابق')}: ${preview.historicalDeviceZone}',
+      scheduleCopy(
+        context,
+        'Stored rows: ${preview.retainedCount} retained, ${preview.retiringCount} retiring, ${preview.updatingCount} updating.',
+        'رخدادهای ثبت‌شده: ${preview.retainedCount} حفظ، ${preview.retiringCount} خارج از برنامه و ${preview.updatingCount} به‌روزرسانی می‌شود.',
+      ),
+      scheduleCopy(
+        context,
+        'These actions do not count future occurrences.',
+        'این اعداد شامل رخدادهای آینده نیستند.',
+      ),
     ],
   ].join('\n');
 }
+
+/// Renders the original split slot rather than the moved effective placement.
+String _cutLabel(BuildContext context, OriginalScheduleSlot slot) => [
+  scheduleDateLabel(context, slot.date, slot.calendar),
+  if (slot.minuteOfDay case final minute?) wallTimeLabel(minute),
+].join(' · ');

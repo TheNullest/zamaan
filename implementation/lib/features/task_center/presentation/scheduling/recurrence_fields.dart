@@ -4,6 +4,7 @@ import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import 'schedule_draft.dart';
+import 'schedule_text.dart';
 
 /// Renders one section of a recurrence form using inputs owned by its host.
 ///
@@ -79,58 +80,88 @@ final class RecurrenceFields extends StatelessWidget {
     onDraftChanged();
   }
 
-  /// Builds only control widgets using the host's current presentation state.
+  /// Resolves control labels in the live locale using the host's current
+  /// presentation state and retained form values.
   @override
   Widget build(BuildContext context) => _details
-      ? _advanced(errors, enabled: enabled)
-      : _essentials(errors, enabled: enabled, advanced: advancedVisible);
+      ? _advanced(context, errors, enabled: enabled)
+      : _essentials(
+          context,
+          errors,
+          enabled: enabled,
+          advanced: advancedVisible,
+        );
 
   /// Builds core inputs; a policy choice is visible in Simple when required.
   Widget _essentials(
+    BuildContext context,
     Map<ScheduleField, String> errors, {
     required bool enabled,
     required bool advanced,
   }) => EditorSection(
-    title: 'Date and timing',
+    title: ScheduleText.dateTiming.of(context),
     child: _fields([
       _input(
+        context,
         ScheduleField.date,
         errors,
         enabled: enabled,
         hint: 'YYYY-MM-DD',
-        helper: '${calendarLabel(draft.calendar)} calendar',
+        helper: scheduleCalendarName(context, draft.calendar),
         trailing: draft.calendar == ScheduleCalendar.gregorian
             ? IconButton(
-                tooltip: 'Choose Gregorian date',
+                tooltip: ScheduleText.pickGregorian.of(context),
                 onPressed: enabled ? onPickGregorianDate : null,
                 icon: const Icon(Icons.calendar_today_outlined),
               )
             : null,
       ),
-      _choice<ScheduleShape>('Schedule type', () => draft.shape, const {
-        ScheduleShape.date: 'Date only',
-        ScheduleShape.point: 'Specific time',
-        ScheduleShape.range: 'Time range',
-      }, enabled ? (value) => _change(() => draft.shape = value) : null),
+      _choice<ScheduleShape>(
+        ScheduleText.shape.of(context),
+        () => draft.shape,
+        {
+          ScheduleShape.date: ScheduleText.dateOnly.of(context),
+          ScheduleShape.point: ScheduleText.point.of(context),
+          ScheduleShape.range: ScheduleText.range.of(context),
+        },
+        enabled ? (value) => _change(() => draft.shape = value) : null,
+      ),
       if (draft.shape != ScheduleShape.date)
-        _input(ScheduleField.start, errors, enabled: enabled, hint: 'HH:MM'),
+        _input(
+          context,
+          ScheduleField.start,
+          errors,
+          enabled: enabled,
+          hint: 'HH:MM',
+        ),
       if (draft.shape == ScheduleShape.range) ...[
-        _input(ScheduleField.end, errors, enabled: enabled, hint: 'HH:MM'),
-        _choice<bool>('Range ends', () => draft.overnight, const {
-          false: 'Same day',
-          true: 'Next day',
-        }, enabled ? (value) => _change(() => draft.overnight = value) : null),
+        _input(
+          context,
+          ScheduleField.end,
+          errors,
+          enabled: enabled,
+          hint: 'HH:MM',
+        ),
+        _choice<bool>(
+          ScheduleText.rangeEnds.of(context),
+          () => draft.overnight,
+          {
+            false: ScheduleText.sameDay.of(context),
+            true: ScheduleText.nextDay.of(context),
+          },
+          enabled ? (value) => _change(() => draft.overnight = value) : null,
+        ),
       ],
       _choice<String>(
-        'Repeat',
+        ScheduleText.repeat.of(context),
         () => draft.frequency?.name ?? 'once',
         {
-          'once': recurrenceLabel(null),
+          'once': scheduleRecurrenceName(context, null),
           for (final frequency in RecurrenceFrequency.values)
             if (frequency != RecurrenceFrequency.interval ||
                 advanced ||
                 draft.frequency == frequency)
-              frequency.name: recurrenceLabel(frequency),
+              frequency.name: scheduleRecurrenceName(context, frequency),
         },
         enabled
             ? (value) {
@@ -151,94 +182,115 @@ final class RecurrenceFields extends StatelessWidget {
         notifyReselection: true,
       ),
       if (!advanced && draft.requiresInvalidDatePolicy)
-        _invalidDatePolicy(enabled),
+        _invalidDatePolicy(context, enabled),
     ]),
   );
 
   /// Builds full calendar, recurrence and zone controls without creating a
   /// second form or assigning defaults when fields become visible.
   Widget _advanced(
+    BuildContext context,
     Map<ScheduleField, String> errors, {
     required bool enabled,
   }) => EditorSection(
-    title: 'Advanced configuration',
+    title: ScheduleText.advanced.of(context),
     child: _fields([
-      _choice<ScheduleCalendar>('Calendar', () => draft.calendar, {
-        for (final cal in ScheduleCalendar.values) cal: calendarLabel(cal),
-      }, enabled ? (value) => _change(() => draft.calendar = value) : null),
-      const Text(
-        'Changing calendars keeps the entered numbers. Enter dates in the selected calendar.',
+      _choice<ScheduleCalendar>(
+        ScheduleText.calendar.of(context),
+        () => draft.calendar,
+        {
+          for (final cal in ScheduleCalendar.values)
+            cal: scheduleCalendarName(context, cal),
+        },
+        enabled ? (value) => _change(() => draft.calendar = value) : null,
       ),
+      Text(ScheduleText.calendarHelp.of(context)),
       if (draft.frequency != null) ...[
         _input(
+          context,
           ScheduleField.step,
           errors,
           enabled: enabled,
           helper: draft.frequency == RecurrenceFrequency.interval
-              ? 'Number of selected units'
-              : 'Number of ${switch (draft.frequency) {
-                  RecurrenceFrequency.daily => 'days',
-                  RecurrenceFrequency.weekly => 'weeks',
-                  RecurrenceFrequency.monthly => 'months',
-                  _ => 'years',
-                }}',
+              ? ScheduleText.units.of(context)
+              : scheduleUnitName(context, switch (draft.frequency) {
+                  RecurrenceFrequency.daily => RecurrenceStepUnit.days,
+                  RecurrenceFrequency.weekly => RecurrenceStepUnit.weeks,
+                  RecurrenceFrequency.monthly => RecurrenceStepUnit.months,
+                  _ => RecurrenceStepUnit.years,
+                }),
         ),
         if (draft.frequency == RecurrenceFrequency.interval)
-          _choice<RecurrenceStepUnit>('Interval unit', () => draft.unit, {
-            for (final unit in RecurrenceStepUnit.values) unit: unit.name,
-          }, enabled ? (value) => _change(() => draft.unit = value) : null),
-        if (draft.frequency == RecurrenceFrequency.weekly) _weekdays(enabled),
+          _choice<RecurrenceStepUnit>(
+            ScheduleText.unit.of(context),
+            () => draft.unit,
+            {
+              for (final unit in RecurrenceStepUnit.values)
+                unit: scheduleUnitName(context, unit),
+            },
+            enabled ? (value) => _change(() => draft.unit = value) : null,
+          ),
+        if (draft.frequency == RecurrenceFrequency.weekly)
+          _weekdays(context, enabled),
         _choice<ScheduleTermination>(
-          'Repeat ends',
+          ScheduleText.repeatEnds.of(context),
           () => draft.termination,
-          const {
-            ScheduleTermination.unlimited: 'No end',
-            ScheduleTermination.count: 'After a count',
-            ScheduleTermination.date: 'On a date',
+          {
+            ScheduleTermination.unlimited: ScheduleText.noEnd.of(context),
+            ScheduleTermination.count: ScheduleText.endAfterCount.of(context),
+            ScheduleTermination.date: ScheduleText.endOnDate.of(context),
           },
           enabled ? (value) => _change(() => draft.termination = value) : null,
         ),
         if (draft.termination == ScheduleTermination.count)
           _input(
+            context,
             ScheduleField.count,
             errors,
             enabled: enabled,
-            helper: 'Counts valid slots, including manual skips.',
+            helper: ScheduleText.countHelp.of(context),
           ),
         if (draft.termination == ScheduleTermination.date)
           _input(
+            context,
             ScheduleField.until,
             errors,
             enabled: enabled,
             hint: 'YYYY-MM-DD',
-            helper: 'Inclusive in the selected calendar',
+            helper: ScheduleText.inclusive.of(context),
           ),
-        _invalidDatePolicy(enabled),
+        _invalidDatePolicy(context, enabled),
       ],
       if (draft.shape != ScheduleShape.date) ...[
-        _choice<ScheduleZoneMode>('Time zone', () => draft.zone, const {
-          ScheduleZoneMode.device: 'Follow device',
-          ScheduleZoneMode.fixed: 'Fixed named zone',
-        }, enabled ? (value) => _change(() => draft.zone = value) : null),
+        _choice<ScheduleZoneMode>(
+          ScheduleText.zone.of(context),
+          () => draft.zone,
+          {
+            ScheduleZoneMode.device: ScheduleText.device.of(context),
+            ScheduleZoneMode.fixed: ScheduleText.fixed.of(context),
+          },
+          enabled ? (value) => _change(() => draft.zone = value) : null,
+        ),
         if (draft.zone == ScheduleZoneMode.fixed)
           _input(
+            context,
             ScheduleField.zone,
             errors,
             enabled: enabled,
             hint: 'Asia/Tehran',
-            helper: 'The name is stored; zone resolution comes later.',
+            helper: ScheduleText.zoneHelp.of(context),
           ),
       ],
     ]),
   );
 
   /// Keeps weekday selection wrapping on narrow or large-text layouts.
-  Widget _weekdays(bool enabled) {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  Widget _weekdays(BuildContext context, bool enabled) {
+    final labels = scheduleWeekdays(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Weekdays'),
+        Text(ScheduleText.weekdays.of(context)),
         Wrap(
           spacing: 6,
           runSpacing: 4,
@@ -267,27 +319,30 @@ final class RecurrenceFields extends StatelessWidget {
   }
 
   /// Uses an explicit choice when rules could produce invalid month days.
-  Widget _invalidDatePolicy(bool enabled) => _choice<String>(
-    'Missing dates',
-    () => draft.invalidDates?.name ?? 'unset',
-    {
-      if (draft.invalidDates == null) 'unset': 'Choose a policy',
-      InvalidDatePolicy.skip.name: 'Skip invalid dates',
-      InvalidDatePolicy.clamp.name: 'Use last valid date',
-    },
-    enabled
-        ? (value) => _change(() {
-            draft.invalidDates = value == 'unset'
-                ? null
-                : InvalidDatePolicy.values.byName(value);
-          })
-        : null,
-  );
+  Widget _invalidDatePolicy(BuildContext context, bool enabled) =>
+      _choice<String>(
+        ScheduleText.missingDates.of(context),
+        () => draft.invalidDates?.name ?? 'unset',
+        {
+          if (draft.invalidDates == null)
+            'unset': ScheduleText.choosePolicy.of(context),
+          InvalidDatePolicy.skip.name: ScheduleText.skipInvalid.of(context),
+          InvalidDatePolicy.clamp.name: ScheduleText.clampInvalid.of(context),
+        },
+        enabled
+            ? (value) => _change(() {
+                draft.invalidDates = value == 'unset'
+                    ? null
+                    : InvalidDatePolicy.values.byName(value);
+              })
+            : null,
+      );
 
-  /// Draws a text field from a retained controller, updating raw draft text.
-  /// Binds a retained controller to its raw field. Flutter formats incoming
+  /// Renders the field label and validation in the current locale. The
+  /// retained controller still holds the raw field text. Flutter formats incoming
   /// text before updating the controller and calls onChanged afterward.
   Widget _input(
+    BuildContext context,
     ScheduleField field,
     Map<ScheduleField, String> errors, {
     required bool enabled,
@@ -315,11 +370,11 @@ final class RecurrenceFields extends StatelessWidget {
       ScheduleField.zone => TextInputType.text,
     },
     decoration: InputDecoration(
-      labelText: field.label,
+      labelText: scheduleFieldName(context, field),
       hintText: hint,
       helperText: helper,
       helperMaxLines: 3,
-      errorText: errors[field],
+      errorText: scheduleValidationText(context, errors[field]),
       errorMaxLines: 3,
       suffixIcon: trailing,
       border: const OutlineInputBorder(),
@@ -350,6 +405,7 @@ final class RecurrenceFields extends StatelessWidget {
       child: DropdownButton<T>(
         value: selection(),
         isExpanded: true,
+        itemHeight: null,
         items: [
           for (final entry in options.entries)
             DropdownMenuItem(

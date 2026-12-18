@@ -244,6 +244,8 @@ void _skippedOccurrenceIntegrationCases() {
     }
   });
 
+  // Skip a date-only slot in the isolated store, inspect its stored placement
+  // in recovery, then restore it and verify the live calendar updates.
   testWidgets(
     'E3-2C skip discovery and restoration update normal agenda without navigation loss',
     (tester) async {
@@ -265,7 +267,7 @@ void _skippedOccurrenceIntegrationCases() {
         expect((cubit.state as CalendarRows).rows.length, count - 1);
         expect(find.byKey(ValueKey(row.id)), findsNothing);
         await _openRecovery(tester);
-        expect(find.text('2030-01-04 (gregorian)'), findsOneWidget);
+        expect(find.text('2030-01-04 (Gregorian) · Date only'), findsOneWidget);
         final action = find.byKey(ValueKey('skipped-${row.id}'));
         expect(action, findsOneWidget);
         await tester.ensureVisible(action);
@@ -339,8 +341,22 @@ void _skippedOccurrenceIntegrationCases() {
         final callback = tester.widget<OutlinedButton>(action).onPressed!;
         final identity = sl<CurrentUserProvider>();
         final owner = identity.currentUser!;
+
+        // Open while authorized, then revoke the profile before Flutter builds
+        // the pushed route. Its fallback must expose only localized guidance.
+        callback();
         await identity.setCurrentUser(null);
-        callback(); // Previously captured activation cannot open another owner's row.
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Profile changed. Close this editor.'),
+          findsOneWidget,
+        );
+        expect(find.byType(OccurrenceEditor), findsNothing);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        // A callback retained from the old page cannot open that row again.
+        callback();
         await tester.pumpAndSettle();
         expect(find.textContaining('Profile changed.'), findsOneWidget);
         expect(find.text('Plan the research brief'), findsNothing);

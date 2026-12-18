@@ -346,13 +346,15 @@ void main() {
         ..unit = RecurrenceStepUnit.months
         ..termination = ScheduleTermination.count;
       draft.text.addAll({
-        ScheduleField.date: '1403-12-30',
-        ScheduleField.start: '23:15',
-        ScheduleField.end: '01:00',
-        ScheduleField.count: '3',
+        ScheduleField.date: '۱۴۰۳-۱۲-۳۰',
+        ScheduleField.start: '۲۳:۱۵',
+        ScheduleField.end: '٠١:٠٠',
+        ScheduleField.step: '۱',
+        ScheduleField.count: '٣',
       });
 
-      // A next-day end and explicit missing-date policy are required.
+      // Persian and Arabic-Indic numerals parse without normalizing the raw
+      // draft. The same overnight and missing-date policies still apply.
       expect(draft.validate().fields[ScheduleField.end], contains('Next day'));
       expect(draft.validate().message, contains('missing from a month'));
       draft
@@ -361,8 +363,21 @@ void main() {
       final rule = draft.validate().rule!;
       expect(rule.anchor, CivilDate(1403, 12, 30));
       expect(rule.occurrenceLimit, 3);
+      expect(rule.interval, 1);
+      expect(rule.time.minuteOfDay, 23 * 60 + 15);
+      expect(rule.time.endMinute, 60);
+      expect(draft.text[ScheduleField.date], '۱۴۰۳-۱۲-۳۰');
       expect(rule.intervalUnit, RecurrenceStepUnit.months);
       expect(rule.time.endsNextDay, isTrue);
+      // A Jalali rule does not seed the Gregorian picker. A Gregorian picker
+      // does accept localized digits, but rejects dates that would roll over.
+      expect(draft.gregorianPickerDate(), isNull);
+      final gregorian = ScheduleDraft(_today);
+      gregorian.text[ScheduleField.date] = '۲۰۳۰-۲-۲۸';
+      expect(gregorian.gregorianPickerDate(), DateTime(2030, 2, 28));
+      gregorian.text[ScheduleField.date] = '۲۰۳۰-۲-۳۱';
+      expect(gregorian.gregorianPickerDate(), isNull);
+
       draft.text[ScheduleField.date] = '1402-12-30';
       expect(draft.validate().fields, contains(ScheduleField.date));
       draft

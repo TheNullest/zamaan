@@ -1,5 +1,18 @@
 import '../../domain/entities/schedule/recurrence_rule.dart';
 
+/// Normalizes Persian and Arabic-Indic numerals at parse time.
+/// Controllers keep the user's raw input and separators still follow the
+/// field grammar, so partial edits and cursor positions remain intact.
+String normalizeScheduleDigits(String input) =>
+    input.replaceAllMapped(RegExp(r'[۰-۹٠-٩]'), (match) {
+      // Each supported Unicode digit block is consecutive. Subtract its zero
+      // code unit before adding the resulting value to ASCII zero.
+      final digit = match[0]!.codeUnitAt(0);
+      return String.fromCharCode(
+        0x30 + digit - (digit >= 0x06f0 ? 0x06f0 : 0x0660),
+      );
+    });
+
 /// Raw text inputs retained independently of the visible fields.
 enum ScheduleField {
   /// Original civil anchor.
@@ -125,7 +138,8 @@ final class ScheduleDraft {
       (shape != ScheduleShape.date && zone == ScheduleZoneMode.fixed) ||
       (frequency != null &&
           (frequency == RecurrenceFrequency.interval ||
-              text[ScheduleField.step] != '1' ||
+              normalizeScheduleDigits(text[ScheduleField.step]!.trim()) !=
+                  '1' ||
               (frequency == RecurrenceFrequency.weekly && days.isNotEmpty) ||
               termination != ScheduleTermination.unlimited ||
               invalidDates == InvalidDatePolicy.clamp));
@@ -143,10 +157,23 @@ final class ScheduleDraft {
     }
   }
 
+  /// Returns a valid Gregorian anchor for a picker, or null for a partial,
+  /// invalid or Jalali input. Constructing DateTime before civil validation
+  /// would silently roll invalid dates into a different month.
+  DateTime? gregorianPickerDate() {
+    if (calendar != ScheduleCalendar.gregorian) return null;
+    try {
+      final anchor = _date(text[ScheduleField.date]!);
+      return DateTime(anchor.year, anchor.month, anchor.day);
+    } on ArgumentError {
+      return null;
+    }
+  }
+
   /// Parses a civil coordinate without using DateTime normalization.
   CivilDate _date(String input) {
     final parts = RegExp(r'^([0-9]{1,4})-([0-9]{1,2})-([0-9]{1,2})$')
-        .firstMatch(input.trim());
+        .firstMatch(normalizeScheduleDigits(input.trim()));
     if (parts == null) throw ArgumentError('Use YYYY-MM-DD.');
     final date = CivilDate(
       int.parse(parts[1]!),
@@ -159,7 +186,8 @@ final class ScheduleDraft {
 
   /// Parses a wall time into minutes; never resolves a zone or rolls over.
   int _minute(String input) {
-    final parts = RegExp(r'^([0-9]{1,2}):([0-9]{2})$').firstMatch(input.trim());
+    final parts = RegExp(r'^([0-9]{1,2}):([0-9]{2})$')
+        .firstMatch(normalizeScheduleDigits(input.trim()));
     if (parts == null ||
         int.parse(parts[1]!) > 23 ||
         int.parse(parts[2]!) > 59) {
@@ -170,7 +198,10 @@ final class ScheduleDraft {
 
   /// Parses a positive integer in SQLite's signed integer range.
   int _positive(String input) {
-    final value = int.tryParse(input.trim(), radix: 10);
+    final value = int.tryParse(
+      normalizeScheduleDigits(input.trim()),
+      radix: 10,
+    );
     if (value == null || value < 1) {
       throw ArgumentError('Enter a positive whole number.');
     }

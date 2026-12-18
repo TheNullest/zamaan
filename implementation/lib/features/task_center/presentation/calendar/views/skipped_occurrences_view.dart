@@ -10,6 +10,8 @@ import '../../../domain/entities/schedule/schedule_definition.dart';
 import '../../../domain/repositories/schedule_repository.dart';
 import '../../../domain/usecases/schedule/schedule_edits.dart';
 import '../../scheduling/occurrence_editor.dart';
+import '../../scheduling/schedule_text.dart';
+import '../../../domain/entities/work_target.dart';
 import '../calendar_navigation.dart';
 
 /// Selected-day recovery route. It observes one bounded committed page and
@@ -240,14 +242,24 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
     try {
       await Navigator.of(context, rootNavigator: true).push<bool>(
         MaterialPageRoute<bool>(
-          builder: (_) {
+          builder: (routeContext) {
             // The recovery listener is already mounted and records even a
             // profile change followed by a return before this route builds.
             if (!mounted || !_owned) {
+              // This route can outlive recovery, so its locale lookup must
+              // use the new route's context even after the parent is disposed.
               return Scaffold(
-                appBar: AppBar(title: const Text('Occurrence details')),
-                body: const Center(
-                  child: Text('Profile changed. Close this editor.'),
+                appBar: AppBar(
+                  title: Text(ScheduleText.details.of(routeContext)),
+                ),
+                body: Center(
+                  child: Text(
+                    scheduleCopy(
+                      routeContext,
+                      'Profile changed. Close this editor.',
+                      'نمایه تغییر کرد. ویرایشگر را ببندید.',
+                    ),
+                  ),
                 ),
               );
             }
@@ -283,39 +295,9 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
     super.dispose();
   }
 
-  /// Uses the captured display calendar, falling back only when a stored
-  /// endpoint lies outside that calendar's supported representation.
-  String _date(int day) {
-    final selected = _route.calendar;
-    final calendar =
-        day >= selected.firstDayNumber && day <= selected.lastDayNumber
-        ? selected
-        : ScheduleCalendar.gregorian;
-    return '${calendar.dateFromDayNumber(day).coordinate} (${calendar.name})';
-  }
-
   /// Formats actual stored placement, never a predicted restore destination.
-  String _placement(BuildContext context, ScheduleOccurrence row) {
-    final placement = row.placement;
-    if (placement.startsAt == null) {
-      return '${_date(placement.civilDay!)} · All day';
-    }
-
-    /// Both endpoints use device-local dates expressed in the display calendar.
-    String local(DateTime instant) {
-      final time = instant.toLocal();
-      final ordinal = CivilDate(
-        time.year,
-        time.month,
-        time.day,
-      ).dayNumber(ScheduleCalendar.gregorian);
-      return '${_date(ordinal)} ${TimeOfDay.fromDateTime(time).format(context)}';
-    }
-
-    final start = local(placement.startsAt!);
-    final end = placement.endsAt;
-    return '${end == null ? start : '$start – ${local(end)}'} (device local)';
-  }
+  String _placement(BuildContext context, ScheduleOccurrence row) =>
+      schedulePlacementLabel(context, row, _route.calendar);
 
   /// A narrow or scaled viewport keeps controls in a single scrollable column.
   /// Protected rows remain inspectable; the editor/repository decides whether
@@ -325,11 +307,17 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
     final page = _page;
     final owned = _owned;
     return Scaffold(
-      appBar: AppBar(title: const Text('Skipped occurrences')),
+      appBar: AppBar(title: Text(ScheduleText.skipped.of(context))),
       body: SafeArea(
         child: !owned
-            ? const Center(
-                child: Text('Profile changed. Close recovery and reopen it.'),
+            ? Center(
+                child: Text(
+                  scheduleCopy(
+                    context,
+                    'Profile changed. Close recovery and reopen it.',
+                    'نمایه تغییر کرد. صفحهٔ بازیابی را ببندید و دوباره باز کنید.',
+                  ),
+                ),
               )
             : Center(
                 child: ConstrainedBox(
@@ -344,39 +332,83 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Last stored placements on the selected day. Restoration returns to the original schedule, which may be on another day.',
+                            Text(
+                              scheduleCopy(
+                                context,
+                                'Last stored placements on the selected day. Restoration returns to the original schedule, which may be on another day.',
+                                'آخرین زمان‌بندی ثبت‌شده در روز انتخابی. رخداد پس از بازگردانی ممکن است طبق برنامهٔ اصلی در روز دیگری قرار بگیرد.',
+                              ),
                             ),
                             if (_route.filters !=
                                 (project: null, category: null, tag: null))
-                              const Text(
-                                'Calendar organization filters applied.',
+                              Text(
+                                scheduleCopy(
+                                  context,
+                                  'Calendar organization filters applied.',
+                                  'فیلترهای دسته‌بندی تقویم اعمال شده‌اند.',
+                                ),
                               ),
-                            const Text(
-                              'Skipped records are excluded from normal calendar counts. Reopen recovery after changing calendar filters or display mode.',
+                            Text(
+                              scheduleCopy(
+                                context,
+                                'Skipped records are excluded from normal calendar counts. Reopen recovery after changing calendar filters or display mode.',
+                                'رخدادهای ردشده در شمار عادی تقویم نمی‌آیند. پس از تغییر فیلترها یا حالت نمایش، این صفحه را دوباره باز کنید.',
+                              ),
                             ),
                             if (_error case final error?) ...[
-                              Text(error),
+                              Text(
+                                scheduleCopy(
+                                  context,
+                                  error,
+                                  'بارگیری رخدادهای ردشده ممکن نیست. دوباره تلاش کنید.',
+                                ),
+                              ),
                               TextButton(
                                 onPressed: () => _load(after: _after),
-                                child: const Text('Retry skipped occurrences'),
+                                child: Text(
+                                  scheduleCopy(
+                                    context,
+                                    'Retry skipped occurrences',
+                                    'تلاش دوباره',
+                                  ),
+                                ),
                               ),
                             ] else if (page == null)
-                              const LinearProgressIndicator(
-                                semanticsLabel: 'Loading skipped occurrences',
+                              LinearProgressIndicator(
+                                semanticsLabel: scheduleCopy(
+                                  context,
+                                  'Loading skipped occurrences',
+                                  'در حال بارگیری رخدادهای ردشده',
+                                ),
                               )
                             else if (page.entries.isEmpty)
-                              const Text('No skipped occurrences on this page')
+                              Text(
+                                scheduleCopy(
+                                  context,
+                                  'No skipped occurrences on this page',
+                                  'در این صفحه رخداد ردشده‌ای وجود ندارد',
+                                ),
+                              )
                             else
                               Text(
-                                '${page.entries.length} shown · Stable ID order',
+                                scheduleCopy(
+                                  context,
+                                  '${page.entries.length} shown',
+                                  '${page.entries.length} رخداد در این صفحه',
+                                ),
                               ),
                             Wrap(
                               children: [
                                 if (_after != null)
                                   TextButton(
                                     onPressed: () => _load(),
-                                    child: const Text('First page'),
+                                    child: Text(
+                                      scheduleCopy(
+                                        context,
+                                        'First page',
+                                        'صفحهٔ اول',
+                                      ),
+                                    ),
                                   ),
                                 if (page?.nextAfterId case final cursor?)
                                   TextButton(
@@ -385,7 +417,13 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
                                         _load(after: cursor);
                                       }
                                     },
-                                    child: const Text('Next page'),
+                                    child: Text(
+                                      scheduleCopy(
+                                        context,
+                                        'Next page',
+                                        'صفحهٔ بعد',
+                                      ),
+                                    ),
                                   ),
                               ],
                             ),
@@ -402,19 +440,40 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(
-                                    '${entry.schedule.target.kind.name} · Skipped',
+                                    entry.schedule.target.kind ==
+                                            WorkTargetKind.task
+                                        ? scheduleCopy(
+                                            context,
+                                            'Task · Skipped',
+                                            'کار · ردشده',
+                                          )
+                                        : scheduleCopy(
+                                            context,
+                                            'Subtask · Skipped',
+                                            'زیرکار · ردشده',
+                                          ),
                                   ),
                                   Text(_placement(context, entry.occurrence)),
                                   if (entry.occurrence.protected)
-                                    const Text('Protected · Read-only'),
+                                    Text(
+                                      scheduleCopy(
+                                        context,
+                                        'Protected · Read-only',
+                                        'محافظت‌شده · فقط خواندنی',
+                                      ),
+                                    ),
                                   OutlinedButton(
                                     key: ValueKey(
                                       'skipped-${entry.occurrence.id}',
                                     ),
                                     onPressed: () =>
                                         unawaited(_open(page, entry)),
-                                    child: const Text(
-                                      'View skipped occurrence',
+                                    child: Text(
+                                      scheduleCopy(
+                                        context,
+                                        'View skipped occurrence',
+                                        'مشاهدهٔ رخداد ردشده',
+                                      ),
                                     ),
                                   ),
                                 ],

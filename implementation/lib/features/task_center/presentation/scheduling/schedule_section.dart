@@ -7,7 +7,7 @@ import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/schedule/schedule_definition.dart';
 import '../../domain/entities/work_target.dart';
 import '../../domain/repositories/schedule_repository.dart';
-import 'schedule_draft.dart';
+import 'schedule_text.dart';
 import 'schedule_editor.dart';
 import 'schedule_editor_cubit.dart';
 
@@ -156,7 +156,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
                       key: ValueKey(schedule.id),
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.event_outlined, size: 20),
-                      title: Text(describeSchedule(schedule.rule)),
+                      title: Text(scheduleRuleLabel(context, schedule.rule)),
                       subtitle: Text(
                         schedule.rule.time.shape == ScheduleShape.legacy
                             ? (persian
