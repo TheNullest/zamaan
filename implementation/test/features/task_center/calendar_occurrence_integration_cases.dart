@@ -569,6 +569,33 @@ void _occurrenceIntegrationCases() {
         await tester.pageBack();
         await tester.pumpAndSettle();
         expect(find.byType(CalendarView), findsOneWidget);
+        // Reopen the same slot from Persian Calendar. The activity header
+        // must keep its civil date in year-month-day order with Persian digits.
+        tester.view.physicalSize = const Size(1280, 960);
+        await tester.pumpWidget(const MyApp(locale: Locale('fa')));
+        await tester.pumpAndSettle();
+        await Scrollable.ensureVisible(tester.element(action), alignment: .4);
+        await tester.pumpAndSettle();
+        await tester.tap(action.hitTestable());
+        await tester.pumpAndSettle();
+        final persianActivityBar = find.widgetWithText(AppBar, 'فعالیت رخداد');
+        expect(persianActivityBar, findsOneWidget);
+        expect(
+          find.textContaining(
+            'Plan the research brief · \u2066۲۰۳۰-۰۱-۰۲\u2069',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.descendant(
+            of: persianActivityBar,
+            matching: find.byType(BackButton),
+          ),
+        );
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = const Size(390, 844);
+        await tester.pumpWidget(const MyApp(locale: Locale('en')));
+        await tester.pumpAndSettle();
         final bar = find.byType(BottomAppBar);
         expect(bar, findsOneWidget);
         // Report a layout exception independently of the destination finder.

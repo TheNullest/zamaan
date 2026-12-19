@@ -1847,3 +1847,15 @@ onboarding, compact display-mode accessibility, saved-occurrence discovery
 for archived plans, and the v13 migration collision guard. The native Windows
 recovery route restored work estimates and dated effort after a cold reopen.
 Physical Android and production release gates remain open.
+
+## Phase 8.4 publication and Phase 9.0
+
+Phase 8.4 has conditional engineering acceptance at the
+[verified published checkpoint](development/milestones/8.4-publication.md).
+The local [Phase 9.0 increment](development/milestones/9.0.md) improves
+bilingual task editing, Calendar activity labels, timer stage and failure
+announcements, and dated effort comparison. The Android release build
+accepts an external signing configuration. The authorized physical session
+verified v11/v12 to v13 migration, v6 Android/Windows exchange, process and
+reminder recovery behaviors, and Persian keyboard entry. Production signing,
+recovery approval and the remaining physical qualification cases are open.

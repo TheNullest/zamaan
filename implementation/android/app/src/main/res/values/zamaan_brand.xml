@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Application name used on the launcher and in Android Settings. -->
+    <string name="zamaan_app_name">Zamaan</string>
+    <!-- Opaque launcher background keeps the mark legible on either OS theme. -->
+    <color name="zamaan_launcher_background">#123C40</color>
+</resources>

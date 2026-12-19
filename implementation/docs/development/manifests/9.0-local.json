@@ -1,0 +1,170 @@
+{
+  "phase": "9.0",
+  "baseline": "b8a83f33887b6bb84d963e0eb26d4f3b755e222a",
+  "branch": "feature/presentation-layer",
+  "status": "Local, unstaged. Production release remains gated.",
+  "hashProvenance": "Exact Windows working bytes before filters. Self-excluded manifest hash.",
+  "pathCount": 23,
+  "paths": [
+    {
+      "path": "implementation/android/app/build.gradle.kts",
+      "change": "modify",
+      "sha256": "93ea0cefbda0e720e4868204a2a211577d4b973b2fc3ce785c55ab795322dfed"
+    },
+    {
+      "path": "implementation/android/app/src/main/AndroidManifest.xml",
+      "change": "modify",
+      "sha256": "be46117da7eb7d3fb828f15a0454219497ea9d34e136b805526252ff1990d776"
+    },
+    {
+      "path": "implementation/android/app/src/main/res/drawable/zamaan_launcher_mark.xml",
+      "change": "add",
+      "sha256": "fc73486d423ee991e4faa5a4db5c4aec35755117b15d1fcc7823bbbc46323ee8"
+    },
+    {
+      "path": "implementation/android/app/src/main/res/mipmap-anydpi-v26/zamaan_launcher.xml",
+      "change": "add",
+      "sha256": "5a8d8108ac6479a383b8328f89ca04bb0a321111c927068cfa5db8440d02ad57"
+    },
+    {
+      "path": "implementation/android/app/src/main/res/mipmap-anydpi/zamaan_launcher.xml",
+      "change": "add",
+      "sha256": "ff0f9359b2b47420a804be492f6bee2b65718b6cbba03c50c50a17bf4561d372"
+    },
+    {
+      "path": "implementation/android/app/src/main/res/values-fa/zamaan_brand.xml",
+      "change": "add",
+      "sha256": "5a233a354547c22a4d279a80169504089fbbac5d38abcf690b82d8d8f28be292"
+    },
+    {
+      "path": "implementation/android/app/src/main/res/values/zamaan_brand.xml",
+      "change": "add",
+      "sha256": "e1a8a14318fd852a43c4c668f0e3fab8f727fcc9c9bc36aac4f2d9880aa40704"
+    },
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "change": "modify",
+      "sha256": "4838063eb52a4c117e5de0321f450afdaf12304b92a5cb188836814b0ec5abea"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "change": "modify",
+      "sha256": "cc3e6e5102c3af2d7f5a4a80b5fdc05c089304a023a5c5bfcd2c399f1390b732"
+    },
+    {
+      "path": "implementation/docs/development/manifests/9.0-local.json",
+      "change": "add",
+      "sha256": null
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "change": "modify",
+      "sha256": "86bcf09fea8742ba72898e46168e6fc3a8aba7be2d5995283ad687401e87cf1e"
+    },
+    {
+      "path": "implementation/docs/development/milestones/8.4-publication.md",
+      "change": "add",
+      "sha256": "7f2eb6289ff98efc3f2ccd498eccfe9f348e7610c9964efde4367a25c3fc44cb"
+    },
+    {
+      "path": "implementation/docs/development/milestones/9.0-android-packaging.md",
+      "change": "add",
+      "sha256": "5aecd3764a6fbe371eb44b6c5867cbcc57dbc2843e2e2112d5070395073e8f8e"
+    },
+    {
+      "path": "implementation/docs/development/milestones/9.0.md",
+      "change": "add",
+      "sha256": "78ed79dc44cb8ba83cad05d10b144efe0021bf747324f9d00c26462f5fe4a215"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "change": "modify",
+      "sha256": "60f88107a60a6c255d797eea45344cd604346c349c5260dd2ad01e8827583bf9"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "change": "modify",
+      "sha256": "3b64ecdfd0586b9d10e1496764e129275fa4bc101e3a55d7d6f2f4d465c48210"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "change": "modify",
+      "sha256": "34ddf12afc6b9cfba8a93cd35be73c7f653c67b2a716c6ff89d6cf39d1d8ce5c"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+      "change": "modify",
+      "sha256": "d99dc1de973e223b03a06cf5f528c3b60e7abd364e16973002740957e13fdf75"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/reports/views/reports_view.dart",
+      "change": "modify",
+      "sha256": "f64f2b3461100c6944df8e6932a460bc53aac8d51412d991c571cba9677c83f5"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+      "change": "modify",
+      "sha256": "1d31d947ef79b05da98afa4486fe90991f2d8db4a67e9a3ada1ec95d217df161"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/timer_controls.dart",
+      "change": "modify",
+      "sha256": "bdea1e5b8ed2b31b6c306b8762dee7b275bde753e91db781b049260a6284b606"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "change": "modify",
+      "sha256": "4924d0770b309dc9a98dd050b8c1214d5a6f37604841f4e8278e0aad69e07dd6"
+    },
+    {
+      "path": "implementation/test/features/task_center/task_form_workspace_test.dart",
+      "change": "modify",
+      "sha256": "4ecd409206d0897097723164df86a0377a5eda2ede24f10b06c50c2875e3c809"
+    }
+  ],
+  "excludedPreexistingPaths": [
+    "implementation/android/gradle.properties",
+    "implementation/.vscode/launch.json",
+    "pubspec.yaml"
+  ],
+  "verification": {
+    "integratedPassed": 572,
+    "integratedFailed": 2,
+    "finalFocusedPassed": 16,
+    "distinctUnitWidgetPassedAcrossRuns": 574,
+    "separateWindowsExchangePassed": 1,
+    "androidMigrationProbePassed": 3,
+    "analyzerIssues": 0,
+    "formattedDartPaths": 6,
+    "localEvidence": [
+      {
+        "file": "phase90-integrated.jsonl",
+        "sha256": "194b503bae89a3c0a465882eb6ee81064ccc261b6d2269eab341399d78b1a327"
+      },
+      {
+        "file": "phase90-repaired.jsonl",
+        "sha256": "8731e69f17f7ac83d0d5ecc123a3af2f9af4d9d0789adbbb3389be65cdb460b4"
+      },
+      {
+        "file": "phase90-render-final.jsonl",
+        "sha256": "dfddad90b65aa412b47e61ac2c1ad15086c882009be6e07776944e90b753f592"
+      },
+      {
+        "file": "phase90-focus-final.jsonl",
+        "sha256": "af71fdaf6adda3ece41dc4896cb05d77b899a92c34806fb1da8d56632980fbe9"
+      },
+      {
+        "file": "phase90_exchange_test.dart",
+        "sha256": "d9b091ac2980cc2ffdde8663b760c28420865ec50c1dc6aa6d8e506d35f8da35"
+      },
+      {
+        "file": "phase90_android_probe.dart",
+        "sha256": "b7b53c7da71831293912b3b49e4a4fe44a2e8e0b8e3e318b780b2a61e33b5ca5"
+      },
+      {
+        "file": "phase90-android-migration-probe.apk",
+        "sha256": "02d1bcc6c3c96d92b5d8fef5b7bfa3fd55bdaf0a11d92311fb1473620b8f9333"
+      }
+    ]
+  }
+}

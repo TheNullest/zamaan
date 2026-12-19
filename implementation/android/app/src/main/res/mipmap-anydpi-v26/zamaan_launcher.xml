@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Separate adaptive layers let Android apply the device's launcher mask. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/zamaan_launcher_background" />
+    <foreground android:drawable="@drawable/zamaan_launcher_mark" />
+</adaptive-icon>

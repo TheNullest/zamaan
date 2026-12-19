@@ -2,12 +2,13 @@
     <!-- Special access is requested only after an explicit in-app action. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <application
-        android:label="zamaan"
+        android:label="@string/zamaan_app_name"
         android:name="${applicationName}"
+        android:supportsRtl="true"
         android:allowBackup="false"
         android:fullBackupContent="@xml/zamaan_backup_legacy"
         android:dataExtractionRules="@xml/zamaan_data_extraction"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/zamaan_launcher">
         <!-- Handles installed one-shots. Startup reconciliation handles recovery
              because the plugin boot receiver can reinstall expired requests. -->
         <receiver

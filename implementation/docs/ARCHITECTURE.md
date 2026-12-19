@@ -1146,3 +1146,12 @@ The v13 migration rejects an unexpected effort-log object within the upgrade
 transaction. An earlier additive step and the schema version roll back
 together. The Windows application recovery fixture now checks runtime
 replacement and cold reopen of an archive with effort revisions.
+
+## Phase 9.0 release preparation
+
+Android ordinary release builds use the release operator's private signing
+configuration when supplied. Explicit evaluation builds use the independent
+evaluation package and debug signer. A build without a production signer
+produces an unsigned ordinary bundle. The existing Dart recovery gate also
+requires the isolated package and explicit evaluation slot. See the
+[Android packaging procedure](development/milestones/9.0-android-packaging.md).

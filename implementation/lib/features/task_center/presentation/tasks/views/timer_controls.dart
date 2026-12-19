@@ -168,6 +168,40 @@ Future<bool> _confirmSwitch(
     ) ??
     false;
 
+/// Announces changes in recovery and command status without reading elapsed ticks.
+/// Each message also stays visible beside the applicable timer controls.
+Widget _timerStatusNotice(
+  BuildContext context,
+  TimerState state,
+  bool bilingual,
+) {
+  final error = state.error;
+  if (error == null && !state.clockIssue) return const SizedBox.shrink();
+  return Semantics(
+    liveRegion: true,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (error != null)
+          Text(
+            _timerFailure(context, bilingual, error),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        if (state.clockIssue)
+          Text(
+            _timerText(
+              context,
+              bilingual,
+              'Device clock changed. Correct the device clock, then recheck. Saved time is unchanged.',
+              'ساعت دستگاه تغییر کرده است. ساعت را اصلاح و دوباره بررسی کنید. زمان ثبت‌شده تغییر نکرده است.',
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 /// Offers explicit revalidation of the original process anchor without replacing
 /// its observation. A durable resolution may require review after restart.
 Widget _clockRecheck(
@@ -556,20 +590,7 @@ class TargetTimerControls extends StatelessWidget {
                 ),
               ),
             ),
-          if (state.error != null)
-            Text(
-              _timerFailure(context, bilingual, state.error!),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          if (state.clockIssue)
-            Text(
-              _timerText(
-                context,
-                bilingual,
-                'Device clock changed. Correct the device clock, then recheck. Saved time is unchanged.',
-                'ساعت دستگاه تغییر کرده است. ساعت را اصلاح و دوباره بررسی کنید. زمان ثبت‌شده تغییر نکرده است.',
-              ),
-            ),
+          _timerStatusNotice(context, state, bilingual),
           if (state.clockIssue)
             _clockRecheck(context, timer, state, bilingual, canAct),
           if (state.clockIssue && matches.any((t) => t.clockReviewId != null))
@@ -726,11 +747,7 @@ class TimerOverview extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (state.busy) const LinearProgressIndicator(),
-          if (state.error != null)
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text(_timerFailure(context, bilingual, state.error!)),
-            ),
+          _timerStatusNotice(context, state, bilingual),
           if (!state.ready)
             TextButton(
               onPressed: state.busy ? null : timer.refresh,
@@ -741,15 +758,6 @@ class TimerOverview extends StatelessWidget {
                   'Reload timer state',
                   'بارگیری دوبارهٔ وضعیت زمان‌سنج',
                 ),
-              ),
-            ),
-          if (state.clockIssue)
-            Text(
-              _timerText(
-                context,
-                bilingual,
-                'Device clock changed. Correct the device clock, then recheck. Saved time is unchanged.',
-                'ساعت دستگاه تغییر کرده است. ساعت را اصلاح و دوباره بررسی کنید. زمان ثبت‌شده تغییر نکرده است.',
               ),
             ),
           if (state.clockIssue)

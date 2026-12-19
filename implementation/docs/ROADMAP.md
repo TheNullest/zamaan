@@ -767,3 +767,11 @@ compact display selection, saved occurrence plans and migration rollback.
 The native Windows v6 recovery route passed. Physical Android, remaining
 end-to-end bilingual and accessibility coverage, and production gates are
 outstanding.
+
+## Phase 9.0 — Production readiness and release qualification
+
+[Phase 8.4 publication](development/milestones/8.4-publication.md) is verified.
+The [local Phase 9.0 increment](development/milestones/9.0.md) improves task
+and calendar localization, timer feedback, report presentation and Android
+release preparation. Physical Android, signed distribution, recovery
+approval and native performance and accessibility qualification remain open.

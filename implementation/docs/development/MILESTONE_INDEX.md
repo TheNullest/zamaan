@@ -493,3 +493,10 @@ required for Phase 8.3 Git publication.
 [Published Phase 8.3 checkpoint](https://github.com/TheNullest/zamaan/commit/d575fb7db2491153f9040f3b9b3021eb2a1ba980).
 [Phase 8.4 scope and validation](milestones/8.4.md) and
 [local integrity manifest](manifests/8.4-local.json).
+
+## Phase 8.4 publication and Phase 9.0 local increment
+
+[Phase 8.4 published checkpoint](milestones/8.4-publication.md), with
+conditional engineering acceptance. [Phase 9.0 scope and validation](milestones/9.0.md),
+[packaging procedure](milestones/9.0-android-packaging.md) and
+[local inventory](manifests/9.0-local.json).

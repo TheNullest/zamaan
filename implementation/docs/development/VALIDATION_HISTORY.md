@@ -1142,3 +1142,14 @@ v1-v12 starting versions through v13 (basic schema, completed task, FK checks;
 older fixture/reconstructed shapes as documented). The independent Flutter
 runner could not start due to its SDK cache lock. No independent Android or
 new archive matrix is claimed. [Scope and limitations](milestones/8.4.md).
+
+## Phase 8.4 publication and Phase 9.0 host verification
+
+The [Phase 8.4 publication](milestones/8.4-publication.md) verified the
+21-path scope and live checkpoint using accepted SDK evidence. Phase 9.0
+executed an integrated host run and focused repairs, inspected rendered
+English and Persian widgets, and measured the 5,000- and 20,000-interval
+repository fixtures. A physical Android session added isolated v13 migration,
+v6 exchange with a disposable Windows SQLite installation, actual reminder
+delivery after process closure and Persian keyboard evidence.
+[Phase 9.0 results and evidence boundaries](milestones/9.0.md).

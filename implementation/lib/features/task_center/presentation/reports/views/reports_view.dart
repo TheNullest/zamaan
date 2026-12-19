@@ -358,15 +358,6 @@ class _ReportsViewState extends State<ReportsView> {
                       _filters(context, now, entries, filter),
                       if (_target case final target?
                           when widget.insights != null)
-                        WorkEffortPanel(
-                          key: ValueKey(('report-effort', target)),
-                          repository: widget.insights!,
-                          owner: _owner,
-                          target: target,
-                          editable: false,
-                        ),
-                      if (_target case final target?
-                          when widget.insights != null)
                         if (filter.inclusiveDates(now) case final dates?)
                           _PeriodEffort(
                             key: ValueKey((target, dates.start, dates.end)),
@@ -376,6 +367,15 @@ class _ReportsViewState extends State<ReportsView> {
                             dates: dates,
                             actual: report.coverage.recordedMicros,
                           ),
+                      if (_target case final target?
+                          when widget.insights != null)
+                        WorkEffortPanel(
+                          key: ValueKey(('report-effort', target)),
+                          repository: widget.insights!,
+                          owner: _owner,
+                          target: target,
+                          editable: false,
+                        ),
                       if (report.closedCount > 0 && widget.insights != null)
                         _historicalOrganization(context, report, filter, now),
                       const SizedBox(height: 16),
@@ -1050,7 +1050,8 @@ class _PeriodEffortState extends State<_PeriodEffort> {
     _ordinal(widget.dates.end),
   );
 
-  /// Leaves missing plans unknown and labels the extent of partial allocation.
+  /// Shows the dated plan and recorded time before lifetime effort.
+  /// Only complete day coverage supports a period progress indicator.
   @override
   Widget build(BuildContext context) => EditorSection(
     title: historyText(
@@ -1111,6 +1112,14 @@ class _PeriodEffortState extends State<_PeriodEffort> {
                 'روزهای برنامه‌ریزی‌شده · $allocation از $totalDays',
               ),
             ),
+            if (plan.allocatedDays > 0 && plan.allocatedDays < days)
+              Text(
+                historyText(
+                  context,
+                  'The plan covers only the allocated days.',
+                  'برنامه فقط روزهای دارای تخصیص را پوشش می‌دهد.',
+                ),
+              ),
             if (plan.allocatedDays == days && plannedMicros != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),

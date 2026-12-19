@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Persian label shown by the Android launcher. -->
+    <string name="zamaan_app_name">زمان</string>
+</resources>

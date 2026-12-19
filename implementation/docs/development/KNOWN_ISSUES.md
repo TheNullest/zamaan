@@ -739,3 +739,14 @@ reminders, native timer recovery, offline restart, migration and archive
 exchange on that device remain open. Other cross-route ownership issues and
 application-wide translation coverage need scoped evidence. Production Android
 signing and production recovery approval are outstanding.
+
+## Phase 9.0 release gates
+
+The isolated phone passed v11/v12 to v13, portable v6 exchange, timer
+process recovery, closed-process reminder delivery, permission
+changes, subtask reminder retirement and Persian keyboard navigation.
+Clean install, other Android upgrade cases, reboot recovery, offline cold
+start, device-clock anomalies and TalkBack remain open. Production signing,
+system-transfer exclusion, recovery approval, dependency and notice review,
+signed split verification and representative device performance remain due.
+See [Phase 9.0](milestones/9.0.md).

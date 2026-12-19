@@ -457,6 +457,36 @@ void main() {
             .text,
         'Unsaved parent draft',
       );
+      // Persian IME Next moves to the description on the compact editor.
+      // Sending the framework action exercises the same focus traversal
+      // used by a software keyboard without an operating-system IME.
+      await Scrollable.ensureVisible(tester.element(title), alignment: .2);
+      await tester.pumpAndSettle();
+      await tester.tap(title.hitTestable());
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      final description = find.descendant(
+        of: find.widgetWithText(TextFormField, 'توضیحات'),
+        matching: find.byType(EditableText),
+      );
+      final englishDraft = tester.widget<EditableText>(description);
+      expect(englishDraft.focusNode.hasFocus, isTrue);
+      expect(englishDraft.textDirection, TextDirection.ltr);
+      // Changing only the draft switches direction without losing focus.
+      // The leading digits do not determine the paragraph direction.
+      await tester.enterText(description, '۲۰ یادداشت.');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<EditableText>(description).textDirection,
+        TextDirection.rtl,
+      );
+      expect(
+        tester.widget<EditableText>(description).focusNode.hasFocus,
+        isTrue,
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await _capture(tester, surface, 'mobile-persian-advanced');
 

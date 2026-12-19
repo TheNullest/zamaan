@@ -599,7 +599,7 @@ final class _CalendarViewState extends State<CalendarView> {
     }
   }
 
-  /// Opens the selected activity context without reusing the editing command.
+  /// Opens an exact activity context with a localized placement label.
   /// A captured row cannot silently turn into another occurrence or profile.
   Future<void> _openActivity(
     CalendarRows snapshot,
@@ -624,7 +624,7 @@ final class _CalendarViewState extends State<CalendarView> {
         day < nav.calendar.firstDayNumber || day > nav.calendar.lastDayNumber
         ? ScheduleCalendar.gregorian
         : nav.calendar;
-    final date = displayCalendar.dateFromDayNumber(day).coordinate;
+    final date = _civilLabel(context, displayCalendar.dateFromDayNumber(day));
     // Render the exclusive end in the same display calendar without changing
     // either UTC boundary or interpreting floating ordinals as instants.
     String endLabel(DateTime instant) {

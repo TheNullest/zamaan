@@ -31,6 +31,25 @@ import 'package:zamaan/features/task_center/domain/repositories/task/work_insigh
 import '../../activity/occurrence_activity_picker.dart';
 import '../../activity/occurrence_activity_label.dart';
 
+/// Finds the first alphabetic character, skipping leading numbers and symbols.
+final _draftLetter = RegExp(r'\p{Letter}', unicode: true);
+
+/// Recognizes the right-to-left scripts used in task text.
+final _rightToLeftLetter = RegExp(
+  r'[\p{Script=Arabic}\p{Script=Hebrew}]',
+  unicode: true,
+);
+
+/// Chooses the paragraph base direction from the first letter in a draft.
+/// A blank or number-only draft follows the interface until text is entered.
+TextDirection _draftDirection(BuildContext context, String? draft) {
+  final firstLetter = _draftLetter.firstMatch(draft ?? '')?.group(0);
+  if (firstLetter == null) return Directionality.of(context);
+  return _rightToLeftLetter.hasMatch(firstLetter)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+}
+
 /// Binds task drafts to their Cubit and separate reactive organization choices.
 /// Goals, history and schedules require saved record identities.
 class TaskFormView extends StatelessWidget {
@@ -302,6 +321,7 @@ class TaskFormView extends StatelessWidget {
 
   /// Places task details and tools beside organization and schedules when
   /// space allows. Resizing changes widths without moving fields to new parents.
+  /// The task title advances to the following field using the platform keyboard.
   Widget _overview(BuildContext context, TaskFormLoaded draft) {
     final theme = Theme.of(context);
     final task = draft.task;
@@ -381,6 +401,8 @@ class TaskFormView extends StatelessWidget {
                       key: const ValueKey('task-title'),
                       initialValue: task.title,
                       enabled: !draft.isSaving,
+                      textInputAction: TextInputAction.next,
+                      textDirection: _draftDirection(context, task.title),
                       decoration: InputDecoration(
                         labelText: _editorText(context, 'Title', 'عنوان'),
                       ),
@@ -390,6 +412,7 @@ class TaskFormView extends StatelessWidget {
                     TextFormField(
                       initialValue: task.description,
                       enabled: !draft.isSaving,
+                      textDirection: _draftDirection(context, task.description),
                       minLines: 2,
                       maxLines: 5,
                       decoration: InputDecoration(
@@ -526,9 +549,12 @@ class TaskFormView extends StatelessWidget {
   /// Keeps each child's title, status and actions in one keyed card. Schedule
   /// navigation uses the saved child identity and leaves the parent draft open.
   /// Archived cards show their retained records and allow explicit restoration.
+  /// The keyboard advances to notes when Advanced mode exposes that field.
   Widget _subtaskCard(BuildContext context, TaskFormLoaded draft, int index) {
     final child = draft.subtasks[index];
     final recordedMinutes = child.totalSpentTime?.inMinutes ?? 0;
+    final minutes = MaterialLocalizations.of(context)
+        .formatDecimal(recordedMinutes);
     final target = WorkTarget.subtask(child.id);
     final form = context.read<TaskFormCubit>();
     final theme = Theme.of(context);
@@ -574,6 +600,10 @@ class TaskFormView extends StatelessWidget {
             TextFormField(
               initialValue: child.title,
               enabled: canEdit,
+              textDirection: _draftDirection(context, child.title),
+              textInputAction: advanced
+                  ? TextInputAction.next
+                  : TextInputAction.done,
               decoration: InputDecoration(
                 labelText: _editorText(
                   context,
@@ -589,6 +619,7 @@ class TaskFormView extends StatelessWidget {
                 key: ValueKey(('subtask-description', child.id)),
                 initialValue: child.description,
                 enabled: canEdit,
+                textDirection: _draftDirection(context, child.description),
                 minLines: 1,
                 maxLines: 3,
                 decoration: InputDecoration(
@@ -613,8 +644,8 @@ class TaskFormView extends StatelessWidget {
               Text(
                 _editorText(
                   context,
-                  'Recorded time: $recordedMinutes min',
-                  'زمان ثبت‌شده: $recordedMinutes دقیقه',
+                  'Recorded time: $minutes min',
+                  'زمان ثبت‌شده: $minutes دقیقه',
                 ),
               ),
             if (!child.isNew) ...[
