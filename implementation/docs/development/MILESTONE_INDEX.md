@@ -469,3 +469,14 @@ require separate closeout.
 [Qualification record](milestones/8.1-A.md) and [working-byte inventory](manifests/8.1-A-local.json).
 Continues the Phase 8.1 local candidate. Physical installation and subsequent
 runtime qualification remain open.
+
+## Combined Phase 8.1 and 8.1-A publication
+
+[Verified publication](milestones/8.1-publication.md) at
+\`5b17648223d2949a3358ed189fe31aad0c8c271f\`.
+Conditional engineering acceptance.
+
+## Phase 8.2 local increment
+
+[Implementation and validation](milestones/8.2.md) and
+[working-byte inventory](manifests/8.2-local.json).

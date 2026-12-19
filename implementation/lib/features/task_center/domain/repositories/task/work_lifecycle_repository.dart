@@ -10,10 +10,10 @@ enum WorkLifecycleAction {
   /// Returns cancelled work to pending.
   reopen,
 
-  /// Moves a task into the archive without changing its completion status.
+  /// Moves a task or subtask into the archive without changing its completion status.
   archive,
 
-  /// Returns a task to the regular workspace.
+  /// Returns a task or subtask to the regular workspace.
   unarchive,
 }
 

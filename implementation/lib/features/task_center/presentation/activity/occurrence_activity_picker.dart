@@ -11,6 +11,8 @@ import '../../domain/entities/work_target.dart';
 import '../../domain/repositories/occurrence_activity_authority.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import '../history/time_entry_editor.dart';
+import '../history/history_filters.dart' show historyText;
+import '../scheduling/schedule_draft.dart' show normalizeScheduleDigits;
 import 'occurrence_activity_label.dart';
 import 'occurrence_activity_selection.dart';
 
@@ -23,11 +25,13 @@ typedef OpenOccurrenceActivity = Future<void> Function(
 
 /// Converts an explicit civil date to independent floating and timed windows.
 /// Device midnights are constructed separately to respect short/long DST days.
+/// Persian and Arabic-Indic input shares the schedule editor’s digit rules.
 MaterializationWindow occurrenceActivityDay(
   String input,
   ScheduleCalendar calendar,
 ) {
-  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(input.trim());
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$')
+      .firstMatch(normalizeScheduleDigits(input).trim());
   if (match == null) {
     throw ArgumentError('Enter a date as YYYY-MM-DD.');
   }
@@ -215,7 +219,10 @@ final class _OccurrenceActivityPickerState
     } on Object {
       if (_current && token == _generation) {
         setState(
-          () => _error = 'Unable to load owned activity targets. Retry.',
+          () => _error = _text(
+            'Unable to load owned activity targets. Retry.',
+            'بارگذاری کارها ممکن نیست. دوباره تلاش کنید.',
+          ),
         );
       }
     } finally {
@@ -253,11 +260,21 @@ final class _OccurrenceActivityPickerState
       if (!_current || token != _generation) return;
       setState(() {
         _history = ids;
-        if (ids.isEmpty) _error = 'No saved occurrence activity.';
+        if (ids.isEmpty) {
+          _error = _text(
+            'No saved occurrence activity.',
+            'فعالیتی برای رخدادها ثبت نشده است.',
+          );
+        }
       });
     } on Object {
       if (_current && token == _generation) {
-        setState(() => _error = 'Saved activity unavailable. Retry.');
+        setState(
+          () => _error = _text(
+            'Saved activity unavailable. Retry.',
+            'فعالیت ثبت‌شده در دسترس نیست. دوباره تلاش کنید.',
+          ),
+        );
       }
     } finally {
       if (_current && token == _generation) setState(() => _loading = false);
@@ -349,8 +366,14 @@ final class _OccurrenceActivityPickerState
           () => _error = error is StateError
               ? error.message
               : error is ArgumentError
-              ? error.message.toString()
-              : 'Unable to load occurrences. Retry.',
+              ? _text(
+                  error.message.toString(),
+                  'تاریخ معتبری به قالب سال-ماه-روز وارد کنید.',
+                )
+              : _text(
+                  'Unable to load occurrences. Retry.',
+                  'بارگذاری رخدادها ممکن نیست. دوباره تلاش کنید.',
+                ),
         );
       }
     } finally {
@@ -418,6 +441,18 @@ final class _OccurrenceActivityPickerState
       final label = _targets
           .singleWhere((option) => option.target == target)
           .label;
+      final status = switch (observed.occurrence.state) {
+        ScheduledOccurrenceState.planned => _text('planned', 'برنامه‌ریزی‌شده'),
+        ScheduledOccurrenceState.completed => _text('completed', 'تکمیل‌شده'),
+        ScheduledOccurrenceState.cancelled => _text('cancelled', 'لغوشده'),
+      };
+      final skipped =
+          observed.exception != null && observed.exception!.destination == null;
+      if (!mounted) return;
+      final placement = describeOccurrenceReference(
+        OccurrenceActivityReference.fromOccurrence(observed.occurrence),
+        context: context,
+      );
       final captured = OccurrenceActivitySelection(
         repository: widget.repository,
         authority: widget.authority,
@@ -425,7 +460,7 @@ final class _OccurrenceActivityPickerState
         observed: observed,
         historyOnly: saved != null,
         label:
-            '$label · ${describeOccurrenceReference(OccurrenceActivityReference.fromOccurrence(observed.occurrence))} · ${observed.occurrence.state.name}${observed.exception != null && observed.exception!.destination == null ? " · Skipped" : ""}',
+            '$label · $placement · ${skipped ? _text('Skipped', 'ردشده') : status}',
       );
       selection = captured;
       if (!captured.current || !mounted) {
@@ -443,8 +478,14 @@ final class _OccurrenceActivityPickerState
           _history = const [];
           _searched = false;
           _error = saved == null
-              ? 'Occurrence changed or is unavailable. Search again.'
-              : 'Saved occurrence unavailable. Retired and legacy slots cannot be opened.';
+              ? _text(
+                  'Occurrence changed or is unavailable. Search again.',
+                  'رخداد تغییر کرده یا در دسترس نیست. دوباره جست‌وجو کنید.',
+                )
+              : _text(
+                  'Saved occurrence unavailable. Retired and legacy slots cannot be opened.',
+                  'رخداد ثبت‌شده در دسترس نیست. بعضی رخدادهای قدیمی قابل باز کردن نیستند.',
+                );
         });
       }
     } finally {
@@ -454,6 +495,10 @@ final class _OccurrenceActivityPickerState
       }
     }
   }
+
+  /// Localizes picker labels and feedback using the current UI language.
+  String _text(String english, String persian) =>
+      historyText(context, english, persian);
 
   /// Invalidates pending callbacks, cancels identity observation and releases text.
   @override
@@ -472,15 +517,18 @@ final class _OccurrenceActivityPickerState
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Select an exact scheduled slot. The actual work date can differ. Nothing is selected automatically.',
+        Text(
+          _text(
+            'Choose a scheduled occurrence to link your activity.',
+            'برای پیوند فعالیت، یک رخداد زمان‌بندی‌شده انتخاب کنید.',
+          ),
         ),
         if (widget.fixedTarget == null)
           DropdownButton<WorkTarget>(
             key: const ValueKey('activity-picker-target'),
             value: _target,
             isExpanded: true,
-            hint: const Text('Choose task or subtask'),
+            hint: Text(_text('Choose task or subtask', 'انتخاب کار یا زیرکار')),
             items: [
               for (final option in _targets)
                 DropdownMenuItem(
@@ -503,14 +551,14 @@ final class _OccurrenceActivityPickerState
           key: const ValueKey('activity-picker-calendar'),
           value: _calendar,
           isExpanded: true,
-          items: const [
+          items: [
             DropdownMenuItem(
               value: ScheduleCalendar.gregorian,
-              child: Text('Gregorian'),
+              child: Text(_text('Gregorian', 'میلادی')),
             ),
             DropdownMenuItem(
               value: ScheduleCalendar.jalali,
-              child: Text('Jalali'),
+              child: Text(_text('Jalali', 'جلالی')),
             ),
           ],
           onChanged: _loading || _opening
@@ -537,26 +585,36 @@ final class _OccurrenceActivityPickerState
           controller: _date,
           enabled: !_loading && !_opening,
           keyboardType: TextInputType.datetime,
-          decoration: const InputDecoration(labelText: 'Date (YYYY-MM-DD)'),
+          textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            labelText: _text('Date (YYYY-MM-DD)', 'تاریخ (سال-ماه-روز)'),
+          ),
+          onSubmitted: (_) => _search(),
           onChanged: (_) => _changed(),
         ),
         FilledButton(
           onPressed: _loading || _opening || !_targetsReady || _target == null
               ? null
               : _search,
-          child: const Text('Find occurrences'),
+          child: Text(_text('Find occurrences', 'جست‌وجوی رخدادها')),
         ),
         if (widget.loadHistory != null)
           TextButton(
             onPressed: _loading || _opening || !_targetsReady || _target == null
                 ? null
                 : _saved,
-            child: const Text('Saved activity & historical targets'),
+            child: Text(
+              _text(
+                'Saved activity & historical targets',
+                'فعالیت ثبت‌شده و هدف‌های تاریخی',
+              ),
+            ),
           ),
         if (!_targetsReady && !_loading)
           TextButton(
             onPressed: _loadTargets,
-            child: const Text('Retry targets'),
+            child: Text(_text('Retry targets', 'بارگذاری دوبارهٔ کارها')),
           ),
         if (_loading || _opening) const LinearProgressIndicator(),
         if (_error != null)
@@ -565,14 +623,25 @@ final class _OccurrenceActivityPickerState
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         if (_history.isNotEmpty)
-          const Text(
-            'Saved activity across all dates. Open a slot to review targets or correct records.',
+          Text(
+            _text(
+              'Open a saved occurrence to review targets or correct records.',
+              'رخداد ثبت‌شده را برای بررسی هدف‌ها یا اصلاح رکوردها باز کنید.',
+            ),
           ),
         if (_history.isEmpty && !_searched && !_loading && _error == null)
-          const Text('Choose a target and date to search.'),
+          Text(
+            _text(
+              'Choose a target and date to search.',
+              'برای جست‌وجو، کار و تاریخ را انتخاب کنید.',
+            ),
+          ),
         if (_searched && _rows.isEmpty)
-          const Text(
-            'No eligible scheduled occurrences on this day. Skipped, cancelled and legacy slots are not offered.',
+          Text(
+            _text(
+              'No eligible scheduled occurrences on this day.',
+              'رخداد قابل انتخابی در این روز وجود ندارد.',
+            ),
           ),
       ],
     ),
@@ -581,9 +650,16 @@ final class _OccurrenceActivityPickerState
   /// Scrollable target/date chooser with explicit loading, empty and error states.
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Select occurrence')),
+    appBar: AppBar(title: Text(_text('Select occurrence', 'انتخاب رخداد'))),
     body: !_current
-        ? const Center(child: Text('Profile changed. Close this picker.'))
+        ? Center(
+            child: Text(
+              _text(
+                'Profile changed. Close this picker.',
+                'نمایه تغییر کرده است. این پنجره را ببندید.',
+              ),
+            ),
+          )
         : SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -598,7 +674,8 @@ final class _OccurrenceActivityPickerState
                     if (_history.isNotEmpty) {
                       final id = _history[index - 1];
                       return ListTile(
-                        title: Text('Saved occurrence $id'),
+                        key: ValueKey(('saved-activity-occurrence', id)),
+                        title: Text(_text('Saved occurrence', 'رخداد ثبت‌شده')),
                         subtitle: OccurrenceActivityLabel(
                           key: ValueKey(id),
                           target: _target!,
@@ -617,12 +694,16 @@ final class _OccurrenceActivityPickerState
                           OccurrenceActivityReference.fromOccurrence(
                             choice.row,
                           ),
+                          context: context,
                         ),
                       ),
                       subtitle: Text(
                         choice.row.state == ScheduledOccurrenceState.completed
-                            ? 'Completed · late activity allowed'
-                            : 'Planned',
+                            ? _text(
+                                'Completed · late activity allowed',
+                                'تکمیل‌شده · ثبت فعالیت با تأخیر مجاز است',
+                              )
+                            : _text('Planned', 'برنامه‌ریزی‌شده'),
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       enabled: !_loading && !_opening,

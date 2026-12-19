@@ -807,7 +807,10 @@ void _occurrenceIntegrationCases() {
         expect(find.text('Duration target: 120m 0s'), findsOneWidget);
         await tap('Select occurrence activity');
         await tap('Saved activity & historical targets');
-        await tap('Saved occurrence $id');
+        await _r9Tap(
+          tester,
+          find.byKey(ValueKey(('saved-activity-occurrence', id))),
+        );
         expect(
           find.textContaining('New activity is unavailable'),
           findsOneWidget,
@@ -890,7 +893,10 @@ void _occurrenceIntegrationCases() {
         [id],
       );
       await tap('Saved activity & historical targets');
-      await tap('Saved occurrence $id');
+      await _r9Tap(
+        tester,
+        find.byKey(ValueKey(('saved-activity-occurrence', id))),
+      );
       await _r9Tap(
         tester,
         find.byKey(const ValueKey('occurrence-quantity-activity')),

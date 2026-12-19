@@ -3938,6 +3938,231 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
   }
 }
 
+class SubtaskArchives extends Table
+    with TableInfo<SubtaskArchives, SubtaskArchive> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  SubtaskArchives(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [subtaskId, ownerId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'subtask_archives';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SubtaskArchive> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subtaskIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {subtaskId};
+  @override
+  SubtaskArchive map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SubtaskArchive(
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+    );
+  }
+
+  @override
+  SubtaskArchives createAlias(String alias) {
+    return SubtaskArchives(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class SubtaskArchive extends DataClass implements Insertable<SubtaskArchive> {
+  final String subtaskId;
+  final String ownerId;
+  const SubtaskArchive({required this.subtaskId, required this.ownerId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['subtask_id'] = Variable<String>(subtaskId);
+    map['owner_id'] = Variable<String>(ownerId);
+    return map;
+  }
+
+  SubtaskArchivesCompanion toCompanion(bool nullToAbsent) {
+    return SubtaskArchivesCompanion(
+      subtaskId: Value(subtaskId),
+      ownerId: Value(ownerId),
+    );
+  }
+
+  factory SubtaskArchive.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SubtaskArchive(
+      subtaskId: serializer.fromJson<String>(json['subtask_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'subtask_id': serializer.toJson<String>(subtaskId),
+      'owner_id': serializer.toJson<String>(ownerId),
+    };
+  }
+
+  SubtaskArchive copyWith({String? subtaskId, String? ownerId}) =>
+      SubtaskArchive(
+        subtaskId: subtaskId ?? this.subtaskId,
+        ownerId: ownerId ?? this.ownerId,
+      );
+  SubtaskArchive copyWithCompanion(SubtaskArchivesCompanion data) {
+    return SubtaskArchive(
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubtaskArchive(')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('ownerId: $ownerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(subtaskId, ownerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SubtaskArchive &&
+          other.subtaskId == this.subtaskId &&
+          other.ownerId == this.ownerId);
+}
+
+class SubtaskArchivesCompanion extends UpdateCompanion<SubtaskArchive> {
+  final Value<String> subtaskId;
+  final Value<String> ownerId;
+  final Value<int> rowid;
+  const SubtaskArchivesCompanion({
+    this.subtaskId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SubtaskArchivesCompanion.insert({
+    required String subtaskId,
+    required String ownerId,
+    this.rowid = const Value.absent(),
+  }) : subtaskId = Value(subtaskId),
+       ownerId = Value(ownerId);
+  static Insertable<SubtaskArchive> custom({
+    Expression<String>? subtaskId,
+    Expression<String>? ownerId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SubtaskArchivesCompanion copyWith({
+    Value<String>? subtaskId,
+    Value<String>? ownerId,
+    Value<int>? rowid,
+  }) {
+    return SubtaskArchivesCompanion(
+      subtaskId: subtaskId ?? this.subtaskId,
+      ownerId: ownerId ?? this.ownerId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubtaskArchivesCompanion(')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class TaskTags extends Table with TableInfo<TaskTags, TaskTag> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -15408,6 +15633,7 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     'subtasks_owner_parent',
     'CREATE INDEX subtasks_owner_parent ON subtasks (owner_id, task_id)',
   );
+  late final SubtaskArchives subtaskArchives = SubtaskArchives(this);
   late final TaskTags taskTags = TaskTags(this);
   late final Index taskTagsOwnerTag = Index(
     'task_tags_owner_tag',
@@ -15518,6 +15744,7 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     tasksOwnerStatus,
     subtasks,
     subtasksOwnerParent,
+    subtaskArchives,
     taskTags,
     taskTagsOwnerTag,
     quantityUnits,
@@ -19215,6 +19442,158 @@ typedef $SubtasksProcessedTableManager =
       (Subtask, $SubtasksReferences),
       Subtask,
       PrefetchHooks Function({bool ownerId})
+    >;
+typedef $SubtaskArchivesCreateCompanionBuilder =
+    SubtaskArchivesCompanion Function({
+      required String subtaskId,
+      required String ownerId,
+      Value<int> rowid,
+    });
+typedef $SubtaskArchivesUpdateCompanionBuilder =
+    SubtaskArchivesCompanion Function({
+      Value<String> subtaskId,
+      Value<String> ownerId,
+      Value<int> rowid,
+    });
+
+class $SubtaskArchivesFilterComposer
+    extends Composer<_$ZamaanDatabase, SubtaskArchives> {
+  $SubtaskArchivesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $SubtaskArchivesOrderingComposer
+    extends Composer<_$ZamaanDatabase, SubtaskArchives> {
+  $SubtaskArchivesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $SubtaskArchivesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, SubtaskArchives> {
+  $SubtaskArchivesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+}
+
+class $SubtaskArchivesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          SubtaskArchives,
+          SubtaskArchive,
+          $SubtaskArchivesFilterComposer,
+          $SubtaskArchivesOrderingComposer,
+          $SubtaskArchivesAnnotationComposer,
+          $SubtaskArchivesCreateCompanionBuilder,
+          $SubtaskArchivesUpdateCompanionBuilder,
+          (
+            SubtaskArchive,
+            BaseReferences<_$ZamaanDatabase, SubtaskArchives, SubtaskArchive>,
+          ),
+          SubtaskArchive,
+          PrefetchHooks Function()
+        > {
+  $SubtaskArchivesTableManager(_$ZamaanDatabase db, SubtaskArchives table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $SubtaskArchivesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $SubtaskArchivesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $SubtaskArchivesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> subtaskId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubtaskArchivesCompanion(
+                subtaskId: subtaskId,
+                ownerId: ownerId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String subtaskId,
+                required String ownerId,
+                Value<int> rowid = const Value.absent(),
+              }) => SubtaskArchivesCompanion.insert(
+                subtaskId: subtaskId,
+                ownerId: ownerId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<SubtaskArchives, SubtaskArchive>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    SubtaskArchives,
+                    SubtaskArchive
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $SubtaskArchivesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      SubtaskArchives,
+      SubtaskArchive,
+      $SubtaskArchivesFilterComposer,
+      $SubtaskArchivesOrderingComposer,
+      $SubtaskArchivesAnnotationComposer,
+      $SubtaskArchivesCreateCompanionBuilder,
+      $SubtaskArchivesUpdateCompanionBuilder,
+      (
+        SubtaskArchive,
+        BaseReferences<_$ZamaanDatabase, SubtaskArchives, SubtaskArchive>,
+      ),
+      SubtaskArchive,
+      PrefetchHooks Function()
     >;
 typedef $TaskTagsCreateCompanionBuilder = TaskTagsCompanion Function({
   required String taskId,
@@ -26335,6 +26714,8 @@ class $ZamaanDatabaseManager {
   $TasksTableManager get tasks => $TasksTableManager(_db, _db.tasks);
   $SubtasksTableManager get subtasks =>
       $SubtasksTableManager(_db, _db.subtasks);
+  $SubtaskArchivesTableManager get subtaskArchives =>
+      $SubtaskArchivesTableManager(_db, _db.subtaskArchives);
   $TaskTagsTableManager get taskTags =>
       $TaskTagsTableManager(_db, _db.taskTags);
   $QuantityUnitsTableManager get quantityUnits =>

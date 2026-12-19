@@ -74,6 +74,8 @@ class WorkRecordAccess {
         AND t.owner_id=$alias.owner_id AND (t.archived=1 OR t.status_code='cancelled'))
       AND NOT EXISTS(SELECT 1 FROM subtasks st WHERE st.id=$alias.subtask_id
         AND st.owner_id=$alias.owner_id AND st.status_code='cancelled')
+      AND NOT EXISTS(SELECT 1 FROM subtask_archives a
+        WHERE a.subtask_id=$alias.subtask_id AND a.owner_id=$alias.owner_id)
       """;
 
   /// Whether this stable schedule has crossed a recorded lifecycle boundary.
@@ -114,8 +116,8 @@ class WorkRecordAccess {
     final task = target.kind == WorkTargetKind.task;
     final table = task ? 'tasks' : 'subtasks';
     final row = await sql.select(
-      "SELECT id FROM $table WHERE id=? AND owner_id=? AND status_code!='cancelled'"
-      "${task ? ' AND archived=0' : ''}",
+      "SELECT w.id FROM $table w WHERE w.id=? AND w.owner_id=? AND w.status_code!='cancelled' "
+      "${task ? 'AND w.archived=0' : 'AND NOT EXISTS(SELECT 1 FROM subtask_archives a WHERE a.subtask_id=w.id AND a.owner_id=w.owner_id)'}",
       [target.id, owner],
     ).getSingleOrNull();
     if (row == null) {

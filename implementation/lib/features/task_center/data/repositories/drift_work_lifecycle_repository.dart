@@ -29,7 +29,7 @@ final class DriftWorkLifecycleRepository implements WorkLifecycleRepository {
     final row = await access.sql
         .select(
           '''
-      SELECT w.status_code,w.updated_at_ms,${task ? 'w.archived' : '0'} AS archived,
+      SELECT w.status_code,w.updated_at_ms,${task ? 'w.archived' : 'EXISTS(SELECT 1 FROM subtask_archives a WHERE a.subtask_id=w.id AND a.owner_id=w.owner_id)'} AS archived,
       (SELECT count(*) FROM time_sessions ts WHERE ts.owner_id=w.owner_id
         AND ts.task_id IS ? AND ts.subtask_id IS ? AND ts.state!='stopped') AS timers,
       (SELECT count(*) FROM schedules s WHERE s.owner_id=w.owner_id
@@ -90,8 +90,8 @@ final class DriftWorkLifecycleRepository implements WorkLifecycleRepository {
               !const {'cancelled', 'done', 'done_late'}.contains(before.status),
         WorkLifecycleAction.reopen =>
           !before.archived && before.status == 'cancelled',
-        WorkLifecycleAction.archive => task && !before.archived,
-        WorkLifecycleAction.unarchive => task && before.archived,
+        WorkLifecycleAction.archive => !before.archived,
+        WorkLifecycleAction.unarchive => before.archived,
       };
       if (!allowed) throw StateError('This lifecycle change is unavailable.');
 
@@ -118,15 +118,30 @@ final class DriftWorkLifecycleRepository implements WorkLifecycleRepository {
         [now, day, owner, ...access.columns(target)],
         {'schedule_lifecycle_cutoffs'},
       );
+      // Archive membership commits with the cutoff and the child revision.
+      if (!task && action == WorkLifecycleAction.archive) {
+        await access.sql.write(
+          'INSERT INTO subtask_archives(subtask_id,owner_id) VALUES (?,?)',
+          [target.id, owner],
+          {'subtask_archives'},
+        );
+      }
+      if (!task && action == WorkLifecycleAction.unarchive) {
+        await access.sql.write(
+          'DELETE FROM subtask_archives WHERE subtask_id=? AND owner_id=?',
+          [target.id, owner],
+          {'subtask_archives'},
+        );
+      }
       final assignments = switch (action) {
-        WorkLifecycleAction.cancel => "status_code='cancelled'",
-        WorkLifecycleAction.reopen => "status_code='pending'",
-        WorkLifecycleAction.archive => 'archived=1',
-        WorkLifecycleAction.unarchive => 'archived=0',
+        WorkLifecycleAction.cancel => "status_code='cancelled',",
+        WorkLifecycleAction.reopen => "status_code='pending',",
+        WorkLifecycleAction.archive => task ? 'archived=1,' : '',
+        WorkLifecycleAction.unarchive => task ? 'archived=0,' : '',
       };
       final table = task ? 'tasks' : 'subtasks';
       await access.sql.write(
-        'UPDATE $table SET $assignments,updated_at_ms=? WHERE id=? AND owner_id=?',
+        'UPDATE $table SET $assignments updated_at_ms=? WHERE id=? AND owner_id=?',
         [now, target.id, owner],
         {table},
       );

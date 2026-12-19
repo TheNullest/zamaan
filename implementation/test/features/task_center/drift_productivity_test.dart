@@ -312,6 +312,90 @@ void main() {
     },
   );
 
+  // Archive and restore a completed child under an independently active
+  // parent. A paused timer blocks retirement, and saved time remains readable.
+  test(
+    'subtask archive retires only its own execution and restores its status',
+    () async {
+      final parent = WorkTarget.task('task');
+      final child = WorkTarget.subtask('child');
+      final lifecycle = DriftWorkLifecycleRepository(access);
+      await db.customStatement(
+        "UPDATE subtasks SET status_code='done' WHERE id='child'",
+      );
+      final rule = RecurrenceRule.once(
+        calendar: ScheduleCalendar.gregorian,
+        anchor: CivilDate(2026, 1, 3),
+        time: const ScheduleTime.date(),
+      );
+      right(
+        await schedules.create(id: 'parent-series', target: parent, rule: rule),
+      );
+      right(
+        await schedules.create(id: 'child-series', target: child, rule: rule),
+      );
+      right(await time.start(sessionId: 'child-record', target: child));
+      clock = clock.add(const Duration(minutes: 5));
+      right(await time.pause('child-record'));
+
+      /// Applies a transition against the exact currently reviewed subtask.
+      Future<EResult<void>> change(WorkLifecycleAction action) async =>
+          lifecycle.change(
+            child,
+            action,
+            right(await lifecycle.review(child)),
+            current: () => true,
+          );
+
+      expect((await change(WorkLifecycleAction.archive)).isLeft(), isTrue);
+      right(await time.stop('child-record'));
+      right(await change(WorkLifecycleAction.archive));
+      expect(right(await lifecycle.review(child)).archived, isTrue);
+      expect(right(await lifecycle.review(parent)).archived, isFalse);
+      expect(
+        right(await schedules.forTarget(child)).single.lifecycleRetired,
+        isTrue,
+      );
+      expect(
+        right(await schedules.forTarget(parent)).single.lifecycleRetired,
+        isFalse,
+      );
+      expect(
+        (await time.start(sessionId: 'blocked-child', target: child)).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await schedules.create(
+          id: 'blocked-series',
+          target: child,
+          rule: rule,
+        )).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await time.watchHistory(target: child).first).single.duration,
+        const Duration(minutes: 5),
+      );
+
+      right(await change(WorkLifecycleAction.unarchive));
+      final restored = right(await lifecycle.review(child));
+      expect(restored.archived, isFalse);
+      expect(restored.status, 'done');
+      expect(
+        right(await schedules.forTarget(child)).single.lifecycleRetired,
+        isTrue,
+      );
+      right(
+        await schedules.create(
+          id: 'new-child-series',
+          target: child,
+          rule: rule,
+        ),
+      );
+      right(await time.start(sessionId: 'restored-child', target: child));
+    },
+  );
+
   test('effort and organization use exact closed intervals across movement and correction', () async {
     final parent = WorkTarget.task('task');
     final child = WorkTarget.subtask('child');

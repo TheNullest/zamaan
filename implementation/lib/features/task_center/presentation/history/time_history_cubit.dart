@@ -12,6 +12,8 @@ import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 
 import '../activity/occurrence_activity_selection.dart';
+import '../../domain/entities/time_accounting.dart';
+import '../../domain/repositories/time_history_queries.dart';
 
 /// Immutable observed audit rows and manual/correction command outcome; overlap warnings
 /// belong to the last committed result.
@@ -30,6 +32,7 @@ class TimeHistoryState {
     this.saving = false,
     this.error,
     this.lastResult,
+    this.page,
   }) : entries = List.unmodifiable(entries);
 
   /// Immutable query snapshot including original time and corrections.
@@ -38,6 +41,9 @@ class TimeHistoryState {
   /// [loading]: Whether initial/retry data is still loading.
   /// [saving]: Busy guard while awaiting a persisted mutation result.
   final bool loading, saving;
+
+  /// Full query totals and the current page, when using paged storage.
+  final TimeHistoryPage? page;
 
   /// User-visible failure; failed writes retain editable input.
   final String? error;
@@ -54,12 +60,15 @@ class TimeHistoryState {
     String? error,
     bool clearError = false,
     ManualTimeResult? lastResult,
+    TimeHistoryPage? page,
+    bool clearRead = false,
   }) => TimeHistoryState(
-    entries: entries ?? this.entries,
+    entries: clearRead ? const [] : entries ?? this.entries,
     loading: loading ?? this.loading,
     saving: saving ?? this.saving,
     error: clearError ? null : (error ?? this.error),
     lastResult: lastResult ?? this.lastResult,
+    page: clearRead ? null : page ?? this.page,
   );
 }
 
@@ -76,6 +85,15 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
   /// [selection]: Optional explicit slot; the route owns its lifetime.
   TimeHistoryCubit({required this.repository, this.target, this.selection})
     : super(TimeHistoryState()) {
+    final store = queries;
+    _owner = store?.historyOwner;
+    _profiles = store?.historyOwners.listen(
+      (owner) {
+        if (owner != _owner) _revoke();
+      },
+      onError: (Object _) => _revoke(),
+      onDone: _revoke,
+    );
     load();
   }
 
@@ -88,8 +106,40 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
   /// Fixed occurrence context for selected-slot history and new manual writes.
   final OccurrenceActivitySelection? selection;
 
+  /// Interactive read capability, when supplied by the backing repository.
+  TimeHistoryQueries? get queries => repository is TimeHistoryQueries
+      ? repository as TimeHistoryQueries
+      : null;
+
+  /// Profile captured before the first read, including for retries and paging.
+  late final String? _owner;
+
+  /// Cancels profile observation when this Cubit is closed.
+  StreamSubscription<String>? _profiles;
+
+  /// A departed profile never regains authority for this retained workflow.
+  bool _revoked = false;
+
+  /// Revokes all read and write authority before clearing the rendered page.
+  void _revoke() {
+    if (_revoked || _closing || isClosed) return;
+    _revoked = true;
+    ++_generation;
+    unawaited(_subscription?.cancel());
+    emit(TimeHistoryState(loading: false));
+  }
+
+  /// Current effective read scope. Command targets remain independently pinned.
+  TimeHistoryScope? _scope;
+
+  /// Applies the view's confirmed filter and returns to the first page.
+  void filter(TimeHistoryScope scope) {
+    _scope = scope;
+    if (queries != null) _loadPage(0);
+  }
+
   /// Owned observation cancelled on retry/disposal to prevent late emissions.
-  StreamSubscription<List<TimeHistoryEntry>>? _subscription;
+  StreamSubscription<Object>? _subscription;
 
   /// Lifecycle guard rejecting callbacks after disposal has started.
   bool _closing = false;
@@ -98,17 +148,57 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
   int _generation = 0;
 
   /// Whether this workflow can still emit state before disposal starts.
-  bool get _active => !_closing && !isClosed && selection?.current != false;
+  bool get _active =>
+      !_revoked &&
+      !_closing &&
+      !isClosed &&
+      selection?.current != false &&
+      (_owner == null || queries?.historyOwner == _owner);
+
+  /// Whether this route can still display or act on its originating profile.
+  bool get available => _active;
 
   /// Reloads persisted/observed data; lifecycle/generation guards below prevent stale
   /// asynchronous results.
-  Future<void> load() async {
-    if (!_active || state.saving) return;
+  Future<void> load() => _loadPage(state.page?.page ?? 0);
+
+  /// Replaces the observation with one page of the established filter.
+  Future<void> _loadPage(int page) async {
+    if (!_active) return;
     final generation = ++_generation;
-    await _subscription?.cancel();
-    if (!_active || generation != _generation) return;
-    emit(state.copyWith(loading: true, clearError: true));
+    // The superseded observer can still be releasing an in-flight read.
+    // Generation checks fence its callbacks while the next query starts.
+    unawaited(_subscription?.cancel());
+    emit(state.copyWith(loading: true, clearError: true, clearRead: true));
     try {
+      if (queries case final store?) {
+        final scope = _scope;
+        _subscription = store
+            .watchHistoryPage((
+              target: target ?? scope?.target,
+              standalone: target == null && (scope?.standalone ?? false),
+              occurrenceId: selection?.occurrence.id,
+              window: scope?.window ?? const TimeAccountingWindow(),
+              now: scope?.now ?? DateTime.now(),
+            ), page)
+            .listen(
+              (result) {
+                if (_active && generation == _generation) {
+                  emit(
+                    state.copyWith(
+                      entries: result.entries,
+                      page: result,
+                      loading: false,
+                    ),
+                  );
+                }
+              },
+              onError: (Object error) {
+                if (generation == _generation) _failed(error);
+              },
+            );
+        return;
+      }
       _subscription = repository
           .watchHistory(target: target)
           .listen(
@@ -138,6 +228,9 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
       _failed(error);
     }
   }
+
+  /// Requests the next or previous page without changing save authority.
+  void browse(int change) => _loadPage((state.page?.page ?? 0) + change);
 
   /// Publishes a user-facing error while preserving data/drafts; internal SQL details are
   /// not exposed.
@@ -224,7 +317,10 @@ class TimeHistoryCubit extends Cubit<TimeHistoryState> {
   Future<void> close() async {
     _closing = true;
     ++_generation;
-    await _subscription?.cancel();
+    final history = _subscription?.cancel();
+    final profiles = _profiles?.cancel();
+    await history;
+    await profiles;
     return super.close();
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/schedule/recurrence_rule.dart';
 import '../../domain/entities/work_target.dart';
 import '../../domain/repositories/occurrence_activity_authority.dart';
+import '../history/history_filters.dart' show historyText;
 
 /// Injected read-only historical lookup; callers never infer an association.
 typedef OccurrenceReferenceReader =
@@ -14,31 +15,37 @@ typedef OccurrenceReferenceReader =
 /// Formats retained civil coordinates and UTC timing independently. Original
 /// nominal dates (including invalid clamped dates) are shown as recorded,
 /// not normalized into another slot; legacy dates are never invented.
-String describeOccurrenceReference(OccurrenceActivityReference reference) {
+String describeOccurrenceReference(
+  OccurrenceActivityReference reference, {
+  BuildContext? context,
+}) {
+  /// Defaults to English for consumers without a widget locale.
+  String text(String english, String persian) =>
+      context == null ? english : historyText(context, english, persian);
   final parts = <String>[];
   final day = reference.civilDay;
   if (day != null &&
       day >= ScheduleCalendar.gregorian.firstDayNumber &&
       day <= ScheduleCalendar.gregorian.lastDayNumber) {
     final date = ScheduleCalendar.gregorian.dateFromDayNumber(day);
-    parts.add('${date.coordinate} (Gregorian)');
+    parts.add('${date.coordinate} (${text('Gregorian', 'میلادی')})');
     if (day >= ScheduleCalendar.jalali.firstDayNumber &&
         day <= ScheduleCalendar.jalali.lastDayNumber) {
       parts.add(
-        '${ScheduleCalendar.jalali.dateFromDayNumber(day).coordinate} (Jalali)',
+        '${ScheduleCalendar.jalali.dateFromDayNumber(day).coordinate} (${text('Jalali', 'جلالی')})',
       );
     }
   }
   final start = reference.startsAt;
   final end = reference.endsAt;
   if (start == null) {
-    parts.add('All day');
+    parts.add(text('All day', 'تمام روز'));
   } else {
     parts.add(
       'UTC ${start.toUtc().toIso8601String()}${end == null ? '' : ' – ${end.toUtc().toIso8601String()}'}',
     );
     if (reference.zone != null) {
-      parts.add('Zone: ${reference.zone}');
+      parts.add('${text('Zone', 'منطقهٔ زمانی')}: ${reference.zone}');
     }
   }
   final original = RegExp(
@@ -47,18 +54,25 @@ String describeOccurrenceReference(OccurrenceActivityReference reference) {
   if (original != null) {
     final minute = int.tryParse(original.group(4)!);
     final time = minute == null
-        ? 'All day'
+        ? text('All day', 'تمام روز')
         : '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
     parts.add(
-      'Original: ${original.group(3)} (${original.group(2)}) $time · origin ${original.group(1)}',
+      '${text('Original', 'زمان‌بندی اولیه')}: ${original.group(3)} '
+      '(${original.group(2) == 'jalali' ? text('jalali', 'جلالی') : text('gregorian', 'میلادی')}) '
+      '$time · ${text('origin', 'بازبینی اولیه')} ${original.group(1)}',
     );
   } else {
-    parts.add('Original civil coordinates unavailable (legacy)');
+    parts.add(
+      text(
+        'Original civil coordinates unavailable (legacy)',
+        'تاریخ اولیهٔ رخداد قدیمی در دسترس نیست',
+      ),
+    );
   }
   if (reference.moved) {
-    parts.add('Moved');
+    parts.add(text('Moved', 'جابه‌جاشده'));
   }
-  parts.add('Series ${reference.scheduleId}');
+  parts.add('${text('Series', 'سری')} ${reference.scheduleId}');
   return parts.join(' · ');
 }
 
@@ -124,25 +138,32 @@ final class _OccurrenceActivityLabelState
 
   /// Shows the precise saved placement or an explicit unavailable fallback.
   @override
-  Widget build(BuildContext context) =>
-      FutureBuilder<OccurrenceActivityReference?>(
-        future: _reference,
-        builder: (_, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Text('Loading occurrence reference…');
-          }
-          final value = snapshot.data;
-          final label = value == null || snapshot.hasError
-              ? 'Occurrence details unavailable · ${widget.occurrenceId}'
-              : 'Occurrence: ${describeOccurrenceReference(value)}';
-          return Tooltip(
-            message: label,
-            child: Text(
-              label,
-              maxLines: widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-            ),
-          );
-        },
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<OccurrenceActivityReference?>(
+    future: _reference,
+    builder: (_, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return Text(
+          historyText(
+            context,
+            'Loading occurrence reference…',
+            'در حال بارگذاری جزئیات رخداد…',
+          ),
+        );
+      }
+      final value = snapshot.data;
+      final label = value == null || snapshot.hasError
+          ? '${historyText(context, 'Occurrence details unavailable', 'جزئیات رخداد در دسترس نیست')} · ${widget.occurrenceId}'
+          : '${historyText(context, 'Occurrence', 'رخداد')}: ${describeOccurrenceReference(value, context: context)}';
+      return Tooltip(
+        message: label,
+        child: Text(
+          label,
+          maxLines: widget.maxLines,
+          overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
+        ),
       );
+    },
+  );
 }

@@ -5,7 +5,6 @@ import 'package:zamaan/core/data/database/sql_store.dart';
 import 'package:zamaan/core/di/init_dependencies.dart' show sl, loadTimeTargets;
 import 'package:zamaan/features/task_center/data/repositories/drift_occurrence_activity_authority.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
-import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 import 'package:zamaan/features/task_center/domain/repositories/occurrence_activity_authority.dart';
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
@@ -61,37 +60,12 @@ final class OccurrenceActivityComposition {
           authority: createAuthority(),
           identity: services<CurrentUserProvider>(),
           loadTargets: () => loadTimeTargets(services),
-          loadHistory: _historyIds,
+          loadHistory: createAuthority().savedActivityIds,
           activityBuilder: build,
           fixedTarget: target,
         ),
       ),
     );
-  }
-
-  /// Collects stable IDs only from explicitly associated records, including
-  /// open sessions and zero-net corrections. No dates or schedules are expanded.
-  Future<List<String>> _historyIds(WorkTarget target) async {
-    final time = services<TimeTrackingRepository>();
-    final goals = services<TaskGoalRepository>();
-    final entries = await time.watchHistory(target: target).first;
-    final timers = (await time.timers()).fold((f) => throw f, (v) => v);
-    final definitions = (await goals.forTarget(target))
-        .fold((f) => throw f, (v) => v);
-    final ids = <String?>{
-      for (final entry in entries) entry.occurrenceId,
-      for (final timer in timers)
-        if (timer.session.target == target) timer.session.occurrenceId,
-    };
-    for (final goal in definitions) {
-      if (goal.value is QuantityGoalTarget &&
-          goal.scope == TaskGoalScope.occurrence) {
-        final records = (await goals.history(goal.id))
-            .fold((f) => throw f, (v) => v);
-        ids.addAll(records.map((row) => row.occurrenceId));
-      }
-    }
-    return ids.whereType<String>().toList();
   }
 
   /// Resolves exact retained activity metadata without performing materialization.

@@ -694,6 +694,11 @@ void main() {
         (await time.watchHistory(target: target).first).single.occurrenceId,
         'a',
       );
+      expect(await authority.savedActivityIds(target), ['a']);
+      expect(
+        await authority.savedActivityIds(WorkTarget.subtask(target.id)),
+        isEmpty,
+      );
     } finally {
       late.dispose();
     }
@@ -732,7 +737,10 @@ void main() {
       gregorian.civilFrom,
     );
     final other = occurrenceActivityDay(
-      jalali.coordinate,
+      jalali.coordinate.replaceAllMapped(
+        RegExp(r'[0-9]'),
+        (digit) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(digit[0]!)],
+      ),
       ScheduleCalendar.jalali,
     );
     expect(other.civilFrom, gregorian.civilFrom);

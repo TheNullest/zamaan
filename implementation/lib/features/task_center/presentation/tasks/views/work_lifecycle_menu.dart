@@ -45,7 +45,7 @@ class WorkLifecycleMenu extends StatelessWidget {
   /// Observed completion/cancellation status, used for menu affordances.
   final TaskStatus status;
 
-  /// Whether this task is in the archive.
+  /// Whether this exact work item is in the archive.
   final bool archived;
 
   /// False while the originating editor contains uncommitted changes.
@@ -68,7 +68,7 @@ class WorkLifecycleMenu extends StatelessWidget {
           WorkLifecycleAction.reopen
         else if (!status.isCompleted)
           WorkLifecycleAction.cancel,
-        if (target.kind == WorkTargetKind.task) WorkLifecycleAction.archive,
+        WorkLifecycleAction.archive,
       ],
     ];
     if (actions.isEmpty) return const SizedBox.shrink();
@@ -84,7 +84,10 @@ class WorkLifecycleMenu extends StatelessWidget {
             ),
       itemBuilder: (context) => [
         for (final action in actions)
-          PopupMenuItem(value: action, child: Text(_label(context, action))),
+          PopupMenuItem(
+            value: action,
+            child: Text(_label(context, action, target)),
+          ),
       ],
       onSelected: (action) async {
         if (!context.mounted || current?.call() == false) return;
@@ -133,29 +136,34 @@ class WorkLifecycleMenu extends StatelessWidget {
 }
 
 /// Localized labels for the explicit lifecycle commands.
-String _label(BuildContext context, WorkLifecycleAction action) =>
-    switch (action) {
-      WorkLifecycleAction.cancel => dashboardText(
-        context,
-        'Cancel work',
-        'لغو کار',
-      ),
-      WorkLifecycleAction.reopen => dashboardText(
-        context,
-        'Reopen cancelled work',
-        'بازگشایی کار لغوشده',
-      ),
-      WorkLifecycleAction.archive => dashboardText(
-        context,
-        'Archive task',
-        'بایگانی کار',
-      ),
-      WorkLifecycleAction.unarchive => dashboardText(
-        context,
-        'Unarchive task',
-        'خروج کار از بایگانی',
-      ),
-    };
+String _label(
+  BuildContext context,
+  WorkLifecycleAction action,
+  WorkTarget target,
+) => switch (action) {
+  WorkLifecycleAction.cancel => dashboardText(
+    context,
+    'Cancel work',
+    'لغو کار',
+  ),
+  WorkLifecycleAction.reopen => dashboardText(
+    context,
+    'Reopen cancelled work',
+    'بازگشایی کار لغوشده',
+  ),
+  WorkLifecycleAction.archive => dashboardText(
+    context,
+    target.kind == WorkTargetKind.task ? 'Archive task' : 'Archive subtask',
+    target.kind == WorkTargetKind.task ? 'بایگانی کار' : 'بایگانی زیرکار',
+  ),
+  WorkLifecycleAction.unarchive => dashboardText(
+    context,
+    target.kind == WorkTargetKind.task ? 'Unarchive task' : 'Restore subtask',
+    target.kind == WorkTargetKind.task
+        ? 'خروج کار از بایگانی'
+        : 'بازگرداندن زیرکار',
+  ),
+};
 
 /// Dialog state includes only transient review and commit status.
 typedef _ReviewState = ({
@@ -262,7 +270,7 @@ class _ReviewDialog extends StatelessWidget {
         canPop: !state.busy,
         child: AlertDialog(
           scrollable: true,
-          title: Text(_label(context, action)),
+          title: Text(_label(context, action, target)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,7 +385,7 @@ class _ReviewDialog extends StatelessWidget {
                 onPressed: state.busy || review.timers != 0
                     ? null
                     : cubit.confirm,
-                child: Text(_label(context, action)),
+                child: Text(_label(context, action, target)),
               ),
           ],
         ),

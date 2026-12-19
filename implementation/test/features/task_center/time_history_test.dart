@@ -2,6 +2,10 @@
 // integrity and lifecycle assertions from production data.
 //
 import 'dart:async';
+
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
+import 'package:zamaan/features/task_center/domain/repositories/time_history_queries.dart';
+
 import 'dart:io';
 
 import 'package:drift/drift.dart' show QueryRow, Selectable;
@@ -313,17 +317,139 @@ void main() {
       clock,
     );
     watch.stop();
+    final projectionMicros = watch.elapsedMicroseconds;
     expect(report.closedCount, total);
     expect(report.correctedCount, total);
     expect(report.groups, hasLength(2));
     expect(report.timerMicros, BigInt.from(total * 62000000));
+    final all = const HistoryFilter().scope(clock);
+    watch
+      ..reset()
+      ..start();
+    final page = await reader.watchHistoryPage(all, 0).first;
+    watch.stop();
+    final pageMicros = watch.elapsedMicroseconds;
+    expect(page.entries, global.take(25).toList());
+    expect(page.count, total);
+    expect(page.closedCount, total);
+    expect(page.recordedMicros, report.timerMicros);
+    expect(probe.counts, {'corrections': 50, 'clock': 25, 'organization': 25});
+    final next = await reader.watchHistoryPage(all, 1).first;
+    expect(next.entries, global.skip(25).take(25).toList());
+    expect(next.recordedMicros, page.recordedMicros);
+    final exact = await reader
+        .watchHistoryPage(HistoryFilter(target: task).scope(clock), 20)
+        .first;
+    expect(exact.page, 0);
+    expect(exact.entries, scoped);
+
+    watch
+      ..reset()
+      ..start();
+    final reportRows = await reader.watchReportHistory(all).first;
+    watch.stop();
+    final reportReadMicros = watch.elapsedMicroseconds;
+    expect(probe.counts['corrections'], total);
+    expect(probe.counts['organization'], total);
+    expect(reportRows.every((row) => row.clockEvents.isEmpty), isTrue);
+    final projected = ReportSummary.fromHistory(
+      reportRows,
+      const HistoryFilter(),
+      clock,
+    );
+    expect(projected.coverage.recordedMicros, report.coverage.recordedMicros);
+    expect(projected.coverage.uniqueMicros, report.coverage.uniqueMicros);
+    expect(projected.correctedCount, report.correctedCount);
+
+    final TimeHistoryScope bounded = (
+      target: task,
+      standalone: false,
+      occurrenceId: null,
+      window: TimeAccountingWindow(
+        start: start.add(const Duration(seconds: 150)),
+        end: start.add(const Duration(seconds: 270)),
+      ),
+      now: clock,
+    );
+    final clipped = await reader.watchHistoryPage(bounded, 0).first;
+    expect(clipped.entries, [scoped[11], scoped[10]].reversed.toList());
+    expect(clipped.recordedMicros, BigInt.from(62000000));
+    final boundedReport = await reader.watchReportHistory(bounded).first;
+    expect(boundedReport, hasLength(2));
+    debugPrint(
+      '8.2 CAPACITY: pageMicros=$pageMicros '
+      'reportReadMicros=$reportReadMicros pageRows=25 pageAuditRows=100 '
+      'reportRows=$total reportAuditRows=${total * 2}',
+    );
     debugPrint(
       '7.17-A CAPACITY: segments=$total scoped=$selected '
       'scopedAuditRows=${selected * 4} globalAuditRows=${total * 4} '
       'scopedMicros=$scopedMicros globalMicros=$globalMicros '
-      'reportMicros=${watch.elapsedMicroseconds}',
+      'reportMicros=$projectionMicros',
     );
   });
+
+  // The aggregate and page must move together after a correction changes
+  // eligibility and ordering. The old audit remains after the interval moves.
+  test(
+    'paged history and reports react to a committed correction out of range',
+    () async {
+      right(
+        await time.recordManual(
+          sessionId: 'move-out',
+          target: task,
+          from: start,
+          until: start.add(const Duration(minutes: 5)),
+        ),
+      );
+      final TimeHistoryScope scope = (
+        target: task,
+        standalone: false,
+        occurrenceId: null,
+        window: TimeAccountingWindow(
+          start: start,
+          end: start.add(const Duration(hours: 1)),
+        ),
+        now: clock,
+      );
+      final history = StreamIterator(time.watchHistoryPage(scope, 0));
+      final reports = StreamIterator(time.watchReportHistory(scope));
+      try {
+        expect(await history.moveNext(), isTrue);
+        expect(await reports.moveNext(), isTrue);
+        final entry = history.current.entries.single;
+        expect(history.current.recordedMicros, BigInt.from(300000000));
+        expect(reports.current.single.original.id, entry.original.id);
+        final nextHistory = history.moveNext();
+        final nextReports = reports.moveNext();
+        right(
+          await time.correct(
+            segmentId: entry.original.id,
+            from: start.subtract(const Duration(minutes: 20)),
+            until: start.subtract(const Duration(minutes: 10)),
+            reason: 'Correct historical time',
+            expectedRevision: 0,
+          ),
+        );
+        expect(await nextHistory, isTrue);
+        expect(await nextReports, isTrue);
+        expect(history.current.entries, isEmpty);
+        expect(history.current.recordedMicros, BigInt.zero);
+        expect(reports.current, isEmpty);
+        final all = await time
+            .watchHistoryPage(const HistoryFilter().scope(clock), 0)
+            .first;
+        expect(all.entries.single.original, entry.original);
+        expect(
+          all.entries.single.corrections.single.reason,
+          'Correct historical time',
+        );
+      } finally {
+        await history.cancel();
+        await reports.cancel();
+      }
+    },
+  );
 
   // A queued standalone write used to capture whichever owner was selected
   // when SQLite finally admitted it. Exercise read, insert and correction

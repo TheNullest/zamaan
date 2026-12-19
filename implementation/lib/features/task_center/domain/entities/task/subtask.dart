@@ -25,6 +25,7 @@ class SubtaskEntity extends BaseOwnedEntity {
   /// [taskId]: Stable task/parent identity; one subtask has one parent.
   /// [title]: Human-readable name validated by the owning workflow/repository.
   /// [status]: Explicit status interpreted by the owning workflow.
+  /// [archived]: Whether the exact child was explicitly archived.
   /// [totalSpentTime]: Hydrated recorded time derived from effective saved segments in
   /// production.
   /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
@@ -45,6 +46,7 @@ class SubtaskEntity extends BaseOwnedEntity {
     super.updatedAt,
     super.order,
     super.isNew,
+    this.archived = false,
   });
 
   /// Named constructor for creating a new subtask.
@@ -68,7 +70,8 @@ class SubtaskEntity extends BaseOwnedEntity {
     required this.totalSpentTime,
     super.description,
     super.order,
-  }) : super.create();
+  }) : archived = false,
+       super.create();
 
   /// Named constructor for updating an existing subtask.
   ///
@@ -85,6 +88,7 @@ class SubtaskEntity extends BaseOwnedEntity {
   /// production.
   /// [description]: Descriptive text; shared entity validation limits it to 500 characters.
   /// [order]: Optional user sort position; identity remains the relationship key.
+  /// [archived]: Preserves the existing archive membership in the draft.
   SubtaskEntity.update({
     required super.id,
     required super.userId,
@@ -96,6 +100,7 @@ class SubtaskEntity extends BaseOwnedEntity {
     required this.totalSpentTime,
     super.description,
     super.order,
+    this.archived = false,
   }) : super.update();
 
   //========================
@@ -155,6 +160,7 @@ class SubtaskEntity extends BaseOwnedEntity {
     createdAt: old.createdAt,
     taskId: old.taskId,
     totalSpentTime: old.totalSpentTime,
+    archived: old.archived,
     priority: priority,
     title: title,
     status: status,
@@ -187,6 +193,9 @@ class SubtaskEntity extends BaseOwnedEntity {
   /// - [TaskStatus.done] ("انجام شده")
   /// - [TaskStatus.doneLate] ("تکمیل خارج از برنامه")
   final TaskStatus status;
+
+  /// Whether this child's own execution has been archived.
+  final bool archived;
 
   /// Saved duration hydrated from this subtask's effective time segments.
   ///
@@ -221,6 +230,7 @@ class SubtaskEntity extends BaseOwnedEntity {
     totalSpentTime: totalSpentTime ?? this.totalSpentTime,
     order: order ?? this.order,
     isNew: isNew,
+    archived: archived,
   );
 
   /// Fields participating in value equality, exactly as listed below.
@@ -232,5 +242,6 @@ class SubtaskEntity extends BaseOwnedEntity {
     priority,
     status,
     totalSpentTime,
+    archived,
   ];
 }

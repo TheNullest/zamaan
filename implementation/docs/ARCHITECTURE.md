@@ -1089,3 +1089,24 @@ the optional current estimate. Recovery schema v11 adds three empty tables
 for cutoff, estimate and attribution evidence. The authenticated logical
 payload emits v4 when those records exist. Earlier logical payloads decode
 with empty new sections, and an export without the new records retains v3.
+
+## Phase 8.2 archive and interactive time reads
+
+SQLite v12 adds an owner-scoped subtask archive marker. The reviewed lifecycle
+transaction changes the marker, child revision and existing schedule cutoffs
+together. Execution reads share the exact-target predicate. The task editor
+retains archived children in the checked draft baseline and groups them under
+Archived subtasks. Portable logical v5 appends archive membership. Payloads
+with no marker continue to use v3 or v4 as appropriate, and older readable
+payloads leave the new section empty. Existing v11 status, estimate and
+attribution rows need no backfill.
+
+History reads the effective SQL window, counts and clipped integer sums in
+the same read transaction as its 25-row page and audit details. SQLite sums
+batches of up to 256 intervals and Dart combines them with BigInt. The
+absolute civil boundaries come from the shared Gregorian/Jalali filter.
+Reports uses the same predicate and transfers the matching effective intervals
+with their latest correction and attribution for exact coverage and daily
+breakdowns. All-dates reports still transfer every matching interval.
+Saved occurrence discovery projects distinct IDs from linked time and quantity
+records. Selection still revalidates the concrete slot before activity.

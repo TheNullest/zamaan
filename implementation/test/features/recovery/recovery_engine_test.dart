@@ -362,6 +362,10 @@ void main() {
         ),
         (
           recoveryGoldenPayload.replaceFirst('[1,', '[5,'),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('[1,', '[6,'),
           RecoveryStatus.incompatibleBackup,
         ),
         (
@@ -1086,6 +1090,73 @@ void main() {
     }
   });
 
+  // A v5 payload carries one archived child while retaining the unchanged
+  // parent and completed status through the ordinary export/review/restore.
+  test('portable recovery preserves independent archived subtasks', () async {
+    final saved = RecoveryTestFile();
+    final source = await _Workspace.create();
+    try {
+      await seedRecoveryOwner(source.storage, 'owner');
+      await source.storage.write(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) VALUES('parent','owner','Parent',0,1,'medium','pending',0)",
+        [],
+        {'tasks'},
+      );
+      await source.storage.write(
+        "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) VALUES('child','owner','parent','Child','medium','done',0)",
+        [],
+        {'subtasks'},
+      );
+      await source.storage.write(
+        "INSERT INTO subtask_archives VALUES('child','owner')",
+        [],
+        {'subtask_archives'},
+      );
+      expect(
+        (await source.engine().export(
+          saved,
+          recoveryTestPassword,
+          RecoveryCancellation(),
+        )).status,
+        RecoveryStatus.exported,
+      );
+    } finally {
+      await source.close();
+    }
+    final destination = await _Workspace.create();
+    try {
+      final engine = destination.engine();
+      final candidate = await engine.prepare(
+        saved,
+        recoveryTestPassword,
+        RecoveryCancellation(),
+      );
+      expect(candidate.status, RecoveryStatus.ready);
+      final review = await engine.review(candidate.value!);
+      expect(review.status, RecoveryStatus.ready);
+      expect(
+        (await engine.restore(review.value!, RecoveryCancellation())).status,
+        RecoveryStatus.restored,
+      );
+      final restored = await destination.storage
+          .select(
+            'SELECT a.owner_id,s.status_code,t.archived FROM subtask_archives a '
+            'JOIN subtasks s ON s.id=a.subtask_id AND s.owner_id=a.owner_id '
+            'JOIN tasks t ON t.id=s.task_id AND t.owner_id=s.owner_id',
+          )
+          .getSingle();
+      expect(restored.read<String>('owner_id'), 'owner');
+      expect(restored.read<String>('status_code'), 'done');
+      expect(restored.read<int>('archived'), 0);
+      expect(
+        await destination.storage.select('PRAGMA foreign_key_check').get(),
+        isEmpty,
+      );
+    } finally {
+      await destination.close();
+    }
+  });
+
   test('quantity history retains exact progress when archive ordering changes the addition order', () async {
     final source = await _Workspace.create();
     final destination = await _Workspace.create();
@@ -1275,7 +1346,7 @@ void main() {
                 .data
                 .values
                 .single,
-            11,
+            12,
           );
         } finally {
           await source.close();

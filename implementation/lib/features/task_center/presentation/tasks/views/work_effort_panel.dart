@@ -42,7 +42,7 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
     widget.owner,
   );
 
-  /// Displays the two quantities and visually distinguishes a missing estimate.
+  /// Labels the current budget and effective lifetime actual independently.
   @override
   Widget build(BuildContext context) => StreamBuilder<WorkEffort>(
     stream: _effort,
@@ -61,7 +61,7 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
       final minutes = reading.minutes;
       final actual = formatTimerDuration(reading.actual);
       final planned = minutes == null
-          ? dashboardText(context, 'No estimate', 'بدون برآورد')
+          ? dashboardText(context, 'Unknown', 'نامشخص')
           : formatTimerDuration(Duration(minutes: minutes));
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -75,12 +75,15 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
             Text(
               dashboardText(
                 context,
-                minutes == null
-                    ? '$planned · Recorded $actual'
-                    : 'Estimated $planned · Recorded $actual',
-                minutes == null
-                    ? '$planned · ثبت‌شده $actual'
-                    : 'برآورد $planned · ثبت‌شده $actual',
+                'Current lifetime estimate · $planned',
+                'برآورد فعلی کل دوره · $planned',
+              ),
+            ),
+            Text(
+              dashboardText(
+                context,
+                'Lifetime recorded time · $actual',
+                'زمان ثبت‌شده در کل دوره · $actual',
               ),
             ),
             if (minutes != null)

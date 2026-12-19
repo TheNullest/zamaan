@@ -11,6 +11,7 @@ import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 import '../history_filters.dart';
+import '../../../domain/repositories/time_history_queries.dart';
 import '../historical_organization_audit.dart';
 import '../../../domain/repositories/task/work_insights_repository.dart';
 
@@ -171,6 +172,9 @@ class _HistoryContentState extends State<_HistoryContent> {
     );
   }
 
+  /// Controls row-list position when moving between pages.
+  final _recordsScroll = ScrollController();
+
   /// Expansion identities survive a responsive layout change or list filtering.
   final Set<String> _expanded = {};
 
@@ -184,15 +188,25 @@ class _HistoryContentState extends State<_HistoryContent> {
     _civilRefresh = CivilDayRefresh(
       clock: DateTime.now,
       onChange: () {
-        if (mounted) setState(() {});
+        if (mounted) _applyFilter(_filter);
       },
     );
+    if (widget.initialFilter case final filter?) {
+      context.read<TimeHistoryCubit>().filter(filter.scope(DateTime.now()));
+    }
+  }
+
+  /// Updates the rendered filter and replaces its owner-scoped page query.
+  void _applyFilter(HistoryFilter filter) {
+    setState(() => _filter = filter);
+    context.read<TimeHistoryCubit>().filter(filter.scope(DateTime.now()));
   }
 
   /// Releases the view-owned timer/observer before disposing this State.
   @override
   void dispose() {
     _civilRefresh.dispose();
+    _recordsScroll.dispose();
     super.dispose();
   }
 
@@ -206,7 +220,7 @@ class _HistoryContentState extends State<_HistoryContent> {
       final options = entry == null && cubit.target == null
           ? await widget.loadTargets()
           : <TimeTargetOption>[];
-      if (!mounted || cubit.isClosed) return;
+      if (!mounted || !cubit.available) return;
       final selection = cubit.selection;
       if (selection?.current == false) return;
       await showDialog<void>(
@@ -268,20 +282,40 @@ class _HistoryContentState extends State<_HistoryContent> {
   /// Opens a cancellable filter draft against the observed, scoped snapshot.
   Future<void> _changeFilters(TimeHistoryState state) async {
     final cubit = context.read<TimeHistoryCubit>();
+    if (!cubit.available) return;
+    List<TimeHistoryAssociation>? associations;
+    if (cubit.target == null &&
+        cubit.selection == null &&
+        cubit.queries != null) {
+      try {
+        associations = await cubit.queries!.historyAssociations();
+      } on Object {
+        if (mounted) _filterFailure();
+        return;
+      }
+    }
+    if (!mounted || cubit.isClosed) return;
     final result = await showHistoryFilters(
       context: context,
+      associations: associations,
       current: _filter,
       entries: state.entries,
       scoped: cubit.target != null || cubit.selection != null,
     );
-    if (!mounted ||
-        result == null ||
-        cubit.isClosed ||
-        cubit.selection?.current == false) {
+    if (!mounted || result == null || !cubit.available) {
       return;
     }
-    setState(() => _filter = result);
+    _applyFilter(result);
   }
+
+  /// Reports a failed option read while retaining the current query.
+  void _filterFailure() => ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        _text('Unable to load associations.', 'بارگذاری ارتباط‌ها ممکن نیست.'),
+      ),
+    ),
+  );
 
   /// Translates only history-owned labels; repository errors and saved text
   /// retain their original meaning and are not rewritten.
@@ -299,8 +333,17 @@ class _HistoryContentState extends State<_HistoryContent> {
     body: BlocBuilder<TimeHistoryCubit, TimeHistoryState>(
       builder: (context, state) {
         final cubit = context.read<TimeHistoryCubit>();
+        if (!cubit.available) {
+          return Center(
+            child: Text(
+              _text('Workspace unavailable.', 'فضای کاری در دسترس نیست.'),
+            ),
+          );
+        }
         final now = DateTime.now();
-        final rows = _filter.apply(state.entries, now);
+        final rows = state.page == null
+            ? _filter.apply(state.entries, now)
+            : state.entries;
         final window = _filter.window(now);
         return SafeArea(
           top: false,
@@ -405,7 +448,7 @@ class _HistoryContentState extends State<_HistoryContent> {
   }
 
   /// Activity controls keep their original write scope. The summary clips
-  /// visible closed records to the period while row details remain complete.
+  /// all matching closed records to the period while details are paged.
   Widget _activityPanel(
     TimeHistoryState state,
     List<TimeHistoryEntry> rows,
@@ -415,8 +458,11 @@ class _HistoryContentState extends State<_HistoryContent> {
     final theme = Theme.of(context);
     final selection = cubit.selection;
     final result = state.lastResult;
-    final closed = rows.where((row) => row.duration != null).length;
-    final count = MaterialLocalizations.of(context).formatDecimal(rows.length);
+    final closed =
+        state.page?.closedCount ??
+        rows.where((row) => row.duration != null).length;
+    final count = MaterialLocalizations.of(context)
+        .formatDecimal(state.page?.count ?? rows.length);
     final closedCount = MaterialLocalizations.of(context).formatDecimal(closed);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,10 +545,8 @@ class _HistoryContentState extends State<_HistoryContent> {
                     TextButton(
                       onPressed: state.saving
                           ? null
-                          : () => setState(
-                              () => _filter = HistoryFilter(
-                                jalali: _filter.jalali,
-                              ),
+                          : () => _applyFilter(
+                              HistoryFilter(jalali: _filter.jalali),
                             ),
                       child: Text(_text('Clear filters', 'پاک کردن فیلترها')),
                     ),
@@ -528,6 +572,8 @@ class _HistoryContentState extends State<_HistoryContent> {
               Text(
                 state.loading
                     ? '—'
+                    : state.page != null
+                    ? formatAccountingDuration(state.page!.recordedMicros)
                     : historyClosedDuration(rows, window: window),
                 key: const ValueKey('history-closed-duration'),
                 style: theme.textTheme.headlineSmall,
@@ -557,6 +603,7 @@ class _HistoryContentState extends State<_HistoryContent> {
     final theme = Theme.of(context);
     return CustomScrollView(
       key: const PageStorageKey('time-history-records'),
+      controller: _recordsScroll,
       slivers: [
         if (leading != null)
           SliverPadding(
@@ -599,7 +646,7 @@ class _HistoryContentState extends State<_HistoryContent> {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
             sliver: SliverList.builder(
               itemCount: rows.length,
               itemBuilder: (context, index) {
@@ -641,6 +688,46 @@ class _HistoryContentState extends State<_HistoryContent> {
               },
             ),
           ),
+        if (state.page case final page?
+            when !state.loading && page.count > page.pageSize)
+          SliverToBoxAdapter(child: _pageControls(page, state, cubit)),
+        const SliverToBoxAdapter(child: SizedBox(height: 88)),
+      ],
+    );
+  }
+
+  /// Keeps both page directions keyboard reachable with localized row ranges.
+  Widget _pageControls(
+    TimeHistoryPage page,
+    TimeHistoryState state,
+    TimeHistoryCubit cubit,
+  ) {
+    final format = MaterialLocalizations.of(context).formatDecimal;
+    final first = page.page * page.pageSize;
+    final range = '${format(first + 1)}–${format(first + page.entries.length)}';
+    final total = format(page.count);
+    void browse(int change) {
+      cubit.browse(change);
+      // The page starts at its first record, including after a backward step.
+      if (_recordsScroll.hasClients) _recordsScroll.jumpTo(0);
+    }
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      children: [
+        TextButton(
+          onPressed: state.saving || page.page == 0 ? null : () => browse(-1),
+          child: Text(_text('Previous', 'قبلی')),
+        ),
+        Text(_text('$range of $total', '$range از $total')),
+        TextButton(
+          onPressed: state.saving || first + page.entries.length >= page.count
+              ? null
+              : () => browse(1),
+          child: Text(_text('Next', 'بعدی')),
+        ),
       ],
     );
   }

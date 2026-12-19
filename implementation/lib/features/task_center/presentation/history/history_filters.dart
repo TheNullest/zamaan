@@ -7,6 +7,8 @@ import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 
+import '../../domain/repositories/time_history_queries.dart';
+
 import '../scheduling/schedule_draft.dart' show normalizeScheduleDigits;
 
 /// Localizes history-owned copy independently of the selected display calendar.
@@ -40,7 +42,8 @@ enum HistoryPeriod {
 }
 
 /// Route-local presentation filters. They cannot change saved associations,
-/// interval boundaries, timer authority or the underlying observed query.
+/// interval boundaries or timer authority. Interactive views pass the resolved
+/// selection to their read queries.
 final class HistoryFilter {
   /// Creates a filter; custom dates are inclusive, and [target] is an exact
   /// identity rather than a potentially duplicated display label.
@@ -154,6 +157,15 @@ final class HistoryFilter {
       ),
     );
   }
+
+  /// Resolves the half-open civil period for the owner-scoped query.
+  TimeHistoryScope scope(DateTime now) => (
+    target: target,
+    standalone: standaloneOnly,
+    occurrenceId: null,
+    window: window(now),
+    now: now,
+  );
 
   /// Selects exact associations and intersecting records without clipping their
   /// displayed history/audit boundaries. Use [window] for period totals.
@@ -328,6 +340,7 @@ Future<HistoryFilter?> showHistoryFilters({
   required List<TimeHistoryEntry> entries,
   required bool scoped,
   ValueListenable<bool>? revoked,
+  List<TimeHistoryAssociation>? associations,
 }) {
   final choices = <_HistoryChoice>[
     (
@@ -342,14 +355,17 @@ Future<HistoryFilter?> showHistoryFilters({
     ),
   ];
   final seen = <WorkTarget>{};
-  for (final entry in entries) {
+  final options =
+      associations ??
+      [
+        for (final entry in entries)
+          if (entry.target case final target?)
+            (target: target, label: entry.targetLabel),
+      ];
+  for (final entry in options) {
     final target = entry.target;
-    if (target != null && seen.add(target)) {
-      choices.add((
-        target: target,
-        standalone: false,
-        label: entry.targetLabel,
-      ));
+    if (seen.add(target)) {
+      choices.add((target: target, standalone: false, label: entry.label));
     }
   }
   // Retain a selected identity even if a refresh no longer returns its rows.

@@ -950,6 +950,39 @@ void main() {
     await cubit.refresh();
     expect(gateway.requests.keys, [childId]);
     expect(gateway.operations.where((op) => op.$1 == parentId), hasLength(1));
+
+    // The independently archived child cancels its request through the same
+    // worker. Unarchiving cannot rearm the retired schedule.
+    final priorChildSchedules = gateway.operations
+        .where((op) => op.$1 == childId)
+        .length;
+    final childCancellation = cubit.stream.firstWhere(
+      (_) => gateway.cancellations.contains(childId),
+    );
+    _right(
+      await work.change(
+        child,
+        WorkLifecycleAction.archive,
+        _right(await work.review(child)),
+        current: () => true,
+      ),
+    );
+    await childCancellation.timeout(const Duration(seconds: 5));
+    expect(gateway.requests, isEmpty);
+    _right(
+      await work.change(
+        child,
+        WorkLifecycleAction.unarchive,
+        _right(await work.review(child)),
+        current: () => true,
+      ),
+    );
+    await cubit.refresh();
+    expect(gateway.requests, isEmpty);
+    expect(
+      gateway.operations.where((op) => op.$1 == childId),
+      hasLength(priorChildSchedules),
+    );
   });
 
   test('completion cancels with recoverable failure; reopening restores future eligibility', () async {

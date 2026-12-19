@@ -696,3 +696,15 @@ host functional evidence. Physical migration, Persian IME, TalkBack, native
 reminder delivery and representative performance remain unverified. Production
 Android signing and recovery approval remain open. The cross-target lifecycle
 review defect is fixed in the [local stabilization candidate](milestones/8.1-A.md).
+
+## Phase 8.2 remaining release and capacity work
+
+Paged History bounds the number of segments per read. A single record can
+still carry arbitrarily many retained audit revisions. Reports reduces
+transferred audit rows and scopes selected periods, while all-dates
+coverage still requires matching effective intervals in Dart. Saved occurrence
+discovery reads distinct associated IDs, and occurrence quantity audits still
+need their own capacity review. Full English/Persian coverage, physical Persian
+keyboard and TalkBack, device performance, production signing and recovery
+approval remain open. The previous isolated Android install returned
+\`INSTALL_FAILED_USER_RESTRICTED\`. ADB saw no physical transport during 8.2.

@@ -107,6 +107,13 @@ CREATE TABLE subtasks (
 );
 CREATE INDEX subtasks_owner_parent ON subtasks(owner_id, task_id);
 
+-- A row marks the exact subtask as archived. The child and its history survive.
+CREATE TABLE subtask_archives (
+  subtask_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE RESTRICT
+);
+
 -- The single authoritative many-to-many tag assignment. The editor replaces
 -- these links in the same transaction as the task and child draft writes.
 CREATE TABLE task_tags (

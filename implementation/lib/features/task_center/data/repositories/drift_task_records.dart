@@ -128,7 +128,9 @@ class DriftTaskRecords {
         total.read<String>('subtask_id'): total.read<int>('total'),
     };
     return (await sql.select(
-          'SELECT * FROM subtasks WHERE owner_id=? AND ($filter) ORDER BY sort_order,id',
+          'SELECT subtasks.*, EXISTS(SELECT 1 FROM subtask_archives a '
+          'WHERE a.subtask_id=subtasks.id AND a.owner_id=subtasks.owner_id) AS archived '
+          'FROM subtasks WHERE owner_id=? AND ($filter) ORDER BY sort_order,id',
           [id, ...args],
         ).get())
         .map(
@@ -144,6 +146,7 @@ class DriftTaskRecords {
             description: r.readNullable<String>('description'),
             priority: Priority.fromName(r.read<String>('priority_code')),
             status: status(r.read<String>('status_code')),
+            archived: r.read<int>('archived') == 1,
             totalSpentTime: Duration(
               milliseconds: totalsBySubtask[r.read<String>('id')] ?? 0,
             ),
@@ -227,8 +230,11 @@ class DriftTaskRecords {
   }
 
   /// Writes one validated owned child with the expected parent; stale parent changes are
-  /// rejected.
+  /// rejected. Archived children can only be changed by lifecycle commands.
   Future<void> putSubtask(SubtaskEntity s, {required bool create}) async {
+    if (s.archived) {
+      throw StateError('Restore the subtask before editing.');
+    }
     if (s.userId != owner) {
       throw StateError('Subtask belongs to another profile.');
     }
@@ -260,7 +266,8 @@ class DriftTaskRecords {
       );
     } else {
       final changed = await sql.write(
-        'UPDATE subtasks SET title=?,description=?,priority_code=?,status_code=?,sort_order=?,updated_at_ms=? WHERE id=? AND owner_id=? AND task_id=? AND (status_code=\'cancelled\')=?',
+        'UPDATE subtasks SET title=?,description=?,priority_code=?,status_code=?,sort_order=?,updated_at_ms=? WHERE id=? AND owner_id=? AND task_id=? AND (status_code=\'cancelled\')=? '
+        'AND NOT EXISTS(SELECT 1 FROM subtask_archives a WHERE a.subtask_id=subtasks.id AND a.owner_id=subtasks.owner_id)',
         [
           s.title.trim(),
           s.description,

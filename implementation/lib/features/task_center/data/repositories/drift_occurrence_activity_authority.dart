@@ -91,6 +91,43 @@ final class DriftOccurrenceActivityAuthority
     }
   }
 
+  /// Collects exact linked slot identities in a single owner-scoped query.
+  /// Paused/running timer intent and zero-net quantity activity remain visible.
+  @override
+  Future<List<String>> savedActivityIds(WorkTarget target) async {
+    final owner = identity.userId;
+    if (owner.isEmpty) throw StateError('A local profile is required.');
+    final column = target.kind == WorkTargetKind.task
+        ? 'task_id'
+        : 'subtask_id';
+    final rows = await sql
+        .select(
+          """
+      WITH linked(id) AS (
+        SELECT t.occurrence_id FROM time_sessions t
+        WHERE t.owner_id=? AND t.$column=? AND t.occurrence_id IS NOT NULL
+          AND ((t.source='timer' AND t.state!='stopped') OR EXISTS (
+            SELECT 1 FROM time_segments e WHERE e.owner_id=t.owner_id AND e.session_id=t.id))
+        UNION
+        SELECT p.occurrence_id FROM goal_progress p
+        JOIN task_goals g ON g.id=p.goal_id AND g.owner_id=p.owner_id
+        WHERE g.owner_id=? AND g.$column=? AND g.kind='quantity'
+          AND g.scope='occurrence' AND p.occurrence_id IS NOT NULL
+      )
+      SELECT o.id FROM linked
+      JOIN scheduled_occurrences o ON o.id=linked.id AND o.owner_id=?
+      JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id AND s.$column=?
+      ORDER BY o.civil_day DESC, o.start_ms DESC, o.id
+      """,
+          [owner, target.id, owner, target.id, owner, target.id],
+        )
+        .get();
+    if (identity.userId != owner) {
+      throw StateError('The selected profile changed.');
+    }
+    return [for (final row in rows) row.read<String>('id')];
+  }
+
   /// Reads the retained placement by exact foreign-key identity, including
   /// protected historical rows. Only an owned matching task/subtask can be read.
   @override

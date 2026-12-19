@@ -73,6 +73,10 @@ final class OccurrenceActivityReference {
 /// implementation must share the same transaction authority as the repositories
 /// called by the command, so no schedule edit can interleave with its write.
 abstract interface class OccurrenceActivityAuthority {
+  /// Returns distinct saved occurrence IDs for this exact task or subtask.
+  /// Includes timer and quantity history without reading full audit rows.
+  Future<List<String>> savedActivityIds(WorkTarget target);
+
   /// Runs one new activity [command] after comparing [observed] inside the
   /// same transaction. The command must only call existing persistence
   /// operations on that connection, not UI, subscriptions or external work.

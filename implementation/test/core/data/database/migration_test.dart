@@ -11,6 +11,75 @@ import 'package:zamaan/core/data/database/zamaan_database.dart';
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
 void main() {
+  // A v11 database has estimates and attribution, but no archive decision
+  // for any child. Convert only a disposable database derived from v12.
+  test(
+    'v11 upgrade preserves existing children without inferring archives',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'zamaan-v11-to-v12-',
+      );
+      final file = File('${folder.path}/v11.sqlite');
+      try {
+        final current = ZamaanDatabase(NativeDatabase(file));
+        await current.initialize();
+        await current.close();
+        final raw = sqlite.sqlite3.open(file.path);
+        try {
+          raw.execute('''
+          DROP TABLE subtask_archives;
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES('task','owner','Original',0,1,'medium','done',0);
+          INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms)
+            VALUES('child','owner','task','Chapter','medium','done',0);
+          INSERT INTO work_effort_estimates VALUES('subtask:child','owner',NULL,'child',25);
+          PRAGMA user_version=11;
+        ''');
+        } finally {
+          raw.close();
+        }
+        final reopened = ZamaanDatabase(NativeDatabase(file));
+        try {
+          await reopened.initialize();
+          expect(
+            (await reopened.customSelect('PRAGMA user_version').getSingle())
+                .data
+                .values
+                .single,
+            12,
+          );
+          expect(
+            (await reopened
+                    .customSelect('SELECT status_code FROM subtasks')
+                    .getSingle())
+                .read<String>('status_code'),
+            'done',
+          );
+          expect(
+            (await reopened
+                    .customSelect('SELECT minutes FROM work_effort_estimates')
+                    .getSingle())
+                .read<int>('minutes'),
+            25,
+          );
+          expect(
+            await reopened.customSelect('SELECT * FROM subtask_archives').get(),
+            isEmpty,
+          );
+          expect(
+            await reopened.customSelect('PRAGMA foreign_key_check').get(),
+            isEmpty,
+          );
+        } finally {
+          await reopened.close();
+        }
+      } finally {
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+
   test('v10 upgrade retains legacy time and leaves organization and effort unknown', () async {
     final folder = await Directory.systemTemp.createTemp('zamaan-v10-to-v11-');
     final file = File('${folder.path}/v10.sqlite');
@@ -20,9 +89,10 @@ void main() {
       await current.close();
       final raw = sqlite.sqlite3.open(file.path);
       try {
-        // Phase 8.1 is additive. Removing exactly its three tables yields the
-        // old structure without rewriting or normalizing reviewed fixtures.
+        // Removing the additive v11 and v12 tables reconstructs v10 without
+        // rewriting frozen historical fixtures.
         raw.execute('''
+          DROP TABLE subtask_archives;
           DROP TABLE time_organization_attributions;
           DROP TABLE work_effort_estimates;
           DROP TABLE schedule_lifecycle_cutoffs;
@@ -44,7 +114,7 @@ void main() {
               .data
               .values
               .single,
-          11,
+          12,
         );
         expect(
           (await reopened
@@ -154,7 +224,7 @@ CREATE TABLE work_deadlines (
           try {
             expect(
               reopened.select('PRAGMA user_version').single.values.single,
-              conflict ? 9 : 11,
+              conflict ? 9 : 12,
             );
             expect(
               reopened
@@ -227,7 +297,7 @@ CREATE TABLE work_deadlines (
                     .data
                     .values
                     .single,
-                11,
+                12,
               );
               expect(
                 await db.customSelect('PRAGMA foreign_key_check').get(),
@@ -250,7 +320,7 @@ CREATE TABLE work_deadlines (
           try {
             expect(
               reopened.select('PRAGMA user_version').single.values.single,
-              conflict ? 8 : 11,
+              conflict ? 8 : 12,
             );
             expect(
               reopened.select('SELECT title FROM tasks').single.values.single,
@@ -324,7 +394,7 @@ CREATE TABLE work_deadlines (
                 .data
                 .values
                 .single,
-            11,
+            12,
           );
           expect(
             await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -387,7 +457,7 @@ CREATE TABLE work_deadlines (
               .data
               .values
               .single,
-          11,
+          12,
         );
         expect(
           await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -444,7 +514,7 @@ CREATE TABLE work_deadlines (
             .data
             .values
             .single,
-        11,
+        12,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -668,7 +738,7 @@ CREATE TABLE work_deadlines (
               .data
               .values
               .single,
-          11,
+          12,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(

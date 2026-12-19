@@ -1094,3 +1094,18 @@ four-file formatting and Android debug packaging passed. An isolated API 34
 x86_64 emulator ran the app smoke. The physical phone was unavailable, so its
 previous installation refusal remains the latest physical install result.
 [Commands and evidence](milestones/8.1-A.md).
+
+## Combined 8.1 publication and Phase 8.2 local validation
+
+Combined 8.1/8.1-A publication reused 562 prior host unit/widget passes and
+21 overlapping focused follow-up passes with clean analysis and formatting,
+isolated Android build evidence and API 34 emulator observations. The live
+checkpoint and reviewed path membership are recorded in the
+[publication record](milestones/8.1-publication.md).
+
+Phase 8.2 executed 567 serial host cases with 564 passes. Three initial failures
+were repaired and passed on the focused retry. The added compact subtask
+archive and extended reminder cases passed on their final focused rerun.
+The union contains 568 distinct passing unit/widget cases. No-write formatting
+and analysis passed. Integration and physical device checks were outside
+the executed validation. [Commands and measured retrieval](milestones/8.2.md).

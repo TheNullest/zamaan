@@ -738,3 +738,14 @@ reviewed work item. The isolated APKs built and the API 34 emulator ran the task
 lifecycle and persistence smoke. Physical Android qualification awaits an
 authorized device connection and successful installation. See the
 [qualification record](development/milestones/8.1-A.md).
+
+## Phase 8.2 — first-release functionality and performance
+
+Combined 8.1/8.1-A is published at
+\`5b17648223d2949a3358ed189fe31aad0c8c271f\` with conditional engineering
+acceptance. The [local 8.2 increment](development/milestones/8.2.md) delivers
+independent subtask archive, History paging, scoped report reads, and bilingual
+occurrence activity discovery. Remaining work includes all-dates report and
+per-occurrence audit capacity, localization and native accessibility coverage.
+Production signing, physical Android qualification and production recovery
+approval are outstanding.

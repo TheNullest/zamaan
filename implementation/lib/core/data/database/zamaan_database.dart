@@ -1,4 +1,4 @@
-// Owns schema v11 and startup-only transactional migration from v1-v10 layouts. Unknown
+// Owns schema v12 and startup-only transactional migration from v1-v11 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 10 || to != 11) {
+      if (from < 1 || from > 11 || to != 12) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -98,12 +98,24 @@ class ZamaanDatabase extends _$ZamaanDatabase {
           if (from != 1 && from < 8) await _addReminders(migrator);
           if (from != 1 && from < 9) await _addDeadlines(migrator);
           if (from != 1 && from < 10) await _addClockEvents(migrator);
-          if (from != 1) {
+          if (from != 1 && from < 11) {
             // Add empty tables. Old status is sufficient to block execution,
             // but there is no evidence for inferring estimates or attribution.
             await migrator.createTable(scheduleLifecycleCutoffs);
             await migrator.createTable(workEffortEstimates);
             await migrator.createTable(timeOrganizationAttributions);
+          }
+          if (from != 1) {
+            // Earlier layouts contain no evidence of an archive decision.
+            final archive = await customSelect(
+              "SELECT name FROM sqlite_master WHERE name='subtask_archives'",
+            ).get();
+            if (archive.isNotEmpty) {
+              throw StateError(
+                'Existing schema conflicts with subtask archives.',
+              );
+            }
+            await migrator.createTable(subtaskArchives);
           }
           if ((await customSelect(
             'PRAGMA foreign_key_check',

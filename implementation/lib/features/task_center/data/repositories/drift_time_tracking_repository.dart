@@ -7,11 +7,14 @@ import 'package:zamaan/core/utils/typedef.dart';
 
 import '../../domain/entities/work_target.dart';
 import '../../domain/entities/time_session.dart';
+import '../../domain/repositories/time_history_queries.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
 import 'work_record_access.dart';
 import 'drift_work_insights_repository.dart';
 import '../../domain/entities/time_organization_attribution.dart';
 import 'occurrence_goal_binding_store.dart';
+
+part 'drift_time_history_queries.dart';
 
 /// Carries a rejected clock sample out of a rolled-back transition so its
 /// evidence can be committed separately without committing the rejected work.
@@ -28,7 +31,8 @@ final class _ClockFault implements Exception {
 
 /// Persists timer transitions, manual intervals and correction audits in short
 /// transactions. Overlap warnings do not finalize aggregate reporting policy.
-class DriftTimeTrackingRepository implements TimeTrackingRepository {
+class DriftTimeTrackingRepository
+    implements TimeTrackingRepository, TimeHistoryQueries {
   /// Creates DriftTimeTrackingRepository from its explicit dependencies and values.
   ///
   /// [access]: Injected ownership checks, clock and SQL mechanics.
@@ -684,7 +688,34 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
             if (owner != access.identity.userId) {
               throw StateError('Local profile changed.');
             }
-            final rows = await access.sql.select('''
+            return _readHistory(
+              predicate: predicate,
+              args: args,
+              auditJoin: auditJoin,
+              auditPredicate: auditPredicate,
+            );
+          });
+          // Do not publish a completed read for a different selected owner.
+          if (owner != access.identity.userId) {
+            throw StateError('Local profile changed.');
+          }
+          return entries;
+        });
+  }
+
+  /// Reads all four query projections in the caller's read transaction.
+  /// Scoped modes select audit rows using the same effective segment IDs.
+  Future<List<TimeHistoryEntry>> _readHistory({
+    required String predicate,
+    required List<Object?> args,
+    required String auditJoin,
+    required String auditPredicate,
+    String prefix = '',
+    String order = 'e.started_at_ms DESC,e.id',
+    bool report = false,
+  }) async {
+    final rows = await access.sql.select('''
+          $prefix
           SELECT e.*,s.task_id,s.subtask_id,s.occurrence_id,s.state,s.source,
           CASE WHEN s.task_id IS NOT NULL THEN t.title
             WHEN s.subtask_id IS NOT NULL THEN p.title || ' / ' || c.title
@@ -694,115 +725,131 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
           LEFT JOIN subtasks c ON c.id=s.subtask_id AND c.owner_id=s.owner_id
           LEFT JOIN tasks p ON p.id=c.task_id AND p.owner_id=c.owner_id
           WHERE $predicate
-          ORDER BY e.started_at_ms DESC,e.id
+          ORDER BY $order
         ''', args).get();
-            final revisions = await access.sql.select('''
+    final revisions = await access.sql.select('''
+          $prefix
           SELECT c.* FROM time_corrections c JOIN time_segments e ON e.id=c.segment_id
           $auditJoin
-          WHERE $auditPredicate ORDER BY c.segment_id,c.revision
+          WHERE $auditPredicate ${report ? _latestRevision("time_corrections") : ""}
+          ORDER BY c.segment_id,c.revision
         ''', args).get();
-            final evidence = await access.sql
-                .select(
-                  'SELECT c.* FROM timer_clock_events c JOIN time_segments e ON e.id=c.segment_id '
-                  '$auditJoin'
-                  'WHERE $auditPredicate ORDER BY c.segment_id,c.observed_at_ms,c.id',
-                  args,
-                )
-                .get();
-            final attributionRows = await access.sql.select('''
+    final evidence = report
+        ? <QueryRow>[]
+        : await access.sql
+              .select(
+                '$prefix SELECT c.* FROM timer_clock_events c JOIN time_segments e ON e.id=c.segment_id '
+                '$auditJoin'
+                'WHERE $auditPredicate ORDER BY c.segment_id,c.observed_at_ms,c.id',
+                args,
+              )
+              .get();
+    final attributionRows = await access.sql.select('''
+              $prefix
               SELECT c.* FROM time_organization_attributions c
               JOIN time_segments e ON e.id=c.segment_id $auditJoin
-              WHERE $auditPredicate ORDER BY c.segment_id,c.revision
+              WHERE $auditPredicate ${report ? _latestRevision("time_organization_attributions") : ""}
+              ORDER BY c.segment_id,c.revision
               ''', args).get();
-            final insights = DriftWorkInsightsRepository(access);
-            final byAttribution = <String, List<TimeOrganizationAttribution>>{};
-            for (final row in attributionRows) {
-              (byAttribution[row.read<String>('segment_id')] ??= []).add(
-                insights.organization(row),
-              );
-            }
-            final byEvidence = <String, List<TimerClockEvent>>{};
-            for (final row in evidence) {
-              final segmentId = row.read<String>('segment_id');
-              final resolution = row.readNullable<String>('resolution');
+    final insights = DriftWorkInsightsRepository(access);
+    final byAttribution = <String, List<TimeOrganizationAttribution>>{};
+    for (final row in attributionRows) {
+      (byAttribution[row.read<String>('segment_id')] ??= []).add(
+        insights.organization(row),
+      );
+    }
+    final byEvidence = <String, List<TimerClockEvent>>{};
+    for (final row in evidence) {
+      final segmentId = row.read<String>('segment_id');
+      final resolution = row.readNullable<String>('resolution');
 
-              /// Converts nullable evidence instants without guessing missing values.
-              DateTime? instant(String column) {
-                final ms = row.readNullable<int>(column);
-                return ms == null ? null : access.instant(ms);
-              }
+      /// Converts nullable evidence instants without guessing missing values.
+      DateTime? instant(String column) {
+        final ms = row.readNullable<int>(column);
+        return ms == null ? null : access.instant(ms);
+      }
 
-              (byEvidence[segmentId] ??= []).add(
-                TimerClockEvent(
-                  id: row.read<String>('id'),
-                  segmentId: segmentId,
-                  kind: TimerClockEventKind.values.byName(
-                    row.read<String>('kind'),
-                  ),
-                  observedAt: access.instant(row.read<int>('observed_at_ms')),
-                  expectedAt: instant('expected_at_ms'),
-                  resolution: resolution == null
-                      ? null
-                      : TimerClockResolution.values.byName(resolution),
-                  resolvedAt: instant('resolved_at_ms'),
-                  creditedEnd: instant('credited_end_ms'),
-                  reason: row.readNullable<String>('reason'),
-                ),
-              );
-            }
-            // Group the ordered audit rows once, then attach them to original
-            // segments inside this read transaction to avoid mixed-revision snapshots.
-            final bySegment = <String, List<TimeCorrection>>{};
-            for (final r in revisions) {
-              (bySegment[r.read<String>('segment_id')] ??= []).add(
-                TimeCorrection(
-                  revision: r.read<int>('revision'),
-                  startsAt: access.instant(r.read<int>('started_at_ms')),
-                  endsAt: access.instant(r.read<int>('ended_at_ms')),
-                  reason: r.read<String>('reason'),
-                  createdAt: access.instant(r.read<int>('created_at_ms')),
-                ),
-              );
-            }
-            return rows
-                .map(
-                  (r) => TimeHistoryEntry(
-                    original: TimeSegment(
-                      id: r.read<String>('id'),
-                      sessionId: r.read<String>('session_id'),
-                      startsAt: access.instant(r.read<int>('started_at_ms')),
-                      endsAt: r.readNullable<int>('ended_at_ms') == null
-                          ? null
-                          : access.instant(r.read<int>('ended_at_ms')),
-                    ),
-                    source: TimeRecordSource.values.byName(
-                      r.read<String>('source'),
-                    ),
-                    state: TimerSessionState.values.byName(
-                      r.read<String>('state'),
-                    ),
-                    target:
-                        r.readNullable<String>('task_id') == null &&
-                            r.readNullable<String>('subtask_id') == null
-                        ? null
-                        : access.target(r),
-                    targetLabel: r.read<String>('target_label'),
-                    occurrenceId: r.readNullable<String>('occurrence_id'),
-                    corrections: bySegment[r.read<String>('id')] ?? [],
-                    clockEvents: byEvidence[r.read<String>('id')] ?? [],
-                    organizationHistory:
-                        byAttribution[r.read<String>('id')] ?? [],
-                  ),
-                )
-                .toList();
-          });
-          // Do not publish a completed read for a different selected owner.
-          if (owner != access.identity.userId) {
-            throw StateError('Local profile changed.');
-          }
-          return entries;
-        });
+      (byEvidence[segmentId] ??= []).add(
+        TimerClockEvent(
+          id: row.read<String>('id'),
+          segmentId: segmentId,
+          kind: TimerClockEventKind.values.byName(row.read<String>('kind')),
+          observedAt: access.instant(row.read<int>('observed_at_ms')),
+          expectedAt: instant('expected_at_ms'),
+          resolution: resolution == null
+              ? null
+              : TimerClockResolution.values.byName(resolution),
+          resolvedAt: instant('resolved_at_ms'),
+          creditedEnd: instant('credited_end_ms'),
+          reason: row.readNullable<String>('reason'),
+        ),
+      );
+    }
+    // Group the ordered audit rows once, then attach them to original
+    // segments inside this read transaction to avoid mixed-revision snapshots.
+    final bySegment = <String, List<TimeCorrection>>{};
+    for (final r in revisions) {
+      (bySegment[r.read<String>('segment_id')] ??= []).add(
+        TimeCorrection(
+          revision: r.read<int>('revision'),
+          startsAt: access.instant(r.read<int>('started_at_ms')),
+          endsAt: access.instant(r.read<int>('ended_at_ms')),
+          reason: r.read<String>('reason'),
+          createdAt: access.instant(r.read<int>('created_at_ms')),
+        ),
+      );
+    }
+    return rows
+        .map(
+          (r) => TimeHistoryEntry(
+            original: TimeSegment(
+              id: r.read<String>('id'),
+              sessionId: r.read<String>('session_id'),
+              startsAt: access.instant(r.read<int>('started_at_ms')),
+              endsAt: r.readNullable<int>('ended_at_ms') == null
+                  ? null
+                  : access.instant(r.read<int>('ended_at_ms')),
+            ),
+            source: TimeRecordSource.values.byName(r.read<String>('source')),
+            state: TimerSessionState.values.byName(r.read<String>('state')),
+            target:
+                r.readNullable<String>('task_id') == null &&
+                    r.readNullable<String>('subtask_id') == null
+                ? null
+                : access.target(r),
+            targetLabel: r.read<String>('target_label'),
+            occurrenceId: r.readNullable<String>('occurrence_id'),
+            corrections: bySegment[r.read<String>('id')] ?? [],
+            clockEvents: byEvidence[r.read<String>('id')] ?? [],
+            organizationHistory: byAttribution[r.read<String>('id')] ?? [],
+          ),
+        )
+        .toList();
   }
+
+  /// Current owner used by retained History workflows.
+  @override
+  String get historyOwner => access.identity.userId;
+
+  /// Profile transitions revoke already rendered History pages.
+  @override
+  Stream<String> get historyOwners =>
+      access.identity.userChanges.map((user) => user?.id ?? '');
+
+  /// Watches the requested History page and the full filter's accounting.
+  @override
+  Stream<TimeHistoryPage> watchHistoryPage(TimeHistoryScope scope, int page) =>
+      _watchHistoryPage(scope, page);
+
+  /// Observes period-scoped interval projections for Reports.
+  @override
+  Stream<List<TimeHistoryEntry>> watchReportHistory(TimeHistoryScope scope) =>
+      _watchReportHistory(scope);
+
+  /// Loads filter options independently of the visible page or report period.
+  @override
+  Future<List<TimeHistoryAssociation>> historyAssociations() =>
+      _historyAssociations();
 
   /// Reads retained owner-scoped history using the segment/progress representation in the
   /// return type.

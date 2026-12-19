@@ -168,12 +168,17 @@ bool _sameBytes(List<int> first, List<int> second) {
 
 /// Positional v2 schema appends the deadline section. Lists eliminate duplicate
 /// object keys. Legacy encoding is used only to verify authenticated v1/v2
-/// payload bytes. Version 4 carries lifecycle, estimates and attribution.
+/// payload bytes. Version 5 appends independent subtask archives.
 Uint8List _encodeDataset(_Dataset data, {int? version}) {
-  // A dataset with no Phase 8.1 records is still portable to a v3 reader.
-  version ??= data.rows.skip(_clockSectionCount).any((rows) => rows.isNotEmpty)
-      ? 4
-      : 3;
+  // Keep the older representation available when its fields cover the data.
+  if (version == null) {
+    final last = data.rows.lastIndexWhere((rows) => rows.isNotEmpty);
+    version = last >= _workSectionCount
+        ? 5
+        : last >= _clockSectionCount
+        ? 4
+        : 3;
+  }
   final count = _sectionCount(version);
   final bytes = utf8.encode(
     jsonEncode([
@@ -228,12 +233,16 @@ void _boundJson(List<int> bytes) {
 /// Version 3 ends after the timer-clock evidence section.
 const _clockSectionCount = 24;
 
+/// Version 4 ends after historical time attribution.
+const _workSectionCount = 27;
+
 /// Returns the exact positional section count of an authenticated logical version.
 int _sectionCount(int version) => switch (version) {
   1 => _legacySectionCount,
   2 => _deadlineSectionCount,
   3 => _clockSectionCount,
-  4 => _sections.length,
+  4 => _workSectionCount,
+  5 => _sections.length,
   _ => throw const _Rejected(RecoveryStatus.incompatibleBackup),
 };
 

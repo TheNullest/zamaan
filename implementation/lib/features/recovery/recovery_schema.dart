@@ -1,6 +1,6 @@
 part of 'recovery_engine.dart';
 
-/// Closed v10 field allowlist in forward FK dependency order. A hash denotes
+/// Portable field allowlist in forward FK dependency order. A hash denotes
 /// an integer, a question mark denotes SQL NULL, and unmarked fields are text.
 final _sections = [
   _Section(
@@ -144,6 +144,7 @@ final _sections = [
     'segment_id revision# captured_at_ms# project_id? project_title?'
         ' category_id? category_title? tags_json reason?',
   ),
+  _Section('subtask_archives', 'subtask_id', 'subtask_id owner_id'),
 ];
 
 /// The authenticated payload-v1 manifest ends before v9 deadlines. Never

@@ -69,7 +69,8 @@ final class TaskDraftSnapshot {
       b.fixedTagIds.toSet().length == b.fixedTagIds.length &&
       a.fixedTagIds.toSet().containsAll(b.fixedTagIds);
 
-  /// Compares persisted child metadata without its derived recorded duration.
+  /// Compares persisted child metadata and archive membership without its
+  /// derived recorded duration.
   static bool sameChild(SubtaskEntity a, SubtaskEntity b) =>
       (
         a.id,
@@ -81,6 +82,7 @@ final class TaskDraftSnapshot {
         a.description,
         a.priority,
         a.status,
+        a.archived,
         a.order,
       ) ==
       (
@@ -93,6 +95,7 @@ final class TaskDraftSnapshot {
         b.description,
         b.priority,
         b.status,
+        b.archived,
         b.order,
       );
 

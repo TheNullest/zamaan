@@ -17,6 +17,7 @@ import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 import '../report_summary.dart';
+import '../../../domain/repositories/time_history_queries.dart';
 import '../../history/historical_organization_audit.dart';
 import '../../tasks/views/work_effort_panel.dart';
 import '../../../domain/repositories/task/work_insights_repository.dart';
@@ -59,7 +60,7 @@ class _ReportsViewState extends State<ReportsView> {
   /// Subscription to identity changes, cancelled on disposal.
   late final StreamSubscription<Object?> _profiles;
 
-  /// Stable query instance; replaced only on explicit retry.
+  /// Stable query instance for the committed filter.
   late Stream<List<TimeHistoryEntry>> _history;
 
   /// Identifies a replacement query so StreamBuilder cannot retain old rows.
@@ -86,7 +87,7 @@ class _ReportsViewState extends State<ReportsView> {
   /// Groups potentially large global history only after explicit disclosure.
   bool _showOrganization = false;
 
-  /// Refreshes the retained view without replacing its committed history stream.
+  /// Refreshes civil periods when the day changes or the view resumes.
   late final CivilDayRefresh _civilRefresh;
 
   /// View-local display calendar; it never changes the filter's civil dates.
@@ -125,7 +126,7 @@ class _ReportsViewState extends State<ReportsView> {
     _civilRefresh = CivilDayRefresh(
       clock: () => widget.clock?.call() ?? DateTime.now(),
       onChange: () {
-        if (mounted && _current) setState(() {});
+        if (mounted && _current) _setFilter(() {});
       },
     );
     _profiles = widget.identity.userChanges.listen(
@@ -153,13 +154,29 @@ class _ReportsViewState extends State<ReportsView> {
   /// Verifies the captured owner both on stream notifications and on rebuilds.
   bool get _current => !_revoked.value && widget.identity.userId == _owner;
 
+  /// Uses the optimized report projection when offered by the repository.
+  TimeHistoryQueries? get _queries => widget.repository is TimeHistoryQueries
+      ? widget.repository as TimeHistoryQueries
+      : null;
+
+  /// Active period and exact association shared between the query and display.
+  HistoryFilter get _filter => HistoryFilter(
+    period: _period,
+    range: _range,
+    target: _target,
+    standaloneOnly: _standalone,
+    jalali: _jalali,
+  );
+
   /// Converts synchronous query initialization errors into observable failures.
   Stream<List<TimeHistoryEntry>> _observeHistory() {
     if (!_current) {
       return const Stream<List<TimeHistoryEntry>>.empty();
     }
     try {
-      return widget.repository.watchHistory();
+      final now = widget.clock?.call() ?? DateTime.now();
+      return _queries?.watchReportHistory(_filter.scope(now)) ??
+          widget.repository.watchHistory();
     } on Object catch (error, stack) {
       return Stream<List<TimeHistoryEntry>>.error(error, stack);
     }
@@ -171,6 +188,15 @@ class _ReportsViewState extends State<ReportsView> {
       setState(() => _revoked.value = true);
     }
   }
+
+  /// Applies a confirmed SQL filter and discards rows from the prior query.
+  void _setFilter(VoidCallback update) => setState(() {
+    update();
+    if (_queries != null) {
+      _generation++;
+      _history = _observeHistory();
+    }
+  });
 
   /// Retries without carrying an earlier query's data into loading/error UI.
   void _retry() {
@@ -195,7 +221,7 @@ class _ReportsViewState extends State<ReportsView> {
   /// Keeps the report bounded on desktop, with one scrollable content viewport.
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const MainTabAppBar(title: 'Reports'),
+    appBar: MainTabAppBar(title: historyText(context, 'Reports', 'گزارش‌ها')),
     body: SafeArea(
       top: false,
       child: !_current
@@ -256,13 +282,7 @@ class _ReportsViewState extends State<ReportsView> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final now = (widget.clock?.call() ?? DateTime.now()).toLocal();
-                final filter = HistoryFilter(
-                  period: _period,
-                  range: _range,
-                  jalali: _jalali,
-                  target: _target,
-                  standaloneOnly: _standalone,
-                );
+                final filter = _filter;
                 final entries = snapshot.data!;
                 final report = ReportSummary.fromHistory(entries, filter, now);
                 return _workspace(context, report, entries, filter, now);
@@ -426,7 +446,7 @@ class _ReportsViewState extends State<ReportsView> {
                   if (period == HistoryPeriod.custom) {
                     unawaited(_chooseRange(context));
                   } else {
-                    setState(() => _period = period);
+                    _setFilter(() => _period = period);
                   }
                 },
               ),
@@ -474,7 +494,7 @@ class _ReportsViewState extends State<ReportsView> {
       jalali: _jalali,
     );
     if (!mounted || !_current || range == null) return;
-    setState(() {
+    _setFilter(() {
       _range = range;
       _period = HistoryPeriod.custom;
     });
@@ -486,15 +506,36 @@ class _ReportsViewState extends State<ReportsView> {
     List<TimeHistoryEntry> entries,
     HistoryFilter filter,
   ) async {
+    List<TimeHistoryAssociation>? associations;
+    try {
+      associations = await _queries?.historyAssociations();
+    } on Object {
+      if (context.mounted && _current) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              historyText(
+                context,
+                'Unable to load associations.',
+                'بارگذاری ارتباط‌ها ممکن نیست.',
+              ),
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (!context.mounted || !_current) return;
     final result = await showHistoryFilters(
       context: context,
+      associations: associations,
       current: filter,
       entries: entries,
       scoped: false,
       revoked: _revoked,
     );
     if (!mounted || !_current || result == null) return;
-    setState(() {
+    _setFilter(() {
       _period = result.period;
       _range = result.range;
       _target = result.target;

@@ -1804,3 +1804,22 @@ previously returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`
 and was unavailable for a fresh attempt. Focused Windows validation and an
 isolated Android 14 emulator smoke are recorded in the [milestone](development/milestones/8.1-A.md).
 Physical Android, release signing and production recovery remain open.
+
+## Phase 8.1 and 8.1-A publication
+
+Combined conditional engineering acceptance and publication are recorded in the
+[publication record](development/milestones/8.1-publication.md). The live
+\`feature/presentation-layer\` checkpoint was independently verified at
+\`5b17648223d2949a3358ed189fe31aad0c8c271f\`. Physical Android release
+qualification, Android production signing and production recovery approval
+remain open.
+
+## Phase 8.2 local implementation
+
+Subtasks can be archived and restored individually from the task editor.
+History shows paged records with full-filter totals. Reports applies its
+civil window and exact association in SQLite and reads current lifetime
+effort separately from selected-period actuals. The occurrence picker accepts
+Persian and Arabic-Indic date input and reads distinct saved occurrence IDs.
+See the [milestone](development/milestones/8.2.md) for validation, capacity
+limits, product decisions and the remaining release gates.

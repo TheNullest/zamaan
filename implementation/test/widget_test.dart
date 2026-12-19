@@ -7,12 +7,14 @@ import 'package:go_router/go_router.dart';
 import 'package:zamaan/core/services/flutter/secure_storage.dart';
 import 'package:zamaan/features/auth/domain/repositories/user_repository.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
+import 'package:zamaan/shared/domain/enums/task_status.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/subtask_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
@@ -240,6 +242,79 @@ void main() {
       debugPrint('Creation ownership: dispose router fixture');
       await _closeRouterFixture(tester);
       debugPrint('Creation ownership: fixture disposed');
+    }
+  });
+
+  // Drive the real task form on a compact viewport. Archiving moves the
+  // completed child into the archive and restoring it preserves completion.
+  testWidgets('task editor archives and restores a completed subtask', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final db = ZamaanDatabase(NativeDatabase.memory());
+    await init(database: db, preferenceStorage: _SmokePreferences());
+    try {
+      final owner = UserEntity.createLocal(displayName: 'Local owner');
+      await sl<UserRepository>().createLocalUser(owner);
+      await db.customStatement(
+        "INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms) "
+        "VALUES('task',?,'Read',0,1,'medium','pending',0)",
+        [owner.id],
+      );
+      await db.customStatement(
+        "INSERT INTO subtasks(id,owner_id,task_id,title,priority_code,status_code,created_at_ms) "
+        "VALUES('chapter',?,'task','Chapter','medium','done',0)",
+        [owner.id],
+      );
+      sl<GoRouter>().go('${RoutePaths.taskForm}?id=task');
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      final list = find
+          .descendant(
+            of: find.byKey(const PageStorageKey('task-editor-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final menu = find.byKey(
+        ValueKey(('work-lifecycle', WorkTarget.subtask('chapter'))),
+      );
+
+      /// Reveals the control inside the actual editor viewport before tapping.
+      Future<void> tapCard(Finder control) async {
+        await tester.scrollUntilVisible(control, 150, scrollable: list);
+        await Scrollable.ensureVisible(tester.element(control), alignment: .5);
+        await tester.pumpAndSettle();
+        await tester.tap(control.hitTestable());
+        await tester.pumpAndSettle();
+      }
+
+      /// Exercises the popup menu and its independently reviewed confirmation.
+      Future<void> change(String action) async {
+        await tapCard(menu);
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, action));
+        await tester.pumpAndSettle();
+      }
+
+      await change('Archive subtask');
+      final subtasks = sl<SubtaskRepository>();
+      expect(
+        (await subtasks.getById('chapter')).getOrElse(() => null)!.archived,
+        isTrue,
+      );
+      await tapCard(find.text('Archived subtasks (1)'));
+      await change('Restore subtask');
+      final child = (await subtasks.getById('chapter')).getOrElse(() => null)!;
+      expect(child.archived, isFalse);
+      expect(child.status, TaskStatus.done);
+      expect(find.text('Archived subtasks (1)'), findsNothing);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _closeRouterFixture(tester);
     }
   });
 

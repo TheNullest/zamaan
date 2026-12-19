@@ -543,3 +543,20 @@ Final first-release engineering traceability is reviewed against the approved re
 ## Phase 7.18 — reviewed integrated engineering acceptance (2026-12-16)
 
 **CONDITIONAL PASS** for the scoped integrated developer-host engineering acceptance. The named integrated test passed, and the fresh full serial unit/widget suite passed all 550 tests (one focused case included; `recovery-native` excluded). One Dart test file formatted; no-write format reported zero changes; `flutter analyze --no-pub` found zero issues. Full command elapsed 185.64 seconds. No independent SDK rerun is claimed. The actual repository-to-authenticated-archive-to-report regression verifies retained occurrence identity, independent completion, historical goal bindings and revisions, signed quantity corrections, original timer and corrected interval, overlap warning, replaced destination owner and foreign keys. Before and after restore: 45 minutes recorded, 40 unique, 5 duplicated, 15 timer and 30 manual. Gregorian/Jalali report display selection does not change totals. Disposable stores and test file/gateway substitutes do not establish native delivery or production recovery qualification. No requirements or policy changes; remaining release gates in [7.18](development/milestones/7.18.md) remain binding.
+
+## Phase 8.2 independent subtask archive
+
+FR-LIFE-03 extends reversible archive to saved subtasks. Archive and restore
+are explicit actions on the exact child. The child retains its existing status,
+parent, completed activity, time corrections and goal revisions. Running and
+paused timers must be resolved before archive. Existing child schedules and
+their future reminders retire on the established lifecycle boundary. Restoration
+makes the child eligible for fresh work and requires a new schedule for
+scheduled execution. Parent and sibling execution follows their own lifecycle.
+
+FR-HIST-01 and FR-HIST-02 retain the approved accounting and attribution rules.
+History pages are ordered by effective start and stable identity. Counts and
+clipped additive time cover the full filter even while the list shows one page.
+FR-EFFORT-01 continues to represent the current lifetime estimate for the exact
+target. Historical estimate revisions and date-specific plans need separate
+policy before implementation.

@@ -147,9 +147,10 @@ class TaskFormView extends StatelessWidget {
   Widget _editor(BuildContext context, TaskFormLoaded draft) {
     final theme = Theme.of(context);
     final form = context.read<TaskFormCubit>();
-    final completed = draft.subtasks
-        .where((child) => child.status.isCompleted)
-        .length;
+    final active = draft.subtasks.where((child) => !child.archived).toList();
+    final archived = draft.subtasks.length - active.length;
+    final completed = active.where((child) => child.status.isCompleted).length;
+    final format = MaterialLocalizations.of(context).formatDecimal;
     return SafeArea(
       top: false,
       child: Column(
@@ -175,17 +176,17 @@ class TaskFormView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    if (draft.subtasks.isNotEmpty) ...[
+                    if (active.isNotEmpty) ...[
                       Text(
                         _editorText(
                           context,
-                          '$completed of ${draft.subtasks.length} complete',
-                          '$completed از ${draft.subtasks.length} زیرکار تکمیل شده',
+                          '${format(completed)} of ${format(active.length)} complete',
+                          '${format(completed)} از ${format(active.length)} زیرکار تکمیل شده',
                         ),
                       ),
                       const SizedBox(height: 6),
                       LinearProgressIndicator(
-                        value: completed / draft.subtasks.length,
+                        value: completed / active.length,
                         semanticsLabel: _editorText(
                           context,
                           'Subtask completion',
@@ -194,13 +195,13 @@ class TaskFormView extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    if (draft.subtasks.isEmpty)
+                    if (active.isEmpty)
                       EditorSection(
                         child: Text(
                           _editorText(
                             context,
-                            'No subtasks yet.',
-                            'هنوز زیرکاری ثبت نشده است.',
+                            'No active subtasks.',
+                            'زیرکار فعالی وجود ندارد.',
                           ),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -208,7 +209,40 @@ class TaskFormView extends StatelessWidget {
                         ),
                       ),
                     for (var index = 0; index < draft.subtasks.length; index++)
-                      _subtaskCard(context, draft, index),
+                      if (!draft.subtasks[index].archived)
+                        _subtaskCard(context, draft, index),
+                    if (archived > 0)
+                      // A radio panel keeps disclosure state out of the parent
+                      // scroll storage used by nested editors.
+                      ExpansionPanelList.radio(
+                        children: [
+                          ExpansionPanelRadio(
+                            value: 'archived-subtasks',
+                            canTapOnHeader: true,
+                            headerBuilder: (context, _) => ListTile(
+                              title: Text(
+                                _editorText(
+                                  context,
+                                  'Archived subtasks (${format(archived)})',
+                                  'زیرکارهای بایگانی‌شده (${format(archived)})',
+                                ),
+                              ),
+                            ),
+                            body: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (
+                                  var index = 0;
+                                  index < draft.subtasks.length;
+                                  index++
+                                )
+                                  if (draft.subtasks[index].archived)
+                                    _subtaskCard(context, draft, index),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: OutlinedButton.icon(
@@ -491,6 +525,7 @@ class TaskFormView extends StatelessWidget {
 
   /// Keeps each child's title, status and actions in one keyed card. Schedule
   /// navigation uses the saved child identity and leaves the parent draft open.
+  /// Archived cards show their retained records and allow explicit restoration.
   Widget _subtaskCard(BuildContext context, TaskFormLoaded draft, int index) {
     final child = draft.subtasks[index];
     final recordedMinutes = child.totalSpentTime?.inMinutes ?? 0;
@@ -498,6 +533,7 @@ class TaskFormView extends StatelessWidget {
     final form = context.read<TaskFormCubit>();
     final theme = Theme.of(context);
     final canOpen = !draft.isSaving && !child.isNew;
+    final canEdit = !draft.isSaving && !child.archived;
     final advanced =
         DisplayModeScope.watch(context)?.mode == DisplayMode.advanced;
     return Padding(
@@ -526,7 +562,7 @@ class TaskFormView extends StatelessWidget {
                 IconButton(
                   key: ValueKey(('remove-subtask', child.id)),
                   tooltip: _editorText(context, 'Remove subtask', 'حذف زیرکار'),
-                  onPressed: draft.isSaving
+                  onPressed: !canEdit
                       ? null
                       : () => child.isNew
                             ? form.removeConfirmedSubtask(child)
@@ -537,7 +573,7 @@ class TaskFormView extends StatelessWidget {
             ),
             TextFormField(
               initialValue: child.title,
-              enabled: !draft.isSaving,
+              enabled: canEdit,
               decoration: InputDecoration(
                 labelText: _editorText(
                   context,
@@ -552,7 +588,7 @@ class TaskFormView extends StatelessWidget {
               TextFormField(
                 key: ValueKey(('subtask-description', child.id)),
                 initialValue: child.description,
-                enabled: !draft.isSaving,
+                enabled: canEdit,
                 minLines: 1,
                 maxLines: 3,
                 decoration: InputDecoration(
@@ -569,7 +605,7 @@ class TaskFormView extends StatelessWidget {
               _priority(
                 context,
                 child.priority,
-                !draft.isSaving,
+                canEdit,
                 (value) => form.updateSubtaskPriority(index, value),
               ),
             ],
@@ -596,7 +632,8 @@ class TaskFormView extends StatelessWidget {
                       : null,
                 ),
               ),
-              if (child.status.isCompleted || child.status.canComplete)
+              if (!child.archived &&
+                  (child.status.isCompleted || child.status.canComplete))
                 _CompletionDraftAction(
                   key: ValueKey('subtask-completion-${child.id}'),
                   status: child.status,
@@ -614,11 +651,14 @@ class TaskFormView extends StatelessWidget {
                       owner: child.userId,
                       title: child.title,
                       status: child.status,
+                      archived: child.archived,
                       enabled: form.canReviewLifecycle,
                       current: () => form.canReviewLifecycle,
                       onChanged: () => form.load(child.taskId),
                     ),
-                  if (timer != null && child.status != TaskStatus.cancelled)
+                  if (timer != null &&
+                      !child.archived &&
+                      child.status != TaskStatus.cancelled)
                     Tooltip(
                       message: _editorText(
                         context,
@@ -669,14 +709,17 @@ class TaskFormView extends StatelessWidget {
                   target: target,
                   repository: deadlines!,
                   identity: deadlineIdentity!,
-                  enabled: canOpen,
+                  enabled: canOpen && !child.archived,
                 ),
               if (schedules != null)
                 ScheduleSection(
                   key: ValueKey('schedule-subtask-${child.id}'),
                   target: target,
                   repository: schedules!,
-                  enabled: canOpen && child.status != TaskStatus.cancelled,
+                  enabled:
+                      canOpen &&
+                      !child.archived &&
+                      child.status != TaskStatus.cancelled,
                 ),
               if (insights case final effort?)
                 WorkEffortPanel(
@@ -684,6 +727,7 @@ class TaskFormView extends StatelessWidget {
                   repository: effort,
                   target: target,
                   owner: child.userId,
+                  editable: !child.archived,
                 ),
             ],
           ],
