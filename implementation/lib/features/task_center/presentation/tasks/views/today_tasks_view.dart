@@ -216,13 +216,15 @@ class _TasksViewState extends State<TasksView> {
                           final secondary = Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              if (createCalendar != null)
-                                DashboardAgenda(createCalendar: createCalendar),
+                              // Put running, paused and recovery controls ahead
+                              // of the agenda so compact users can act quickly.
                               if (split || !_timerIdle(timer)) ...[
+                                _timePanel(context, timer),
                                 if (createCalendar != null)
                                   const SizedBox(height: 16),
-                                _timePanel(context, timer),
                               ],
+                              if (createCalendar != null)
+                                DashboardAgenda(createCalendar: createCalendar),
                             ],
                           );
                           return CustomScrollView(
@@ -1009,7 +1011,7 @@ class _TasksViewState extends State<TasksView> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right, size: 18),
+                    const Icon(Icons.arrow_forward_ios, size: 16),
                   ],
                 ),
               ),

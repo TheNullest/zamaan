@@ -396,6 +396,107 @@ void main() {
     },
   );
 
+  // Start with an undated legacy estimate. Explicit saves, including a clear,
+  // retain a complete prospective chain and reject a stale same-value token.
+  test('effort revisions retain undated legacy value and isolate dated plans', () async {
+    final parent = WorkTarget.task('task');
+    final child = WorkTarget.subtask('child');
+    final owner = identity.userId;
+    final insights = DriftWorkInsightsRepository(access);
+    await db.customStatement(
+      "INSERT INTO work_effort_estimates VALUES('task:task',?,'task',NULL,25)",
+      [owner],
+    );
+    final legacy = await insights.watchEffort(parent, owner).first;
+    expect(legacy.minutes, 25);
+    expect(legacy.revision, 0);
+    expect(await insights.estimateHistory(parent, owner), isEmpty);
+
+    final firstSave = clock.toUtc();
+    Future<bool> save(int? expected, int? minutes, int revision) async =>
+        (await insights.setEstimate(
+          parent,
+          owner: owner,
+          expected: expected,
+          minutes: minutes,
+          expectedRevision: revision,
+          current: () => true,
+        )).isRight();
+    expect(await save(25, 40, 0), isTrue);
+    clock = clock.add(const Duration(seconds: 1));
+    expect(await save(40, 25, 1), isTrue);
+    expect(await save(25, null, 0), isFalse);
+    expect(await save(25, null, 2), isTrue);
+    expect(await save(null, null, 3), isTrue);
+    final history = await insights.estimateHistory(parent, owner);
+    expect(history.map((r) => r.minutes), [null, 25, 40]);
+    expect(history.map((r) => r.previousMinutes), [25, 40, 25]);
+    expect(history.last.effectiveAt, firstSave);
+    expect(history.first.effectiveAt, clock.toUtc());
+    expect((await insights.watchEffort(parent, owner).first).minutes, isNull);
+
+    final day = CivilDate(2026, 12, 10).dayNumber(ScheduleCalendar.gregorian);
+    expect(
+      (await insights.watchPeriodPlan(parent, owner, day, day + 1).first)
+          .minutes,
+      isNull,
+    );
+    right(
+      await insights.setEstimate(
+        parent,
+        owner: owner,
+        expected: null,
+        minutes: 35,
+        civilDay: day,
+        current: () => true,
+      ),
+    );
+    right(
+      await insights.setEstimate(
+        child,
+        owner: owner,
+        expected: null,
+        minutes: 15,
+        civilDay: day,
+        current: () => true,
+      ),
+    );
+    expect(await insights.watchPeriodPlan(parent, owner, day, day + 1).first, (
+      minutes: 35,
+      allocatedDays: 1,
+    ));
+    expect(await insights.watchPeriodPlan(child, owner, day, day).first, (
+      minutes: 15,
+      allocatedDays: 1,
+    ));
+    expect(
+      (await insights.watchPeriodPlan(parent, owner, day + 1, day + 1).first)
+          .minutes,
+      isNull,
+    );
+    expect((await insights.watchEffort(parent, owner).first).minutes, isNull);
+    expect(await time.historyAssociations(), isEmpty);
+    expect(
+      (await time.historyAssociations(includeEffort: true))
+          .map((item) => item.target),
+      unorderedEquals([parent, child]),
+    );
+    right(
+      await insights.setEstimate(
+        parent,
+        owner: owner,
+        expected: 35,
+        minutes: null,
+        civilDay: day,
+        current: () => true,
+      ),
+    );
+    expect(await insights.watchPeriodPlan(parent, owner, day, day).first, (
+      minutes: null,
+      allocatedDays: 0,
+    ));
+  });
+
   test('effort and organization use exact closed intervals across movement and correction', () async {
     final parent = WorkTarget.task('task');
     final child = WorkTarget.subtask('child');
@@ -462,10 +563,12 @@ void main() {
     );
     expect(await insights.watchEffort(parent, owner).first, (
       minutes: 45,
+      revision: 1,
       actual: const Duration(minutes: 20),
     ));
     expect(await insights.watchEffort(child, owner).first, (
       minutes: null,
+      revision: 0,
       actual: const Duration(minutes: 15),
     ));
     right(
@@ -1480,11 +1583,16 @@ void main() {
     expect(history.organization?.project?.title, 'Original project');
     final effort = DriftWorkInsightsRepository(access)
         .watchEffort(target, owner);
-    expect(await effort.first, (minutes: 25, actual: Duration.zero));
+    expect(await effort.first, (
+      minutes: 25,
+      revision: 1,
+      actual: Duration.zero,
+    ));
     clock = clock.add(const Duration(minutes: 2));
     right(await time.stop('recover'));
     expect(await effort.first, (
       minutes: 25,
+      revision: 1,
       actual: const Duration(minutes: 2),
     ));
   });

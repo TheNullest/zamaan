@@ -749,3 +749,11 @@ occurrence activity discovery. Remaining work includes all-dates report and
 per-occurrence audit capacity, localization and native accessibility coverage.
 Production signing, physical Android qualification and production recovery
 approval are outstanding.
+
+## Phase 8.3 — prospective effort and reporting
+
+[Phase 8.2 publication](development/milestones/8.2-publication.md) is verified.
+The [local Phase 8.3 increment](development/milestones/8.3.md) adds explicit
+effort revisions and allocations, exact report aggregates, bounded quantity
+audit reads and bilingual workspace refinements. Host validation, current
+limitations and the next qualification gates are in the milestone record.

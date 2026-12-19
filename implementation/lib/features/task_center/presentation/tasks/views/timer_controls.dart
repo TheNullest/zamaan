@@ -9,10 +9,15 @@ import '../bloc/timer_cubit.dart';
 import '../../activity/occurrence_activity_selection.dart';
 import '../../activity/occurrence_activity_picker.dart';
 import '../../activity/occurrence_activity_label.dart';
+import '../../goals/goal_details.dart' show goalNumber;
 
 /// Renders elapsed saved/live time without rounding through wall-clock labels.
-String formatTimerDuration(Duration value) =>
-    '${value.inHours.toString().padLeft(2, '0')}:${value.inMinutes.remainder(60).toString().padLeft(2, '0')}:${value.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+/// [context] localizes digits for display and leaves persisted time untouched.
+String formatTimerDuration(Duration value, {BuildContext? context}) {
+  final clock =
+      '${value.inHours.toString().padLeft(2, '0')}:${value.inMinutes.remainder(60).toString().padLeft(2, '0')}:${value.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+  return context == null ? clock : goalNumber(context, clock);
+}
 
 /// Resolves localized timer copy for hosts that request it.
 String _timerText(
@@ -23,6 +28,43 @@ String _timerText(
 ) => bilingual && Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
     ? persian
     : english;
+
+/// Presents common timer recovery and command failures in the selected locale.
+String _timerFailure(BuildContext context, bool bilingual, String message) {
+  if (!bilingual ||
+      Localizations.maybeLocaleOf(context)?.languageCode != 'fa') {
+    return message;
+  }
+  return switch (message) {
+    'Device clock changed. Resolve the clock review before continuing.' ||
+    'Device clock changed. Resolve the saved clock review.' ||
+    'Resolve the pending clock review before continuing.' ||
+    'Resolve the clock review before closing this interval.' =>
+      'ساعت دستگاه تغییر کرده است. پیش از ادامه، بررسی ساعت را انجام دهید.',
+    'Unable to save clock evidence. Retry clock review without changing history.' ||
+    'Unable to save clock evidence. Retry clock review.' =>
+      'ذخیرهٔ اطلاعات ساعت ممکن نبود. بررسی ساعت را دوباره انجام دهید.',
+    'Unable to recover timer state. Retry without resetting data.' => 'بازیابی وضعیت زمان‌سنج ممکن نبود. بدون پاک کردن داده‌ها دوباره تلاش کنید.',
+    'Timer saved, but its state could not be refreshed. Retry loading it.' =>
+      'زمان‌سنج ذخیره شد. برای دیدن وضعیت تازه، دوباره بارگیری کنید.',
+    'The active timer changed. Review it and confirm switching again.' ||
+    'The active session changed.' ||
+    'The running segment changed. Review the current timer.' =>
+      'زمان‌سنج فعال تغییر کرده است. وضعیت فعلی را بررسی کنید.',
+    'The device clock is earlier than the previous timer end. Correct the clock before resuming.' => 'ساعت دستگاه پیش از پایان قبلی زمان‌سنج است. پیش از ادامه، ساعت را اصلاح کنید.',
+    'Local profile changed.' ||
+    'The local profile changed. Retry starting the timer.' ||
+    'The local profile changed. Retry resuming the timer.' ||
+    'The local profile changed. Retry switching timers.' =>
+      'نمایهٔ محلی تغییر کرده است. زمان‌سنج را دوباره باز کنید.',
+    'Unable to change the timer. Refresh its saved state before retrying.' ||
+    'Local persistence failed.' =>
+      'به‌روزرسانی زمان‌سنج ممکن نبود. وضعیت ذخیره‌شده را دوباره بارگیری کنید.',
+    'The database is busy. Please retry.' =>
+      'پایگاه داده مشغول است. دوباره تلاش کنید.',
+    _ => message,
+  };
+}
 
 /// Starts only after confirming the exact active session displayed in the prompt.
 /// A concurrent change while the dialog is open is rejected by the Cubit.
@@ -223,7 +265,7 @@ Future<void> _reviewClockInterval(
                     '${_timerText(context, bilingual, 'Original start (UTC)', 'شروع اصلی (UTC)')}: ${start.toUtc().toIso8601String()}',
                   ),
                   Text(
-                    '${_timerText(context, bilingual, 'Saved time', 'زمان ثبت‌شده')}: ${formatTimerDuration(snapshot.recorded)}',
+                    '${_timerText(context, bilingual, 'Saved time', 'زمان ثبت‌شده')}: ${formatTimerDuration(snapshot.recorded, context: bilingual ? context : null)}',
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -516,7 +558,7 @@ class TargetTimerControls extends StatelessWidget {
             ),
           if (state.error != null)
             Text(
-              state.error!,
+              _timerFailure(context, bilingual, state.error!),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           if (state.clockIssue)
@@ -581,7 +623,7 @@ class TargetTimerControls extends StatelessWidget {
                     children: [
                       Text(
                         '${snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Running', 'فعال') : _timerText(context, bilingual, 'Paused', 'متوقف‌شده')}: '
-                        '${state.clockIssue && snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Clock review required', 'بررسی ساعت لازم است') : formatTimerDuration(snapshot.session.state == TimerSessionState.running ? state.elapsed : snapshot.recorded)}',
+                        '${state.clockIssue && snapshot.session.state == TimerSessionState.running ? _timerText(context, bilingual, 'Clock review required', 'بررسی ساعت لازم است') : formatTimerDuration(snapshot.session.state == TimerSessionState.running ? state.elapsed : snapshot.recorded, context: bilingual ? context : null)}',
                       ),
                       if (snapshot.reconstructed &&
                           snapshot.session.state == TimerSessionState.running)
@@ -687,7 +729,7 @@ class TimerOverview extends StatelessWidget {
           if (state.error != null)
             Padding(
               padding: const EdgeInsets.all(8),
-              child: Text(state.error!),
+              child: Text(_timerFailure(context, bilingual, state.error!)),
             ),
           if (!state.ready)
             TextButton(
@@ -769,6 +811,7 @@ class TimerOverview extends StatelessWidget {
                                             TimerSessionState.running
                                         ? state.elapsed
                                         : snapshot.recorded,
+                                    context: bilingual ? context : null,
                                   ),
                             style: prominent
                                 ? theme.textTheme.titleLarge

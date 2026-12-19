@@ -56,7 +56,7 @@ final class TimeAccountingWindow {
 /// overflow an integer aggregate. No values are written into goals or timers.
 final class TimeCoverage {
   /// Creates the exact aggregate after clipping and merging intervals.
-  const TimeCoverage._(this.recordedMicros, this.uniqueMicros);
+  const TimeCoverage.totals(this.recordedMicros, this.uniqueMicros);
 
   /// Clips each effective interval, sums its length, then merges the union.
   /// Sorting by start gives O(n log n) time and O(n) temporary storage; nested,
@@ -90,7 +90,7 @@ final class TimeCoverage {
       }
       unique += BigInt.from(end) - BigInt.from(start);
     }
-    return TimeCoverage._(recorded, unique);
+    return TimeCoverage.totals(recorded, unique);
   }
 
   /// Computes only the arithmetic total in O(n) time without sorting a union.

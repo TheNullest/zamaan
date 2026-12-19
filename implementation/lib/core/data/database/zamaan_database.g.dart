@@ -15606,6 +15606,707 @@ class TimeOrganizationAttributionsCompanion
   }
 }
 
+class WorkEffortRevisions extends Table
+    with TableInfo<WorkEffortRevisions, WorkEffortRevision> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  WorkEffortRevisions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _targetKeyMeta = const VerificationMeta(
+    'targetKey',
+  );
+  late final GeneratedColumn<String> targetKey = GeneratedColumn<String>(
+    'target_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _scopeKeyMeta = const VerificationMeta(
+    'scopeKey',
+  );
+  late final GeneratedColumn<String> scopeKey = GeneratedColumn<String>(
+    'scope_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _civilDayMeta = const VerificationMeta(
+    'civilDay',
+  );
+  late final GeneratedColumn<int> civilDay = GeneratedColumn<int>(
+    'civil_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (revision > 0)',
+  );
+  static const VerificationMeta _effectiveAtMsMeta = const VerificationMeta(
+    'effectiveAtMs',
+  );
+  late final GeneratedColumn<int> effectiveAtMs = GeneratedColumn<int>(
+    'effective_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (effective_at_ms BETWEEN -8640000000000000 AND 8640000000000000)',
+  );
+  static const VerificationMeta _previousMinutesMeta = const VerificationMeta(
+    'previousMinutes',
+  );
+  late final GeneratedColumn<int> previousMinutes = GeneratedColumn<int>(
+    'previous_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (previous_minutes BETWEEN 1 AND 525600)',
+  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta(
+    'minutes',
+  );
+  late final GeneratedColumn<int> minutes = GeneratedColumn<int>(
+    'minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (minutes BETWEEN 1 AND 525600)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerId,
+    targetKey,
+    taskId,
+    subtaskId,
+    scopeKey,
+    civilDay,
+    occurrenceId,
+    revision,
+    effectiveAtMs,
+    previousMinutes,
+    minutes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'work_effort_revisions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkEffortRevision> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('target_key')) {
+      context.handle(
+        _targetKeyMeta,
+        targetKey.isAcceptableOrUnknown(data['target_key']!, _targetKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetKeyMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    }
+    if (data.containsKey('scope_key')) {
+      context.handle(
+        _scopeKeyMeta,
+        scopeKey.isAcceptableOrUnknown(data['scope_key']!, _scopeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeKeyMeta);
+    }
+    if (data.containsKey('civil_day')) {
+      context.handle(
+        _civilDayMeta,
+        civilDay.isAcceptableOrUnknown(data['civil_day']!, _civilDayMeta),
+      );
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('effective_at_ms')) {
+      context.handle(
+        _effectiveAtMsMeta,
+        effectiveAtMs.isAcceptableOrUnknown(
+          data['effective_at_ms']!,
+          _effectiveAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveAtMsMeta);
+    }
+    if (data.containsKey('previous_minutes')) {
+      context.handle(
+        _previousMinutesMeta,
+        previousMinutes.isAcceptableOrUnknown(
+          data['previous_minutes']!,
+          _previousMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('minutes')) {
+      context.handle(
+        _minutesMeta,
+        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    ownerId,
+    targetKey,
+    scopeKey,
+    revision,
+  };
+  @override
+  WorkEffortRevision map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkEffortRevision(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      targetKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_key'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      ),
+      scopeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope_key'],
+      )!,
+      civilDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}civil_day'],
+      ),
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      effectiveAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}effective_at_ms'],
+      )!,
+      previousMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}previous_minutes'],
+      ),
+      minutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes'],
+      ),
+    );
+  }
+
+  @override
+  WorkEffortRevisions createAlias(String alias) {
+    return WorkEffortRevisions(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK(previous_minutes IS NOT minutes)',
+    'CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND target_key = \'task:\' || task_id)OR(task_id IS NULL AND subtask_id IS NOT NULL AND target_key = \'subtask:\' || subtask_id))',
+    'CHECK((scope_key = \'lifetime\' AND civil_day IS NULL AND occurrence_id IS NULL)OR(civil_day IS NOT NULL AND civil_day BETWEEN -99999999 AND 99999999 AND occurrence_id IS NULL AND scope_key = \'day:\' || civil_day)OR(occurrence_id IS NOT NULL AND civil_day IS NULL AND scope_key = \'occurrence:\' || occurrence_id))',
+    'PRIMARY KEY(owner_id, target_key, scope_key, revision)',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE RESTRICT',
+    'FOREIGN KEY(occurrence_id, owner_id)REFERENCES scheduled_occurrences(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class WorkEffortRevision extends DataClass
+    implements Insertable<WorkEffortRevision> {
+  final String ownerId;
+  final String targetKey;
+  final String? taskId;
+  final String? subtaskId;
+  final String scopeKey;
+  final int? civilDay;
+  final String? occurrenceId;
+  final int revision;
+  final int effectiveAtMs;
+  final int? previousMinutes;
+  final int? minutes;
+  const WorkEffortRevision({
+    required this.ownerId,
+    required this.targetKey,
+    this.taskId,
+    this.subtaskId,
+    required this.scopeKey,
+    this.civilDay,
+    this.occurrenceId,
+    required this.revision,
+    required this.effectiveAtMs,
+    this.previousMinutes,
+    this.minutes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['target_key'] = Variable<String>(targetKey);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    if (!nullToAbsent || subtaskId != null) {
+      map['subtask_id'] = Variable<String>(subtaskId);
+    }
+    map['scope_key'] = Variable<String>(scopeKey);
+    if (!nullToAbsent || civilDay != null) {
+      map['civil_day'] = Variable<int>(civilDay);
+    }
+    if (!nullToAbsent || occurrenceId != null) {
+      map['occurrence_id'] = Variable<String>(occurrenceId);
+    }
+    map['revision'] = Variable<int>(revision);
+    map['effective_at_ms'] = Variable<int>(effectiveAtMs);
+    if (!nullToAbsent || previousMinutes != null) {
+      map['previous_minutes'] = Variable<int>(previousMinutes);
+    }
+    if (!nullToAbsent || minutes != null) {
+      map['minutes'] = Variable<int>(minutes);
+    }
+    return map;
+  }
+
+  WorkEffortRevisionsCompanion toCompanion(bool nullToAbsent) {
+    return WorkEffortRevisionsCompanion(
+      ownerId: Value(ownerId),
+      targetKey: Value(targetKey),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      subtaskId: subtaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtaskId),
+      scopeKey: Value(scopeKey),
+      civilDay: civilDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(civilDay),
+      occurrenceId: occurrenceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(occurrenceId),
+      revision: Value(revision),
+      effectiveAtMs: Value(effectiveAtMs),
+      previousMinutes: previousMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(previousMinutes),
+      minutes: minutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minutes),
+    );
+  }
+
+  factory WorkEffortRevision.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkEffortRevision(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      targetKey: serializer.fromJson<String>(json['target_key']),
+      taskId: serializer.fromJson<String?>(json['task_id']),
+      subtaskId: serializer.fromJson<String?>(json['subtask_id']),
+      scopeKey: serializer.fromJson<String>(json['scope_key']),
+      civilDay: serializer.fromJson<int?>(json['civil_day']),
+      occurrenceId: serializer.fromJson<String?>(json['occurrence_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      effectiveAtMs: serializer.fromJson<int>(json['effective_at_ms']),
+      previousMinutes: serializer.fromJson<int?>(json['previous_minutes']),
+      minutes: serializer.fromJson<int?>(json['minutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'target_key': serializer.toJson<String>(targetKey),
+      'task_id': serializer.toJson<String?>(taskId),
+      'subtask_id': serializer.toJson<String?>(subtaskId),
+      'scope_key': serializer.toJson<String>(scopeKey),
+      'civil_day': serializer.toJson<int?>(civilDay),
+      'occurrence_id': serializer.toJson<String?>(occurrenceId),
+      'revision': serializer.toJson<int>(revision),
+      'effective_at_ms': serializer.toJson<int>(effectiveAtMs),
+      'previous_minutes': serializer.toJson<int?>(previousMinutes),
+      'minutes': serializer.toJson<int?>(minutes),
+    };
+  }
+
+  WorkEffortRevision copyWith({
+    String? ownerId,
+    String? targetKey,
+    Value<String?> taskId = const Value.absent(),
+    Value<String?> subtaskId = const Value.absent(),
+    String? scopeKey,
+    Value<int?> civilDay = const Value.absent(),
+    Value<String?> occurrenceId = const Value.absent(),
+    int? revision,
+    int? effectiveAtMs,
+    Value<int?> previousMinutes = const Value.absent(),
+    Value<int?> minutes = const Value.absent(),
+  }) => WorkEffortRevision(
+    ownerId: ownerId ?? this.ownerId,
+    targetKey: targetKey ?? this.targetKey,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    subtaskId: subtaskId.present ? subtaskId.value : this.subtaskId,
+    scopeKey: scopeKey ?? this.scopeKey,
+    civilDay: civilDay.present ? civilDay.value : this.civilDay,
+    occurrenceId: occurrenceId.present ? occurrenceId.value : this.occurrenceId,
+    revision: revision ?? this.revision,
+    effectiveAtMs: effectiveAtMs ?? this.effectiveAtMs,
+    previousMinutes: previousMinutes.present
+        ? previousMinutes.value
+        : this.previousMinutes,
+    minutes: minutes.present ? minutes.value : this.minutes,
+  );
+  WorkEffortRevision copyWithCompanion(WorkEffortRevisionsCompanion data) {
+    return WorkEffortRevision(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      targetKey: data.targetKey.present ? data.targetKey.value : this.targetKey,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      scopeKey: data.scopeKey.present ? data.scopeKey.value : this.scopeKey,
+      civilDay: data.civilDay.present ? data.civilDay.value : this.civilDay,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      effectiveAtMs: data.effectiveAtMs.present
+          ? data.effectiveAtMs.value
+          : this.effectiveAtMs,
+      previousMinutes: data.previousMinutes.present
+          ? data.previousMinutes.value
+          : this.previousMinutes,
+      minutes: data.minutes.present ? data.minutes.value : this.minutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkEffortRevision(')
+          ..write('ownerId: $ownerId, ')
+          ..write('targetKey: $targetKey, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('scopeKey: $scopeKey, ')
+          ..write('civilDay: $civilDay, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('revision: $revision, ')
+          ..write('effectiveAtMs: $effectiveAtMs, ')
+          ..write('previousMinutes: $previousMinutes, ')
+          ..write('minutes: $minutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    ownerId,
+    targetKey,
+    taskId,
+    subtaskId,
+    scopeKey,
+    civilDay,
+    occurrenceId,
+    revision,
+    effectiveAtMs,
+    previousMinutes,
+    minutes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkEffortRevision &&
+          other.ownerId == this.ownerId &&
+          other.targetKey == this.targetKey &&
+          other.taskId == this.taskId &&
+          other.subtaskId == this.subtaskId &&
+          other.scopeKey == this.scopeKey &&
+          other.civilDay == this.civilDay &&
+          other.occurrenceId == this.occurrenceId &&
+          other.revision == this.revision &&
+          other.effectiveAtMs == this.effectiveAtMs &&
+          other.previousMinutes == this.previousMinutes &&
+          other.minutes == this.minutes);
+}
+
+class WorkEffortRevisionsCompanion extends UpdateCompanion<WorkEffortRevision> {
+  final Value<String> ownerId;
+  final Value<String> targetKey;
+  final Value<String?> taskId;
+  final Value<String?> subtaskId;
+  final Value<String> scopeKey;
+  final Value<int?> civilDay;
+  final Value<String?> occurrenceId;
+  final Value<int> revision;
+  final Value<int> effectiveAtMs;
+  final Value<int?> previousMinutes;
+  final Value<int?> minutes;
+  final Value<int> rowid;
+  const WorkEffortRevisionsCompanion({
+    this.ownerId = const Value.absent(),
+    this.targetKey = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.scopeKey = const Value.absent(),
+    this.civilDay = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.effectiveAtMs = const Value.absent(),
+    this.previousMinutes = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkEffortRevisionsCompanion.insert({
+    required String ownerId,
+    required String targetKey,
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    required String scopeKey,
+    this.civilDay = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    required int revision,
+    required int effectiveAtMs,
+    this.previousMinutes = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       targetKey = Value(targetKey),
+       scopeKey = Value(scopeKey),
+       revision = Value(revision),
+       effectiveAtMs = Value(effectiveAtMs);
+  static Insertable<WorkEffortRevision> custom({
+    Expression<String>? ownerId,
+    Expression<String>? targetKey,
+    Expression<String>? taskId,
+    Expression<String>? subtaskId,
+    Expression<String>? scopeKey,
+    Expression<int>? civilDay,
+    Expression<String>? occurrenceId,
+    Expression<int>? revision,
+    Expression<int>? effectiveAtMs,
+    Expression<int>? previousMinutes,
+    Expression<int>? minutes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (targetKey != null) 'target_key': targetKey,
+      if (taskId != null) 'task_id': taskId,
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (scopeKey != null) 'scope_key': scopeKey,
+      if (civilDay != null) 'civil_day': civilDay,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (revision != null) 'revision': revision,
+      if (effectiveAtMs != null) 'effective_at_ms': effectiveAtMs,
+      if (previousMinutes != null) 'previous_minutes': previousMinutes,
+      if (minutes != null) 'minutes': minutes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkEffortRevisionsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? targetKey,
+    Value<String?>? taskId,
+    Value<String?>? subtaskId,
+    Value<String>? scopeKey,
+    Value<int?>? civilDay,
+    Value<String?>? occurrenceId,
+    Value<int>? revision,
+    Value<int>? effectiveAtMs,
+    Value<int?>? previousMinutes,
+    Value<int?>? minutes,
+    Value<int>? rowid,
+  }) {
+    return WorkEffortRevisionsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      targetKey: targetKey ?? this.targetKey,
+      taskId: taskId ?? this.taskId,
+      subtaskId: subtaskId ?? this.subtaskId,
+      scopeKey: scopeKey ?? this.scopeKey,
+      civilDay: civilDay ?? this.civilDay,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      revision: revision ?? this.revision,
+      effectiveAtMs: effectiveAtMs ?? this.effectiveAtMs,
+      previousMinutes: previousMinutes ?? this.previousMinutes,
+      minutes: minutes ?? this.minutes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (targetKey.present) {
+      map['target_key'] = Variable<String>(targetKey.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (scopeKey.present) {
+      map['scope_key'] = Variable<String>(scopeKey.value);
+    }
+    if (civilDay.present) {
+      map['civil_day'] = Variable<int>(civilDay.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (effectiveAtMs.present) {
+      map['effective_at_ms'] = Variable<int>(effectiveAtMs.value);
+    }
+    if (previousMinutes.present) {
+      map['previous_minutes'] = Variable<int>(previousMinutes.value);
+    }
+    if (minutes.present) {
+      map['minutes'] = Variable<int>(minutes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkEffortRevisionsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('targetKey: $targetKey, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('scopeKey: $scopeKey, ')
+          ..write('civilDay: $civilDay, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('revision: $revision, ')
+          ..write('effectiveAtMs: $effectiveAtMs, ')
+          ..write('previousMinutes: $previousMinutes, ')
+          ..write('minutes: $minutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ZamaanDatabase extends GeneratedDatabase {
   _$ZamaanDatabase(QueryExecutor e) : super(e);
   $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
@@ -15728,6 +16429,9 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
   );
   late final TimeOrganizationAttributions timeOrganizationAttributions =
       TimeOrganizationAttributions(this);
+  late final WorkEffortRevisions workEffortRevisions = WorkEffortRevisions(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -15783,6 +16487,7 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     scheduleLifecycleCutoffs,
     workEffortEstimates,
     timeOrganizationAttributions,
+    workEffortRevisions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -26698,6 +27403,345 @@ typedef $TimeOrganizationAttributionsProcessedTableManager =
       TimeOrganizationAttribution,
       PrefetchHooks Function({bool segmentId})
     >;
+typedef $WorkEffortRevisionsCreateCompanionBuilder =
+    WorkEffortRevisionsCompanion Function({
+      required String ownerId,
+      required String targetKey,
+      Value<String?> taskId,
+      Value<String?> subtaskId,
+      required String scopeKey,
+      Value<int?> civilDay,
+      Value<String?> occurrenceId,
+      required int revision,
+      required int effectiveAtMs,
+      Value<int?> previousMinutes,
+      Value<int?> minutes,
+      Value<int> rowid,
+    });
+typedef $WorkEffortRevisionsUpdateCompanionBuilder =
+    WorkEffortRevisionsCompanion Function({
+      Value<String> ownerId,
+      Value<String> targetKey,
+      Value<String?> taskId,
+      Value<String?> subtaskId,
+      Value<String> scopeKey,
+      Value<int?> civilDay,
+      Value<String?> occurrenceId,
+      Value<int> revision,
+      Value<int> effectiveAtMs,
+      Value<int?> previousMinutes,
+      Value<int?> minutes,
+      Value<int> rowid,
+    });
+
+class $WorkEffortRevisionsFilterComposer
+    extends Composer<_$ZamaanDatabase, WorkEffortRevisions> {
+  $WorkEffortRevisionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetKey => $composableBuilder(
+    column: $table.targetKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scopeKey => $composableBuilder(
+    column: $table.scopeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get civilDay => $composableBuilder(
+    column: $table.civilDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get effectiveAtMs => $composableBuilder(
+    column: $table.effectiveAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get previousMinutes => $composableBuilder(
+    column: $table.previousMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $WorkEffortRevisionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, WorkEffortRevisions> {
+  $WorkEffortRevisionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetKey => $composableBuilder(
+    column: $table.targetKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scopeKey => $composableBuilder(
+    column: $table.scopeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get civilDay => $composableBuilder(
+    column: $table.civilDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get effectiveAtMs => $composableBuilder(
+    column: $table.effectiveAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousMinutes => $composableBuilder(
+    column: $table.previousMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $WorkEffortRevisionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, WorkEffortRevisions> {
+  $WorkEffortRevisionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetKey =>
+      $composableBuilder(column: $table.targetKey, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<String> get scopeKey =>
+      $composableBuilder(column: $table.scopeKey, builder: (column) => column);
+
+  GeneratedColumn<int> get civilDay =>
+      $composableBuilder(column: $table.civilDay, builder: (column) => column);
+
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get effectiveAtMs => $composableBuilder(
+    column: $table.effectiveAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get previousMinutes => $composableBuilder(
+    column: $table.previousMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minutes =>
+      $composableBuilder(column: $table.minutes, builder: (column) => column);
+}
+
+class $WorkEffortRevisionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          WorkEffortRevisions,
+          WorkEffortRevision,
+          $WorkEffortRevisionsFilterComposer,
+          $WorkEffortRevisionsOrderingComposer,
+          $WorkEffortRevisionsAnnotationComposer,
+          $WorkEffortRevisionsCreateCompanionBuilder,
+          $WorkEffortRevisionsUpdateCompanionBuilder,
+          (
+            WorkEffortRevision,
+            BaseReferences<
+              _$ZamaanDatabase,
+              WorkEffortRevisions,
+              WorkEffortRevision
+            >,
+          ),
+          WorkEffortRevision,
+          PrefetchHooks Function()
+        > {
+  $WorkEffortRevisionsTableManager(
+    _$ZamaanDatabase db,
+    WorkEffortRevisions table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $WorkEffortRevisionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $WorkEffortRevisionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $WorkEffortRevisionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> targetKey = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<String> scopeKey = const Value.absent(),
+                Value<int?> civilDay = const Value.absent(),
+                Value<String?> occurrenceId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int> effectiveAtMs = const Value.absent(),
+                Value<int?> previousMinutes = const Value.absent(),
+                Value<int?> minutes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkEffortRevisionsCompanion(
+                ownerId: ownerId,
+                targetKey: targetKey,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                scopeKey: scopeKey,
+                civilDay: civilDay,
+                occurrenceId: occurrenceId,
+                revision: revision,
+                effectiveAtMs: effectiveAtMs,
+                previousMinutes: previousMinutes,
+                minutes: minutes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String targetKey,
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                required String scopeKey,
+                Value<int?> civilDay = const Value.absent(),
+                Value<String?> occurrenceId = const Value.absent(),
+                required int revision,
+                required int effectiveAtMs,
+                Value<int?> previousMinutes = const Value.absent(),
+                Value<int?> minutes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkEffortRevisionsCompanion.insert(
+                ownerId: ownerId,
+                targetKey: targetKey,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                scopeKey: scopeKey,
+                civilDay: civilDay,
+                occurrenceId: occurrenceId,
+                revision: revision,
+                effectiveAtMs: effectiveAtMs,
+                previousMinutes: previousMinutes,
+                minutes: minutes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<WorkEffortRevisions, WorkEffortRevision>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    WorkEffortRevisions,
+                    WorkEffortRevision
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $WorkEffortRevisionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      WorkEffortRevisions,
+      WorkEffortRevision,
+      $WorkEffortRevisionsFilterComposer,
+      $WorkEffortRevisionsOrderingComposer,
+      $WorkEffortRevisionsAnnotationComposer,
+      $WorkEffortRevisionsCreateCompanionBuilder,
+      $WorkEffortRevisionsUpdateCompanionBuilder,
+      (
+        WorkEffortRevision,
+        BaseReferences<
+          _$ZamaanDatabase,
+          WorkEffortRevisions,
+          WorkEffortRevision
+        >,
+      ),
+      WorkEffortRevision,
+      PrefetchHooks Function()
+    >;
 
 class $ZamaanDatabaseManager {
   final _$ZamaanDatabase _db;
@@ -26766,4 +27810,6 @@ class $ZamaanDatabaseManager {
         _db,
         _db.timeOrganizationAttributions,
       );
+  $WorkEffortRevisionsTableManager get workEffortRevisions =>
+      $WorkEffortRevisionsTableManager(_db, _db.workEffortRevisions);
 }

@@ -18,6 +18,7 @@ import '../../../domain/repositories/task/work_insights_repository.dart';
 import '../time_history_cubit.dart';
 import '../time_entry_editor.dart';
 import '../../tasks/bloc/timer_cubit.dart';
+import '../../goals/goal_details.dart' show goalNumber;
 import '../../tasks/views/timer_controls.dart';
 import '../../activity/occurrence_activity_label.dart';
 import '../../activity/occurrence_activity_picker.dart';
@@ -572,9 +573,14 @@ class _HistoryContentState extends State<_HistoryContent> {
               Text(
                 state.loading
                     ? '—'
-                    : state.page != null
-                    ? formatAccountingDuration(state.page!.recordedMicros)
-                    : historyClosedDuration(rows, window: window),
+                    : goalNumber(
+                        context,
+                        state.page != null
+                            ? formatAccountingDuration(
+                                state.page!.recordedMicros,
+                              )
+                            : historyClosedDuration(rows, window: window),
+                      ),
                 key: const ValueKey('history-closed-duration'),
                 style: theme.textTheme.headlineSmall,
               ),
@@ -810,7 +816,7 @@ class _HistoryContentState extends State<_HistoryContent> {
                 Text(
                   duration == null
                       ? _text('Running', 'در حال اجرا')
-                      : formatTimerDuration(duration),
+                      : formatTimerDuration(duration, context: context),
                   style: theme.textTheme.titleMedium,
                 ),
                 Text(
@@ -843,8 +849,8 @@ class _HistoryContentState extends State<_HistoryContent> {
             if (entry.original.recordedDuration case final original?)
               Text(
                 _text(
-                  'Originally recorded: ${formatTimerDuration(original)}',
-                  'مدت اولیهٔ ثبت‌شده: ${formatTimerDuration(original)}',
+                  'Originally recorded: ${formatTimerDuration(original, context: context)}',
+                  'مدت اولیهٔ ثبت‌شده: ${formatTimerDuration(original, context: context)}',
                 ),
               ),
           Text(

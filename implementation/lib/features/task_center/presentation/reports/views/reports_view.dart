@@ -1,7 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-
-import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +49,12 @@ class ReportsView extends StatefulWidget {
   State<ReportsView> createState() => _ReportsViewState();
 }
 
+/// A report projection and optional raw rows for legacy filter choices.
+typedef _ReportObservation = ({
+  ReportSummary? summary,
+  List<TimeHistoryEntry> entries,
+});
+
 /// Owns the observed query lifecycle, not persisted time or progress values.
 class _ReportsViewState extends State<ReportsView> {
   /// The originating local profile. A revoked view never rebinds automatically.
@@ -61,7 +64,7 @@ class _ReportsViewState extends State<ReportsView> {
   late final StreamSubscription<Object?> _profiles;
 
   /// Stable query instance for the committed filter.
-  late Stream<List<TimeHistoryEntry>> _history;
+  late Stream<_ReportObservation> _history;
 
   /// Identifies a replacement query so StreamBuilder cannot retain old rows.
   int _generation = 0;
@@ -169,16 +172,32 @@ class _ReportsViewState extends State<ReportsView> {
   );
 
   /// Converts synchronous query initialization errors into observable failures.
-  Stream<List<TimeHistoryEntry>> _observeHistory() {
+  Stream<_ReportObservation> _observeHistory() {
     if (!_current) {
-      return const Stream<List<TimeHistoryEntry>>.empty();
+      return const Stream<_ReportObservation>.empty();
     }
     try {
-      final now = widget.clock?.call() ?? DateTime.now();
-      return _queries?.watchReportHistory(_filter.scope(now)) ??
-          widget.repository.watchHistory();
+      final now = (widget.clock?.call() ?? DateTime.now()).toLocal();
+      final filter = _filter;
+      final query = _queries;
+      return query == null
+          ? widget.repository.watchHistory().map(
+              (entries) => (summary: null, entries: entries),
+            )
+          : query
+                .watchTimeReport(
+                  filter.scope(now),
+                  organization: true,
+                  days: _dailyDates(filter, now),
+                )
+                .map(
+                  (totals) => (
+                    summary: ReportSummary.fromTotals(totals),
+                    entries: const <TimeHistoryEntry>[],
+                  ),
+                );
     } on Object catch (error, stack) {
-      return Stream<List<TimeHistoryEntry>>.error(error, stack);
+      return Stream<_ReportObservation>.error(error, stack);
     }
   }
 
@@ -234,7 +253,7 @@ class _ReportsViewState extends State<ReportsView> {
                 ),
               ),
             )
-          : StreamBuilder<List<TimeHistoryEntry>>(
+          : StreamBuilder<_ReportObservation>(
               key: ValueKey(_generation),
               stream: _history,
               builder: (context, snapshot) {
@@ -283,9 +302,15 @@ class _ReportsViewState extends State<ReportsView> {
                 }
                 final now = (widget.clock?.call() ?? DateTime.now()).toLocal();
                 final filter = _filter;
-                final entries = snapshot.data!;
-                final report = ReportSummary.fromHistory(entries, filter, now);
-                return _workspace(context, report, entries, filter, now);
+                final value = snapshot.data!;
+                return _workspace(
+                  context,
+                  value.summary ??
+                      ReportSummary.fromHistory(value.entries, filter, now),
+                  value.entries,
+                  filter,
+                  now,
+                );
               },
             ),
     ),
@@ -340,6 +365,17 @@ class _ReportsViewState extends State<ReportsView> {
                           target: target,
                           editable: false,
                         ),
+                      if (_target case final target?
+                          when widget.insights != null)
+                        if (filter.inclusiveDates(now) case final dates?)
+                          _PeriodEffort(
+                            key: ValueKey((target, dates.start, dates.end)),
+                            repository: widget.insights!,
+                            target: target,
+                            owner: _owner,
+                            dates: dates,
+                            actual: report.coverage.recordedMicros,
+                          ),
                       if (report.closedCount > 0 && widget.insights != null)
                         _historicalOrganization(context, report, filter, now),
                       const SizedBox(height: 16),
@@ -508,7 +544,7 @@ class _ReportsViewState extends State<ReportsView> {
   ) async {
     List<TimeHistoryAssociation>? associations;
     try {
-      associations = await _queries?.historyAssociations();
+      associations = await _queries?.historyAssociations(includeEffort: true);
     } on Object {
       if (context.mounted && _current) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -552,28 +588,9 @@ class _ReportsViewState extends State<ReportsView> {
     HistoryFilter filter,
     DateTime now,
   ) {
-    final groups =
-        <(bool, bool, String?, String?, String), List<TimeHistoryEntry>>{};
-    for (final entry
-        in _showOrganization ? report.closed : const <TimeHistoryEntry>[]) {
-      final org = entry.organization;
-      final key = (
-        entry.target == null,
-        org == null,
-        org?.project?.id,
-        org?.category?.id,
-        jsonEncode(org?.tags.map((tag) => tag.id).toList()),
-      );
-      (groups[key] ??= []).add(entry);
-    }
-    final window = filter.window(now);
-    final totals = [
-      for (final rows in groups.values)
-        (
-          head: rows.first,
-          micros: TimeCoverage.recordedOnly(rows, window: window),
-        ),
-    ]..sort((a, b) => b.micros.compareTo(a.micros));
+    final totals = _showOrganization
+        ? report.organizations(filter.window(now))
+        : const <ReportOrganization>[];
     final max = totals.firstOrNull?.micros ?? BigInt.zero;
     return ExpansionTile(
       key: const PageStorageKey('report-historical-organization'),
@@ -590,14 +607,13 @@ class _ReportsViewState extends State<ReportsView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  row.head.target == null
+                  row.standalone
                       ? historyText(context, 'Standalone', 'مستقل')
-                      : historicalOrganizationLabel(
-                          context,
-                          row.head.organization,
-                        ),
+                      : historicalOrganizationLabel(context, row.organization),
                 ),
-                Text(formatAccountingDuration(row.micros)),
+                Text(
+                  _reportDigits(context, formatAccountingDuration(row.micros)),
+                ),
                 const SizedBox(height: 4),
                 _distributionBar(context, row.micros, max),
               ],
@@ -644,7 +660,7 @@ class _ReportsViewState extends State<ReportsView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          report.duration,
+          _reportDigits(context, report.duration),
           key: const ValueKey('reports-duration'),
           textDirection: TextDirection.ltr,
           style: Theme.of(context).textTheme.headlineMedium,
@@ -667,16 +683,16 @@ class _ReportsViewState extends State<ReportsView> {
         ),
         const SizedBox(height: 12),
         Text(
-          '${historyText(context, 'Closed records', 'رکوردهای بسته')}: ${report.closedCount}',
+          '${historyText(context, 'Closed records', 'رکوردهای بسته')}: ${MaterialLocalizations.of(context).formatDecimal(report.closedCount)}',
           key: const ValueKey('reports-closed-count'),
         ),
         Text(
-          '${historyText(context, 'Open records excluded', 'رکوردهای بازِ محاسبه‌نشده')}: ${report.openCount}',
+          '${historyText(context, 'Open records excluded', 'رکوردهای بازِ محاسبه‌نشده')}: ${MaterialLocalizations.of(context).formatDecimal(report.openCount)}',
           key: const ValueKey('reports-open-count'),
         ),
         if (report.correctedCount > 0)
           Text(
-            '${historyText(context, 'Corrected records', 'رکوردهای اصلاح‌شده')}: ${report.correctedCount}',
+            '${historyText(context, 'Corrected records', 'رکوردهای اصلاح‌شده')}: ${MaterialLocalizations.of(context).formatDecimal(report.correctedCount)}',
             key: const ValueKey('reports-corrected-count'),
           ),
         const SizedBox(height: 12),
@@ -739,6 +755,25 @@ class _ReportsViewState extends State<ReportsView> {
     ),
   );
 
+  /// Supplies bounded local-midnight buckets without assuming 24-hour days.
+  List<DateTime> _dailyDates(HistoryFilter filter, DateTime now) {
+    final dates = filter.inclusiveDates(now);
+    if (dates == null ||
+        dates.end.isAfter(
+          DateTime(dates.start.year, dates.start.month, dates.start.day + 30),
+        )) {
+      return const [];
+    }
+    return [
+      for (
+        var day = dates.start;
+        !day.isAfter(dates.end);
+        day = DateTime(day.year, day.month, day.day + 1)
+      )
+        day,
+    ];
+  }
+
   /// Shows saved arithmetic coverage by civil day only for ranges up to 31
   /// days. Day labels and drill-down use the same local date boundaries.
   Widget _dailyDetail(
@@ -747,11 +782,8 @@ class _ReportsViewState extends State<ReportsView> {
     HistoryFilter filter,
     DateTime now,
   ) {
-    final dates = filter.inclusiveDates(now);
-    if (dates == null ||
-        dates.end.isAfter(
-          DateTime(dates.start.year, dates.start.month, dates.start.day + 30),
-        )) {
+    final dates = _dailyDates(filter, now);
+    if (dates.isEmpty) {
       return Text(
         historyText(
           context,
@@ -760,18 +792,10 @@ class _ReportsViewState extends State<ReportsView> {
         ),
       );
     }
-    final days = <({DateTime day, BigInt amount})>[];
-    if (_showDays) {
-      // Work is bounded by the day count. Calendar construction advances the
-      // civil date without assuming DST days contain 24 elapsed hours.
-      for (
-        var day = dates.start;
-        !day.isAfter(dates.end);
-        day = DateTime(day.year, day.month, day.day + 1)
-      ) {
-        days.add((day: day, amount: report.recordedOn(day)));
-      }
-    }
+    final days = [
+      if (_showDays)
+        for (final day in dates) (day: day, amount: report.recordedOn(day)),
+    ];
     final peak = days.fold(
       BigInt.zero,
       (max, row) => row.amount > max ? row.amount : max,
@@ -800,7 +824,7 @@ class _ReportsViewState extends State<ReportsView> {
                     onPressed: () =>
                         _openHistory(context, filter, now, day: row.day),
                     child: Text(
-                      '${historyDateLabel(context, row.day, filter.jalali)} · ${formatAccountingDuration(row.amount)}',
+                      '${historyDateLabel(context, row.day, filter.jalali)} · ${_reportDigits(context, formatAccountingDuration(row.amount))}',
                     ),
                   ),
                   _distributionBar(context, row.amount, peak),
@@ -875,7 +899,7 @@ class _ReportsViewState extends State<ReportsView> {
       ),
       const SizedBox(height: 6),
       Text(
-        duration,
+        _reportDigits(context, duration),
         key: ValueKey(key),
         textDirection: TextDirection.ltr,
         style: Theme.of(context).textTheme.titleLarge,
@@ -917,18 +941,18 @@ class _ReportsViewState extends State<ReportsView> {
           const SizedBox(height: 8),
           Text(historyText(context, 'Recorded duration', 'مدت ثبت‌شده')),
           Text(
-            group.duration,
+            _reportDigits(context, group.duration),
             textDirection: TextDirection.ltr,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(
-            '${historyText(context, 'Unique', 'یکتا')}: ${group.uniqueDuration}',
+            '${historyText(context, 'Unique', 'یکتا')}: ${_reportDigits(context, group.uniqueDuration)}',
           ),
           Text(
-            '${historyText(context, 'Duplicated', 'تکراری')}: ${group.duplicatedDuration}',
+            '${historyText(context, 'Duplicated', 'تکراری')}: ${_reportDigits(context, group.duplicatedDuration)}',
           ),
           Text(
-            '${historyText(context, 'Closed records', 'رکوردهای بسته')}: ${group.records.length}',
+            '${historyText(context, 'Closed records', 'رکوردهای بسته')}: ${MaterialLocalizations.of(context).formatDecimal(group.count)}',
           ),
           Wrap(
             spacing: 8,
@@ -938,6 +962,20 @@ class _ReportsViewState extends State<ReportsView> {
                     _openHistory(context, filter, now, group: group),
                 child: Text(historyText(context, 'History', 'تاریخچه')),
               ),
+              if (target != null &&
+                  widget.insights != null &&
+                  target != _target)
+                TextButton(
+                  onPressed: () {
+                    _setFilter(() {
+                      _target = target;
+                      _standalone = false;
+                    });
+                  },
+                  child: Text(
+                    historyText(context, 'Compare effort', 'مقایسهٔ تلاش'),
+                  ),
+                ),
               if (target != null)
                 TextButton(
                   onPressed: () => context.push(
@@ -951,4 +989,147 @@ class _ReportsViewState extends State<ReportsView> {
       ),
     );
   }
+}
+
+/// Localizes individual digits of a duration while preserving clock positions.
+String _reportDigits(BuildContext context, String value) =>
+    Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+    ? value.replaceAllMapped(
+        RegExp(r'[0-9]'),
+        (digit) =>
+            MaterialLocalizations.of(context)
+                .formatDecimal(int.parse(digit[0]!)),
+      )
+    : value;
+
+/// Exact-target dated budget and canonical closed time for the same civil span.
+class _PeriodEffort extends StatefulWidget {
+  /// [dates] has inclusive local bounds. [actual] comes from the full report.
+  const _PeriodEffort({
+    super.key,
+    required this.repository,
+    required this.target,
+    required this.owner,
+    required this.dates,
+    required this.actual,
+  });
+
+  /// Source of committed explicit civil-day allocations.
+  final WorkInsightsRepository repository;
+
+  /// Exact task or child, independent of the family hierarchy.
+  final WorkTarget target;
+
+  /// Captured owner of the enclosing report.
+  final String owner;
+
+  /// Inclusive civil dates matching the report.
+  final DateTimeRange dates;
+
+  /// Corrected closed time in this full period, prior to display rounding.
+  final BigInt actual;
+
+  @override
+  State<_PeriodEffort> createState() => _PeriodEffortState();
+}
+
+/// Holds one plan subscription while exact owner, target and bounds are retained.
+class _PeriodEffortState extends State<_PeriodEffort> {
+  /// Converts local date coordinates without using timezone offsets or UTC days.
+  int _ordinal(DateTime day) => CivilDate(
+    day.year,
+    day.month,
+    day.day,
+  ).dayNumber(ScheduleCalendar.gregorian);
+
+  /// Budget changes refresh independently from the canonical time projection.
+  late final Stream<PeriodPlan> _plan = widget.repository.watchPeriodPlan(
+    widget.target,
+    widget.owner,
+    _ordinal(widget.dates.start),
+    _ordinal(widget.dates.end),
+  );
+
+  /// Leaves missing plans unknown and labels the extent of partial allocation.
+  @override
+  Widget build(BuildContext context) => EditorSection(
+    title: historyText(
+      context,
+      'Planned and recorded effort',
+      'تلاش برنامه‌ریزی‌شده و ثبت‌شده',
+    ),
+    child: StreamBuilder<PeriodPlan>(
+      stream: _plan,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Text(
+            historyText(
+              context,
+              'Dated plan unavailable.',
+              'برنامهٔ تاریخ‌دار در دسترس نیست.',
+            ),
+          );
+        }
+        final plan = snapshot.data;
+        if (plan == null) return const LinearProgressIndicator();
+        final days =
+            _ordinal(widget.dates.end) - _ordinal(widget.dates.start) + 1;
+        final material = MaterialLocalizations.of(context);
+        final actual = _reportDigits(
+          context,
+          formatAccountingDuration(widget.actual),
+        );
+        final allocation = material.formatDecimal(plan.allocatedDays);
+        final totalDays = material.formatDecimal(days);
+        final plannedMicros = plan.minutes == null
+            ? null
+            : BigInt.from(plan.minutes!) * BigInt.from(60000000);
+        final planned = plannedMicros == null
+            ? historyText(context, 'Unknown', 'نامشخص')
+            : _reportDigits(context, formatAccountingDuration(plannedMicros));
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              historyText(
+                context,
+                'Dated plan · $planned',
+                'برنامهٔ تاریخ‌دار · $planned',
+              ),
+            ),
+            Text(
+              historyText(
+                context,
+                'Recorded throughout period · $actual',
+                'ثبت‌شده در کل بازه · $actual',
+              ),
+            ),
+            Text(
+              historyText(
+                context,
+                'Allocated days · $allocation of $totalDays',
+                'روزهای برنامه‌ریزی‌شده · $allocation از $totalDays',
+              ),
+            ),
+            if (plan.allocatedDays == days && plannedMicros != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: LinearProgressIndicator(
+                  value: widget.actual >= plannedMicros
+                      ? 1
+                      : (widget.actual * BigInt.from(1000) ~/ plannedMicros)
+                                .toInt() /
+                            1000,
+                  semanticsLabel: historyText(
+                    context,
+                    'Recorded relative to planned effort',
+                    'تلاش ثبت‌شده نسبت به برنامه',
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
 }

@@ -13,7 +13,15 @@ import '../history/time_history_cubit.dart';
 import '../history/views/history_view.dart';
 import '../tasks/bloc/timer_cubit.dart';
 import '../tasks/views/timer_controls.dart';
+import '../tasks/views/work_effort_panel.dart';
 import 'occurrence_activity_selection.dart';
+
+/// Translates the stale selection message while retaining its English detail.
+String _selectionErrorText(BuildContext context, String error) => goalText(
+  context,
+  error,
+  'رخداد تغییر کرده یا در دسترس نیست. دوباره آن را انتخاب کنید.',
+);
 
 /// The selected occurrence is the explicit association for every new command.
 /// The application-owned timer and existing repositories remain authoritative.
@@ -87,7 +95,8 @@ final class OccurrenceActivityPage extends StatelessWidget {
                           : 'رخداد انتخاب‌شده · زیرکار',
                     ),
                   ),
-                  if (selection.error case final error?) Text(error),
+                  if (selection.error case final error?)
+                    Text(_selectionErrorText(context, error)),
                   if (!selection.allowNew)
                     Text(
                       goalText(
@@ -111,6 +120,14 @@ final class OccurrenceActivityPage extends StatelessWidget {
                     allowNew: selection.allowNew,
                     bilingual: true,
                   ),
+                  if (insights case final repository?)
+                    WorkEffortPanel(
+                      key: ValueKey(selection.occurrence.id),
+                      repository: repository,
+                      owner: selection.schedule.ownerId,
+                      target: selection.target,
+                      occurrence: selection,
+                    ),
                   const Divider(),
                   FilledButton.icon(
                     key: const ValueKey('occurrence-time-history'),
@@ -278,7 +295,8 @@ final class _OccurrenceGoalActivity extends StatelessWidget {
                       goalErrorText(context, error),
                       key: const ValueKey('goal-error'),
                     ),
-                  if (selection.error case final error?) Text(error),
+                  if (selection.error case final error?)
+                    Text(_selectionErrorText(context, error)),
                   TextButton(
                     onPressed: state.saving
                         ? null
@@ -338,7 +356,7 @@ final class _OccurrenceGoalActivity extends StatelessWidget {
 /// The history is not used to compute attainment or progress.
 typedef _OccurrenceGoalObservation = ({
   OccurrenceGoalSnapshot snapshot,
-  List<GoalProgressRecord> history,
+  CumulativeQuantityPage history,
 });
 
 /// One goal-specific subscription and an optional quantity draft.
@@ -386,6 +404,19 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
   /// Snapshot invalidation drives history refresh; no reads occur in build.
   late Stream<_OccurrenceGoalObservation> _observations;
 
+  /// Cursor stack for this goal and occurrence. Only the current page is read.
+  final _cursors = <GoalProgressRecord>[];
+
+  /// Changes the audited page without clearing the staged quantity input.
+  void _page(GoalProgressRecord? older) => setState(() {
+    if (older == null) {
+      _cursors.removeLast();
+    } else {
+      _cursors.add(older);
+    }
+    _observe();
+  });
+
   /// Subscribes to the exact goal/slot. A history read failure is explicit.
   @override
   void initState() {
@@ -399,6 +430,7 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
     final selection = widget.selection;
     final goals = widget.goals;
     final slotId = selection.occurrence.id;
+    final before = _cursors.lastOrNull;
     _observations = widget.occurrenceGoals
         .watchOccurrenceProgress(goalId, slotId)
         .asyncMap((snapshot) async {
@@ -407,16 +439,22 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
             throw StateError('Occurrence changed.');
           }
           if (snapshot.progress is DurationProgress) {
-            return (snapshot: snapshot, history: <GoalProgressRecord>[]);
+            return (
+              snapshot: snapshot,
+              history: (rows: <GoalProgressRecord>[], hasOlder: false),
+            );
           }
-          final result = await goals.history(goalId);
+          final result = await goals.occurrenceHistoryPage(
+            goalId,
+            slotId,
+            before: before,
+          );
           if (!selection.current) throw StateError('Selection revoked.');
           return (
             snapshot: snapshot,
-            history: result.fold<List<GoalProgressRecord>>(
+            history: result.fold<CumulativeQuantityPage>(
               (_) => throw StateError('Quantity history unavailable.'),
-              (rows) =>
-                  rows.where((row) => row.occurrenceId == slotId).toList(),
+              (page) => page,
             ),
           );
         });
@@ -444,6 +482,7 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
   Widget build(
     BuildContext context,
   ) => StreamBuilder<_OccurrenceGoalObservation>(
+    key: ValueKey(_cursors.lastOrNull?.id),
     stream: _observations,
     builder: (context, observation) {
       if (observation.hasError) {
@@ -614,7 +653,7 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
             ),
             const Divider(),
             Text(goalText(context, 'Quantity history', 'تاریخچهٔ مقدار')),
-            if (value.history.isEmpty)
+            if (value.history.rows.isEmpty)
               Text(
                 goalText(
                   context,
@@ -622,7 +661,7 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
                   'هنوز مقداری ثبت نشده است.',
                 ),
               ),
-            for (final record in value.history)
+            for (final record in value.history.rows)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -699,6 +738,24 @@ final class _OccurrenceGoalCardState extends State<_OccurrenceGoalCard> {
                     ],
                   ),
                 ),
+              ),
+            if (_cursors.isNotEmpty || value.history.hasOlder)
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: disabled || _cursors.isEmpty
+                        ? null
+                        : () => _page(null),
+                    child: Text(goalText(context, 'Newer', 'جدیدتر')),
+                  ),
+                  TextButton(
+                    onPressed: disabled || !value.history.hasOlder
+                        ? null
+                        : () => _page(value.history.rows.last),
+                    child: Text(goalText(context, 'Older', 'قدیمی‌تر')),
+                  ),
+                ],
               ),
           ],
         ],

@@ -7,6 +7,9 @@ import '../../domain/entities/time_organization_attribution.dart';
 import '../../domain/entities/work_target.dart';
 import '../../domain/repositories/task/work_insights_repository.dart';
 import 'work_record_access.dart';
+import '../../domain/entities/schedule/recurrence_rule.dart';
+
+part 'drift_effort_revisions.dart';
 
 /// Maintains optional estimates and append-only organization snapshots using
 /// the same owner scope and transactions as the time tracking repository.
@@ -20,79 +23,53 @@ final class DriftWorkInsightsRepository implements WorkInsightsRepository {
   /// Uses both the kind and identity because task and subtask namespaces differ.
   String _estimateId(WorkTarget target) => '${target.kind.name}:${target.id}';
 
-  /// Observes exact-target closed effective time and the current estimate.
-  /// This uses the same additive effective interval view as duration goals.
+  /// Observes the committed estimate and closed actual for the same scope.
   @override
-  Stream<WorkEffort> watchEffort(WorkTarget target, String owner) => access.sql
-      .select(
-        '''
-        SELECT (SELECT minutes FROM work_effort_estimates WHERE id=? AND owner_id=?) AS minutes,
-          (SELECT coalesce(sum(e.ended_at_ms-e.started_at_ms),0)
-            FROM effective_time_segments e JOIN time_sessions s
-              ON s.id=e.session_id AND s.owner_id=e.owner_id
-            WHERE s.owner_id=? AND s.task_id IS ? AND s.subtask_id IS ?
-              AND e.ended_at_ms IS NOT NULL) AS millis
-        ''',
-        [_estimateId(target), owner, owner, ...access.columns(target)],
-        {
-          'work_effort_estimates',
-          'time_sessions',
-          'time_segments',
-          'time_corrections',
-        },
-      )
-      .watch()
-      .map((rows) {
-        if (access.owner != owner) throw StateError('The profile changed.');
-        final row = rows.single;
-        return (
-          minutes: row.readNullable<int>('minutes'),
-          actual: Duration(milliseconds: row.read<int>('millis')),
-        );
-      });
+  Stream<WorkEffort> watchEffort(
+    WorkTarget target,
+    String owner, {
+    int? civilDay,
+    String? occurrenceId,
+  }) => _effort(target, owner, civilDay, occurrenceId);
 
-  /// Compares the last reviewed estimate then writes or clears it atomically.
+  /// Returns recent explicit saves without inferring an earlier effective date.
+  @override
+  Future<List<EffortRevision>> estimateHistory(
+    WorkTarget target,
+    String owner, {
+    int? civilDay,
+    String? occurrenceId,
+  }) => _estimateHistory(target, owner, civilDay, occurrenceId);
+
+  /// Sums committed dated plans only, for the exact target and inclusive dates.
+  @override
+  Stream<PeriodPlan> watchPeriodPlan(
+    WorkTarget target,
+    String owner,
+    int firstDay,
+    int lastDay,
+  ) => _periodPlan(target, owner, firstDay, lastDay);
+
+  /// Commits the revision and the legacy-compatible lifetime projection together.
   @override
   EResultFuture<void> setEstimate(
     WorkTarget target, {
     required String owner,
     required int? expected,
     required int? minutes,
+    int? expectedRevision,
+    int? civilDay,
+    String? occurrenceId,
     required bool Function() current,
-  }) => access.sql.attempt(
-    () => access.sql.transaction(() async {
-      _requireOwner(owner, current);
-      if (minutes != null && (minutes < 1 || minutes > 525600)) {
-        throw ArgumentError('The estimate must be 1–525600 minutes.');
-      }
-      await access.validateTarget(target);
-      final id = _estimateId(target);
-      final previous = await access.sql.select(
-        'SELECT minutes FROM work_effort_estimates WHERE id=? AND owner_id=?',
-        [id, owner],
-      ).getSingleOrNull();
-      if (previous?.read<int>('minutes') != expected) {
-        throw StateError('The estimate changed. Review it again.');
-      }
-      if (minutes == null) {
-        await access.sql.write(
-          'DELETE FROM work_effort_estimates WHERE id=? AND owner_id=?',
-          [id, owner],
-          {'work_effort_estimates'},
-        );
-      } else {
-        await access.sql.write(
-          '''
-        INSERT INTO work_effort_estimates(id,owner_id,task_id,subtask_id,minutes)
-        VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET minutes=excluded.minutes
-        WHERE owner_id=excluded.owner_id
-        ''',
-          [id, owner, ...access.columns(target), minutes],
-          {'work_effort_estimates'},
-        );
-      }
-      _requireOwner(owner, current);
-    }),
+  }) => _saveEstimate(
+    target,
+    owner,
+    expected,
+    minutes,
+    expectedRevision,
+    civilDay,
+    occurrenceId,
+    current,
   );
 
   /// Captures the organization in the caller's segment-insert transaction.

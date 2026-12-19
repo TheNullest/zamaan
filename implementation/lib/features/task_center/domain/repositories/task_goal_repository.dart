@@ -7,7 +7,7 @@ import '../entities/task_goal.dart';
 import '../entities/occurrence_goal_attribution.dart';
 import '../entities/work_target.dart';
 
-/// Bounded newest-first cumulative quantity audit page. [rows] contains at most
+/// Bounded newest-first quantity audit page. [rows] contains at most
 /// the requested number of original/correction records; [hasOlder] signals an
 /// additional matching record without exposing it in this page.
 typedef CumulativeQuantityPage = ({
@@ -111,6 +111,15 @@ abstract interface class TaskGoalRepository {
   /// and owners are excluded; the full-history contract remains unchanged.
   EResultFuture<CumulativeQuantityPage> cumulativeHistoryPage(
     String goalId, {
+    GoalProgressRecord? before,
+    int limit = 25,
+  });
+
+  /// Reads one newest-first quantity audit page for the exact saved occurrence.
+  /// The exclusive [before] cursor must belong to this goal and occurrence.
+  EResultFuture<CumulativeQuantityPage> occurrenceHistoryPage(
+    String goalId,
+    String occurrenceId, {
     GoalProgressRecord? before,
     int limit = 25,
   });

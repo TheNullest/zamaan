@@ -58,6 +58,10 @@ final class _AuditReadProbe extends SqlStore {
         ? 'clock'
         : sql.contains('SELECT c.* FROM time_organization_attributions')
         ? 'organization'
+        : sql.contains('SELECT totals.*,CASE WHEN')
+        ? 'reportTotals'
+        : sql.contains('h.bucket=t.bucket')
+        ? 'reportOrganization'
         : null;
     if (key == null) return query;
     return _CountedAudit(query, (count) => counts[key] = count);
@@ -215,7 +219,10 @@ void main() {
   // corrections, one restart observation and one organization snapshot each.
   // Seed in SQL so the probes measure production reads and the report projection.
   test('7.17-A scoped history fetches only matching audit rows', () async {
-    const total = 5000;
+    const total = int.fromEnvironment(
+      'ZAMAAN_REPORT_INTERVALS',
+      defaultValue: 5000,
+    );
     const selected = 12;
     final owner = identity.userId;
     final epoch = start.millisecondsSinceEpoch;
@@ -361,6 +368,31 @@ void main() {
     expect(projected.coverage.uniqueMicros, report.coverage.uniqueMicros);
     expect(projected.correctedCount, report.correctedCount);
 
+    // Compare the database aggregate with the prior all-dates projection on
+    // the same retained correction and organization workload.
+    watch
+      ..reset()
+      ..start();
+    final totals = await reader.watchTimeReport(all, organization: true).first;
+    watch.stop();
+    expect(totals.closedCount, projected.closedCount);
+    expect(totals.correctedCount, projected.correctedCount);
+    expect(totals.coverage.recordedMicros, projected.coverage.recordedMicros);
+    expect(totals.coverage.uniqueMicros, projected.coverage.uniqueMicros);
+    expect(totals.timerMicros, projected.timerMicros);
+    expect(
+      totals.groups.map((group) => group.target),
+      projected.groups.map((group) => group.target),
+    );
+    expect(totals.organizations.single.micros, projected.timerMicros);
+    expect(
+      probe.counts['reportTotals'],
+      lessThanOrEqualTo(2 * ((total + 255) ~/ 256) + 1),
+    );
+    debugPrint(
+      '8.3 CAPACITY: aggregateMicros=${watch.elapsedMicroseconds} '
+      'totalsRows=${probe.counts['reportTotals']} organizationRows=${probe.counts['reportOrganization']}',
+    );
     final TimeHistoryScope bounded = (
       target: task,
       standalone: false,
@@ -376,6 +408,16 @@ void main() {
     expect(clipped.recordedMicros, BigInt.from(62000000));
     final boundedReport = await reader.watchReportHistory(bounded).first;
     expect(boundedReport, hasLength(2));
+    final day = DateTime(
+      start.toLocal().year,
+      start.toLocal().month,
+      start.toLocal().day,
+    );
+    final boundedTotals = await reader
+        .watchTimeReport(bounded, days: [day])
+        .first;
+    expect(boundedTotals.coverage.recordedMicros, clipped.recordedMicros);
+    expect(boundedTotals.daily[day], clipped.recordedMicros);
     debugPrint(
       '8.2 CAPACITY: pageMicros=$pageMicros '
       'reportReadMicros=$reportReadMicros pageRows=25 pageAuditRows=100 '
@@ -413,13 +455,17 @@ void main() {
         now: clock,
       );
       final history = StreamIterator(time.watchHistoryPage(scope, 0));
-      final reports = StreamIterator(time.watchReportHistory(scope));
+      final reports = StreamIterator(time.watchTimeReport(scope));
       try {
         expect(await history.moveNext(), isTrue);
         expect(await reports.moveNext(), isTrue);
         final entry = history.current.entries.single;
         expect(history.current.recordedMicros, BigInt.from(300000000));
-        expect(reports.current.single.original.id, entry.original.id);
+        expect(
+          reports.current.coverage.recordedMicros,
+          history.current.recordedMicros,
+        );
+        expect(reports.current.groups.single.target, task);
         final nextHistory = history.moveNext();
         final nextReports = reports.moveNext();
         right(
@@ -435,7 +481,8 @@ void main() {
         expect(await nextReports, isTrue);
         expect(history.current.entries, isEmpty);
         expect(history.current.recordedMicros, BigInt.zero);
-        expect(reports.current, isEmpty);
+        expect(reports.current.closedCount, 0);
+        expect(reports.current.groups, isEmpty);
         final all = await time
             .watchHistoryPage(const HistoryFilter().scope(clock), 0)
             .first;

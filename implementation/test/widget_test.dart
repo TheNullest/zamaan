@@ -404,6 +404,34 @@ void main() {
       45,
     );
 
+    // Enter an explicit date allocation through the normal Simple editor.
+    // The selected day budget is stored independently of the lifetime value.
+    final planDate = find.widgetWithText(TextButton, 'Plan a date');
+    await Scrollable.ensureVisible(tester.element(planDate), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(planDate.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'OK'));
+    await tester.pumpAndSettle();
+    final plannedMinutes = find.widgetWithText(
+      TextButton,
+      'Edit planned minutes',
+    );
+    await tester.tap(plannedMinutes.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Total minutes'),
+      '32',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Planned effort \u00B7 32m 0s'), findsOneWidget);
+    final plannedDialog = find.byType(AlertDialog);
+    await tester.tap(
+      find.descendant(of: plannedDialog, matching: find.text('Close')),
+    );
+    await tester.pumpAndSettle();
+
     // The occurrence activity controls can move the goals action beyond the
     // lazily built viewport. Scroll the form until it exists, then require
     // an actual hit-testable control before checking the existing goal route.
@@ -508,6 +536,27 @@ void main() {
           .data,
       '00:17:00',
     );
+
+    // Today and the exact task association expose its dated comparison.
+    // The historical standalone record does not enter the task's actuals.
+    final today = find.byKey(const ValueKey('reports-period-today'));
+    await tester.ensureVisible(today);
+    await tester.tap(today.hitTestable());
+    await tester.pumpAndSettle();
+    final filters = find.byKey(const ValueKey('reports-more-filters'));
+    await tester.ensureVisible(filters);
+    await tester.tap(filters.hitTestable());
+    await tester.pumpAndSettle();
+    final targetFilter = find.byKey(const ValueKey('history-target-filter'));
+    await tester.ensureVisible(targetFilter);
+    await tester.tap(targetFilter.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read 40 pages').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply filters').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Dated plan \u00B7 00:32:00'), findsOneWidget);
+    expect(find.text('Allocated days \u00B7 1 of 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

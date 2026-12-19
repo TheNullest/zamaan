@@ -1,4 +1,4 @@
-// Owns schema v12 and startup-only transactional migration from v1-v11 layouts. Unknown
+// Owns schema v13 and startup-only transactional migration from v1-v12 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 11 || to != 12) {
+      if (from < 1 || from > 12 || to != 13) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -105,7 +105,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
             await migrator.createTable(workEffortEstimates);
             await migrator.createTable(timeOrganizationAttributions);
           }
-          if (from != 1) {
+          if (from != 1 && from < 12) {
             // Earlier layouts contain no evidence of an archive decision.
             final archive = await customSelect(
               "SELECT name FROM sqlite_master WHERE name='subtask_archives'",
@@ -116,6 +116,11 @@ class ZamaanDatabase extends _$ZamaanDatabase {
               );
             }
             await migrator.createTable(subtaskArchives);
+          }
+          if (from != 1) {
+            // Preserve legacy current estimates and avoid inventing effective
+            // dates. The first changed save records the undated prior value.
+            await migrator.createTable(workEffortRevisions);
           }
           if ((await customSelect(
             'PRAGMA foreign_key_check',

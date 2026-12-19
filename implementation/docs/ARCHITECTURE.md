@@ -1110,3 +1110,26 @@ with their latest correction and attribution for exact coverage and daily
 breakdowns. All-dates reports still transfer every matching interval.
 Saved occurrence discovery projects distinct IDs from linked time and quantity
 records. Selection still revalidates the concrete slot before activity.
+
+## Phase 8.3 effort revisions and aggregate reports
+
+The v13 effort revision table is keyed by local owner, exact work identity,
+scope and revision. It retains previous and new values and the save instant.
+Lifetime edits update the v11 projection in the same transaction. The additive
+migration creates no revision for legacy values. Occurrence edits validate the
+observed slot through the occurrence activity authority and retain its stable
+identity before transaction commit. The v6 logical archive adds one section.
+Staging checks revision continuity, the current lifetime projection and exact
+retained occurrence ownership. Earlier logical versions fill that section with
+an empty list. Recovery framing and the established evaluation implementation
+are reused.
+
+Reports scopes effective time through the same owner and filter as History.
+SQLite clips and aggregates complete results inside one read transaction.
+A running maximum of earlier interval ends accounts for unique coverage within
+each partition, including nested and coincident intervals. Exact integer batches
+are reduced to BigInt in Dart. Historical attribution resolves the latest
+immutable revision and stable organization identities. Daily buckets use actual
+local midnights. History retains full correction and attribution audits on its
+own pages. Occurrence quantity audit uses an exact-slot timestamp/ID keyset and
+a single lookahead row. Page contents never determine attainment.

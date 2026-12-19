@@ -1823,3 +1823,13 @@ effort separately from selected-period actuals. The occurrence picker accepts
 Persian and Arabic-Indic date input and reads distinct saved occurrence IDs.
 See the [milestone](development/milestones/8.2.md) for validation, capacity
 limits, product decisions and the remaining release gates.
+
+## Phase 8.2 publication and Phase 8.3 local increment
+
+The [Phase 8.2 publication](development/milestones/8.2-publication.md) verified
+the branch at `35a386124568de48bd91ab976439504e967b6ff0`. Phase 8.3 adds
+prospective estimate revisions, exact-target civil-day and occurrence plans,
+aggregate Reports and paged occurrence quantity history. See the
+[Phase 8.3 record](development/milestones/8.3.md) for validation, repository
+measurements, remaining localization, device and release gates. Phase 8.3
+publication needs its own authorization.

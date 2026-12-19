@@ -480,3 +480,10 @@ Conditional engineering acceptance.
 
 [Implementation and validation](milestones/8.2.md) and
 [working-byte inventory](manifests/8.2-local.json).
+
+## Phase 8.2 publication and Phase 8.3 local increment
+
+[Verified Phase 8.2 publication](milestones/8.2-publication.md) with conditional
+engineering acceptance. [Phase 8.3 validation](milestones/8.3.md) and
+[local integrity manifest](manifests/8.3-local.json). Separate authorization is
+required for Phase 8.3 Git publication.

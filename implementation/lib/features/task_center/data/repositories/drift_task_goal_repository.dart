@@ -377,7 +377,25 @@ class DriftTaskGoalRepository
     String goalId, {
     GoalProgressRecord? before,
     int limit = 25,
-  }) {
+  }) => _quantityHistoryPage(goalId, null, before, limit);
+
+  /// Reads at most one page for the selected exact occurrence.
+  @override
+  EResultFuture<CumulativeQuantityPage> occurrenceHistoryPage(
+    String goalId,
+    String occurrenceId, {
+    GoalProgressRecord? before,
+    int limit = 25,
+  }) => _quantityHistoryPage(goalId, occurrenceId, before, limit);
+
+  /// Shared keyset query for the two scopes. Scope and owner are enforced in
+  /// SQL before lookahead and transfer; audit rows never determine progress.
+  EResultFuture<CumulativeQuantityPage> _quantityHistoryPage(
+    String goalId,
+    String? occurrenceId,
+    GoalProgressRecord? before,
+    int limit,
+  ) {
     final owner = access.identity.userId;
     return access.sql.attempt(() async {
       RangeError.checkValueInInterval(limit, 1, 100, 'limit');
@@ -385,7 +403,7 @@ class DriftTaskGoalRepository
         throw StateError('The local profile changed. Retry reading history.');
       }
       if (before != null &&
-          (before.goalId != goalId || before.occurrenceId != null)) {
+          (before.goalId != goalId || before.occurrenceId != occurrenceId)) {
         throw ArgumentError('Invalid quantity history cursor.');
       }
       // Both cursor coordinates are required: timestamps alone would omit
@@ -396,12 +414,14 @@ class DriftTaskGoalRepository
       final rows = await access.sql.select(
         'SELECT p.* FROM goal_progress p JOIN task_goals g '
         'ON g.id=p.goal_id AND g.owner_id=p.owner_id '
-        'WHERE p.owner_id=? AND p.goal_id=? AND p.occurrence_id IS NULL '
-        "AND g.kind='quantity' AND g.scope='cumulative'$cursor "
+        'WHERE p.owner_id=? AND p.goal_id=? AND p.occurrence_id IS ? '
+        "AND g.kind='quantity' AND g.scope=?$cursor "
         'ORDER BY p.recorded_at_ms DESC,p.id DESC LIMIT ?',
         [
           owner,
           goalId,
+          occurrenceId,
+          occurrenceId == null ? 'cumulative' : 'occurrence',
           if (before != null) ...[
             before.recordedAt.millisecondsSinceEpoch,
             before.recordedAt.millisecondsSinceEpoch,

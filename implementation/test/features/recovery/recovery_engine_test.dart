@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
+
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
@@ -365,7 +368,7 @@ void main() {
           RecoveryStatus.invalidBackup,
         ),
         (
-          recoveryGoldenPayload.replaceFirst('[1,', '[6,'),
+          recoveryGoldenPayload.replaceFirst('[1,', '[7,'),
           RecoveryStatus.incompatibleBackup,
         ),
         (
@@ -743,7 +746,25 @@ void main() {
         await DriftWorkInsightsRepository(access)
             .watchEffort(target, identity.userId)
             .first,
-        (minutes: 25, actual: const Duration(minutes: 15)),
+        (minutes: 25, revision: 1, actual: const Duration(minutes: 15)),
+      );
+      final effort = DriftWorkInsightsRepository(access);
+      final day = CivilDate(
+        base.year,
+        base.month,
+        base.day,
+      ).dayNumber(ScheduleCalendar.gregorian);
+      expect(await effort.watchPeriodPlan(target, 'owner', day, day).first, (
+        minutes: 40,
+        allocatedDays: 1,
+      ));
+      expect(
+        await effort.watchEffort(target, 'owner', occurrenceId: slot).first,
+        (minutes: 35, revision: 1, actual: const Duration(minutes: 15)),
+      );
+      expect(
+        (await effort.estimateHistory(target, 'owner')).single.minutes,
+        25,
       );
       final lifecycle = accepted(
         await DriftWorkLifecycleRepository(access).review(target),
@@ -761,10 +782,20 @@ void main() {
       expect(manual.duration, const Duration(minutes: 30));
       expect(await time.watchHistory(target: target).first, [timer]);
 
-      final report = ReportSummary.fromHistory(
-        rows,
-        const HistoryFilter(),
-        now,
+      // Restore parity includes the actual aggregate path used by Reports.
+      final report = ReportSummary.fromTotals(
+        await time
+            .watchTimeReport(
+              const HistoryFilter().scope(now),
+              organization: true,
+            )
+            .first,
+      );
+      expect(
+        report
+            .organizations(const TimeAccountingWindow())
+            .map((group) => group.organization?.project?.title),
+        [null, 'Restored organization'],
       );
       expect(report.closedCount, 2);
       expect(report.openCount, 0);
@@ -826,6 +857,34 @@ void main() {
         isTrue,
       );
       expect(quantityRows.last.correctionOf, 'ia-credit');
+      // Keyset paging retains both an original and its correction without
+      // allowing another slot to reuse the cursor.
+      final latest = accepted(
+        await goals.occurrenceHistoryPage(quantityId, slot, limit: 1),
+      );
+      expect(latest.hasOlder, isTrue);
+      final older = accepted(
+        await goals.occurrenceHistoryPage(
+          quantityId,
+          slot,
+          before: latest.rows.single,
+          limit: 1,
+        ),
+      );
+      expect(older.hasOlder, isFalse);
+      expect([
+        latest.rows.single.id,
+        older.rows.single.id,
+      ], unorderedEquals(quantityRows.map((row) => row.id)));
+      expect(
+        (await goals.occurrenceHistoryPage(
+          quantityId,
+          'different-slot',
+          before: latest.rows.single,
+          limit: 1,
+        )).isLeft(),
+        isTrue,
+      );
       expect(
         (await store.select(
           'SELECT status FROM scheduled_occurrences WHERE id=?',
@@ -1018,6 +1077,31 @@ void main() {
           owner: 'owner',
           expected: null,
           minutes: 25,
+          current: () => true,
+        ),
+      );
+      final day = CivilDate(
+        base.year,
+        base.month,
+        base.day,
+      ).dayNumber(ScheduleCalendar.gregorian);
+      accepted(
+        await insights.setEstimate(
+          target,
+          owner: 'owner',
+          expected: null,
+          minutes: 40,
+          civilDay: day,
+          current: () => true,
+        ),
+      );
+      accepted(
+        await insights.setEstimate(
+          target,
+          owner: 'owner',
+          expected: null,
+          minutes: 35,
+          occurrenceId: slot,
           current: () => true,
         ),
       );
@@ -1346,7 +1430,7 @@ void main() {
                 .data
                 .values
                 .single,
-            12,
+            13,
           );
         } finally {
           await source.close();

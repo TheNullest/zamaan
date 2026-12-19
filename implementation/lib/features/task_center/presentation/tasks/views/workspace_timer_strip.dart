@@ -153,15 +153,15 @@ final class _WorkspaceTimerStripState extends State<WorkspaceTimerStrip> {
             : running?.reconstructed == true
             ? historyText(
                 context,
-                'Estimated · ${formatTimerDuration(state.elapsed)}',
-                'برآورد · ${formatTimerDuration(state.elapsed)}',
+                'Estimated · ${formatTimerDuration(state.elapsed, context: context)}',
+                'برآورد · ${formatTimerDuration(state.elapsed, context: context)}',
               )
             : running != null
-            ? formatTimerDuration(state.elapsed)
+            ? formatTimerDuration(state.elapsed, context: context)
             : historyText(
                 context,
                 '${state.timers.length} paused',
-                '${state.timers.length} مکث‌شده',
+                '${MaterialLocalizations.of(context).formatDecimal(state.timers.length)} مکث‌شده',
               );
         return Material(
           color: Theme.of(context).colorScheme.surfaceContainerLow,

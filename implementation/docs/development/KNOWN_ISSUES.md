@@ -708,3 +708,19 @@ need their own capacity review. Full English/Persian coverage, physical Persian
 keyboard and TalkBack, device performance, production signing and recovery
 approval remain open. The previous isolated Android install returned
 \`INSTALL_FAILED_USER_RESTRICTED\`. ADB saw no physical transport during 8.2.
+
+## Phase 8.3 remaining first-release work
+
+The Phase 8.2 all-dates interval-transfer issue is addressed by complete SQLite
+aggregation. Result transfer now scales with exact association and organization
+cardinality and the number of overflow-safe aggregate blocks. Large sorts and
+repeated daily joins still require database work. History's per-record revision
+trail and the association-choice list retain their prior capacity limits.
+
+Current planned-effort comparisons support explicit dates and exact occurrences.
+Combined rollups, multi-day budget allocation rules and historical as-of queries
+need product decisions. Full bilingual and native accessibility coverage across
+scheduling, reminder permissions, timer recovery, goals and portable recovery
+still needs end-to-end review. Generic profile/route ABA limitations from
+earlier phases remain open. Physical Android, representative device capacity,
+production signing and production recovery remain separate gates.

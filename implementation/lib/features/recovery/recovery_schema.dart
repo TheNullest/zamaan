@@ -145,6 +145,12 @@ final _sections = [
         ' category_id? category_title? tags_json reason?',
   ),
   _Section('subtask_archives', 'subtask_id', 'subtask_id owner_id'),
+  _Section(
+    'work_effort_revisions',
+    'owner_id,target_key,scope_key,revision',
+    'owner_id target_key task_id? subtask_id? scope_key civil_day#? occurrence_id?'
+        ' revision# effective_at_ms# previous_minutes#? minutes#?',
+  ),
 ];
 
 /// The authenticated payload-v1 manifest ends before v9 deadlines. Never

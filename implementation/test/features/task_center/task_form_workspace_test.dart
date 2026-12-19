@@ -359,6 +359,20 @@ void main() {
       final surface = GlobalKey();
       final router = sl<GoRouter>();
       router.go(RoutePaths.taskFormEdit('task'));
+      final scroll = find
+          .descendant(
+            of: find.byKey(const PageStorageKey('task-editor-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+
+      // A fling has a different destination after resizing the effort card.
+      // Reset the actual editor viewport before revealing the next child action.
+      void returnToTop() {
+        final position = tester.state<ScrollableState>(scroll).position;
+        position.jumpTo(position.minScrollExtent);
+      }
+
       for (final (name, size) in [
         ('desktop', const Size(1440, 1000)),
         ('mobile', const Size(390, 844)),
@@ -375,7 +389,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         await _capture(tester, surface, '$name-subtask');
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+        returnToTop();
         await tester.pumpAndSettle();
       }
 
@@ -388,12 +402,10 @@ void main() {
       final add = find.byKey(
         ValueKey(('add-schedule', WorkTarget.subtask('child'))),
       );
-      final scroll = find
-          .descendant(
-            of: find.byKey(const PageStorageKey('task-editor-scroll')),
-            matching: find.byType(Scrollable),
-          )
-          .first;
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      returnToTop();
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(add, 150, scrollable: scroll);
       await Scrollable.ensureVisible(tester.element(add), alignment: .5);
       await tester.pumpAndSettle();

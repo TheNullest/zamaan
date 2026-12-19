@@ -590,16 +590,28 @@ DateTime historyLocalDay(int ordinal) {
 }
 
 /// Opens calendar-appropriate input and returns inclusive local civil dates.
+/// [singleDay] returns identical bounds for explicit day allocations.
 Future<DateTimeRange?> showHistoryRange(
   BuildContext context, {
   required DateTimeRange? current,
   required bool jalali,
-}) {
+  bool singleDay = false,
+}) async {
   if (jalali) {
     return showDialog<DateTimeRange>(
       context: context,
-      builder: (_) => _JalaliRangeDialog(current: current),
+      builder: (_) =>
+          _JalaliRangeDialog(current: current, singleDay: singleDay),
     );
+  }
+  if (singleDay) {
+    final day = await showDatePicker(
+      context: context,
+      firstDate: DateTime(1),
+      lastDate: DateTime(9999, 12, 31),
+      initialDate: current?.start ?? DateTime.now(),
+    );
+    return day == null ? null : DateTimeRange(start: day, end: day);
   }
   return showDateRangePicker(
     context: context,
@@ -617,7 +629,10 @@ Future<DateTimeRange?> showHistoryRange(
 /// Holds two typed Jalali coordinates until the range is confirmed.
 final class _JalaliRangeDialog extends StatefulWidget {
   /// [current] is an absolute civil range, possibly selected in Gregorian.
-  const _JalaliRangeDialog({required this.current});
+  const _JalaliRangeDialog({required this.current, required this.singleDay});
+
+  /// Allows one date when allocating effort.
+  final bool singleDay;
 
   /// Last confirmed date selection.
   final DateTimeRange? current;
@@ -680,15 +695,21 @@ final class _JalaliRangeDialogState extends State<_JalaliRangeDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
-    title: Text(historyText(context, 'Jalali date range', 'بازهٔ تاریخ جلالی')),
+    title: Text(
+      widget.singleDay
+          ? historyText(context, 'Jalali date', 'تاریخ جلالی')
+          : historyText(context, 'Jalali date range', 'بازهٔ تاریخ جلالی'),
+    ),
     content: Form(
       key: _form,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _field(context, _first, false),
-          const SizedBox(height: 12),
-          _field(context, _last, true),
+          if (!widget.singleDay) ...[
+            const SizedBox(height: 12),
+            _field(context, _last, true),
+          ],
         ],
       ),
     ),
@@ -705,11 +726,15 @@ final class _JalaliRangeDialogState extends State<_JalaliRangeDialog> {
             context,
             DateTimeRange(
               start: _parse(_first.text)!,
-              end: _parse(_last.text)!,
+              end: _parse(widget.singleDay ? _first.text : _last.text)!,
             ),
           );
         },
-        child: Text(historyText(context, 'Use range', 'انتخاب بازه')),
+        child: Text(
+          widget.singleDay
+              ? historyText(context, 'Use date', 'انتخاب تاریخ')
+              : historyText(context, 'Use range', 'انتخاب بازه'),
+        ),
       ),
     ],
   );
@@ -725,7 +750,9 @@ final class _JalaliRangeDialogState extends State<_JalaliRangeDialog> {
     textDirection: TextDirection.ltr,
     textInputAction: last ? TextInputAction.done : TextInputAction.next,
     decoration: InputDecoration(
-      labelText: last
+      labelText: widget.singleDay
+          ? historyText(context, 'Date', 'تاریخ')
+          : last
           ? historyText(context, 'End date', 'تاریخ پایان')
           : historyText(context, 'Start date', 'تاریخ آغاز'),
       hintText: '1405-01-01',

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:zamaan/features/task_center/domain/repositories/time_history_queries.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
@@ -6,24 +9,23 @@ import 'package:zamaan/features/task_center/presentation/history/history_filters
 /// One exact task/subtask association (or standalone bucket) in the selected
 /// history window. Only closed effective records contribute to its duration.
 final class ReportTargetSummary {
-  /// Retains original closed rows and their exact period-clipped coverage.
-  ReportTargetSummary(
-    List<TimeHistoryEntry> rows, {
-    TimeAccountingWindow window = const TimeAccountingWindow(),
-  }) : records = List.unmodifiable(rows),
-       coverage = TimeCoverage.fromEntries(rows, window: window);
+  /// Wraps an exact association's committed accounting totals.
+  const ReportTargetSummary(this._totals);
 
-  /// Arithmetic and union coverage for this exact association alone.
-  final TimeCoverage coverage;
+  /// Underlying association, counts and exact amounts.
+  final ReportAssociation _totals;
 
-  /// Nonempty closed rows in effective-start order, newest first.
-  final List<TimeHistoryEntry> records;
+  /// Coverage within this association.
+  TimeCoverage get coverage => _totals.coverage;
+
+  /// Number of closed records in the filter.
+  int get count => _totals.count;
 
   /// Exact identity, including kind; null is the standalone bucket.
-  WorkTarget? get target => records.first.target;
+  WorkTarget? get target => _totals.target;
 
-  /// Label from the newest effective record for this identity.
-  String get label => records.first.targetLabel;
+  /// Current association label.
+  String get label => _totals.label;
 
   /// Period-clipped arithmetic duration; groups are additive only for this sum.
   String get duration => formatAccountingDuration(coverage.recordedMicros);
@@ -39,6 +41,20 @@ final class ReportTargetSummary {
 /// Read-only projection of owner-scoped effective closed intervals. TA-P11–17
 /// govern the period totals; no aggregate modifies timer or goal authority.
 final class ReportSummary {
+  /// Wraps the SQLite projection for the current committed filter.
+  ReportSummary.fromTotals(TimeReport totals)
+    : closedCount = totals.closedCount,
+      openCount = totals.openCount,
+      correctedCount = totals.correctedCount,
+      closed = const [],
+      coverage = totals.coverage,
+      timerMicros = totals.timerMicros,
+      manualMicros = totals.manualMicros,
+      groups = totals.groups
+          .map(ReportTargetSummary.new)
+          .toList(growable: false),
+      _totals = totals;
+
   /// Computes the selected civil-window intersection and union coverage.
   /// Exact target grouping cannot merge equally named tasks/subtasks.
   factory ReportSummary.fromHistory(
@@ -80,7 +96,14 @@ final class ReportSummary {
       timerMicros: TimeCoverage.recordedOnly(timer, window: window),
       manualMicros: TimeCoverage.recordedOnly(manual, window: window),
       groups: List.unmodifiable(
-        groups.values.map((rows) => ReportTargetSummary(rows, window: window)),
+        groups.values.map(
+          (rows) => ReportTargetSummary((
+            target: rows.first.target,
+            label: rows.first.targetLabel,
+            count: rows.length,
+            coverage: TimeCoverage.fromEntries(rows, window: window),
+          )),
+        ),
       ),
     );
   }
@@ -95,7 +118,37 @@ final class ReportSummary {
     required this.timerMicros,
     required this.manualMicros,
     required this.groups,
-  });
+  }) : _totals = null;
+
+  /// Database-side detail when the repository provides it.
+  final TimeReport? _totals;
+
+  /// Summarizes historical attribution. The fallback handles in-memory
+  /// repository implementations using the same stable identity grouping.
+  List<ReportOrganization> organizations(TimeAccountingWindow window) {
+    if (_totals case final totals?) return totals.organizations;
+    final groups =
+        <(bool, bool, String?, String?, String), List<TimeHistoryEntry>>{};
+    for (final entry in closed) {
+      final org = entry.organization;
+      final key = (
+        entry.target == null,
+        org == null,
+        org?.project?.id,
+        org?.category?.id,
+        jsonEncode(org?.tags.map((tag) => tag.id).toList()),
+      );
+      (groups[key] ??= []).add(entry);
+    }
+    return [
+      for (final rows in groups.values)
+        (
+          standalone: rows.first.target == null,
+          organization: rows.first.organization,
+          micros: TimeCoverage.recordedOnly(rows, window: window),
+        ),
+    ]..sort((a, b) => b.micros.compareTo(a.micros));
+  }
 
   /// Number of closed effective segments, not the number of sessions/tasks.
   final int closedCount;
@@ -136,13 +189,15 @@ final class ReportSummary {
 
   /// Computes one day's arithmetic total using the canonical clip operation.
   /// [day] is a local date and the next midnight can be 23 or 25 hours away.
-  BigInt recordedOn(DateTime day) => TimeCoverage.recordedOnly(
-    closed,
-    window: TimeAccountingWindow(
-      start: DateTime(day.year, day.month, day.day).toUtc(),
-      end: DateTime(day.year, day.month, day.day + 1).toUtc(),
-    ),
-  );
+  BigInt recordedOn(DateTime day) => _totals == null
+      ? TimeCoverage.recordedOnly(
+          closed,
+          window: TimeAccountingWindow(
+            start: DateTime(day.year, day.month, day.day).toUtc(),
+            end: DateTime(day.year, day.month, day.day + 1).toUtc(),
+          ),
+        )
+      : _totals.daily[day] ?? BigInt.zero;
 
   /// Exact association buckets ordered by their latest effective start.
   final List<ReportTargetSummary> groups;

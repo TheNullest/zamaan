@@ -392,20 +392,20 @@ void main() {
     await tester.pumpAndSettle();
     final duration = find.byKey(const ValueKey('reports-duration'));
     final all = find.byKey(const ValueKey('reports-period-all'));
-    expect(tester.widget<Text>(duration).data, '00:25:00');
+    expect(tester.widget<Text>(duration).data, '۰۰:۲۵:۰۰');
     expect(Directionality.of(tester.element(all)), TextDirection.rtl);
     await tester.ensureVisible(all);
     await tester.tap(all);
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(duration).data, '01:25:00');
+    expect(tester.widget<Text>(duration).data, '۰۱:۲۵:۰۰');
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
     expect(tester.widget<ChoiceChip>(all).selected, isTrue);
-    expect(tester.widget<Text>(duration).data, '01:25:00');
+    expect(tester.widget<Text>(duration).data, '۰۱:۲۵:۰۰');
     expect(history.subscriptions, 1);
     history.events.add([rows.first]);
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(duration).data, '00:25:00');
+    expect(tester.widget<Text>(duration).data, '۰۰:۲۵:۰۰');
 
     // The Persian custom dialog rejects an impossible month day and accepts
     // mixed numeral blocks for the last date of the Jalali leap year.
@@ -446,7 +446,7 @@ void main() {
       _entry('next-day', DateTime(2025, 3, 21), end: DateTime(2025, 3, 21, 1)),
     ]);
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(duration).data, '01:00:00');
+    expect(tester.widget<Text>(duration).data, '۰۱:۰۰:۰۰');
     final days = find.byKey(const PageStorageKey('reports-daily-breakdown'));
     await Scrollable.ensureVisible(tester.element(days), alignment: .5);
     await tester.pumpAndSettle();
@@ -456,7 +456,7 @@ void main() {
     await tester.pumpAndSettle();
     final day = find.byKey(ValueKey(('report-day', midnight)));
     expect(
-      find.descendant(of: day, matching: find.textContaining('01:00:00')),
+      find.descendant(of: day, matching: find.textContaining('۰۱:۰۰:۰۰')),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

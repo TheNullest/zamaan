@@ -231,7 +231,7 @@ final class _Dataset {
   }
 }
 
-/// Verifies that every v10 persisted column has a prescribed recovery treatment.
+/// Verifies that every persisted column has a prescribed recovery treatment.
 /// Views and SQLite sequence state are classified explicitly. SQL definitions,
 /// indexes and triggers always belong to the destination schema.
 Future<void> verifyRecoverySchema(SqlStore sql) async {

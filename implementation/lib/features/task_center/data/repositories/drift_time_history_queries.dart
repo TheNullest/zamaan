@@ -56,7 +56,7 @@ extension on DriftTimeTrackingRepository {
     return (
       sql:
           """
-      SELECT e.id,e.started_at_ms,e.ended_at_ms
+      SELECT e.id,e.started_at_ms,e.ended_at_ms,s.task_id,s.subtask_id,s.source
       FROM time_sessions s
       JOIN effective_time_segments e ON e.session_id=s.id AND e.owner_id=s.owner_id
       WHERE ${filter.join(' AND ')}
@@ -162,21 +162,29 @@ extension on DriftTimeTrackingRepository {
 
   /// One indexed existence check per saved work item keeps filter choices
   /// independent of the number of segments, revisions or selected dates.
-  Future<List<TimeHistoryAssociation>> _historyAssociations() async {
+  Future<List<TimeHistoryAssociation>> _historyAssociations(
+    bool includeEffort,
+  ) async {
     final owner = access.owner;
+    // Include plan-only targets in Reports while keeping History choices
+    // limited to associations with actual records.
+    String effort(String alias, String kind) => includeEffort
+        ? " OR EXISTS(SELECT 1 FROM work_effort_estimates e WHERE e.owner_id=$alias.owner_id AND e.id='$kind:' || $alias.id)"
+              " OR EXISTS(SELECT 1 FROM work_effort_revisions r WHERE r.owner_id=$alias.owner_id AND r.target_key='$kind:' || $alias.id AND r.civil_day IS NOT NULL AND r.minutes IS NOT NULL AND NOT EXISTS(SELECT 1 FROM work_effort_revisions later WHERE later.owner_id=r.owner_id AND later.target_key=r.target_key AND later.scope_key=r.scope_key AND later.revision>r.revision))"
+        : '';
     final rows = await access.sql
         .select(
           """
       SELECT t.id AS task_id,NULL AS subtask_id,t.title AS label
-      FROM tasks t WHERE t.owner_id=? AND EXISTS(
+      FROM tasks t WHERE t.owner_id=? AND (EXISTS(
         SELECT 1 FROM time_sessions s JOIN time_segments e ON e.session_id=s.id AND e.owner_id=s.owner_id
-        WHERE s.task_id=t.id AND s.owner_id=t.owner_id)
+        WHERE s.task_id=t.id AND s.owner_id=t.owner_id)${effort('t', 'task')})
       UNION ALL
       SELECT NULL,c.id,p.title || ' / ' || c.title
       FROM subtasks c JOIN tasks p ON p.id=c.task_id AND p.owner_id=c.owner_id
-      WHERE c.owner_id=? AND EXISTS(
+      WHERE c.owner_id=? AND (EXISTS(
         SELECT 1 FROM time_sessions s JOIN time_segments e ON e.session_id=s.id AND e.owner_id=s.owner_id
-        WHERE s.subtask_id=c.id AND s.owner_id=c.owner_id)
+        WHERE s.subtask_id=c.id AND s.owner_id=c.owner_id)${effort('c', 'subtask')})
       ORDER BY label,task_id,subtask_id
       """,
           [owner, owner],

@@ -7,6 +7,7 @@ import 'package:zamaan/core/utils/typedef.dart';
 
 import '../../domain/entities/work_target.dart';
 import '../../domain/entities/time_session.dart';
+import '../../domain/entities/time_accounting.dart';
 import '../../domain/repositories/time_history_queries.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
 import 'work_record_access.dart';
@@ -15,6 +16,7 @@ import '../../domain/entities/time_organization_attribution.dart';
 import 'occurrence_goal_binding_store.dart';
 
 part 'drift_time_history_queries.dart';
+part 'drift_time_report.dart';
 
 /// Carries a rejected clock sample out of a rolled-back transition so its
 /// evidence can be committed separately without committing the rejected work.
@@ -846,10 +848,21 @@ class DriftTimeTrackingRepository
   Stream<List<TimeHistoryEntry>> watchReportHistory(TimeHistoryScope scope) =>
       _watchReportHistory(scope);
 
+  /// Observes clipped report totals and optional detail in one read snapshot.
+  @override
+  Stream<TimeReport> watchTimeReport(
+    TimeHistoryScope scope, {
+    bool organization = false,
+    List<DateTime> days = const [],
+  }) => _watchHistoryRead(
+    (owner) => _timeReport(scope, owner, organization, days),
+  );
+
   /// Loads filter options independently of the visible page or report period.
   @override
-  Future<List<TimeHistoryAssociation>> historyAssociations() =>
-      _historyAssociations();
+  Future<List<TimeHistoryAssociation>> historyAssociations({
+    bool includeEffort = false,
+  }) => _historyAssociations(includeEffort);
 
   /// Reads retained owner-scoped history using the segment/progress representation in the
   /// return type.

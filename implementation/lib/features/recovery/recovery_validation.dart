@@ -519,7 +519,41 @@ Future<void> _validateWorkAttribution(SqlStore sql) async {
   }
 }
 
-/// Validates the complete archive using the real v11 schema and FK enforcement.
+/// Checks the retained effort chains and lifetime projection before replacement.
+Future<void> _validateEffort(SqlStore sql) async {
+  const calendar = ScheduleCalendar.gregorian;
+  final invalid = await sql
+      .select(
+        '''
+    WITH revisions AS (
+      SELECT r.*,
+        row_number() OVER effort AS position,
+        lag(minutes) OVER effort AS prior,
+        lag(effective_at_ms) OVER effort AS prior_stamp,
+        lead(revision) OVER effort AS next
+      FROM work_effort_revisions r
+      WINDOW effort AS (PARTITION BY owner_id,target_key,scope_key ORDER BY revision)
+    )
+    SELECT 1 FROM revisions r
+    LEFT JOIN scheduled_occurrences o ON o.id=r.occurrence_id AND o.owner_id=r.owner_id
+    LEFT JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id
+    LEFT JOIN work_effort_estimates e ON e.id=r.target_key AND e.owner_id=r.owner_id
+    WHERE revision != position
+      OR (position>1 AND (previous_minutes IS NOT prior OR effective_at_ms<prior_stamp))
+      OR (position=1 AND scope_key!='lifetime' AND previous_minutes IS NOT NULL)
+      OR (scope_key='lifetime' AND next IS NULL AND r.minutes IS NOT e.minutes)
+      OR (r.civil_day IS NOT NULL AND r.civil_day NOT BETWEEN ? AND ?)
+      OR (occurrence_id IS NOT NULL AND
+        (o.retained IS NOT 1 OR r.task_id IS NOT s.task_id OR r.subtask_id IS NOT s.subtask_id))
+    LIMIT 1
+  ''',
+        [calendar.firstDayNumber, calendar.lastDayNumber],
+      )
+      .getSingleOrNull();
+  if (invalid != null) _invalid();
+}
+
+/// Validates the complete archive using the current SQLite schema and FKs.
 /// Re-reading from SQLite also verifies canonical key ordering and exact values.
 Future<_ValidatedDataset> _validate(_Dataset data) async {
   if (data.profiles.isEmpty) throw const _Rejected(RecoveryStatus.noProfiles);
@@ -537,6 +571,7 @@ Future<_ValidatedDataset> _validate(_Dataset data) async {
       await _validateActivity(sql);
       await _validateDeadlines(sql);
       await _validateWorkAttribution(sql);
+      await _validateEffort(sql);
       final reminderZones = await _validateReminders(sql);
       final readBack = await _capture(sql, 0);
       if (!data.sameData(readBack, selection: data.selection)) _invalid();

@@ -517,3 +517,30 @@ CREATE TABLE time_organization_attributions (
   CHECK((revision=0 AND reason IS NULL) OR (revision>0 AND length(trim(reason))>0 AND reason IS NOT NULL)),
   PRIMARY KEY(segment_id,revision)
 );
+
+-- One append-only stream per exact work target and allocation. Legacy lifetime
+-- values are retained as the first previous value, without inferring a date.
+-- A NULL minutes value explicitly clears the estimate or allocation.
+CREATE TABLE work_effort_revisions (
+  owner_id TEXT NOT NULL,
+  target_key TEXT NOT NULL,
+  task_id TEXT,
+  subtask_id TEXT,
+  scope_key TEXT NOT NULL,
+  civil_day INTEGER,
+  occurrence_id TEXT,
+  revision INTEGER NOT NULL CHECK(revision>0),
+  effective_at_ms INTEGER NOT NULL CHECK(effective_at_ms BETWEEN -8640000000000000 AND 8640000000000000),
+  previous_minutes INTEGER CHECK(previous_minutes BETWEEN 1 AND 525600),
+  minutes INTEGER CHECK(minutes BETWEEN 1 AND 525600),
+  CHECK(previous_minutes IS NOT minutes),
+  CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND target_key='task:' || task_id)
+     OR (task_id IS NULL AND subtask_id IS NOT NULL AND target_key='subtask:' || subtask_id)),
+  CHECK((scope_key='lifetime' AND civil_day IS NULL AND occurrence_id IS NULL)
+     OR (civil_day IS NOT NULL AND civil_day BETWEEN -99999999 AND 99999999 AND occurrence_id IS NULL AND scope_key='day:' || civil_day)
+     OR (occurrence_id IS NOT NULL AND civil_day IS NULL AND scope_key='occurrence:' || occurrence_id)),
+  PRIMARY KEY(owner_id,target_key,scope_key,revision),
+  FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE RESTRICT,
+  FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE RESTRICT,
+  FOREIGN KEY(occurrence_id,owner_id) REFERENCES scheduled_occurrences(id,owner_id) ON DELETE RESTRICT
+);

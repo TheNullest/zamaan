@@ -1109,3 +1109,17 @@ archive and extended reminder cases passed on their final focused rerun.
 The union contains 568 distinct passing unit/widget cases. No-write formatting
 and analysis passed. Integration and physical device checks were outside
 the executed validation. [Commands and measured retrieval](milestones/8.2.md).
+
+## Phase 8.2 publication and Phase 8.3 host verification
+
+Phase 8.2 publication reused 568 distinct passing unit/widget tests, clean
+analysis, 34 formatted handwritten files and existing repository measurements.
+The 45 recorded payload and three validation log byte hashes matched before
+publication. [Publication](milestones/8.2-publication.md).
+
+Phase 8.3 passed 568 of 570 cases on the serial run. The two failed fixture
+assertions passed in a focused retry along with dashboard and Persian calendar
+visual cases, for 570 distinct passing unit/widget cases. Full-suite timing,
+native process evidence and exact aggregate comparisons are recorded in the
+[Phase 8.3 milestone](milestones/8.3.md). Physical Android and production
+qualification remain open.

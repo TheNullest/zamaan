@@ -560,3 +560,24 @@ clipped additive time cover the full filter even while the list shows one page.
 FR-EFFORT-01 continues to represent the current lifetime estimate for the exact
 target. Historical estimate revisions and date-specific plans need separate
 policy before implementation.
+
+## Phase 8.3 prospective effort revision and allocation
+
+FR-EFFORT-01 lifetime estimates remain exact-target budgets. A changed explicit
+save records its previous value, new optional value, revision and effective UTC
+instant. Earlier v11/v12 values can remain current with an unknown effective
+date. Clearing preserves the prior value. An out-of-order clock reading prevents
+a changed save until the clock reaches the prior effective instant.
+
+An optional positive-minute allocation can target a civil day or one eligible
+saved occurrence. A dated report displays the current explicit allocations in
+its selected period beside effective closed time for the exact target. Partial
+allocation is visible through its allocated-day count. Occurrence effort
+compares its own plan with closed time carrying that occurrence identity. Neither
+allocation adds to the lifetime estimate, and the dated comparison excludes
+occurrence plans. Child and parent comparisons are independent. Missing values
+remain unknown. Scheduled duration and goal duration retain their own meanings.
+
+Define overlap and attribution policy before supporting multi-day budget
+proration, combined calendar-day and occurrence rollups, parent/child portfolio
+budgets or historical as-of report controls.
