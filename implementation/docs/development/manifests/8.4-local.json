@@ -1,0 +1,151 @@
+{
+  "phase": "8.4",
+  "baseline": "d575fb7db2491153f9040f3b9b3021eb2a1ba980",
+  "branch": "feature/presentation-layer",
+  "status": "Local stabilization increment. Unstaged. Android and production qualification open.",
+  "hashProvenance": "Exact Windows working bytes before Git filtering. The manifest excludes itself from byte hashing.",
+  "pathCount": 21,
+  "excludedPreexistingPaths": [
+    "implementation/android/gradle.properties",
+    "implementation/.vscode/launch.json",
+    "pubspec.yaml"
+  ],
+  "baselineVerification": {
+    "paths": 45,
+    "matchingPayloadHashes": 44,
+    "matchingLogHashes": 7
+  },
+  "verification": {
+    "distinctFocusedHostCasesPassed": 7,
+    "finalFocusedCasesPassed": 2,
+    "windowsNativeIntegrationCasesPassed": 1,
+    "windowsInitialIntegrationFixtureFailure": 1,
+    "analyzerIssues": 0,
+    "formattedHandwrittenPaths": 13,
+    "logs": [
+      {
+        "file": "zamaan-phase84-first-focused.jsonl",
+        "sha256": "efd791ccc5e0213162afae79553a471e454f6a221d18113aaf1944c52425f3bc"
+      },
+      {
+        "file": "zamaan-phase84-final-focus.jsonl",
+        "sha256": "c4f18b30e2761dc18e701bf2d8d8ee4454f212a9a83eeba687891a69a61d807d"
+      },
+      {
+        "file": "zamaan-phase84-windows-recovery.jsonl",
+        "sha256": "4be45fadc7362ab9d52452c9000fd92d3b8788f9bbbea4bafa48bba367aba712"
+      },
+      {
+        "file": "zamaan-phase84-windows-recovery-repair.jsonl",
+        "sha256": "0f2d0c998aa114218ac08d153376774be15d4cb902ada262abda3567990296b3"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "path": "implementation/docs/ARCHITECTURE.md",
+      "change": "modify",
+      "sha256": "5cb8ae65bfdb22a744516e4380a7b412a4f2ce1f1d95d66f9db9aac82e4d158b"
+    },
+    {
+      "path": "implementation/docs/development/KNOWN_ISSUES.md",
+      "change": "modify",
+      "sha256": "dc1f97c425726ec39440895c4d7e83da6ec4d2562e056b7e8b0e2e5180b3135d"
+    },
+    {
+      "path": "implementation/docs/development/manifests/8.4-local.json",
+      "change": "add",
+      "sha256": null
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "change": "modify",
+      "sha256": "f8ef19972f7d75eb1884e757b9574e001b7b168a9e850523ab204499bc77df0c"
+    },
+    {
+      "path": "implementation/docs/development/milestones/8.4.md",
+      "change": "add",
+      "sha256": "28f6dd836d6199b6375c92d7654efae40a445b763b2754b7a6c06deb5da97782"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "change": "modify",
+      "sha256": "4d79c795ec626be02bde3b92de68e4a4f1a4d446d592df3f105dd1340a62d40f"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "change": "modify",
+      "sha256": "4fe8e7e9508e4106b8c6b8f8484c5a2e646631f8db18ba8a237d08f9047ac2db"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "change": "modify",
+      "sha256": "11dd35f171eb5cc495f2dcf832799e05608f2030f509aaef3fffe75890418bf1"
+    },
+    {
+      "path": "implementation/integration_test/recovery_windows_test.dart",
+      "change": "modify",
+      "sha256": "a48e34bfea82355fe4c0fd363d2b5860bd8bbd4de775c14967d0f9e20dbb7af6"
+    },
+    {
+      "path": "implementation/lib/core/data/database/zamaan_database.dart",
+      "change": "modify",
+      "sha256": "45a80d4e5183669a40fc787b104528fe8e629cfdf64f5a627e2e0aa86f630591"
+    },
+    {
+      "path": "implementation/lib/features/auth/presentation/screens/auth_bootstrap_screen.dart",
+      "change": "modify",
+      "sha256": "413ee814f5699eafbccd0b1b716358e27ef1e859ab94728a3664fca3c253e18f"
+    },
+    {
+      "path": "implementation/lib/features/task_center/data/repositories/drift_occurrence_activity_authority.dart",
+      "change": "modify",
+      "sha256": "f9f587bd5c74f9d5a84805a8429e1d1487def70094b0addfeade8f0d05c14975"
+    },
+    {
+      "path": "implementation/lib/features/task_center/domain/repositories/occurrence_activity_authority.dart",
+      "change": "modify",
+      "sha256": "e23e3497c937eb0cbd7ac0125809749ec4abb705db6d56c79d449fd2aceac383"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/activity/occurrence_activity_picker.dart",
+      "change": "modify",
+      "sha256": "80451abbbeefed2806798627231a98f23c2a2781d2c246946c0c5b74eb460087"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/preferences/display_preferences.dart",
+      "change": "modify",
+      "sha256": "a51e605ee0d6541bb322e4629e294010764e30e595a0231047ed84f7e86f7c67"
+    },
+    {
+      "path": "implementation/test/core/data/database/migration_test.dart",
+      "change": "modify",
+      "sha256": "fe4c71827690987e6aca62935d3c3faff45fbc3e1158dd8e7d422e227cacf4be"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "change": "modify",
+      "sha256": "aabfd51c0a453017ad69c35702386a1d2485c5106b4bbf15ef456bd4ea974f48"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_workspace_test.dart",
+      "change": "modify",
+      "sha256": "242af54ed7258b03bfc6dd8dcc6ca0a12ed1fba3dddd6e32cc89f813e0a51314"
+    },
+    {
+      "path": "implementation/test/features/task_center/schedule_editor_test.dart",
+      "change": "modify",
+      "sha256": "9ce8d36d543c73cb453b8648a890fcf77cacb0e40b00fc730b2e58c2e20b5a34"
+    },
+    {
+      "path": "implementation/test/features/task_center/time_history_test.dart",
+      "change": "modify",
+      "sha256": "74e662e35a709867118efc791e1d23760bf10e61f1ff7faf45d044c87fcaa5a9"
+    },
+    {
+      "path": "implementation/test/widget_test.dart",
+      "change": "modify",
+      "sha256": "283a30e9eebfb0cda82601ebd6569e4ea8d7ec851765fa754003f13fea1bfd96"
+    }
+  ]
+}

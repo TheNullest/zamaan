@@ -74,7 +74,8 @@ final class OccurrenceActivityReference {
 /// called by the command, so no schedule edit can interleave with its write.
 abstract interface class OccurrenceActivityAuthority {
   /// Returns distinct saved occurrence IDs for this exact task or subtask.
-  /// Includes timer and quantity history without reading full audit rows.
+  /// Includes timer, quantity and occurrence effort history. Cleared plans
+  /// still count as retained evidence. This read transfers IDs only.
   Future<List<String>> savedActivityIds(WorkTarget target);
 
   /// Runs one new activity [command] after comparing [observed] inside the

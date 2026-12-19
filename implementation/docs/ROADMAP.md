@@ -757,3 +757,13 @@ The [local Phase 8.3 increment](development/milestones/8.3.md) adds explicit
 effort revisions and allocations, exact report aggregates, bounded quantity
 audit reads and bilingual workspace refinements. Host validation, current
 limitations and the next qualification gates are in the milestone record.
+
+## Phase 8.4 — Integrated First-Release Acceptance and Release-Critical Stabilization
+
+Phase 8.3 is published at
+[d575fb7](https://github.com/TheNullest/zamaan/commit/d575fb7db2491153f9040f3b9b3021eb2a1ba980).
+The [local Phase 8.4 increment](development/milestones/8.4.md) covers onboarding,
+compact display selection, saved occurrence plans and migration rollback.
+The native Windows v6 recovery route passed. Physical Android, remaining
+end-to-end bilingual and accessibility coverage, and production gates are
+outstanding.

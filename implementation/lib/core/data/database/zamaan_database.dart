@@ -120,6 +120,17 @@ class ZamaanDatabase extends _$ZamaanDatabase {
           if (from != 1) {
             // Preserve legacy current estimates and avoid inventing effective
             // dates. The first changed save records the undated prior value.
+            // An unexpected existing object must not be silently adopted as a
+            // revision log. Reject it inside the same migration transaction so
+            // earlier additive changes (including v12 archives) roll back.
+            final revisionCollision = await customSelect(
+              "SELECT name FROM sqlite_master WHERE name='work_effort_revisions'",
+            ).get();
+            if (revisionCollision.isNotEmpty) {
+              throw StateError(
+                'Existing schema conflicts with the v13 effort migration.',
+              );
+            }
             await migrator.createTable(workEffortRevisions);
           }
           if ((await customSelect(

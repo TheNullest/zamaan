@@ -1133,3 +1133,16 @@ immutable revision and stable organization identities. Daily buckets use actual
 local midnights. History retains full correction and attribution audits on its
 own pages. Occurrence quantity audit uses an exact-slot timestamp/ID keyset and
 a single lookahead row. Page contents never determine attainment.
+
+## Phase 8.4 release stabilization
+
+Saved-occurrence discovery returns one owner-scoped identity per linked
+occurrence across timer, quantity and effort records. An earlier effort
+revision still contributes an identity after the current allocation is
+cleared. The existing history route uses the exact retained placement and
+keeps planning edits behind the live occurrence selection and command guard.
+
+The v13 migration rejects an unexpected effort-log object within the upgrade
+transaction. An earlier additive step and the schema version roll back
+together. The Windows application recovery fixture now checks runtime
+replacement and cold reopen of an archive with effort revisions.

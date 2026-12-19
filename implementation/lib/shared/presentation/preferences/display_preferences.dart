@@ -17,6 +17,16 @@ enum DisplayMode {
 
   /// Mode selector text; not the stored preference value.
   final String label;
+
+  /// Presents the committed mode in the effective workspace language. The
+  /// stable enum name used for storage is unchanged.
+  String localizedLabel(BuildContext context) =>
+      Localizations.localeOf(context).languageCode != 'fa'
+      ? label
+      : switch (this) {
+          DisplayMode.simple => 'حالت ساده',
+          DisplayMode.advanced => 'حالت پیشرفته',
+        };
 }
 
 /// Composition-owned presentation preference, using the existing local string
@@ -179,6 +189,8 @@ final class DisplayModePicker extends StatelessWidget {
         compact &&
         MediaQuery.sizeOf(context).width <
             300 * MediaQuery.textScalerOf(context).scale(1);
+    final persian = Localizations.localeOf(context).languageCode == 'fa';
+    final currentMode = preferences.mode.localizedLabel(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +205,10 @@ final class DisplayModePicker extends StatelessWidget {
                       : Icons.circle_outlined,
                 ),
                 onPressed: () => unawaited(preferences.setMode(mode)),
-                child: Text(mode.label),
+                child: Semantics(
+                  selected: mode == preferences.mode,
+                  child: Text(mode.localizedLabel(context)),
+                ),
               ),
           ],
           builder: (context, controller, _) {
@@ -207,20 +222,23 @@ final class DisplayModePicker extends StatelessWidget {
             if (iconOnly) {
               return IconButton(
                 onPressed: toggle,
-                tooltip: 'Display mode: ${preferences.mode.label}',
+                tooltip:
+                    '${persian ? 'حالت نمایش' : 'Display mode'}: $currentMode',
                 icon: const Icon(Icons.tune),
               );
             }
             return OutlinedButton.icon(
               onPressed: toggle,
               icon: Icon(compact ? Icons.tune : Icons.view_agenda_outlined),
-              label: Text(preferences.mode.label, maxLines: 1),
+              label: Text(currentMode, maxLines: 1),
             );
           },
         ),
         if (!compact && preferences.error != null)
           Text(
-            preferences.error!,
+            persian
+                ? 'بارگیری یا ذخیرهٔ حالت نمایش ممکن نشد.'
+                : preferences.error!,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
       ],

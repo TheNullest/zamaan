@@ -724,3 +724,18 @@ scheduling, reminder permissions, timer recovery, goals and portable recovery
 still needs end-to-end review. Generic profile/route ABA limitations from
 earlier phases remain open. Physical Android, representative device capacity,
 production signing and production recovery remain separate gates.
+
+## Phase 8.4 stabilization limits
+
+The archive-plan discovery issue is closed for the exercised saved subtask
+route. The v13 collision guard and earlier-step rollback passed on host. The
+Windows application case verified v6 export, replacement and close/reopen
+with lifetime revisions and a dated allocation. A stale desktop Settings
+locator and a teardown assertion that masked early failures were fixed in the
+native test fixture.
+
+Physical Android remained unavailable. Real Persian IME, TalkBack, delivered
+reminders, native timer recovery, offline restart, migration and archive
+exchange on that device remain open. Other cross-route ownership issues and
+application-wide translation coverage need scoped evidence. Production Android
+signing and production recovery approval are outstanding.

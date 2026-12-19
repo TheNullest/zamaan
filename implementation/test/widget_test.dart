@@ -25,6 +25,53 @@ import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
 void main() {
+  // Run the real pre-profile route in Persian. A missing name is explained in
+  // that language, then keyboard Next and Done save the Persian name in
+  // disposable SQLite, even at a narrow viewport with enlarged text.
+  testWidgets('Persian onboarding validates and saves the local name', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 670);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await init(
+      database: ZamaanDatabase(NativeDatabase.memory()),
+      preferenceStorage: _SmokePreferences(),
+    );
+    try {
+      await tester.pumpWidget(const MyApp(locale: Locale('fa')));
+      await tester.pumpAndSettle();
+      final name = find.byType(TextField).first;
+      final submit = find.text('ادامه به‌صورت محلی');
+      expect(Directionality.of(tester.element(name)), TextDirection.rtl);
+      expect(find.text('به زمان خوش آمدید'), findsOneWidget);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.text('لطفاً نام نمایشی را وارد کنید.'), findsOneWidget);
+      await tester.enterText(name, 'نام آزمایشی');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      final email = find.descendant(
+        of: find.widgetWithText(TextField, 'ایمیل (اختیاری)'),
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(email).focusNode.hasFocus, isTrue);
+      expect(
+        tester.widget<EditableText>(email).textDirection,
+        TextDirection.ltr,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(sl<CurrentUserProvider>().currentUser!.displayName, 'نام آزمایشی');
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _closeRouterFixture(tester);
+    }
+  });
+
   // Arrange only synthetic records/connections. Assertions below exercise the
   // named success/failure scenarios; teardown must never remove live user data.
   testWidgets('storage startup failure is visible without resetting data', (

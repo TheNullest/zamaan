@@ -40,6 +40,11 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
   /// instance.
   AuthBootstrapViewModel get _viewModel => widget.viewModel;
 
+  /// Uses the effective device/workspace language, including before a profile
+  /// exists. This helper applies only to interface copy.
+  String _text(String english, String persian) =>
+      Localizations.localeOf(context).languageCode == 'fa' ? persian : english;
+
   /// Releases owned controllers/subscriptions before discarding this presentation owner.
   @override
   void dispose() {
@@ -49,32 +54,48 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
     super.dispose();
   }
 
-  /// Submits local profile input and navigates only after persisted success.
+  /// Shares validation between the form button and keyboard submit. The view
+  /// model publishes busy state synchronously. The screen navigates after success.
   Future<void> _submit() async {
+    if (_viewModel.isLoading) return;
     final name = _displayNameController.text.trim();
     final email = _emailController.text.trim().isEmpty
         ? null
         : _emailController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a display name')),
+        SnackBar(
+          content: Text(
+            _text(
+              'Please enter a display name',
+              'لطفاً نام نمایشی را وارد کنید.',
+            ),
+          ),
+        ),
       );
       return;
     }
-
-    setState(() {});
 
     final success = await _viewModel.createLocalUser(
       displayName: name,
       email: email,
     );
+    if (!mounted) return;
     if (success) {
-      if (!mounted) return;
       context.go(RoutePaths.tasks);
     } else {
-      final msg = _viewModel.error ?? 'Failed to create user';
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      // Do not surface raw persistence/exception details during onboarding.
+      // A failure leaves both fields editable for an explicit retry.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _text(
+              'Could not create the local profile. Please retry.',
+              'ایجاد نمایهٔ محلی ممکن نشد. دوباره تلاش کنید.',
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -83,7 +104,9 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Welcome to Zamaan')),
+      appBar: AppBar(
+        title: Text(_text('Welcome to Zamaan', 'به زمان خوش آمدید')),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -95,13 +118,20 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
               children: [
                 TextField(
                   controller: _displayNameController,
-                  decoration: const InputDecoration(labelText: 'Display name'),
+                  decoration: InputDecoration(
+                    labelText: _text('Display name', 'نام نمایشی'),
+                  ),
+                  textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email (optional)',
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _submit(),
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(
+                    labelText: _text('Email (optional)', 'ایمیل (اختیاری)'),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -116,7 +146,9 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Continue locally'),
+                          : Text(
+                              _text('Continue locally', 'ادامه به‌صورت محلی'),
+                            ),
                     );
                   },
                 ),

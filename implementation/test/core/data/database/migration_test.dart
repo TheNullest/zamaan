@@ -92,6 +92,81 @@ ${version == 12 ? "INSERT INTO subtask_archives VALUES('child','owner');" : ''}
     );
   }
 
+  // A v13 collision occurs after the v12 additive step. The entire upgrade
+  // must roll back, preserving the old version and existing data verbatim.
+  test(
+    'v11 upgrade rejects a conflicting effort revision log atomically',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'zamaan-v13-conflict-',
+      );
+      final file = File('${folder.path}/v11.sqlite');
+      try {
+        final current = ZamaanDatabase(NativeDatabase(file));
+        await current.initialize();
+        await current.close();
+        final raw = sqlite.sqlite3.open(file.path);
+        try {
+          raw.execute('''
+          DROP TABLE work_effort_revisions;
+          DROP TABLE subtask_archives;
+          CREATE TABLE work_effort_revisions(unexpected TEXT);
+          INSERT INTO work_effort_revisions VALUES('keep');
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES('task','owner','Original',0,1,'medium','done',0);
+          INSERT INTO work_effort_estimates VALUES('task:task','owner','task',NULL,25);
+          PRAGMA user_version=11;
+        ''');
+        } finally {
+          raw.close();
+        }
+        final upgrade = ZamaanDatabase(NativeDatabase(file));
+        try {
+          await expectLater(upgrade.initialize(), throwsA(isA<StateError>()));
+        } finally {
+          await upgrade.close();
+        }
+        final reopened = sqlite.sqlite3.open(file.path);
+        try {
+          expect(
+            reopened.select('PRAGMA user_version').single.values.single,
+            11,
+          );
+          expect(
+            reopened.select(
+              "SELECT name FROM sqlite_master WHERE name='subtask_archives'",
+            ),
+            isEmpty,
+          );
+          expect(
+            reopened
+                .select('SELECT unexpected FROM work_effort_revisions')
+                .single['unexpected'],
+            'keep',
+          );
+          expect(
+            reopened
+                .select('SELECT minutes FROM work_effort_estimates')
+                .single['minutes'],
+            25,
+          );
+          expect(
+            reopened
+                .select('SELECT status_code FROM tasks')
+                .single['status_code'],
+            'done',
+          );
+          expect(reopened.select('PRAGMA foreign_key_check'), isEmpty);
+        } finally {
+          reopened.close();
+        }
+      } finally {
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+
   test('v10 upgrade retains legacy time and leaves organization and effort unknown', () async {
     final folder = await Directory.systemTemp.createTemp('zamaan-v10-to-v11-');
     final file = File('${folder.path}/v10.sqlite');

@@ -76,7 +76,7 @@ final class OccurrenceActivityPicker extends StatefulWidget {
     this.clock = DateTime.now,
   });
 
-  /// Loads only IDs already linked to this exact saved work target.
+  /// Loads exact saved occurrence IDs with activity or an effort revision.
   final Future<List<String>> Function(WorkTarget)? loadHistory;
 
   /// Existing schedule intent and materialization authority.
@@ -243,7 +243,7 @@ final class _OccurrenceActivityPickerState
     });
   }
 
-  /// Reads associations without materializing slots or filtering by eligibility.
+  /// Reads saved activity and plan references independently of eligibility.
   Future<void> _saved() async {
     final target = _target;
     if (!_current || target == null || _loading || _opening) return;
@@ -262,8 +262,8 @@ final class _OccurrenceActivityPickerState
         _history = ids;
         if (ids.isEmpty) {
           _error = _text(
-            'No saved occurrence activity.',
-            'فعالیتی برای رخدادها ثبت نشده است.',
+            'No saved occurrences for this work.',
+            'برای این کار رخدادی ثبت نشده است.',
           );
         }
       });
@@ -271,8 +271,8 @@ final class _OccurrenceActivityPickerState
       if (_current && token == _generation) {
         setState(
           () => _error = _text(
-            'Saved activity unavailable. Retry.',
-            'فعالیت ثبت‌شده در دسترس نیست. دوباره تلاش کنید.',
+            'Could not load saved occurrences. Retry.',
+            'بارگیری رخدادهای ثبت‌شده ممکن نبود. دوباره تلاش کنید.',
           ),
         );
       }
@@ -604,12 +604,7 @@ final class _OccurrenceActivityPickerState
             onPressed: _loading || _opening || !_targetsReady || _target == null
                 ? null
                 : _saved,
-            child: Text(
-              _text(
-                'Saved activity & historical targets',
-                'فعالیت ثبت‌شده و هدف‌های تاریخی',
-              ),
-            ),
+            child: Text(_text('Saved occurrences', 'رخدادهای ثبت‌شده')),
           ),
         if (!_targetsReady && !_loading)
           TextButton(
@@ -625,8 +620,8 @@ final class _OccurrenceActivityPickerState
         if (_history.isNotEmpty)
           Text(
             _text(
-              'Open a saved occurrence to review targets or correct records.',
-              'رخداد ثبت‌شده را برای بررسی هدف‌ها یا اصلاح رکوردها باز کنید.',
+              'Open a saved occurrence to review plans, historical targets, or activity.',
+              'رخداد ثبت‌شده را برای بررسی برنامه، هدف‌های تاریخی یا فعالیت باز کنید.',
             ),
           ),
         if (_history.isEmpty && !_searched && !_loading && _error == null)

@@ -44,6 +44,19 @@ final class _AuditReadProbe extends SqlStore {
   /// Last fetched row count per audit result set, independent of elapsed time.
   final counts = <String, int>{};
 
+  /// Sum of elapsed one-shot SQLite/Drift result fetches since the last reset.
+  /// This includes row materialization, not pure SQLite execution alone.
+  int fetchMicros = 0;
+
+  /// Total rows transferred by those fetches, including unclassified queries.
+  int resultRows = 0;
+
+  /// Starts fresh measurement without disturbing existing audit count checks.
+  void resetMeasurements() {
+    fetchMicros = 0;
+    resultRows = 0;
+  }
+
   /// Observes correction, clock and organization audit query result sizes.
   @override
   Selectable<QueryRow> select(
@@ -63,8 +76,11 @@ final class _AuditReadProbe extends SqlStore {
         : sql.contains('h.bucket=t.bucket')
         ? 'reportOrganization'
         : null;
-    if (key == null) return query;
-    return _CountedAudit(query, (count) => counts[key] = count);
+    return _CountedAudit(query, (count, micros) {
+      if (key != null) counts[key] = count;
+      fetchMicros += micros;
+      resultRows += count;
+    });
   }
 }
 
@@ -76,14 +92,16 @@ final class _CountedAudit with Selectable<QueryRow> {
   /// The original query, including all bound parameters.
   final Selectable<QueryRow> query;
 
-  /// Receives the number of rows before the repository maps any values.
-  final void Function(int count) record;
+  /// Receives row count and fetch elapsed microseconds before repository mapping.
+  final void Function(int count, int micros) record;
 
   /// Retains every row and records the actual result size.
   @override
   Future<List<QueryRow>> get() async {
+    final watch = Stopwatch()..start();
     final rows = await query.get();
-    record(rows.length);
+    watch.stop();
+    record(rows.length, watch.elapsedMicroseconds);
     return rows;
   }
 
@@ -330,12 +348,15 @@ void main() {
     expect(report.groups, hasLength(2));
     expect(report.timerMicros, BigInt.from(total * 62000000));
     final all = const HistoryFilter().scope(clock);
+    probe.resetMeasurements();
     watch
       ..reset()
       ..start();
     final page = await reader.watchHistoryPage(all, 0).first;
     watch.stop();
     final pageMicros = watch.elapsedMicroseconds;
+    final pageFetchMicros = probe.fetchMicros;
+    final pageResultRows = probe.resultRows;
     expect(page.entries, global.take(25).toList());
     expect(page.count, total);
     expect(page.closedCount, total);
@@ -359,22 +380,32 @@ void main() {
     expect(probe.counts['corrections'], total);
     expect(probe.counts['organization'], total);
     expect(reportRows.every((row) => row.clockEvents.isEmpty), isTrue);
+    watch
+      ..reset()
+      ..start();
     final projected = ReportSummary.fromHistory(
       reportRows,
       const HistoryFilter(),
       clock,
     );
+    final priorOrganizations = projected.organizations(all.window);
+    watch.stop();
+    final priorSummaryMicros = watch.elapsedMicroseconds;
     expect(projected.coverage.recordedMicros, report.coverage.recordedMicros);
     expect(projected.coverage.uniqueMicros, report.coverage.uniqueMicros);
     expect(projected.correctedCount, report.correctedCount);
 
     // Compare the database aggregate with the prior all-dates projection on
     // the same retained correction and organization workload.
+    probe.resetMeasurements();
     watch
       ..reset()
       ..start();
     final totals = await reader.watchTimeReport(all, organization: true).first;
     watch.stop();
+    final aggregateReadMicros = watch.elapsedMicroseconds;
+    final aggregateFetchMicros = probe.fetchMicros;
+    final aggregateResultRows = probe.resultRows;
     expect(totals.closedCount, projected.closedCount);
     expect(totals.correctedCount, projected.correctedCount);
     expect(totals.coverage.recordedMicros, projected.coverage.recordedMicros);
@@ -385,13 +416,34 @@ void main() {
       projected.groups.map((group) => group.target),
     );
     expect(totals.organizations.single.micros, projected.timerMicros);
+    watch
+      ..reset()
+      ..start();
+    final summary = ReportSummary.fromTotals(totals);
+    final summaryOrganizations = summary.organizations(all.window);
+    watch.stop();
+    final aggregateSummaryMicros = watch.elapsedMicroseconds;
+    expect(summary.coverage.recordedMicros, projected.coverage.recordedMicros);
+    expect(
+      summaryOrganizations.single.micros,
+      priorOrganizations.single.micros,
+    );
     expect(
       probe.counts['reportTotals'],
       lessThanOrEqualTo(2 * ((total + 255) ~/ 256) + 1),
     );
     debugPrint(
-      '8.3 CAPACITY: aggregateMicros=${watch.elapsedMicroseconds} '
+      '8.3 CAPACITY: aggregateMicros=$aggregateReadMicros '
       'totalsRows=${probe.counts['reportTotals']} organizationRows=${probe.counts['reportOrganization']}',
+    );
+    debugPrint(
+      '8.4 CAPACITY: segments=$total '
+      'historyFetchMicros=$pageFetchMicros historyTransferRows=$pageResultRows '
+      'historyRepositoryMicros=$pageMicros '
+      'priorSummaryMicros=$priorSummaryMicros priorTotalMicros=${reportReadMicros + priorSummaryMicros} '
+      'aggregateFetchMicros=$aggregateFetchMicros aggregateTransferRows=$aggregateResultRows '
+      'aggregateRepositoryMicros=$aggregateReadMicros aggregateSummaryMicros=$aggregateSummaryMicros '
+      'aggregateTotalMicros=${aggregateReadMicros + aggregateSummaryMicros}',
     );
     final TimeHistoryScope bounded = (
       target: task,

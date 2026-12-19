@@ -92,7 +92,8 @@ final class DriftOccurrenceActivityAuthority
   }
 
   /// Collects exact linked slot identities in a single owner-scoped query.
-  /// Paused/running timer intent and zero-net quantity activity remain visible.
+  /// Includes timer intent, zero-net quantity and effort revisions, including
+  /// a cleared allocation whose earlier plan is still part of the slot audit.
   @override
   Future<List<String>> savedActivityIds(WorkTarget target) async {
     final owner = identity.userId;
@@ -113,13 +114,25 @@ final class DriftOccurrenceActivityAuthority
         JOIN task_goals g ON g.id=p.goal_id AND g.owner_id=p.owner_id
         WHERE g.owner_id=? AND g.$column=? AND g.kind='quantity'
           AND g.scope='occurrence' AND p.occurrence_id IS NOT NULL
+        UNION
+        SELECT r.occurrence_id FROM work_effort_revisions r
+        WHERE r.owner_id=? AND r.target_key=? AND r.occurrence_id IS NOT NULL
       )
       SELECT o.id FROM linked
       JOIN scheduled_occurrences o ON o.id=linked.id AND o.owner_id=?
       JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id AND s.$column=?
       ORDER BY o.civil_day DESC, o.start_ms DESC, o.id
       """,
-          [owner, target.id, owner, target.id, owner, target.id],
+          [
+            owner,
+            target.id,
+            owner,
+            target.id,
+            owner,
+            '${target.kind.name}:${target.id}',
+            owner,
+            target.id,
+          ],
         )
         .get();
     if (identity.userId != owner) {

@@ -771,6 +771,57 @@ void _occurrenceIntegrationCases() {
     },
   );
 
+  // A plan alone is retained evidence for the exact saved slot. Use the
+  // production editor, archive the child, then reopen its plan through the
+  // historical picker without recording timer, manual time or quantity work.
+  testWidgets('saved occurrence opens an effort-only plan for review', (
+    tester,
+  ) async {
+    _wideOccurrenceViewport(tester);
+    await _seedCalendar(_Storage());
+    try {
+      await _r9SeedChildSlot();
+      sl<GoRouter>().go(RoutePaths.tasks);
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) => _r9Tap(tester, find.text(label));
+      await _r9Tap(tester, _dashboardTaskTitle('review', 'Design review'));
+      await _r9Tap(tester, find.byTooltip('Subtask goals'));
+      await tap('Select occurrence activity');
+      final id = await _r9PickSlot(tester, 'r9-child');
+      await tap('Edit planned minutes');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Total minutes'),
+        '۳۵',
+      );
+      await tap('Save');
+      expect(find.text('Planned effort · 35m 0s'), findsOneWidget);
+      await _r9Back(tester);
+      final lifecycle = sl<WorkLifecycleRepository>();
+      final child = WorkTarget.subtask('notes');
+      final review = (await lifecycle.review(child))
+          .fold((f) => throw f, (v) => v);
+      final archived = await lifecycle.change(
+        child,
+        WorkLifecycleAction.archive,
+        review,
+        current: () => true,
+      );
+      expect(archived.isRight(), isTrue);
+      await tap('Saved occurrences');
+      await _r9Tap(
+        tester,
+        find.byKey(ValueKey(('saved-activity-occurrence', id))),
+      );
+      expect(find.text('Planned effort · 35m 0s'), findsOneWidget);
+      expect(find.text('Recorded time · 0m 0s'), findsOneWidget);
+      expect(find.text('Edit planned minutes'), findsNothing);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _closeOccurrenceActivityFixture(tester);
+    }
+  });
+
   // Create activity before defining a duration goal. Navigate back through
   // production DI, revise the definition and reconcile the earlier work by ID.
   testWidgets(
@@ -806,7 +857,7 @@ void _occurrenceIntegrationCases() {
         await tap('Confirm revision');
         expect(find.text('Duration target: 120m 0s'), findsOneWidget);
         await tap('Select occurrence activity');
-        await tap('Saved activity & historical targets');
+        await tap('Saved occurrences');
         await _r9Tap(
           tester,
           find.byKey(ValueKey(('saved-activity-occurrence', id))),
@@ -892,7 +943,7 @@ void _occurrenceIntegrationCases() {
         "UPDATE scheduled_occurrences SET status='cancelled' WHERE id=?",
         [id],
       );
-      await tap('Saved activity & historical targets');
+      await tap('Saved occurrences');
       await _r9Tap(
         tester,
         find.byKey(ValueKey(('saved-activity-occurrence', id))),

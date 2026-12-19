@@ -487,3 +487,9 @@ Conditional engineering acceptance.
 engineering acceptance. [Phase 8.3 validation](milestones/8.3.md) and
 [local integrity manifest](manifests/8.3-local.json). Separate authorization is
 required for Phase 8.3 Git publication.
+
+## Phase 8.3 publication and Phase 8.4 stabilization
+
+[Published Phase 8.3 checkpoint](https://github.com/TheNullest/zamaan/commit/d575fb7db2491153f9040f3b9b3021eb2a1ba980).
+[Phase 8.4 scope and validation](milestones/8.4.md) and
+[local integrity manifest](manifests/8.4-local.json).

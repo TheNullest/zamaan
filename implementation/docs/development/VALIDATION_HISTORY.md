@@ -1123,3 +1123,22 @@ visual cases, for 570 distinct passing unit/widget cases. Full-suite timing,
 native process evidence and exact aggregate comparisons are recorded in the
 [Phase 8.3 milestone](milestones/8.3.md). Physical Android and production
 qualification remain open.
+
+## Phase 8.3 publication and Phase 8.4 release stabilization
+
+Verified the Phase 8.3 live checkpoint, exact 45-path Git inventory,
+44 payload SHA-256 values and seven local log hashes. The 8.3 SDK acceptance
+was reused. Phase 8.4 recorded seven distinct focused host cases, a native
+Windows app v6 recovery case and a new 5,000-interval timing breakdown.
+Details and the initial failure evidence are in the [milestone](milestones/8.4.md).
+
+
+Independent Phase 8.4 review: verified the 21-path inventory and all 20
+recorded payload hashes before the evidence supplement, four Phase 8.4 and
+seven Phase 8.3 validation-log hashes. JSONL events confirm seven distinct
+focused passes, two overlapping final passes, and one repaired Windows
+integration pass. A separate Dart-only disposable smoke exercised all twelve
+v1-v12 starting versions through v13 (basic schema, completed task, FK checks;
+older fixture/reconstructed shapes as documented). The independent Flutter
+runner could not start due to its SDK cache lock. No independent Android or
+new archive matrix is claimed. [Scope and limitations](milestones/8.4.md).

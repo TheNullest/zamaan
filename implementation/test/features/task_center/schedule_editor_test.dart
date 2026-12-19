@@ -425,6 +425,43 @@ void main() {
       await database.close();
     });
 
+    // At a narrow viewport and enlarged text, the editor uses the icon-only
+    // preference control. Its tooltip and menu must remain usable in RTL.
+    testWidgets('Persian compact mode menu is localized at large text', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 670);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          supportedLocales: const [Locale('en'), Locale('fa')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: DisplayModeScope(
+            preferences: preferences,
+            child: Scaffold(
+              appBar: AppBar(actions: const [DisplayModePicker(compact: true)]),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final menu = find.byTooltip('حالت نمایش: حالت ساده');
+      expect(menu.hitTestable(), findsOneWidget);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(find.text('حالت ساده'), findsOneWidget);
+      await tester.tap(find.text('حالت پیشرفته'));
+      await tester.pumpAndSettle();
+      expect(preferences.mode, DisplayMode.advanced);
+      expect(find.byTooltip('حالت نمایش: حالت پیشرفته'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     test(
       'preference reload is profile-scoped and failed writes retain mode',
       () async {

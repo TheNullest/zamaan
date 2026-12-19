@@ -1833,3 +1833,17 @@ aggregate Reports and paged occurrence quantity history. See the
 [Phase 8.3 record](development/milestones/8.3.md) for validation, repository
 measurements, remaining localization, device and release gates. Phase 8.3
 publication needs its own authorization.
+
+## Phase 8.3 publication and Phase 8.4 stabilization
+
+Phase 8.3 publication was independently verified at
+[d575fb7](https://github.com/TheNullest/zamaan/commit/d575fb7db2491153f9040f3b9b3021eb2a1ba980).
+The commit contains all 45 inventory paths. All 44 recorded file-byte hashes
+and seven local validation log hashes matched. Current validation is scoped to
+the new 8.4 changes.
+
+The [Phase 8.4 increment](development/milestones/8.4.md) adds Persian keyboard
+onboarding, compact display-mode accessibility, saved-occurrence discovery
+for archived plans, and the v13 migration collision guard. The native Windows
+recovery route restored work estimates and dated effort after a cold reopen.
+Physical Android and production release gates remain open.

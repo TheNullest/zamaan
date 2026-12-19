@@ -13,13 +13,17 @@ import 'package:zamaan/core/di/init_dependencies.dart';
 import 'package:zamaan/features/recovery/recovery_access.dart';
 import 'package:zamaan/features/recovery/recovery_files_windows.dart';
 import 'package:zamaan/features/recovery/recovery_text.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
+import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:zamaan/main.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
 import '../test/features/recovery/recovery_fixture.dart';
 
 /// Measures normal recovery screens on the Windows Flutter runner using
-/// temporary SQLite and real create-only/readback adapters. Paths are injected
+/// temporary SQLite and real create-only/readback adapters. The restored
+/// archive retains dated effort and lifetime revision history. Paths are injected
 /// deterministically here. Common Item Dialogs are covered by native UI smoke.
 /// Set `ZAMAAN_RECOVERY_HISTORY_SESSIONS` to add synthetic time history.
 void main() {
@@ -41,9 +45,16 @@ void main() {
     final archive = File('${root.path}/synthetic.zamaan');
     final safety = File('${root.path}/destination-safety.zamaan');
     final metrics = _AppMetrics();
+    final work = WorkTarget.task('task-1');
+    final date = CivilDate(2030, 1, 2).dayNumber(ScheduleCalendar.gregorian);
+    final settings = _settingsAction().hitTestable();
     try {
       await tester.pumpWidget(_app(root, file, archive));
-      await _until(tester, () => workspaceGraph.value != null);
+      await _until(
+        tester,
+        () => workspaceGraph.value != null,
+        scene: 'initial storage',
+      );
       final store = sl<SqlStore>();
       await store.transaction(() async {
         await seedRecoveryOwner(store, 'owner');
@@ -61,9 +72,43 @@ void main() {
       await tester.pumpWidget(_app(root, file, archive));
       await _until(
         tester,
-        () => find.byTooltip('Settings').evaluate().isNotEmpty,
+        () => settings.evaluate().isNotEmpty,
+        scene: 'workspace Settings action',
       );
-      await tester.tap(find.byTooltip('Settings'));
+      // Write the v6 archive payload through the normal effort repository.
+      final effort = sl<WorkInsightsRepository>();
+      expect(
+        (await effort.setEstimate(
+          work,
+          owner: 'owner',
+          expected: null,
+          minutes: 25,
+          current: () => true,
+        )).isRight(),
+        isTrue,
+      );
+      expect(
+        (await effort.setEstimate(
+          work,
+          owner: 'owner',
+          expected: 25,
+          minutes: 40,
+          current: () => true,
+        )).isRight(),
+        isTrue,
+      );
+      expect(
+        (await effort.setEstimate(
+          work,
+          owner: 'owner',
+          expected: null,
+          minutes: 32,
+          civilDay: date,
+          current: () => true,
+        )).isRight(),
+        isTrue,
+      );
+      await tester.tap(settings);
       await _tap(tester, RecoveryText.title, kind: OutlinedButton);
       await _tap(tester, RecoveryText.export, kind: FilledButton);
       final fields = find.byType(TextField);
@@ -88,6 +133,18 @@ void main() {
         'UPDATE local_profiles SET display_name = ? WHERE id = ?',
         ['Edited destination', 'owner'],
         {'local_profiles'},
+      );
+      // Alter the destination's budget before review. Reopening must read
+      // the archive's revision chain and date allocation from the new graph.
+      expect(
+        (await effort.setEstimate(
+          work,
+          owner: 'owner',
+          expected: 40,
+          minutes: 77,
+          current: () => true,
+        )).isRight(),
+        isTrue,
       );
       await _tap(tester, RecoveryText.restore, kind: FilledButton);
       await tester.enterText(find.byType(TextField), recoveryTestPassword);
@@ -148,7 +205,8 @@ void main() {
       await tester.pumpWidget(_app(root, file, archive));
       await _until(
         tester,
-        () => find.byTooltip('Settings').evaluate().isNotEmpty,
+        () => settings.evaluate().isNotEmpty,
+        scene: 'workspace Settings action',
       );
       expect(sl<CurrentUserProvider>().userId, 'owner');
       expect(
@@ -163,6 +221,18 @@ void main() {
           .getSingle();
       expect(tasks.read<int>('total'), 500);
       expect(profiles.read<int>('total'), 2);
+      final restoredEffort = sl<WorkInsightsRepository>();
+      final revisions = await restoredEffort.estimateHistory(work, 'owner');
+      expect(revisions.map((row) => row.minutes), [40, 25]);
+      expect(revisions.map((row) => row.previousMinutes), [25, null]);
+      expect(
+        (await restoredEffort.watchEffort(work, 'owner').first).minutes,
+        40,
+      );
+      expect(
+        await restoredEffort.watchPeriodPlan(work, 'owner', date, date).first,
+        (minutes: 32, allocatedDays: 1),
+      );
       final retainedHistory = await sl<SqlStore>().select('''
             SELECT COUNT(*) AS total
             FROM time_sessions AS s
@@ -243,12 +313,24 @@ ZamaanStartup _app(Directory root, File file, File archive) => ZamaanStartup(
   locale: const Locale('en'),
 );
 
+/// Finds the one Settings action owned by the active responsive layout.
+Finder _settingsAction() => find.byWidgetPredicate(
+  (widget) =>
+      widget.key == const ValueKey('home-settings') ||
+      widget.key == const ValueKey('dashboard-settings'),
+);
+
 /// Uses real time for isolate/physical database work and keeps rendering live.
-Future<void> _until(WidgetTester tester, bool Function() condition) async {
+/// [scene] identifies the expected transition if a run stalls.
+Future<void> _until(
+  WidgetTester tester,
+  bool Function() condition, {
+  String scene = 'recovery result',
+}) async {
   final time = Stopwatch()..start();
   while (!condition()) {
     if (time.elapsed > const Duration(seconds: 30)) {
-      fail('Native recovery did not reach the expected visible state.');
+      fail('Native recovery did not reach $scene.');
     }
     await tester.pump(const Duration(milliseconds: 16));
   }
@@ -263,7 +345,7 @@ Future<void> _tap(
   VoidCallback? beforePress,
 }) async {
   final target = find.widgetWithText(kind, copy.english);
-  await _until(tester, () => target.evaluate().isNotEmpty);
+  await _until(tester, () => target.evaluate().isNotEmpty, scene: copy.english);
   await tester.ensureVisible(target);
   await tester.pump(const Duration(milliseconds: 300));
   beforePress?.call();
@@ -358,9 +440,13 @@ final class _AppMetrics {
     return sorted[(sorted.length * 0.95).ceil() - 1];
   }
 
-  /// Stops callbacks before leaving the owning integration test.
+  /// Removes callbacks only if measurement started. An earlier failure
+  /// remains visible and the fixture can still close its isolated database.
   void dispose() {
-    _timer?.cancel();
+    final timer = _timer;
+    if (timer == null) return;
+    _timer = null;
+    timer.cancel();
     SchedulerBinding.instance.removeTimingsCallback(_takeFrames);
   }
 }
