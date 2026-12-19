@@ -375,7 +375,8 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// The repository still checks source compatibility and linked activity.
   OccurrenceEditAction? _historicalAction(OccurrenceEditState observed) {
     final item = observed.occurrence;
-    if (!_cubit.supportsHistoricalSuppression ||
+    if (observed.schedule.lifecycleRetired ||
+        !_cubit.supportsHistoricalSuppression ||
         item.original == null ||
         item.state != ScheduledOccurrenceState.planned) {
       return null;
@@ -416,6 +417,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// legacy or restore-only slot cannot use these controls.
   bool _completionEligible(OccurrenceEditState observed) =>
       _cubit.supportsCompletion &&
+      !observed.schedule.lifecycleRetired &&
       !_route.restoreOnly &&
       !_skipped(observed) &&
       observed.occurrence.original != null &&
@@ -534,6 +536,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// Positive persisted protection is sufficient to suppress edit controls;
   /// absence of that evidence never promises temporal eligibility.
   bool _readOnly(OccurrenceEditState observed) =>
+      observed.schedule.lifecycleRetired ||
       (_route.restoreOnly && !_skipped(observed)) ||
       observed.occurrence.protected ||
       observed.occurrence.state != ScheduledOccurrenceState.planned ||
@@ -757,7 +760,15 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                 '${scheduleCopy(context, 'Stored resolved zone', 'منطقهٔ زمانی ثبت‌شده')}: $zone',
               ),
           ],
-          if (readOnly && !committed)
+          if (observed.schedule.lifecycleRetired)
+            Text(
+              scheduleCopy(
+                context,
+                'This schedule is retired. Recorded activity is available.',
+                'این برنامه متوقف شده است. فعالیت ثبت‌شده در دسترس است.',
+              ),
+            )
+          else if (readOnly && !committed)
             Text(
               _route.restoreOnly && !skipped
                   ? ScheduleText.noLongerSkipped.of(context)

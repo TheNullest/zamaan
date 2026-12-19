@@ -13,6 +13,8 @@ import 'package:drift/native.dart';
 import 'package:zamaan/core/data/database/zamaan_database.dart';
 import 'package:zamaan/core/di/init_dependencies.imports.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task/task_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
 import 'package:zamaan/main.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
@@ -272,11 +274,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save task'));
     await tester.pumpAndSettle();
-    expect(find.text('Read 30 pages'), findsOneWidget);
+    // The first task can sit below the dashboard's active list filters.
+    // Verify the store before revealing and activating its committed row.
     final tasks = (await sl<TaskRepository>().get()).getOrElse(() => []);
     expect(tasks.single.title, 'Read 30 pages');
     expect(tasks.single.isNew, false);
-    await tester.tap(find.text('Read 30 pages'));
+    await _revealTask(tester, 'Read 30 pages');
+    await tester.tap(find.text('Read 30 pages').hitTestable());
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('task-title')),
@@ -291,10 +295,40 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save task'));
     await tester.pumpAndSettle();
-    expect(find.text('Read 40 pages'), findsOneWidget);
-    expect((await sl<TaskRepository>().get()).getOrElse(() => []).length, 1);
-    await tester.tap(find.text('Read 40 pages'));
+    expect(
+      (await sl<TaskRepository>().get()).getOrElse(() => []).single.title,
+      'Read 40 pages',
+    );
+    await _revealTask(tester, 'Read 40 pages');
+    await tester.tap(find.text('Read 40 pages').hitTestable());
     await tester.pumpAndSettle();
+    // Use the ordinary estimate dialog with Persian digits. The underlying
+    // estimate must be stored on the exact task even in Simple mode.
+    final estimate = find.widgetWithText(TextButton, 'Edit estimate');
+    await tester.scrollUntilVisible(
+      estimate,
+      145,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(tester.element(estimate), alignment: .55);
+    await tester.pumpAndSettle();
+    await tester.tap(estimate.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Total minutes'),
+      '۴۵',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    final work = WorkTarget.task(tasks.single.id);
+    expect(
+      (await sl<WorkInsightsRepository>()
+              .watchEffort(work, tasks.single.userId)
+              .first)
+          .minutes,
+      45,
+    );
+
     // The occurrence activity controls can move the goals action beyond the
     // lazily built viewport. Scroll the form until it exists, then require
     // an actual hit-testable control before checking the existing goal route.
@@ -315,7 +349,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Start timer'));
+    await _revealTask(tester, 'Read 40 pages');
+    await tester.tap(find.byTooltip('Start timer').hitTestable());
     await tester.pumpAndSettle();
     expect(find.text('Timer running'), findsOneWidget);
     expect(
@@ -325,6 +360,38 @@ void main() {
     await tester.tap(find.byTooltip('Stop timer'));
     await tester.pumpAndSettle();
     expect(await sl<TimeTrackingRepository>().watchActive().first, isNull);
+
+    // Archive via the confirmed action, find it under the dedicated filter,
+    // and restore it from the same row without touching recorded time.
+    final menu = find.byKey(ValueKey(('work-lifecycle', work)));
+    await tester.tap(menu.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive task'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Archive task'));
+    await tester.pumpAndSettle();
+    expect(
+      (await sl<TaskRepository>().getArchived()).getOrElse(() => []).single.id,
+      work.id,
+    );
+    final status = find.byKey(const ValueKey('task-status-filter'));
+    await Scrollable.ensureVisible(tester.element(status), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(status.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archived tasks').last);
+    await tester.pumpAndSettle();
+    await _revealTask(tester, 'Read 40 pages');
+    await tester.tap(menu.hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unarchive task'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Unarchive task'));
+    await tester.pumpAndSettle();
+    expect(
+      (await sl<TaskRepository>().getArchived()).getOrElse(() => []),
+      isEmpty,
+    );
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     final simpleMode = find.byKey(const ValueKey('settings-mode-simple'));
@@ -428,4 +495,17 @@ final class _SmokePreferences implements FlutterSecureStorageWrapper {
   Future<void> write({required String key, required String value}) async {
     _values[key] = value;
   }
+}
+
+/// Scrolls the actual Tasks viewport until the committed row can be activated.
+Future<void> _revealTask(WidgetTester tester, String title) async {
+  final task = find.text(title);
+  final dashboard = find.byKey(const PageStorageKey('tasks-dashboard-scroll'));
+  final scroll = find
+      .descendant(of: dashboard, matching: find.byType(Scrollable))
+      .first;
+  await tester.scrollUntilVisible(task, 160, scrollable: scroll);
+  await Scrollable.ensureVisible(tester.element(task), alignment: .55);
+  await tester.pumpAndSettle();
+  expect(task.hitTestable(), findsOneWidget);
 }

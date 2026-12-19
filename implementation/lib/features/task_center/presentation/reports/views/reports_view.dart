@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +17,9 @@ import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 import '../report_summary.dart';
+import '../../history/historical_organization_audit.dart';
+import '../../tasks/views/work_effort_panel.dart';
+import '../../../domain/repositories/task/work_insights_repository.dart';
 
 /// Period-clipped read-only saved-time reports, bound to the workspace that opened
 /// this branch. Existing History and Goals routes remain the editing authority.
@@ -24,8 +30,12 @@ class ReportsView extends StatefulWidget {
     required this.repository,
     required this.identity,
     this.clock,
+    this.insights,
     super.key,
   });
+
+  /// Optional lifetime effort comparison for a selected exact work target.
+  final WorkInsightsRepository? insights;
 
   /// Source of committed original/corrected history; never used for writes here.
   final TimeTrackingRepository repository;
@@ -72,6 +82,9 @@ class _ReportsViewState extends State<ReportsView> {
 
   /// Daily detail is calculated only when requested and for bounded periods.
   bool _showDays = false;
+
+  /// Groups potentially large global history only after explicit disclosure.
+  bool _showOrganization = false;
 
   /// Refreshes the retained view without replacing its committed history stream.
   late final CivilDayRefresh _civilRefresh;
@@ -298,6 +311,17 @@ class _ReportsViewState extends State<ReportsView> {
                       ),
                       const SizedBox(height: 8),
                       _filters(context, now, entries, filter),
+                      if (_target case final target?
+                          when widget.insights != null)
+                        WorkEffortPanel(
+                          key: ValueKey(('report-effort', target)),
+                          repository: widget.insights!,
+                          owner: _owner,
+                          target: target,
+                          editable: false,
+                        ),
+                      if (report.closedCount > 0 && widget.insights != null)
+                        _historicalOrganization(context, report, filter, now),
                       const SizedBox(height: 16),
                       if (split)
                         Row(
@@ -477,6 +501,69 @@ class _ReportsViewState extends State<ReportsView> {
       _standalone = result.standaloneOnly;
       _jalali = result.jalali;
     });
+  }
+
+  /// Shows the period-clipped arithmetic total by captured organization.
+  /// Groups use stable IDs and retain the newest recorded label per group.
+  Widget _historicalOrganization(
+    BuildContext context,
+    ReportSummary report,
+    HistoryFilter filter,
+    DateTime now,
+  ) {
+    final groups =
+        <(bool, bool, String?, String?, String), List<TimeHistoryEntry>>{};
+    for (final entry
+        in _showOrganization ? report.closed : const <TimeHistoryEntry>[]) {
+      final org = entry.organization;
+      final key = (
+        entry.target == null,
+        org == null,
+        org?.project?.id,
+        org?.category?.id,
+        jsonEncode(org?.tags.map((tag) => tag.id).toList()),
+      );
+      (groups[key] ??= []).add(entry);
+    }
+    final window = filter.window(now);
+    final totals = [
+      for (final rows in groups.values)
+        (
+          head: rows.first,
+          micros: TimeCoverage.recordedOnly(rows, window: window),
+        ),
+    ]..sort((a, b) => b.micros.compareTo(a.micros));
+    final max = totals.firstOrNull?.micros ?? BigInt.zero;
+    return ExpansionTile(
+      key: const PageStorageKey('report-historical-organization'),
+      initiallyExpanded: _showOrganization,
+      onExpansionChanged: (value) => setState(() => _showOrganization = value),
+      title: Text(
+        historyText(context, 'Historical organization', 'سازمان‌دهی تاریخی'),
+      ),
+      children: [
+        for (final row in totals)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 16, 9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  row.head.target == null
+                      ? historyText(context, 'Standalone', 'مستقل')
+                      : historicalOrganizationLabel(
+                          context,
+                          row.head.organization,
+                        ),
+                ),
+                Text(formatAccountingDuration(row.micros)),
+                const SizedBox(height: 4),
+                _distributionBar(context, row.micros, max),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 
   /// Describes exactly the inclusive local dates selected for accounting.

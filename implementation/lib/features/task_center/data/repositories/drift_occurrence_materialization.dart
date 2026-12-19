@@ -93,6 +93,9 @@ final class _OccurrenceMaterialization {
   /// zones or rules, exceeded budgets, and persistence failures abort the
   /// request; an exhausted optimistic retry does not return a partial result.
   Future<List<ScheduleOccurrence>> run() async {
+    // A work lifecycle action retires the rule for future execution. Keep
+    // stored history visible and never project another slot from this rule.
+    if (await _retiredForLifecycle()) return _retainedLifecycleRows();
     final segments = await _segments();
     final nominal = _nominal(segments);
     for (var attempt = 0; attempt < _attempts; attempt++) {
@@ -123,6 +126,7 @@ final class _OccurrenceMaterialization {
       // transaction. No zone calls or recurrence expansion can hold it open.
       final committed = await _sql.transaction(() async {
         await _checkSchedule();
+        if (await _retiredForLifecycle()) return _retainedLifecycleRows();
         final current = await _snapshot(nominal.keys);
         // The current revision guards immutable segment boundaries. Re-reading
         // rows guards exception versions, linked activity, completion and
@@ -143,6 +147,29 @@ final class _OccurrenceMaterialization {
     throw StateError(
       'Schedule placements or the device timezone changed. Retry the window.',
     );
+  }
+
+  /// Checks within the publication transaction as well as before expansion.
+  Future<bool> _retiredForLifecycle() async =>
+      await _sql
+          .select(
+            '''
+        SELECT s.id FROM schedules s WHERE s.owner_id=? AND s.id=?
+        AND (NOT (${WorkRecordAccess.executableTarget('s')}) OR EXISTS(
+          SELECT 1 FROM schedule_lifecycle_cutoffs cut WHERE cut.schedule_id=s.id))
+        ''',
+            [owner, schedule.id],
+          )
+          .getSingleOrNull() !=
+      null;
+
+  /// Reads retained placement facts without expanding a retired rule.
+  Future<List<ScheduleOccurrence>> _retainedLifecycleRows() async {
+    await repository._checked(owner, schedule, current: true);
+    final rows = await _visibleRows();
+    _checkRowLimit(rows.length);
+    _checkOwner();
+    return List.unmodifiable(rows.map(repository._occurrence));
   }
 
   /// Refuses to publish into a profile that ceased being the active owner.
@@ -272,6 +299,7 @@ final class _OccurrenceMaterialization {
       .select(
         '''$_where AND o.retired=0 AND e.kind IS NOT 'skip'
       AND (${DriftScheduleRepository._effectiveWindow})
+      AND (o.status='completed' OR activity OR (${WorkRecordAccess.visibleScheduleHistory('o')}))
       ORDER BY o.start_ms,o.civil_day,o.id LIMIT ?''',
         [owner, schedule.id, ..._windowArgs, _rowLimit + 1],
       )

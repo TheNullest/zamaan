@@ -673,3 +673,26 @@ Task/subtask cancellation, archive and historical reassociation still need appro
 ## Phase 8.0-D time and reporting limits
 
 Custom Jalali range entry and explicit civil-month presets passed focused host tests. Physical Android keyboard, timer recovery, accessibility and offline checks remain pending. Historical organization grouping and reassociation require an attribution decision. Global History and Reports still read the existing unpaginated observation. Carry forward cancellation/archive policy, native release, signing and production recovery gates. [Milestone](milestones/8.0-D.md).
+
+
+## Phase 8.1 candidate boundaries
+
+The lifecycle review implements task archive and task/subtask cancellation.
+Physical Android did not accept the isolated APK installation and the
+connection subsequently went offline. Runtime qualifications remain open.
+Historical organization reporting covers time records. Earlier and backdated
+manual records have unknown original attribution. Estimate comparisons use
+the current exact-target lifetime estimate. Global history/report capacity,
+full application translation and native accessibility, production Android
+signing and production recovery approval remain open.
+[Phase 8.1 evidence](milestones/8.1.md).
+
+## Phase 8.1-A Android installation and release gates
+
+The previous phone installer returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`.
+The exact device-side decision is unresolved until a connected retry can
+inspect the install prompt and policy state. Phase 8.1-A has emulator smoke and
+host functional evidence. Physical migration, Persian IME, TalkBack, native
+reminder delivery and representative performance remain unverified. Production
+Android signing and recovery approval remain open. The cross-target lifecycle
+review defect is fixed in the [local stabilization candidate](milestones/8.1-A.md).

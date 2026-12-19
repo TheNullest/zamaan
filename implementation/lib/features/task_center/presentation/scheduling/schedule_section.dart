@@ -158,7 +158,11 @@ class _ScheduleSectionState extends State<ScheduleSection> {
                       leading: const Icon(Icons.event_outlined, size: 20),
                       title: Text(scheduleRuleLabel(context, schedule.rule)),
                       subtitle: Text(
-                        schedule.rule.time.shape == ScheduleShape.legacy
+                        schedule.lifecycleRetired
+                            ? (persian
+                                  ? 'متوقف‌شده · فقط خواندنی'
+                                  : 'Retired · Read-only')
+                            : schedule.rule.time.shape == ScheduleShape.legacy
                             ? (persian
                                   ? 'برنامهٔ قدیمی · فقط خواندنی'
                                   : 'Legacy schedule · Read-only')
@@ -166,7 +170,9 @@ class _ScheduleSectionState extends State<ScheduleSection> {
                                   MaterialLocalizations.of(context)
                                       .formatDecimal(schedule.revision),
                       ),
-                      trailing: schedule.rule.time.shape == ScheduleShape.legacy
+                      trailing:
+                          schedule.lifecycleRetired ||
+                              schedule.rule.time.shape == ScheduleShape.legacy
                           ? const Icon(Icons.lock_outline)
                           : IconButton(
                               tooltip: persian

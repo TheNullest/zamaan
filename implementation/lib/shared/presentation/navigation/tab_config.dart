@@ -1,5 +1,7 @@
 // Persistent destinations and presentation factories resolved at the composition boundary.
 //
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
@@ -53,6 +55,7 @@ class TabConfig {
       details: TabDetails(icon: Icons.check_circle_outline, label: 'Tasks'),
       viewBuilder: (_) => TasksView(
         tasks: services<TaskEditor>(),
+        lifecycle: services<WorkLifecycleRepository>(),
         createTaskForm: (id) => services<TaskFormCubit>(param1: id),
         createOrganizations: () => services<OrganizationCubit>(),
         timer: services<TimerCubit>(),
@@ -92,6 +95,8 @@ class TabConfig {
       path: RoutePaths.history,
       details: TabDetails(icon: Icons.history, label: 'History'),
       viewBuilder: (_) => HistoryView(
+        insights: services<WorkInsightsRepository>(),
+        historyOwner: services<CurrentUserProvider>().userId,
         timer: services<TimerCubit>(),
         createCubit: () => services<TimeHistoryCubit>(),
         loadTargets: () => loadTimeTargets(services),
@@ -104,6 +109,7 @@ class TabConfig {
       path: RoutePaths.reports,
       details: TabDetails(icon: Icons.bar_chart_outlined, label: 'Reports'),
       viewBuilder: (_) => ReportsView(
+        insights: services<WorkInsightsRepository>(),
         repository: services<TimeTrackingRepository>(),
         identity: services<CurrentUserProvider>(),
       ),

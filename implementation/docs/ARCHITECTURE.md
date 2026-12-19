@@ -1068,3 +1068,24 @@ Dashboard filtering and sorting project the observed task list and organization 
 ## Phase 8.0-D time workspace integration
 
 The shell timer strip observes the existing TimerCubit and reuses retained-session controls under the originating profile. History resolves civil dates and report windows through the shared filter. The report daily breakdown clips the effective closed intervals to separate local midnight bounds through TimeCoverage. Report drill-down passes absolute local dates and association to an independently owned history route. Goal history links use the same checked target routes. The projection introduces no persistence owner or accounting policy.
+
+
+## Phase 8.1 work lifecycle and historical organization
+
+The lifecycle repository compares the presented consequences in the same
+owner-scoped SQLite transaction as the status and schedule cutoffs. Each
+review binds the exact task or subtask identity before comparison. The timer
+Cubit supplies explicit clock-guarded stop commands before that transaction.
+Schedule reads keep historical evidence while schedule writes and new
+occurrence activity check execution authority. The reminder worker observes
+cutoffs and target changes after commit and applies its existing cancellation
+journal. Independent subtasks remain separate execution targets.
+
+Timer segments and captured organization commit together. Historical time
+queries attach the immutable original and every reassociation revision in
+the same read transaction. Reports group clipped, closed effective time by
+captured identity and use the exact-target lifetime total for comparison with
+the optional current estimate. Recovery schema v11 adds three empty tables
+for cutoff, estimate and attribution evidence. The authenticated logical
+payload emits v4 when those records exist. Earlier logical payloads decode
+with empty new sections, and an export without the new records retains v3.

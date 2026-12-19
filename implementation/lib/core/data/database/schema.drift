@@ -469,3 +469,44 @@ CREATE UNIQUE INDEX one_pending_clock_review ON timer_clock_events(segment_id)
 CREATE UNIQUE INDEX one_clock_reconstruction ON timer_clock_events(segment_id)
   WHERE kind='reconstructed';
 CREATE INDEX clock_events_by_segment ON timer_clock_events(segment_id);
+-- One immutable cutoff per schedule retired from execution by an explicit
+-- lifecycle action. Timed and floating placements use their own coordinates.
+-- Existing occurrences and the rule survive for historical audit.
+CREATE TABLE schedule_lifecycle_cutoffs (
+  schedule_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  cutoff_ms INTEGER NOT NULL,
+  cutoff_day INTEGER NOT NULL,
+  FOREIGN KEY(schedule_id,owner_id) REFERENCES schedules(id,owner_id) ON DELETE RESTRICT
+);
+
+-- Optional current estimate for one exact work target. Absence means unknown.
+CREATE TABLE work_effort_estimates (
+  id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  task_id TEXT,
+  subtask_id TEXT,
+  minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 525600),
+  CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND id='task:' || task_id)
+     OR (task_id IS NULL AND subtask_id IS NOT NULL AND id='subtask:' || subtask_id)),
+  FOREIGN KEY(task_id,owner_id) REFERENCES tasks(id,owner_id) ON DELETE CASCADE,
+  FOREIGN KEY(subtask_id,owner_id) REFERENCES subtasks(id,owner_id) ON DELETE CASCADE
+);
+
+-- Segment-level named attribution is immutable at revision zero. Further rows
+-- are explicit corrections. Legacy and backdated manual originals are unknown.
+CREATE TABLE time_organization_attributions (
+  segment_id TEXT NOT NULL REFERENCES time_segments(id) ON DELETE RESTRICT,
+  revision INTEGER NOT NULL CHECK(revision>=0),
+  captured_at_ms INTEGER NOT NULL,
+  project_id TEXT,
+  project_title TEXT,
+  category_id TEXT,
+  category_title TEXT,
+  tags_json TEXT NOT NULL,
+  reason TEXT,
+  CHECK((project_id IS NULL) = (project_title IS NULL)),
+  CHECK((category_id IS NULL) = (category_title IS NULL)),
+  CHECK((revision=0 AND reason IS NULL) OR (revision>0 AND length(trim(reason))>0 AND reason IS NOT NULL)),
+  PRIMARY KEY(segment_id,revision)
+);

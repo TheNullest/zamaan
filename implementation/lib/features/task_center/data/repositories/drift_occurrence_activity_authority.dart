@@ -57,7 +57,9 @@ final class DriftOccurrenceActivityAuthority
         );
         final matches = result.fold<bool>(
           (_) => false,
-          (actual) => matchesOccurrenceActivity(observed, actual),
+          (actual) =>
+              !actual.schedule.lifecycleRetired &&
+              matchesOccurrenceActivity(observed, actual),
         );
         requireCurrent();
         if (!matches) {

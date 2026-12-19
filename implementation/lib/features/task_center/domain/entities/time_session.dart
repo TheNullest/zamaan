@@ -1,6 +1,8 @@
 // Pure timer/history values with original segments, append-only corrections and overlap
 // results. Open segments have no saved duration.
 //
+import 'time_organization_attribution.dart';
+
 import 'package:equatable/equatable.dart';
 
 import 'work_target.dart';
@@ -336,7 +338,9 @@ final class TimeHistoryEntry extends Equatable {
     this.occurrenceId,
     List<TimeCorrection> corrections = const [],
     List<TimerClockEvent> clockEvents = const [],
-  }) : corrections = List.unmodifiable(corrections),
+    List<TimeOrganizationAttribution> organizationHistory = const [],
+  }) : organizationHistory = List.unmodifiable(organizationHistory),
+       corrections = List.unmodifiable(corrections),
        clockEvents = List.unmodifiable(clockEvents);
 
   /// Original persisted segment; append-only corrections never replace it.
@@ -362,6 +366,14 @@ final class TimeHistoryEntry extends Equatable {
 
   /// Retained clock observations and explicit resolutions of the original interval.
   final List<TimerClockEvent> clockEvents;
+
+  /// Immutable organization snapshots in revision order. A missing revision
+  /// zero means that the original membership is unknown.
+  final List<TimeOrganizationAttribution> organizationHistory;
+
+  /// Latest explicitly recorded organization for this interval, if known.
+  TimeOrganizationAttribution? get organization =>
+      organizationHistory.lastOrNull;
 
   /// Latest corrected start, or the original segment start when no correction exists.
   DateTime get startsAt =>
@@ -390,5 +402,6 @@ final class TimeHistoryEntry extends Equatable {
     occurrenceId,
     corrections,
     clockEvents,
+    organizationHistory,
   ];
 }

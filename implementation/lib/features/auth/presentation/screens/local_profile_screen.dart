@@ -221,8 +221,8 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
     );
   }
 
-  /// Offers only the existing startup-owned recovery route. No recovery
-  /// activation, file capabilities or policy decisions are made here.
+  /// Explains local data and backup scope before opening startup-owned recovery.
+  /// The entry delegates availability and file selection to the recovery scene.
   Widget _data(BuildContext context) => EditorSection(
     title: _settingsText(context, 'Data & privacy', 'داده‌ها و حریم خصوصی'),
     child: Column(
@@ -242,8 +242,8 @@ class _LocalProfileScreenState extends State<LocalProfileScreen> {
           Text(
             _settingsText(
               context,
-              'Open recovery to see availability and backup or restore options.',
-              'برای مشاهدهٔ وضعیت دسترسی و گزینه‌های پشتیبان‌گیری یا بازیابی، بخش بازیابی را باز کنید.',
+              'When available, a backup includes task history, effort estimates and recorded organization.',
+              'در صورت دسترسی، نسخهٔ پشتیبان شامل تاریخچهٔ کارها، برآورد تلاش و سازمان‌دهی ثبت‌شده است.',
             ),
           ),
           const SizedBox(height: 12),

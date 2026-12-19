@@ -5,6 +5,7 @@ import '../../domain/entities/occurrence_goal_attribution.dart';
 import '../../domain/entities/task_goal.dart';
 import '../../domain/repositories/task_goal_repository.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
+import '../../domain/repositories/task/work_insights_repository.dart';
 import '../goals/quantity_input.dart';
 import '../goals/goal_details.dart';
 import '../goals/task_goals_cubit.dart';
@@ -25,6 +26,7 @@ final class OccurrenceActivityPage extends StatelessWidget {
     required this.time,
     required this.goals,
     required this.occurrenceGoals,
+    this.insights,
   });
 
   /// Parent-route-owned selection, shared by children without transferring ownership.
@@ -41,6 +43,9 @@ final class OccurrenceActivityPage extends StatelessWidget {
 
   /// Existing authoritative historical snapshot contract.
   final OccurrenceGoalRepository occurrenceGoals;
+
+  /// Same audit and historical correction authority as the main History tab.
+  final WorkInsightsRepository? insights;
 
   /// Opens a child surface only while the captured profile remains current.
   void _open(BuildContext context, Widget child) {
@@ -118,6 +123,8 @@ final class OccurrenceActivityPage extends StatelessWidget {
                           selection: selection,
                         ),
                         loadTargets: () async => [],
+                        insights: insights,
+                        historyOwner: selection.schedule.ownerId,
                         timer: timer,
                         readReference: selection.authority.reference,
                       ),

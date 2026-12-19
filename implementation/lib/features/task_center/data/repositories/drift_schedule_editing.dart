@@ -358,6 +358,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
     }
     final owner = access.owner;
     final schedule = await _checked(owner, observed.schedule, current: true);
+    await access.validateScheduleExecution(schedule.id);
     final id = observed.occurrence.id;
     final originalRow = await _loadOccurrence(owner, id);
     final current = _editState(schedule, originalRow);
@@ -429,6 +430,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
     return _sql.transaction(() async {
       _expectEditOwner(owner);
       await _checked(owner, schedule, current: true);
+      await access.validateScheduleExecution(schedule.id);
       final row = await _loadOccurrence(owner, id);
       final latest = _editState(schedule, row);
       _expectObserved(observed, latest);
@@ -1796,6 +1798,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
   }) => _editAttempt(() async {
     final owner = access.owner;
     final current = await _checked(owner, observed, current: true);
+    await access.validateScheduleExecution(current.id);
     // The confirmed whole-series path is separate from the existing direct
     // and suffix APIs. An explicit civil context cannot replace its preview.
     if (wholePreview != null &&
@@ -1842,6 +1845,7 @@ extension _ScheduleEditing on DriftScheduleRepository {
     return _sql.transaction(() async {
       _expectEditOwner(owner);
       await _checked(owner, current, current: true);
+      await access.validateScheduleExecution(current.id);
       if (writeReminders == null) {
         await ReminderSettingsSql(_sql)
             .checkDefaults(owner, current.id, rule.time.shape);

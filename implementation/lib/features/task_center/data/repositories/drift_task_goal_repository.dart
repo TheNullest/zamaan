@@ -289,9 +289,12 @@ class DriftTaskGoalRepository
     }
     // Only new activity chooses a target. Historical corrections keep their
     // own revision, including pre-v7 mixed-revision entries.
-    if (p.correctionOf == null && p.occurrenceId != null) {
-      await access.validateNewOccurrence(goal.target, p.occurrenceId);
-      await _bindings.bindQuantity(goal, p.occurrenceId!);
+    if (p.correctionOf == null) {
+      await access.validateExecutableTarget(goal.target);
+      if (p.occurrenceId case final occurrence?) {
+        await access.validateNewOccurrence(goal.target, occurrence);
+        await _bindings.bindQuantity(goal, occurrence);
+      }
     }
     if (p.delta < 0 && p.correctionOf == null) {
       throw ArgumentError(

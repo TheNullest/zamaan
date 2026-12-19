@@ -9,6 +9,8 @@ import '../../domain/entities/work_target.dart';
 import '../../domain/entities/time_session.dart';
 import '../../domain/repositories/time_tracking_repository.dart';
 import 'work_record_access.dart';
+import 'drift_work_insights_repository.dart';
+import '../../domain/entities/time_organization_attribution.dart';
 import 'occurrence_goal_binding_store.dart';
 
 /// Carries a rejected clock sample out of a rolled-back transition so its
@@ -58,6 +60,24 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     return row;
   }
 
+  /// Captures organization whenever the timer opens a separately auditable
+  /// interval. Pausing and resuming can straddle an organization change.
+  Future<void> _openAttributedSegment(
+    String sessionId,
+    WorkTarget target,
+    String owner,
+    int startedAt,
+  ) async {
+    final segmentId = const Uuid().v4();
+    await access.sql.write(
+      'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
+      [segmentId, owner, sessionId, startedAt],
+      {'time_segments'},
+    );
+    await DriftWorkInsightsRepository(access)
+        .captureOrganization(segmentId, target, owner, startedAt);
+  }
+
   /// Starts an associated timer/open segment or replays a matching existing identity.
   /// First duration target binding commits within the same transition transaction.
   Future<TimeSession> _start(
@@ -80,7 +100,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       }
       return _session(previous);
     }
-    await access.validateTarget(target);
+    await access.validateExecutableTarget(target);
     await access.validateNewOccurrence(target, occurrence);
     await _bindings.bindDuration(target, occurrence, now);
     if (owner != access.owner) {
@@ -91,11 +111,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       [id, access.owner, ...access.columns(target), occurrence, now],
       {'time_sessions'},
     );
-    await access.sql.write(
-      'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
-      [const Uuid().v4(), access.owner, id, now],
-      {'time_segments'},
-    );
+    await _openAttributedSegment(id, target, owner, now);
     final session = _session(await _row(id));
     if (owner != access.owner) {
       throw StateError('The local profile changed. Retry starting the timer.');
@@ -283,6 +299,11 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
     if (row.read<String>('state') != 'paused') {
       throw StateError('Only a paused session can resume.');
     }
+    await access.validateExecutableTarget(access.target(row));
+    await access.validateNewOccurrence(
+      access.target(row),
+      row.readNullable<String>('occurrence_id'),
+    );
     final boundary = switchingFromSessionId == null
         ? access.now
         : await _checkedBoundary(switchingFromSessionId, clockGuard);
@@ -306,11 +327,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       [id, owner],
       {'time_sessions'},
     );
-    await access.sql.write(
-      'INSERT INTO time_segments VALUES (?,?,?,?,NULL)',
-      [const Uuid().v4(), owner, id, boundary],
-      {'time_segments'},
-    );
+    await _openAttributedSegment(id, access.target(row), owner, boundary);
     if (owner != access.owner) {
       throw StateError('The local profile changed. Retry resuming the timer.');
     }
@@ -652,6 +669,7 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
           'time_segments',
           'time_corrections',
           'timer_clock_events',
+          'time_organization_attributions',
           'tasks',
           'subtasks',
         })
@@ -691,6 +709,18 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                   args,
                 )
                 .get();
+            final attributionRows = await access.sql.select('''
+              SELECT c.* FROM time_organization_attributions c
+              JOIN time_segments e ON e.id=c.segment_id $auditJoin
+              WHERE $auditPredicate ORDER BY c.segment_id,c.revision
+              ''', args).get();
+            final insights = DriftWorkInsightsRepository(access);
+            final byAttribution = <String, List<TimeOrganizationAttribution>>{};
+            for (final row in attributionRows) {
+              (byAttribution[row.read<String>('segment_id')] ??= []).add(
+                insights.organization(row),
+              );
+            }
             final byEvidence = <String, List<TimerClockEvent>>{};
             for (final row in evidence) {
               final segmentId = row.read<String>('segment_id');
@@ -760,6 +790,8 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
                     occurrenceId: r.readNullable<String>('occurrence_id'),
                     corrections: bySegment[r.read<String>('id')] ?? [],
                     clockEvents: byEvidence[r.read<String>('id')] ?? [],
+                    organizationHistory:
+                        byAttribution[r.read<String>('id')] ?? [],
                   ),
                 )
                 .toList();
@@ -872,6 +904,11 @@ class DriftTimeTrackingRepository implements TimeTrackingRepository {
       }
     } else {
       await access.validateTarget(target);
+      // A manual entry may document a past closed interval after retirement.
+      // An interval extending into the future still requires executable work.
+      if (until.millisecondsSinceEpoch > now) {
+        await access.validateExecutableTarget(target);
+      }
       await access.validateNewOccurrence(target, occurrenceId);
       await _bindings.bindDuration(target, occurrenceId, now);
     }

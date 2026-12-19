@@ -10,6 +10,7 @@ import 'package:zamaan/features/task_center/domain/repositories/occurrence_activ
 import 'package:zamaan/features/task_center/domain/repositories/schedule_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/task_goal_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/time_tracking_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:zamaan/features/task_center/presentation/activity/occurrence_activity_page.dart';
 import 'package:zamaan/features/task_center/presentation/activity/occurrence_activity_picker.dart';
 import 'package:zamaan/features/task_center/presentation/activity/occurrence_activity_selection.dart';
@@ -46,6 +47,7 @@ final class OccurrenceActivityComposition {
     time: services<TimeTrackingRepository>(),
     goals: services<TaskGoalRepository>(),
     occurrenceGoals: services<OccurrenceGoalRepository>(),
+    insights: services<WorkInsightsRepository>(),
   );
 
   /// Opens an explicit picker for a fixed saved target or a global target choice.

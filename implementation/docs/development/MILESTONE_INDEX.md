@@ -455,3 +455,17 @@ separate authorization; integrated acceptance remains pending.
 ## Phase 8.0-D - Time Tracking, Goals, History & Reporting Experience
 
 [Local acceptance](milestones/8.0-D.md) and [raw-byte inventory](manifests/8.0-D-local.json). Baseline is the verified Phase 8.0-C checkpoint.
+
+
+## Phase 8.1 — lifecycle and product integration
+
+[Local candidate](milestones/8.1.md) and [working-byte inventory](manifests/8.1-local.json).
+Baseline is the verified Phase 8.0-D publication
+`a8634ebe51775e063199920610fad7445ac95bb6`. Local acceptance and publication
+require separate closeout.
+
+## Phase 8.1-A — Android qualification and lifecycle stabilization
+
+[Qualification record](milestones/8.1-A.md) and [working-byte inventory](manifests/8.1-A-local.json).
+Continues the Phase 8.1 local candidate. Physical installation and subsequent
+runtime qualification remain open.

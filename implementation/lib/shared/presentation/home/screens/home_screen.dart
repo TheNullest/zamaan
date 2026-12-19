@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/presentation/home/widgets/nav_bar_item.dart';
@@ -56,57 +57,72 @@ class HomeScreen extends StatelessWidget {
       final dashboard =
           tabs[navigationShell.currentIndex].path == RoutePaths.tasks;
 
-      return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Always retain this slot and the Expanded child below. Only the
-            // chrome changes when crossing a breakpoint; the shell stays put.
-            SizedBox(
-              width: sideWidth,
-              child: side ? _sideNavigation(context, layout) : null,
-            ),
-            Expanded(
-              child: SettingsActionScope(
-                shellOwnsAction: side,
-                child: TaskCreationScope(
-                  shellOwnsAction: side || !dashboard,
-                  child: SafeArea(
-                    bottom: false,
-                    left: false,
-                    right: false,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!dashboard) ?timerStrip,
-                        Expanded(child: navigationShell),
-                      ],
+      return CallbackShortcuts(
+        bindings: {
+          // Scope the shortcut to the shell so it cannot replace an editor's
+          // open draft. Follow the platform's conventional command modifier.
+          SingleActivator(
+            LogicalKeyboardKey.keyN,
+            control: Theme.of(context).platform != TargetPlatform.macOS,
+            meta: Theme.of(context).platform == TargetPlatform.macOS,
+          ): () =>
+              context.push(RoutePaths.taskForm),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            body: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Always retain this slot and the Expanded child below. Only the
+                // chrome changes when crossing a breakpoint; the shell stays put.
+                SizedBox(
+                  width: sideWidth,
+                  child: side ? _sideNavigation(context, layout) : null,
+                ),
+                Expanded(
+                  child: SettingsActionScope(
+                    shellOwnsAction: side,
+                    child: TaskCreationScope(
+                      shellOwnsAction: side || !dashboard,
+                      child: SafeArea(
+                        bottom: false,
+                        left: false,
+                        right: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!dashboard) ?timerStrip,
+                            Expanded(child: navigationShell),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+            bottomNavigationBar: side ? null : _bottomNavigation(context),
+            // Narrow Tasks owns its contextual action. Otherwise the shell owns
+            // creation, and the dashboard observes the same decision above.
+            floatingActionButton: side || dashboard
+                ? null
+                : FloatingActionButton(
+                    heroTag: null,
+                    key: const ValueKey('home-new-task'),
+                    elevation: 0,
+                    focusElevation: 0,
+                    hoverElevation: 0,
+                    highlightElevation: 0,
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
+                    tooltip: _text(context, 'New task', 'کار جدید'),
+                    onPressed: () => context.push(RoutePaths.taskForm),
+                    child: const Icon(Icons.add),
+                  ),
+          ),
         ),
-        bottomNavigationBar: side ? null : _bottomNavigation(context),
-        // Narrow Tasks owns its contextual action. Otherwise the shell owns
-        // creation, and the dashboard observes the same decision above.
-        floatingActionButton: side || dashboard
-            ? null
-            : FloatingActionButton(
-                heroTag: null,
-                key: const ValueKey('home-new-task'),
-                elevation: 0,
-                focusElevation: 0,
-                hoverElevation: 0,
-                highlightElevation: 0,
-                backgroundColor: scheme.primary,
-                foregroundColor: scheme.onPrimary,
-                tooltip: _text(context, 'New task', 'کار جدید'),
-                onPressed: () => context.push(RoutePaths.taskForm),
-                child: const Icon(Icons.add),
-              ),
       );
     },
   );

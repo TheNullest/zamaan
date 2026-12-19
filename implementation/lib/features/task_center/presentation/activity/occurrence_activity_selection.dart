@@ -89,6 +89,7 @@ final class OccurrenceActivitySelection extends ChangeNotifier {
   bool get allowNew =>
       current &&
       !historyOnly &&
+      !schedule.lifecycleRetired &&
       error == null &&
       occurrence.original != null &&
       occurrence.state != ScheduledOccurrenceState.cancelled &&
@@ -128,7 +129,9 @@ final class OccurrenceActivitySelection extends ChangeNotifier {
       }
       if (result.fold<bool>(
         (_) => false,
-        (actual) => matchesOccurrenceActivity(observed, actual),
+        (actual) =>
+            !actual.schedule.lifecycleRetired &&
+            matchesOccurrenceActivity(observed, actual),
       )) {
         return true;
       }

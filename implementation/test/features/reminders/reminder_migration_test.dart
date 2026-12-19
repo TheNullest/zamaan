@@ -95,7 +95,7 @@ void main() {
                 .data
                 .values
                 .single,
-            10,
+            11,
           );
           expect(
             await db.customSelect('PRAGMA foreign_key_check').get(),

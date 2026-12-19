@@ -24,6 +24,9 @@ import 'package:zamaan/features/task_center/data/repositories/drift_schedule_rep
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_time_tracking_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_work_insights_repository.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
@@ -355,6 +358,10 @@ void main() {
         ),
         (
           recoveryGoldenPayload.replaceFirst('[1,', '[4,'),
+          RecoveryStatus.invalidBackup,
+        ),
+        (
+          recoveryGoldenPayload.replaceFirst('[1,', '[5,'),
           RecoveryStatus.incompatibleBackup,
         ),
         (
@@ -685,7 +692,7 @@ void main() {
   // One committed workflow crosses scheduling, timer and goal repositories,
   // the authenticated archive engine and the actual report projection. Source
   // and destination are independent disposable stores, opened sequentially.
-  test('7.18 saved activity survives archive replacement and reporting', () async {
+  test('saved activity and lifecycle evidence survive archive replacement and reporting', () async {
     final base = recoveryTestClock.subtract(const Duration(hours: 2));
     var now = base;
     final target = WorkTarget.task('ia-task');
@@ -723,6 +730,28 @@ void main() {
       expect(timer.corrections.single.revision, 1);
       expect(timer.corrections.single.reason, 'Verified interval');
       expect(timer.duration, const Duration(minutes: 15));
+      expect(timer.organizationHistory.map((item) => item.project?.title), [
+        null,
+        'Restored organization',
+      ]);
+      expect(timer.organization?.reason, 'Explicit project reassociation');
+      expect(
+        await DriftWorkInsightsRepository(access)
+            .watchEffort(target, identity.userId)
+            .first,
+        (minutes: 25, actual: const Duration(minutes: 15)),
+      );
+      final lifecycle = accepted(
+        await DriftWorkLifecycleRepository(access).review(target),
+      );
+      expect(lifecycle.archived, true);
+      expect(lifecycle.schedules, 0);
+      expect(
+        accepted(await DriftScheduleRepository(access).forTarget(target))
+            .single
+            .lifecycleRetired,
+        true,
+      );
       expect(manual.target, isNull);
       expect(manual.occurrenceId, isNull);
       expect(manual.duration, const Duration(minutes: 30));
@@ -966,6 +995,46 @@ void main() {
       // Attainment never drives completion. Explicit completion remains legal
       // after a correction reduces historical progress below the bound target.
       accepted(await schedules.completeOccurrence(slot));
+      // Export includes v11 relationships and append-only attribution in the
+      // same workflow. The replacement is read via normal repositories.
+      await source.storage.write(
+        "INSERT INTO projects(id,owner_id,title,color_code,icon_code,created_at_ms) VALUES('org','owner','Restored organization',0,1,0)",
+        [],
+        {'projects'},
+      );
+      await source.storage.write(
+        "UPDATE tasks SET project_id='org' WHERE id=?",
+        [target.id],
+        {'tasks'},
+      );
+      final insights = DriftWorkInsightsRepository(access);
+      accepted(
+        await insights.setEstimate(
+          target,
+          owner: 'owner',
+          expected: null,
+          minutes: 25,
+          current: () => true,
+        ),
+      );
+      accepted(
+        await insights.reassociateTime(
+          original.original.id,
+          owner: 'owner',
+          expectedRevision: 0,
+          reason: 'Explicit project reassociation',
+          current: () => true,
+        ),
+      );
+      final lifecycle = DriftWorkLifecycleRepository(access);
+      accepted(
+        await lifecycle.change(
+          target,
+          WorkLifecycleAction.archive,
+          accepted(await lifecycle.review(target)),
+          current: () => true,
+        ),
+      );
       before = await verify(source.storage, sourceIdentity);
       expect(
         (await source.engine().export(
@@ -1206,7 +1275,7 @@ void main() {
                 .data
                 .values
                 .single,
-            10,
+            11,
           );
         } finally {
           await source.close();

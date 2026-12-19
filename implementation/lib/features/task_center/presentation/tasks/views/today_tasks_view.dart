@@ -29,6 +29,9 @@ import '../bloc/timer_cubit.dart';
 import 'dashboard_agenda.dart';
 import 'timer_controls.dart';
 import 'deadline_section.dart';
+import 'work_lifecycle_menu.dart';
+
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
 
 /// Presents the task workspace, its schedule preview and retained timers.
 class TasksView extends StatefulWidget {
@@ -43,9 +46,13 @@ class TasksView extends StatefulWidget {
     this.createTaskForm,
     this.createOrganizations,
     this.deadlines,
+    this.lifecycle,
     this.openOccurrence,
     this.readReference,
   });
+
+  /// Optional saved-work lifecycle commands, shared with the task editor.
+  final WorkLifecycleRepository? lifecycle;
 
   /// Committed task stream from the originating workspace.
   final TaskEditor tasks;
@@ -535,7 +542,7 @@ class _TasksViewState extends State<TasksView> {
               (_project == null || task.projectId == _project) &&
               (_category == null || task.categoryId == _category) &&
               (_tag == null || task.fixedTagIds.contains(_tag)) &&
-              _status.includes(task.taskStatus) &&
+              _status.includes(task) &&
               matchesWorkSearch(_terms, [task.title, task.description]),
         )
         .toList();
@@ -580,33 +587,47 @@ class _TasksViewState extends State<TasksView> {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  DropdownButton<_TaskListStatus>(
-                    key: const ValueKey('task-status-filter'),
-                    value: _status,
-                    items: [
-                      for (final value in _TaskListStatus.values)
-                        DropdownMenuItem(
-                          value: value,
-                          child: Text(value.label(context)),
-                        ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) setState(() => _status = value);
-                    },
+                  SizedBox(
+                    width: 215,
+                    child: DropdownButton<_TaskListStatus>(
+                      isExpanded: true,
+                      key: const ValueKey('task-status-filter'),
+                      value: _status,
+                      items: [
+                        for (final value in _TaskListStatus.values)
+                          DropdownMenuItem(
+                            value: value,
+                            child: Text(
+                              value.label(context),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setState(() => _status = value);
+                      },
+                    ),
                   ),
-                  DropdownButton<_TaskListSort>(
-                    key: const ValueKey('task-sort'),
-                    value: _sort,
-                    items: [
-                      for (final value in _TaskListSort.values)
-                        DropdownMenuItem(
-                          value: value,
-                          child: Text(value.label(context)),
-                        ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) setState(() => _sort = value);
-                    },
+                  SizedBox(
+                    width: 185,
+                    child: DropdownButton<_TaskListSort>(
+                      isExpanded: true,
+                      key: const ValueKey('task-sort'),
+                      value: _sort,
+                      items: [
+                        for (final value in _TaskListSort.values)
+                          DropdownMenuItem(
+                            value: value,
+                            child: Text(
+                              value.label(context),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setState(() => _sort = value);
+                      },
+                    ),
                   ),
                   if (_terms.isNotEmpty ||
                       _search.text.isNotEmpty ||
@@ -888,7 +909,9 @@ class _TasksViewState extends State<TasksView> {
     };
     final details = [
       if (!active) _duration(context, task.totalSpentTime),
-      dashboardText(context, status, task.taskStatus.nameInPersian),
+      task.archived
+          ? dashboardText(context, 'Archived', 'بایگانی‌شده')
+          : dashboardText(context, status, task.taskStatus.nameInPersian),
       if (advanced)
         dashboardText(context, task.priority.name, task.priority.nameInPersian),
       ?project,
@@ -1005,13 +1028,24 @@ class _TasksViewState extends State<TasksView> {
                     icon: Icon(completed ? Icons.undo : Icons.task_alt),
                     onPressed: () => _confirmTaskStatus(context, task),
                   ),
+                if (widget.lifecycle case final lifecycle?)
+                  WorkLifecycleMenu(
+                    repository: lifecycle,
+                    timer: widget.timer,
+                    target: target,
+                    title: task.title,
+                    owner: task.userId,
+                    status: task.taskStatus,
+                    archived: task.archived,
+                  ),
                 if (current != null)
                   TimerSessionActions(
                     timer: widget.timer,
                     snapshot: current,
                     bilingual: true,
                   )
-                else
+                else if (!task.archived &&
+                    task.taskStatus != TaskStatus.cancelled)
                   IconButton(
                     tooltip: dashboardText(
                       context,
@@ -1099,20 +1133,28 @@ class _TasksViewState extends State<TasksView> {
 /// Visible task status groups. Legacy failed and cancelled tasks remain
 /// discoverable under All without being presented as open work.
 enum _TaskListStatus {
-  /// Includes every committed task.
+  /// Includes active workspace records, including completed and cancelled tasks.
   all,
 
   /// Includes statuses eligible for explicit completion.
   open,
 
   /// Includes both retained completion variants.
-  completed;
+  completed,
 
-  /// Checks the domain's existing completion and eligibility semantics.
-  bool includes(TaskStatus status) => switch (this) {
-    all => true,
-    open => status.canComplete,
-    completed => status.isCompleted,
+  /// Lists only reversible archived records.
+  archived,
+
+  /// Lists only cancelled, unarchived work.
+  cancelled;
+
+  /// Keeps archived work in the dedicated archive and preserves exact status.
+  bool includes(TaskEntity task) => switch (this) {
+    all => !task.archived,
+    open => !task.archived && task.taskStatus.canComplete,
+    completed => !task.archived && task.taskStatus.isCompleted,
+    archived => task.archived,
+    cancelled => !task.archived && task.taskStatus == TaskStatus.cancelled,
   };
 
   /// Localized filter label independent of persisted status names.
@@ -1120,6 +1162,8 @@ enum _TaskListStatus {
     all => dashboardText(context, 'All statuses', 'همهٔ وضعیت‌ها'),
     open => dashboardText(context, 'Open only', 'فقط کارهای باز'),
     completed => dashboardText(context, 'Completed tasks', 'کارهای تکمیل‌شده'),
+    archived => dashboardText(context, 'Archived tasks', 'کارهای بایگانی‌شده'),
+    cancelled => dashboardText(context, 'Cancelled tasks', 'کارهای لغوشده'),
   };
 }
 

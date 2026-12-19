@@ -15,6 +15,8 @@ import 'package:zamaan/features/reminders/domain/reminder_intent.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_deadline_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_schedule_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
 import 'package:zamaan/features/task_center/data/timezone/iana_schedule_timezones.dart';
 import 'package:zamaan/features/task_center/domain/entities/deadline.dart';
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
@@ -898,6 +900,57 @@ void main() {
       expect(_right(await reminders.defaults(schedule)), [start]);
     },
   );
+
+  test('retiring a task cancels only its requests and reopening does not rearm them', () async {
+    final work = DriftWorkLifecycleRepository(schedules.access);
+    final parentSchedule = await create(
+      'parent-lifecycle',
+      ScheduleTime.point(540, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+    );
+    final childSchedule = await create(
+      'child-lifecycle',
+      ScheduleTime.point(570, ScheduleZoneMode.fixed, timezoneId: 'UTC'),
+      target: child,
+    );
+    await defaults(parentSchedule, [start]);
+    await defaults(childSchedule, [start]);
+    cubit.start();
+    await cubit.refresh();
+    expect(gateway.requests, hasLength(2));
+    final parentId = gateway.operations
+        .firstWhere((op) => op.$3.hour == 9 && op.$3.minute == 0)
+        .$1;
+    final childId = gateway.operations
+        .firstWhere((op) => op.$3.hour == 9 && op.$3.minute == 30)
+        .$1;
+
+    // Committed task changes must trigger the ordinary worker observation.
+    // Wait for that pass, without replacing the worker with direct cancel calls.
+    final cancellation = cubit.stream.firstWhere(
+      (state) => gateway.cancellations.contains(parentId),
+    );
+    _right(
+      await work.change(
+        task,
+        WorkLifecycleAction.cancel,
+        _right(await work.review(task)),
+        current: () => true,
+      ),
+    );
+    await cancellation.timeout(const Duration(seconds: 5));
+    expect(gateway.requests.keys, [childId]);
+    _right(
+      await work.change(
+        task,
+        WorkLifecycleAction.reopen,
+        _right(await work.review(task)),
+        current: () => true,
+      ),
+    );
+    await cubit.refresh();
+    expect(gateway.requests.keys, [childId]);
+    expect(gateway.operations.where((op) => op.$1 == parentId), hasLength(1));
+  });
 
   test('completion cancels with recoverable failure; reopening restores future eligibility', () async {
     final schedule = await create(

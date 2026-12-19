@@ -66,6 +66,81 @@ class WorkRecordAccess {
     }
   }
 
+  /// SQL predicate scoped to the task/subtask columns of the named row.
+  /// Completion still permits explicitly recorded late activity.
+  static String executableTarget(String alias) =>
+      """
+      NOT EXISTS(SELECT 1 FROM tasks t WHERE t.id=$alias.task_id
+        AND t.owner_id=$alias.owner_id AND (t.archived=1 OR t.status_code='cancelled'))
+      AND NOT EXISTS(SELECT 1 FROM subtasks st WHERE st.id=$alias.subtask_id
+        AND st.owner_id=$alias.owner_id AND st.status_code='cancelled')
+      """;
+
+  /// Whether this stable schedule has crossed a recorded lifecycle boundary.
+  static String hasLifecycleCutoff(String alias) =>
+      '''
+      EXISTS(SELECT 1 FROM schedule_lifecycle_cutoffs cut
+        WHERE cut.schedule_id=$alias.id AND cut.owner_id=$alias.owner_id)
+      ''';
+
+  /// Suppression compares a timed interval's end (or point start) with the
+  /// retirement instant, and a floating placement with the saved civil day.
+  static String visibleScheduleHistory(String alias) =>
+      """
+      EXISTS(SELECT 1 FROM schedules lifecycle_schedule
+        WHERE lifecycle_schedule.id=$alias.schedule_id AND lifecycle_schedule.owner_id=$alias.owner_id
+        AND ((${executableTarget('lifecycle_schedule')}) OR
+          (${hasLifecycleCutoff('lifecycle_schedule')})))
+      AND NOT EXISTS(SELECT 1 FROM schedule_lifecycle_cutoffs cut
+        WHERE cut.schedule_id=$alias.schedule_id AND cut.owner_id=$alias.owner_id
+        AND CASE WHEN $alias.shape='date' THEN $alias.civil_day>=cut.cutoff_day
+          WHEN $alias.shape='range' THEN $alias.end_ms>cut.cutoff_ms
+          ELSE $alias.start_ms>=cut.cutoff_ms END)
+      """;
+
+  /// New activity needs an executable owner and an unretired series. This
+  /// differs from [visibleScheduleHistory], which also shows elapsed rows.
+  static String scheduledExecution(String alias) =>
+      '''
+      EXISTS(SELECT 1 FROM schedules lifecycle_schedule
+        WHERE lifecycle_schedule.id=$alias.schedule_id AND lifecycle_schedule.owner_id=$alias.owner_id
+        AND (${executableTarget('lifecycle_schedule')})
+        AND NOT (${hasLifecycleCutoff('lifecycle_schedule')}))
+      ''';
+
+  /// Requires a currently executable target in the enclosing transaction.
+  /// Existing history and corrections continue to use [validateTarget].
+  Future<void> validateExecutableTarget(WorkTarget target) async {
+    final task = target.kind == WorkTargetKind.task;
+    final table = task ? 'tasks' : 'subtasks';
+    final row = await sql.select(
+      "SELECT id FROM $table WHERE id=? AND owner_id=? AND status_code!='cancelled'"
+      "${task ? ' AND archived=0' : ''}",
+      [target.id, owner],
+    ).getSingleOrNull();
+    if (row == null) {
+      throw StateError('This work is archived, cancelled or unavailable.');
+    }
+  }
+
+  /// Refuses new schedule/exception edits to a lifecycle-retired series. Its
+  /// saved placements and immutable rules remain readable.
+  Future<void> validateScheduleExecution(String scheduleId) async {
+    final row = await sql
+        .select(
+          """
+      SELECT s.id FROM schedules s WHERE s.id=? AND s.owner_id=?
+      AND (${executableTarget('s')}) AND NOT EXISTS(
+        SELECT 1 FROM schedule_lifecycle_cutoffs cut WHERE cut.schedule_id=s.id)
+      """,
+          [scheduleId, owner],
+        )
+        .getSingleOrNull();
+    if (row == null) {
+      throw StateError('This schedule has been retired from execution.');
+    }
+  }
+
   /// Checks that an optional occurrence belongs to the same target/owner; null needs no
   /// lookup. An obsolete projection cannot acquire new activity.
   Future<void> validateOccurrence(WorkTarget work, String? id) async {
@@ -90,6 +165,7 @@ class WorkRecordAccess {
         .select(
           """SELECT o.id FROM scheduled_occurrences o
       WHERE o.id=? AND o.owner_id=? AND o.retired=0 AND o.status!='cancelled'
+      AND (${scheduledExecution('o')})
       AND NOT EXISTS (SELECT 1 FROM schedule_exceptions e
         WHERE e.owner_id=o.owner_id AND e.schedule_id=o.schedule_id
         AND e.nominal_key=o.nominal_key AND e.kind='skip')""",

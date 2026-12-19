@@ -69,6 +69,9 @@ final class DriftReminderRepository
     'schedule_revisions',
     'schedule_exceptions',
     'reminder_schedule_settings',
+    'schedule_lifecycle_cutoffs',
+    'tasks',
+    'subtasks',
     'reminder_occurrence_settings',
   };
 
@@ -268,6 +271,7 @@ final class DriftReminderRepository
   }) => access.sql.attempt(
     () => access.sql.transaction(() async {
       final (:owner, :shape) = await _checkSchedule(schedule);
+      await access.validateScheduleExecution(schedule.id);
       final next = _validated(definitions, shape);
       final current = ReminderSettingsSql.decode(
         await _settings.defaults(owner, schedule.id),
@@ -390,7 +394,8 @@ final class DriftReminderRepository
     final item = observed.occurrence;
     final row = await access.sql
         .select(
-          '''$_projection WHERE o.owner_id=? AND o.id=?''',
+          '''$_projection WHERE (${WorkRecordAccess.executableTarget('s')})
+      AND (${WorkRecordAccess.scheduledExecution('o')}) AND o.owner_id=? AND o.id=?''',
           [owner, item.id],
         )
         .getSingleOrNull();
@@ -474,7 +479,8 @@ final class DriftReminderRepository
     final key = request.key;
     final row = await access.sql
         .select(
-          '''$_projection WHERE o.owner_id=? AND o.id=?
+          '''$_projection WHERE (${WorkRecordAccess.executableTarget('s')})
+      AND (${WorkRecordAccess.scheduledExecution('o')}) AND o.owner_id=? AND o.id=?
       AND EXISTS (SELECT 1 FROM local_profile_selection WHERE singleton_id=1 AND profile_id=o.owner_id)''',
           [key.owner, key.occurrence],
         )
@@ -491,7 +497,8 @@ final class DriftReminderRepository
     final key = record.key;
     final row = await access.sql
         .select(
-          '''$_projection WHERE o.owner_id=? AND o.id=?
+          '''$_projection WHERE (${WorkRecordAccess.executableTarget('s')})
+      AND (${WorkRecordAccess.scheduledExecution('o')}) AND o.owner_id=? AND o.id=?
       AND o.status='planned' AND o.retired=0 AND o.shape!='legacy' AND e.kind IS NOT 'skip'
       AND EXISTS (SELECT 1 FROM local_profile_selection WHERE singleton_id=1 AND profile_id=o.owner_id)''',
           [key.owner, key.occurrence],
@@ -539,7 +546,11 @@ final class DriftReminderRepository
     // zone-change margin so a future device re-projection can enter the window.
     final liveOverrides =
         '''FROM reminder_occurrence_settings r JOIN scheduled_occurrences o
-      ON o.id=r.occurrence_id AND o.owner_id=r.owner_id WHERE r.owner_id=? AND r.mode='replace'
+      ON o.id=r.occurrence_id AND o.owner_id=r.owner_id
+      JOIN schedules s ON s.id=o.schedule_id AND s.owner_id=o.owner_id
+      WHERE (${WorkRecordAccess.executableTarget('s')}) AND (${WorkRecordAccess.scheduledExecution('o')})
+      AND NOT EXISTS(SELECT 1 FROM schedule_lifecycle_cutoffs cut WHERE cut.schedule_id=s.id)
+      AND r.owner_id=? AND r.mode='replace'
       AND o.retired=0 AND o.status='planned' AND o.shape!='legacy'
       AND (coalesce(o.end_ms,o.start_ms)>? OR (o.shape='date' AND o.civil_day>=?))
       AND NOT EXISTS (SELECT 1 FROM schedule_exceptions e WHERE e.owner_id=o.owner_id
@@ -551,7 +562,10 @@ final class DriftReminderRepository
     ];
     final sources = await access.sql
         .select(
-          '''SELECT schedule_id FROM reminder_schedule_settings WHERE owner_id=?
+          '''SELECT d.schedule_id FROM reminder_schedule_settings d
+      JOIN schedules s ON s.id=d.schedule_id AND s.owner_id=d.owner_id
+      WHERE d.owner_id=? AND (${WorkRecordAccess.executableTarget('s')})
+      AND NOT EXISTS(SELECT 1 FROM schedule_lifecycle_cutoffs cut WHERE cut.schedule_id=s.id)
       UNION SELECT o.schedule_id $liveOverrides ORDER BY schedule_id LIMIT ?''',
           [owner, ...liveArgs, _workLimit + 1],
         )
@@ -712,7 +726,8 @@ final class DriftReminderRepository
     final until = window.until.millisecondsSinceEpoch;
     final rows = await access.sql
         .select(
-          '''$_projection WHERE o.owner_id=? AND o.schedule_id=?
+          '''$_projection WHERE (${WorkRecordAccess.executableTarget('s')})
+      AND (${WorkRecordAccess.scheduledExecution('o')}) AND o.owner_id=? AND o.schedule_id=?
       AND s.current_revision=? AND o.status='planned' AND o.retired=0 AND e.kind IS NOT 'skip'
       AND (r.mode='replace' OR (r.mode IS NULL AND d.configuration IS NOT NULL)) AND
       ((o.shape IN ('point','range') AND ((o.start_ms>=? AND o.start_ms<?) OR

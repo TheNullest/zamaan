@@ -1,4 +1,4 @@
-// Owns schema v10 and startup-only transactional migration from v1-v9 layouts. Unknown
+// Owns schema v11 and startup-only transactional migration from v1-v10 layouts. Unknown
 // versions fail without resetting data; relationship checks precede commit.
 //
 import 'package:drift/drift.dart';
@@ -16,7 +16,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
 
   /// Current schema revision; upgrades require explicit fixture-tested migration paths.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   /// Creates fresh storage or transactionally upgrades supported versions. Unknown
   /// versions fail without resetting data.
@@ -26,7 +26,7 @@ class ZamaanDatabase extends _$ZamaanDatabase {
     // Future upgrades must have an explicit, fixture-tested migration. Never
     // rebuild an unknown schema by deleting a user's local database.
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from > 9 || to != 10) {
+      if (from < 1 || from > 10 || to != 11) {
         throw StateError('No migration from schema $from to $to.');
       }
       const versionOne = {
@@ -97,7 +97,14 @@ class ZamaanDatabase extends _$ZamaanDatabase {
           }
           if (from != 1 && from < 8) await _addReminders(migrator);
           if (from != 1 && from < 9) await _addDeadlines(migrator);
-          if (from != 1) await _addClockEvents(migrator);
+          if (from != 1 && from < 10) await _addClockEvents(migrator);
+          if (from != 1) {
+            // Add empty tables. Old status is sufficient to block execution,
+            // but there is no evidence for inferring estimates or attribution.
+            await migrator.createTable(scheduleLifecycleCutoffs);
+            await migrator.createTable(workEffortEstimates);
+            await migrator.createTable(timeOrganizationAttributions);
+          }
           if ((await customSelect(
             'PRAGMA foreign_key_check',
           ).get()).isNotEmpty) {

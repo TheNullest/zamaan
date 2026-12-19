@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +55,25 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       await tester.tap(find.byKey(const ValueKey('home-new-task')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('create-page')), findsOneWidget);
+    } finally {
+      await _dispose(tester, router);
+    }
+  });
+
+  testWidgets('desktop keyboard shortcut opens task creation from Calendar', (
+    tester,
+  ) async {
+    _viewport(tester, const Size(1280, 800));
+    final router = _router();
+    try {
+      await _mount(tester, router);
+      await tester.tap(_destination(RoutePaths.calendar));
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('create-page')), findsOneWidget);
     } finally {

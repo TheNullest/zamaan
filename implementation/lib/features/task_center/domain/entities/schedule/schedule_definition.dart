@@ -13,6 +13,7 @@ final class ScheduleDefinition extends Equatable {
     required this.target,
     required this.rule,
     required this.revision,
+    this.lifecycleRetired = false,
   });
 
   /// Stable schedule identity.
@@ -29,6 +30,10 @@ final class ScheduleDefinition extends Equatable {
 
   /// Revision token, beginning at one.
   final int revision;
+
+  /// Whether this series is read-only after an explicit task lifecycle action.
+  /// This is target-list metadata and does not change the immutable revision.
+  final bool lifecycleRetired;
 
   /// Snapshot identity and persisted intent.
   @override

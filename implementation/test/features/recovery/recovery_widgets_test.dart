@@ -699,9 +699,13 @@ void main() {
       rollback ? 'verified rollback has no restored data message' : 'lost acknowledgement gates the scene until independent storage verification',
       (tester) async {
         final storage = ZamaanDatabase(NativeDatabase.memory());
-        await storage.initialize();
         final sql = SqlStore(storage);
-        await seedRecoveryOwner(sql, 'original');
+        // Keep real SQLite setup outside the widget test's fake clock. This
+        // fixture deliberately reopens storage across worker callbacks.
+        await tester.runAsync(() async {
+          await storage.initialize();
+          await seedRecoveryOwner(sql, 'original');
+        });
         final workspace = _ResolutionWorkspace(sql, allowReopen: rollback);
         var destructiveAttempts = 0;
         final engine = RecoveryEngine(
@@ -772,17 +776,21 @@ void main() {
             expect(find.text(RecoveryText.restored.english), findsNothing);
           }
           expect(destructiveAttempts, 1);
-          final selected = await sql
-              .select('SELECT profile_id FROM local_profile_selection')
-              .getSingle();
+          final selected = await tester.runAsync(
+            () => sql
+                .select('SELECT profile_id FROM local_profile_selection')
+                .getSingle(),
+          );
           expect(
-            selected.read<String>('profile_id'),
+            selected!.read<String>('profile_id'),
             rollback ? 'original' : 'golden',
           );
         } finally {
           await tester.pumpWidget(const SizedBox.shrink());
-          await cubit.close();
-          await storage.close();
+          await tester.runAsync(() async {
+            await cubit.close();
+            await storage.close();
+          });
         }
       },
     );

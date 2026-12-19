@@ -86,6 +86,20 @@ class TaskFormCubit extends Cubit<TaskFormState> {
     );
   }
 
+  /// Lifecycle writes use a separate confirmation and then reload the saved
+  /// graph. Protect unsaved edits from that deliberate reload.
+  bool get canReviewLifecycle =>
+      _active &&
+      (switch (state) {
+        TaskFormLoaded(
+          task: final task,
+          subtasks: final children,
+          isSaving: false,
+        ) =>
+          _baseline?.matches(TaskDraftSnapshot(task, children)) == true,
+        _ => false,
+      });
+
   /// Loads an atomic task/child snapshot. Superseded requests cannot publish.
   Future<void> load(String? id) async {
     if (!_active) {

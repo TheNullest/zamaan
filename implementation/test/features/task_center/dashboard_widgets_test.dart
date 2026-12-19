@@ -381,6 +381,37 @@ void main() {
         await tester.tap(find.text('Time history').hitTestable());
         await tester.pumpAndSettle();
         expect(router.state.uri.path, RoutePaths.history);
+
+        // Render the live bilingual lifecycle review at a short large-text
+        // width. The test only dismisses this review; the durable write is
+        // covered by the default routed task smoke and SQLite regressions.
+        router.go(RoutePaths.tasks);
+        await show(390, 844, const Locale('fa'), scale: 1.55);
+        final lifecycle = find.byKey(
+          ValueKey(('work-lifecycle', WorkTarget.task('review'))),
+        );
+        final dashboard = find.byKey(
+          const PageStorageKey('tasks-dashboard-scroll'),
+        );
+        final scroll = find
+            .descendant(of: dashboard, matching: find.byType(Scrollable))
+            .first;
+        await tester.scrollUntilVisible(lifecycle, 160, scrollable: scroll);
+        await Scrollable.ensureVisible(
+          tester.element(lifecycle),
+          alignment: .5,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(lifecycle.hitTestable());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('لغو کار'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.text('لغو کار'), findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+        await _capture(tester, key, 'persian-lifecycle-review');
+        await tester.tap(find.widgetWithText(TextButton, 'بستن').hitTestable());
+        await tester.pumpAndSettle();
       } finally {
         await tester.binding.setSurfaceSize(null);
         await tester.pumpWidget(const SizedBox.shrink());

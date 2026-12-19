@@ -22,6 +22,12 @@ import 'package:zamaan/features/task_center/presentation/organization/task_assig
 import '../bloc/timer_cubit.dart';
 import 'timer_controls.dart';
 import 'deadline_section.dart';
+import 'work_lifecycle_menu.dart';
+import 'work_effort_panel.dart';
+
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
+
 import '../../activity/occurrence_activity_picker.dart';
 import '../../activity/occurrence_activity_label.dart';
 
@@ -45,6 +51,8 @@ class TaskFormView extends StatelessWidget {
     this.openGoals,
     this.openHistory,
     this.schedules,
+    this.lifecycle,
+    this.insights,
     this.deadlines,
     this.deadlineIdentity,
     this.timer,
@@ -66,6 +74,12 @@ class TaskFormView extends StatelessWidget {
 
   /// Optional navigation callback for saved target history.
   final void Function(WorkTarget)? openHistory;
+
+  /// Separate lifecycle authority for clean saved task drafts.
+  final WorkLifecycleRepository? lifecycle;
+
+  /// Exact-target estimate and effort query.
+  final WorkInsightsRepository? insights;
 
   /// Optional schedule contract; new/unsaved targets do not expose its actions.
   final ScheduleRepository? schedules;
@@ -258,6 +272,8 @@ class TaskFormView extends StatelessWidget {
     final theme = Theme.of(context);
     final task = draft.task;
     final target = WorkTarget.task(task.id);
+    final canExecute =
+        !task.archived && task.taskStatus != TaskStatus.cancelled;
     final form = context.read<TaskFormCubit>();
     final saved = !task.isNew;
     final advanced =
@@ -395,7 +411,27 @@ class TaskFormView extends StatelessWidget {
                             ),
                         ],
                       ),
-                      if (timer != null) ...[
+                      if (lifecycle case final commands? when timer != null)
+                        WorkLifecycleMenu(
+                          repository: commands,
+                          timer: timer!,
+                          target: target,
+                          owner: task.userId,
+                          title: task.title,
+                          status: task.taskStatus,
+                          archived: task.archived,
+                          enabled: form.canReviewLifecycle,
+                          current: () => form.canReviewLifecycle,
+                          onChanged: () => form.load(task.id),
+                        ),
+                      if (insights case final effort?)
+                        WorkEffortPanel(
+                          key: ValueKey(target),
+                          repository: effort,
+                          owner: task.userId,
+                          target: target,
+                        ),
+                      if (timer != null && canExecute) ...[
                         const Divider(),
                         TargetTimerControls(
                           timer: timer!,
@@ -434,7 +470,7 @@ class TaskFormView extends StatelessWidget {
                       key: ValueKey('schedule-task-${task.id}'),
                       target: target,
                       repository: schedules!,
-                      enabled: !draft.isSaving,
+                      enabled: !draft.isSaving && canExecute,
                     ),
                     const SizedBox(height: gap),
                   ],
@@ -570,7 +606,19 @@ class TaskFormView extends StatelessWidget {
               Wrap(
                 spacing: 4,
                 children: [
-                  if (timer != null)
+                  if (lifecycle case final commands? when timer != null)
+                    WorkLifecycleMenu(
+                      repository: commands,
+                      timer: timer!,
+                      target: target,
+                      owner: child.userId,
+                      title: child.title,
+                      status: child.status,
+                      enabled: form.canReviewLifecycle,
+                      current: () => form.canReviewLifecycle,
+                      onChanged: () => form.load(child.taskId),
+                    ),
+                  if (timer != null && child.status != TaskStatus.cancelled)
                     Tooltip(
                       message: _editorText(
                         context,
@@ -628,7 +676,14 @@ class TaskFormView extends StatelessWidget {
                   key: ValueKey('schedule-subtask-${child.id}'),
                   target: target,
                   repository: schedules!,
-                  enabled: canOpen,
+                  enabled: canOpen && child.status != TaskStatus.cancelled,
+                ),
+              if (insights case final effort?)
+                WorkEffortPanel(
+                  key: ValueKey(target),
+                  repository: effort,
+                  target: target,
+                  owner: child.userId,
                 ),
             ],
           ],

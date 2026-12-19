@@ -177,6 +177,11 @@ class DriftTaskRecords {
       t.order,
     ];
     if (create) {
+      if (t.archived || t.taskStatus == TaskStatus.cancelled) {
+        throw StateError(
+          'Use the explicit work lifecycle action after saving.',
+        );
+      }
       await sql.write(
         '''INSERT INTO tasks(title,description,color_code,icon_code,priority_code,status_code,project_id,category_id,archived,sort_order,id,owner_id,created_at_ms,updated_at_ms)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
@@ -191,16 +196,21 @@ class DriftTaskRecords {
       );
     } else {
       final changed = await sql.write(
-        '''UPDATE tasks SET title=?,description=?,color_code=?,icon_code=?,priority_code=?,status_code=?,project_id=?,category_id=?,archived=?,sort_order=?,updated_at_ms=? WHERE id=? AND owner_id=?''',
+        '''UPDATE tasks SET title=?,description=?,color_code=?,icon_code=?,priority_code=?,status_code=?,project_id=?,category_id=?,archived=?,sort_order=?,updated_at_ms=? WHERE id=? AND owner_id=?
+        AND archived=? AND (status_code='cancelled')=?''',
         [
           ...values,
           DateTime.now().toUtc().millisecondsSinceEpoch,
           t.id,
           t.userId,
+          t.archived ? 1 : 0,
+          t.taskStatus == TaskStatus.cancelled ? 1 : 0,
         ],
         {'tasks'},
       );
-      if (changed != 1) throw StateError('Task not found.');
+      // A stale ordinary editor cannot undo cancellation or archival, or
+      // perform those transitions without resolving schedules and timers.
+      if (changed != 1) throw StateError('Task missing or lifecycle changed.');
     }
     await sql.write(
       'DELETE FROM task_tags WHERE task_id=? AND owner_id=?',
@@ -227,6 +237,11 @@ class DriftTaskRecords {
     }
     s.validate();
     if (create) {
+      if (s.status == TaskStatus.cancelled) {
+        throw StateError(
+          'Use the explicit work lifecycle action after saving.',
+        );
+      }
       await sql.write(
         'INSERT INTO subtasks(id,owner_id,task_id,title,description,priority_code,status_code,sort_order,created_at_ms,updated_at_ms) VALUES (?,?,?,?,?,?,?,?,?,?)',
         [
@@ -245,7 +260,7 @@ class DriftTaskRecords {
       );
     } else {
       final changed = await sql.write(
-        'UPDATE subtasks SET title=?,description=?,priority_code=?,status_code=?,sort_order=?,updated_at_ms=? WHERE id=? AND owner_id=? AND task_id=?',
+        'UPDATE subtasks SET title=?,description=?,priority_code=?,status_code=?,sort_order=?,updated_at_ms=? WHERE id=? AND owner_id=? AND task_id=? AND (status_code=\'cancelled\')=?',
         [
           s.title.trim(),
           s.description,
@@ -256,6 +271,7 @@ class DriftTaskRecords {
           s.id,
           s.userId,
           s.taskId,
+          s.status == TaskStatus.cancelled ? 1 : 0,
         ],
         {'subtasks'},
       );

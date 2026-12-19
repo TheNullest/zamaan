@@ -11,6 +11,8 @@ import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart
 import 'package:zamaan/features/task_center/domain/entities/schedule/recurrence_rule.dart';
 
 import '../history_filters.dart';
+import '../historical_organization_audit.dart';
+import '../../../domain/repositories/task/work_insights_repository.dart';
 
 import '../time_history_cubit.dart';
 import '../time_entry_editor.dart';
@@ -37,6 +39,8 @@ class HistoryView extends StatelessWidget {
     this.timer,
     this.openOccurrence,
     this.readReference,
+    this.insights,
+    this.historyOwner,
   });
 
   /// Factory for a view-owned workflow disposed by its provider.
@@ -60,6 +64,12 @@ class HistoryView extends StatelessWidget {
   /// Resolves historical labels for exact saved associations.
   final OccurrenceReferenceReader? readReference;
 
+  /// Optional append-only organization correction service for saved history.
+  final WorkInsightsRepository? insights;
+
+  /// Profile captured by the same route as the history Cubit.
+  final String? historyOwner;
+
   /// Renders current inputs/state; persistence commands remain delegated to workflow
   /// owners.
   @override
@@ -72,6 +82,8 @@ class HistoryView extends StatelessWidget {
       timer: timer,
       openOccurrence: openOccurrence,
       readReference: readReference,
+      insights: insights,
+      historyOwner: historyOwner,
     ),
   );
 }
@@ -90,6 +102,8 @@ class _HistoryContent extends StatefulWidget {
     this.timer,
     this.openOccurrence,
     this.readReference,
+    this.insights,
+    this.historyOwner,
   });
 
   /// Loader of display choices; writes revalidate owner integrity.
@@ -109,6 +123,12 @@ class _HistoryContent extends StatefulWidget {
 
   /// Read-only label source for already persisted occurrences.
   final OccurrenceReferenceReader? readReference;
+
+  /// Optional append-only organization correction service for saved history.
+  final WorkInsightsRepository? insights;
+
+  /// Profile captured by the same route as the history Cubit.
+  final String? historyOwner;
 
   /// Creates the view-owned draft/controller lifecycle state.
   @override
@@ -756,6 +776,14 @@ class _HistoryContentState extends State<_HistoryContent> {
           Text(
             '${_text('Original:', 'اصلی:')} ${entry.original.startsAt.toIso8601String()} ${_text('to', 'تا')} ${entry.original.endsAt?.toIso8601String() ?? _text('Open', 'باز')}',
           ),
+          if (entry.target != null && widget.insights != null)
+            HistoricalOrganizationAudit(
+              entry: entry,
+              repository: widget.insights,
+              owner: widget.historyOwner,
+              current: () =>
+                  mounted && !cubit.isClosed && selection?.current != false,
+            ),
           for (final event in entry.clockEvents)
             Padding(
               padding: const EdgeInsets.only(top: 8),

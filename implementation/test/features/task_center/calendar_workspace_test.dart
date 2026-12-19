@@ -204,14 +204,11 @@ Future<CalendarCubit> _setup(_Storage storage, {bool dense = false}) async {
   return sl<CalendarCubit>();
 }
 
-/// Unmount before closing SQLite and drain Drift's deferred widget-clock cleanup.
-Future<void> _close(WidgetTester tester) async {
-  await tester.pumpWidget(const SizedBox.shrink());
-  final closed = sl.reset();
-  await tester.pumpAndSettle();
-  await tester.pump(Duration.zero);
-  await closed;
-}
+/// Uses the bounded cross-clock disposal already used by the occurrence
+/// workflows. Both real I/O and simulated widget callbacks can finish while
+/// closing the route-owned workers and SQLite.
+Future<void> _close(WidgetTester tester) =>
+    _closeOccurrenceActivityFixture(tester);
 
 /// Renders the real branch with the app locales and test-selected theme and
 /// text scale. The same worker survives every rebuild in the scenario.

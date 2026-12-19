@@ -1,6 +1,8 @@
 // Composes local-profile redirects, target routes and persistent tab navigation. Dependency
 // lookup is confined to this composition boundary.
 //
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
@@ -58,6 +60,8 @@ GoRouter createAppRouter(
       GoRoute(
         path: RoutePaths.reportHistory,
         builder: (_, state) => HistoryView(
+          insights: services<WorkInsightsRepository>(),
+          historyOwner: provider.userId,
           initialFilter: state.extra is HistoryFilter
               ? state.extra as HistoryFilter
               : null,
@@ -77,6 +81,8 @@ GoRouter createAppRouter(
             ? null
             : RoutePaths.home,
         builder: (_, state) => HistoryView(
+          insights: services<WorkInsightsRepository>(),
+          historyOwner: provider.userId,
           initialFilter: state.extra is HistoryFilter
               ? state.extra as HistoryFilter
               : null,
@@ -154,6 +160,8 @@ GoRouter createAppRouter(
             readReference: activities.reference,
             taskId: taskId,
             schedules: services<ScheduleRepository>(),
+            lifecycle: services<WorkLifecycleRepository>(),
+            insights: services<WorkInsightsRepository>(),
             deadlines: services<DeadlineRepository>(),
             deadlineIdentity: provider,
             createCubit: (id) => services<TaskFormCubit>(param1: id),

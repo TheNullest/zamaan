@@ -68,12 +68,28 @@ information from explicitly supplied projection context.
 - Reporting semantics for overlapping time (resolved by the Phase 7.15 decision
   register below; implementation remains pending).
 - Goal unit changes, scope conversion and revision policies outside approved S8.
-- Archival/deletion consequences and historical attribution after target moves
-  remain deferred; no destructive cascade. Reminder-specific decisions need not
-  block schedule storage.
+- Destructive deletion cascades remain deferred. Phase 8.1 adopts the bounded
+  lifecycle, attribution and estimate rules below. Reminder-specific decisions
+  need not block schedule storage.
 
 These do not block unrelated foundation work. Implementations must not silently
 turn proposals into product requirements or perform destructive cascades.
+
+## Phase 8.1 work lifecycle, attribution and effort
+
+| ID | Behavior |
+|---|---|
+| FR-LIFE-01 | Cancel and explicitly reopen an exact task or subtask. Cancellation blocks new timers, schedule execution and new goal activity. Stop every running or paused timer for that exact target using the clock-aware timer workflow before committing. A parent review presents independent subtask consequences, and those children retain their separate execution. Completion, linked occurrences, time and goal revisions remain available. Reopening returns cancelled work to Pending. |
+| FR-LIFE-02 | Archive a task without changing its completion status. Archived tasks are accessible in the dedicated list filter and from historical records. Archive and unarchive require explicit review. Retire existing schedules and future reminders for the affected target on the recorded boundary. Reopening or unarchiving restores task eligibility. An explicit new schedule is required to resume scheduled execution. Preserve the old rule and recorded placement evidence. |
+| FR-HIST-02 | Capture project, category and tag identities and labels at the start of each new timer segment, including resumed segments. Subtasks use their parent membership at that instant. Legacy and retrospectively recorded manual entries have unknown original attribution. Associated stopped time may be explicitly reassociated to the target’s current membership with a reason, timestamp and retained original and prior revisions. Use the resulting attribution for time reports, separately from live organization filters. |
+| FR-EFFORT-01 | Estimate optional positive minutes for an exact saved work target. The current estimate is a lifetime budget for all directly associated work, recurring or unscheduled. Apply it once to the target. Child comparisons use their own estimates and effective closed time. Exclude children from the parent and standalone records from all targets. Use the canonical additive time sum with corrections. A missing estimate stays unknown. Period reports retain clipped actuals and show the lifetime comparison separately when the user chooses an exact target. Versioned occurrence budgets and historical period plans remain outside this increment. |
+
+These rules preserve the independent child, time-accounting and goal revision
+contracts. A retired series keeps cached elapsed placements and linked or
+completed occurrences. A cancellation or archive review retires the ongoing
+range, current floating day, and future placements. Timed cutoffs use the
+captured instant and floating rows use a civil day. Native reminder cleanup
+follows committed eligibility through the existing reconciliation worker.
 
 ## Approved Phase 7.8 portable recovery policy (2026-12-12)
 

@@ -11,6 +11,77 @@ import 'package:zamaan/core/data/database/zamaan_database.dart';
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
 /// releases resources and removes only suite-owned temporary files.
 void main() {
+  test('v10 upgrade retains legacy time and leaves organization and effort unknown', () async {
+    final folder = await Directory.systemTemp.createTemp('zamaan-v10-to-v11-');
+    final file = File('${folder.path}/v10.sqlite');
+    try {
+      final current = ZamaanDatabase(NativeDatabase(file));
+      await current.initialize();
+      await current.close();
+      final raw = sqlite.sqlite3.open(file.path);
+      try {
+        // Phase 8.1 is additive. Removing exactly its three tables yields the
+        // old structure without rewriting or normalizing reviewed fixtures.
+        raw.execute('''
+          DROP TABLE time_organization_attributions;
+          DROP TABLE work_effort_estimates;
+          DROP TABLE schedule_lifecycle_cutoffs;
+          INSERT INTO local_profiles(id,display_name,created_at_ms) VALUES('owner','Local',0);
+          INSERT INTO tasks(id,owner_id,title,color_code,icon_code,priority_code,status_code,created_at_ms)
+            VALUES('task','owner','Original',0,1,'medium','done',0);
+          INSERT INTO time_sessions VALUES('session','owner','task',NULL,NULL,'stopped','timer',1000);
+          INSERT INTO time_segments VALUES('segment','owner','session',1000,2000);
+          PRAGMA user_version=10;
+        ''');
+      } finally {
+        raw.close();
+      }
+      final reopened = ZamaanDatabase(NativeDatabase(file));
+      try {
+        await reopened.initialize();
+        expect(
+          (await reopened.customSelect('PRAGMA user_version').getSingle())
+              .data
+              .values
+              .single,
+          11,
+        );
+        expect(
+          (await reopened
+                  .customSelect('SELECT ended_at_ms FROM time_segments')
+                  .getSingle())
+              .read<int>('ended_at_ms'),
+          2000,
+        );
+        expect(
+          (await reopened
+                  .customSelect('SELECT status_code FROM tasks')
+                  .getSingle())
+              .read<String>('status_code'),
+          'done',
+        );
+        for (final table in const [
+          'time_organization_attributions',
+          'work_effort_estimates',
+          'schedule_lifecycle_cutoffs',
+        ]) {
+          expect(
+            await reopened.customSelect('SELECT * FROM $table').get(),
+            isEmpty,
+          );
+        }
+        expect(
+          await reopened.customSelect('PRAGMA foreign_key_check').get(),
+          isEmpty,
+        );
+      } finally {
+        await reopened.close();
+      }
+    } finally {
+      await folder.delete(recursive: true);
+    }
+  });
+
   // Reconstruct the exact published v9 shape from the immutable v8 fixture
   // and its additive deadline DDL. Keep all old fixtures unchanged.
   for (final conflict in [false, true]) {
@@ -83,7 +154,7 @@ CREATE TABLE work_deadlines (
           try {
             expect(
               reopened.select('PRAGMA user_version').single.values.single,
-              conflict ? 9 : 10,
+              conflict ? 9 : 11,
             );
             expect(
               reopened
@@ -156,7 +227,7 @@ CREATE TABLE work_deadlines (
                     .data
                     .values
                     .single,
-                10,
+                11,
               );
               expect(
                 await db.customSelect('PRAGMA foreign_key_check').get(),
@@ -179,7 +250,7 @@ CREATE TABLE work_deadlines (
           try {
             expect(
               reopened.select('PRAGMA user_version').single.values.single,
-              conflict ? 8 : 10,
+              conflict ? 8 : 11,
             );
             expect(
               reopened.select('SELECT title FROM tasks').single.values.single,
@@ -253,7 +324,7 @@ CREATE TABLE work_deadlines (
                 .data
                 .values
                 .single,
-            10,
+            11,
           );
           expect(
             await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -316,7 +387,7 @@ CREATE TABLE work_deadlines (
               .data
               .values
               .single,
-          10,
+          11,
         );
         expect(
           await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -373,7 +444,7 @@ CREATE TABLE work_deadlines (
             .data
             .values
             .single,
-        10,
+        11,
       );
       expect(
         (await db.customSelect('SELECT * FROM time_sessions').get()).length,
@@ -597,7 +668,7 @@ CREATE TABLE work_deadlines (
               .data
               .values
               .single,
-          10,
+          11,
         );
         expect((await db.select(db.tasks).get()).single.title, 'Existing task');
         expect(

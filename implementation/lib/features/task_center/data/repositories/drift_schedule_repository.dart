@@ -61,7 +61,9 @@ class DriftScheduleRepository
     final parameters = List.filled(scheduleIds.length, '?').join(',');
     final rows = await _sql.select(
       '$_definitions WHERE s.owner_id=? AND r.revision=s.current_revision '
-      'AND s.id IN ($parameters) ORDER BY s.id',
+      'AND s.id IN ($parameters) AND (${WorkRecordAccess.executableTarget('s')}) '
+      'AND NOT EXISTS(SELECT 1 FROM schedule_lifecycle_cutoffs cut WHERE cut.schedule_id=s.id) '
+      'ORDER BY s.id',
       [owner, ...scheduleIds],
     ).get();
     return rows.map(_definition).toList(growable: false);
@@ -159,6 +161,7 @@ class DriftScheduleRepository
     };
     return ScheduleDefinition(
       id: row.read<String>('id'),
+      lifecycleRetired: row.data['lifecycle_retired'] == 1,
       ownerId: row.read<String>('owner_id'),
       target: access.target(row),
       revision: row.read<int>('revision'),
@@ -166,9 +169,13 @@ class DriftScheduleRepository
     );
   }
 
-  /// Immutable revision data plus the schedule's stable target.
-  static const _definitions = '''
-    SELECT s.id,s.task_id,s.subtask_id,s.current_revision,r.*
+  /// Rule snapshot, stable owner, and current lifecycle metadata used by
+  /// schedule editors and selected occurrence activity routes.
+  static final _definitions =
+      '''
+    SELECT s.id,s.task_id,s.subtask_id,s.current_revision,r.*,
+      (NOT (${WorkRecordAccess.executableTarget('s')}) OR
+        (${WorkRecordAccess.hasLifecycleCutoff('s')})) AS lifecycle_retired
     FROM schedules s JOIN schedule_revisions r ON r.schedule_id=s.id AND r.owner_id=s.owner_id''';
 
   /// Loads the exact owned revision and optionally checks the current pointer
@@ -308,6 +315,7 @@ class DriftScheduleRepository
         if (owner != expectedOwner) throw StateError('The profile changed.');
         _expectEditOwner(owner);
       }
+      await access.validateExecutableTarget(target);
       if (id.isEmpty) throw ArgumentError('A schedule requires an ID.');
       // The target FK checks existence and owner. Any failed child constraint
       // rolls back the initial schedule row.
@@ -519,7 +527,13 @@ class DriftScheduleRepository
     '''$_definitions WHERE s.owner_id=? AND s.task_id IS ? AND s.subtask_id IS ?
       AND r.revision=s.current_revision ORDER BY s.id''',
     [access.owner, ...access.columns(target)],
-    {'schedules', 'schedule_revisions'},
+    {
+      'schedules',
+      'schedule_revisions',
+      'schedule_lifecycle_cutoffs',
+      'tasks',
+      'subtasks',
+    },
   );
 
   /// Watches materialization inputs, never the projection table it writes.
@@ -554,6 +568,7 @@ class DriftScheduleRepository
           'schedules',
           'schedule_revisions',
           'schedule_exceptions',
+          'schedule_lifecycle_cutoffs',
           'tasks',
           'subtasks',
           'task_tags',
@@ -777,6 +792,7 @@ class DriftScheduleRepository
   ) => _sql.attempt(() async {
     final owner = access.owner;
     return _sql.transaction(() async {
+      await access.validateScheduleExecution(occurrence.scheduleId);
       final original = occurrence.original;
       if (original == null ||
           occurrence.state != ScheduledOccurrenceState.planned) {
@@ -967,6 +983,7 @@ class DriftScheduleRepository
     final owner = access.owner;
     return _sql.transaction(() async {
       final current = await _checked(owner, schedule, current: true);
+      await access.validateScheduleExecution(current.id);
       final row = await _loadOccurrence(owner, occurrenceId);
       final item = _occurrence(row);
       if (item.scheduleId != current.id ||
@@ -1123,6 +1140,7 @@ class DriftScheduleRepository
     final changed = await _sql.write(
       '''UPDATE scheduled_occurrences AS o SET status=?, retained=1
         WHERE id=? AND owner_id=? AND status=? AND retired=0
+        AND (status='completed' OR (${WorkRecordAccess.scheduledExecution('o')}))
         AND NOT EXISTS(SELECT 1 FROM schedule_exceptions e WHERE e.schedule_id=o.schedule_id
           AND e.nominal_key=o.nominal_key AND e.owner_id=o.owner_id AND e.kind='skip')''',
       [
@@ -1188,6 +1206,7 @@ class DriftScheduleRepository
         );
       }
       await _requireExecutionOwner(owner, current);
+      if (completed) await access.validateExecutableTarget(schedule.target);
       await _writeExecutionState(owner, id, completed: completed);
       final saved = _editState(schedule, await _loadOccurrence(owner, id));
       await _requireExecutionOwner(owner, current);
@@ -1212,6 +1231,7 @@ class DriftScheduleRepository
     return _sql.transaction(() async {
       await _requireExecutionOwner(owner, current);
       final schedule = await _checked(owner, observed.schedule, current: true);
+      await access.validateScheduleExecution(schedule.id);
       if (schedule != observed.schedule) {
         throw ScheduleEditFailure(
           ScheduleEditError.stale,
@@ -1383,6 +1403,7 @@ class DriftScheduleRepository
         LEFT JOIN subtasks sub ON sub.id=s.subtask_id AND sub.owner_id=s.owner_id
         JOIN tasks t ON t.id=coalesce(s.task_id,sub.task_id) AND t.owner_id=s.owner_id
         WHERE o.owner_id=? AND o.retired=0 AND e.kind IS NOT 'skip' AND ($window)
+        AND (o.status='completed' OR activity OR (${WorkRecordAccess.visibleScheduleHistory('o')}))
         ${target == null ? '' : 'AND s.task_id IS ? AND s.subtask_id IS ?'}
         AND (? IS NULL OR t.project_id=?) AND (? IS NULL OR t.category_id=?)
         AND (? IS NULL OR EXISTS(SELECT 1 FROM task_tags tt
@@ -1412,6 +1433,7 @@ class DriftScheduleRepository
             'scheduled_occurrences',
             'time_sessions',
             'goal_progress',
+            'schedule_lifecycle_cutoffs',
             'schedule_revisions',
             'schedule_exceptions',
             'schedules',

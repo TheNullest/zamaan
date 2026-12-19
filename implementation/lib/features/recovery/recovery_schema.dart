@@ -128,6 +128,22 @@ final _sections = [
     'id',
     'id segment_id kind observed_at_ms# expected_at_ms#? resolution? resolved_at_ms#? credited_end_ms#? reason?',
   ),
+  _Section(
+    'schedule_lifecycle_cutoffs',
+    'schedule_id',
+    'schedule_id owner_id cutoff_ms# cutoff_day#',
+  ),
+  _Section(
+    'work_effort_estimates',
+    'id',
+    'id owner_id task_id? subtask_id? minutes#',
+  ),
+  _Section(
+    'time_organization_attributions',
+    'segment_id,revision',
+    'segment_id revision# captured_at_ms# project_id? project_title?'
+        ' category_id? category_title? tags_json reason?',
+  ),
 ];
 
 /// The authenticated payload-v1 manifest ends before v9 deadlines. Never

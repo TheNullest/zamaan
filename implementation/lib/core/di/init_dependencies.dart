@@ -36,6 +36,10 @@ import 'package:zamaan/features/task_center/presentation/tasks/bloc/task_form/ta
 import 'package:zamaan/shared/presentation/navigation/router.dart';
 import 'package:zamaan/shared/presentation/navigation/router_refresh_notifier.dart';
 import 'package:zamaan/features/task_center/data/repositories/work_record_access.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_work_insights_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_insights_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_task_goal_repository.dart';
 import 'package:zamaan/features/task_center/data/repositories/drift_deadline_repository.dart';
 import 'package:zamaan/features/task_center/domain/repositories/deadline_repository.dart';
@@ -209,6 +213,12 @@ Future<void> _buildGraph(
     ),
   );
   final access = WorkRecordAccess(store, identity, clock: clock);
+  services.registerSingleton<WorkLifecycleRepository>(
+    DriftWorkLifecycleRepository(access),
+  );
+  services.registerSingleton<WorkInsightsRepository>(
+    DriftWorkInsightsRepository(access),
+  );
   // Both contracts expose one repository and one historical target authority.
   final goals = DriftTaskGoalRepository(access);
   services.registerSingleton<TaskGoalRepository>(goals);

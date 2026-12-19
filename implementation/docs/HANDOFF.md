@@ -1776,3 +1776,31 @@ The dashboard now supports task search, lifecycle and organization filters, sort
 ## Phase 8.0-D - Time Tracking, Goals, History & Reporting Experience
 
 Locally accepted on 36 distinct focused cases. Workspace timer access, localized civil periods and manual duration input, corrected-time audit display, daily report totals and exact report/goal history links are available. No Android device was online. The [milestone](development/milestones/8.0-D.md) records validation, next device checks and decisions still needed. Publication requires separate authorization.
+
+
+## Phase 8.0-D publication and Phase 8.1 work
+
+Phase 8.0-D was published at `a8634ebe51775e063199920610fad7445ac95bb6`
+(tree `96c7c3412fa7021a57fd4635ea7fce22746a0de7`) on
+`feature/presentation-layer`. The live branch was independently read after
+the push. All 23 authorized paths matched the accepted inventory. The 22
+payload hashes in the manifest matched the working files before staging.
+The 36 focused cases, zero analysis issues, and 14 formatted Dart paths
+remain inherited 8.0-D acceptance evidence.
+
+Phase 8.1 adds reversible task archive, task and subtask cancellation and
+reopening, estimate entry, historical organization attribution and reports.
+Restore activity with an explicit new schedule. See the [milestone](development/milestones/8.1.md)
+and [approved behavior](REQUIREMENTS.md#phase-81-work-lifecycle-attribution-and-effort)
+for scope and validation. Host validation covered 562 distinct cases across the serial and passing
+repair runs, with clean analysis and formatting. Independent acceptance,
+physical qualification and separate publication authorization are pending.
+
+## Phase 8.1-A — Android qualification and lifecycle stabilization
+
+The lifecycle transaction now rejects reviews opened for a different task or
+subtask, including when both targets have identical consequences. The phone
+previously returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`
+and was unavailable for a fresh attempt. Focused Windows validation and an
+isolated Android 14 emulator smoke are recorded in the [milestone](development/milestones/8.1-A.md).
+Physical Android, release signing and production recovery remain open.

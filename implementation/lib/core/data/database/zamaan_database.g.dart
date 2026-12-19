@@ -14068,6 +14068,1319 @@ class TimerClockEventsCompanion extends UpdateCompanion<TimerClockEvent> {
   }
 }
 
+class ScheduleLifecycleCutoffs extends Table
+    with TableInfo<ScheduleLifecycleCutoffs, ScheduleLifecycleCutoff> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ScheduleLifecycleCutoffs(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  late final GeneratedColumn<String> scheduleId = GeneratedColumn<String>(
+    'schedule_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _cutoffMsMeta = const VerificationMeta(
+    'cutoffMs',
+  );
+  late final GeneratedColumn<int> cutoffMs = GeneratedColumn<int>(
+    'cutoff_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _cutoffDayMeta = const VerificationMeta(
+    'cutoffDay',
+  );
+  late final GeneratedColumn<int> cutoffDay = GeneratedColumn<int>(
+    'cutoff_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scheduleId,
+    ownerId,
+    cutoffMs,
+    cutoffDay,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'schedule_lifecycle_cutoffs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduleLifecycleCutoff> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduleIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('cutoff_ms')) {
+      context.handle(
+        _cutoffMsMeta,
+        cutoffMs.isAcceptableOrUnknown(data['cutoff_ms']!, _cutoffMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cutoffMsMeta);
+    }
+    if (data.containsKey('cutoff_day')) {
+      context.handle(
+        _cutoffDayMeta,
+        cutoffDay.isAcceptableOrUnknown(data['cutoff_day']!, _cutoffDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cutoffDayMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scheduleId};
+  @override
+  ScheduleLifecycleCutoff map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduleLifecycleCutoff(
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      cutoffMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cutoff_ms'],
+      )!,
+      cutoffDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cutoff_day'],
+      )!,
+    );
+  }
+
+  @override
+  ScheduleLifecycleCutoffs createAlias(String alias) {
+    return ScheduleLifecycleCutoffs(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(schedule_id, owner_id)REFERENCES schedules(id, owner_id)ON DELETE RESTRICT',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ScheduleLifecycleCutoff extends DataClass
+    implements Insertable<ScheduleLifecycleCutoff> {
+  final String scheduleId;
+  final String ownerId;
+  final int cutoffMs;
+  final int cutoffDay;
+  const ScheduleLifecycleCutoff({
+    required this.scheduleId,
+    required this.ownerId,
+    required this.cutoffMs,
+    required this.cutoffDay,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schedule_id'] = Variable<String>(scheduleId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['cutoff_ms'] = Variable<int>(cutoffMs);
+    map['cutoff_day'] = Variable<int>(cutoffDay);
+    return map;
+  }
+
+  ScheduleLifecycleCutoffsCompanion toCompanion(bool nullToAbsent) {
+    return ScheduleLifecycleCutoffsCompanion(
+      scheduleId: Value(scheduleId),
+      ownerId: Value(ownerId),
+      cutoffMs: Value(cutoffMs),
+      cutoffDay: Value(cutoffDay),
+    );
+  }
+
+  factory ScheduleLifecycleCutoff.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduleLifecycleCutoff(
+      scheduleId: serializer.fromJson<String>(json['schedule_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      cutoffMs: serializer.fromJson<int>(json['cutoff_ms']),
+      cutoffDay: serializer.fromJson<int>(json['cutoff_day']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'schedule_id': serializer.toJson<String>(scheduleId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'cutoff_ms': serializer.toJson<int>(cutoffMs),
+      'cutoff_day': serializer.toJson<int>(cutoffDay),
+    };
+  }
+
+  ScheduleLifecycleCutoff copyWith({
+    String? scheduleId,
+    String? ownerId,
+    int? cutoffMs,
+    int? cutoffDay,
+  }) => ScheduleLifecycleCutoff(
+    scheduleId: scheduleId ?? this.scheduleId,
+    ownerId: ownerId ?? this.ownerId,
+    cutoffMs: cutoffMs ?? this.cutoffMs,
+    cutoffDay: cutoffDay ?? this.cutoffDay,
+  );
+  ScheduleLifecycleCutoff copyWithCompanion(
+    ScheduleLifecycleCutoffsCompanion data,
+  ) {
+    return ScheduleLifecycleCutoff(
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      cutoffMs: data.cutoffMs.present ? data.cutoffMs.value : this.cutoffMs,
+      cutoffDay: data.cutoffDay.present ? data.cutoffDay.value : this.cutoffDay,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleLifecycleCutoff(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('cutoffMs: $cutoffMs, ')
+          ..write('cutoffDay: $cutoffDay')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scheduleId, ownerId, cutoffMs, cutoffDay);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduleLifecycleCutoff &&
+          other.scheduleId == this.scheduleId &&
+          other.ownerId == this.ownerId &&
+          other.cutoffMs == this.cutoffMs &&
+          other.cutoffDay == this.cutoffDay);
+}
+
+class ScheduleLifecycleCutoffsCompanion
+    extends UpdateCompanion<ScheduleLifecycleCutoff> {
+  final Value<String> scheduleId;
+  final Value<String> ownerId;
+  final Value<int> cutoffMs;
+  final Value<int> cutoffDay;
+  final Value<int> rowid;
+  const ScheduleLifecycleCutoffsCompanion({
+    this.scheduleId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.cutoffMs = const Value.absent(),
+    this.cutoffDay = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduleLifecycleCutoffsCompanion.insert({
+    required String scheduleId,
+    required String ownerId,
+    required int cutoffMs,
+    required int cutoffDay,
+    this.rowid = const Value.absent(),
+  }) : scheduleId = Value(scheduleId),
+       ownerId = Value(ownerId),
+       cutoffMs = Value(cutoffMs),
+       cutoffDay = Value(cutoffDay);
+  static Insertable<ScheduleLifecycleCutoff> custom({
+    Expression<String>? scheduleId,
+    Expression<String>? ownerId,
+    Expression<int>? cutoffMs,
+    Expression<int>? cutoffDay,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (cutoffMs != null) 'cutoff_ms': cutoffMs,
+      if (cutoffDay != null) 'cutoff_day': cutoffDay,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduleLifecycleCutoffsCompanion copyWith({
+    Value<String>? scheduleId,
+    Value<String>? ownerId,
+    Value<int>? cutoffMs,
+    Value<int>? cutoffDay,
+    Value<int>? rowid,
+  }) {
+    return ScheduleLifecycleCutoffsCompanion(
+      scheduleId: scheduleId ?? this.scheduleId,
+      ownerId: ownerId ?? this.ownerId,
+      cutoffMs: cutoffMs ?? this.cutoffMs,
+      cutoffDay: cutoffDay ?? this.cutoffDay,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<String>(scheduleId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (cutoffMs.present) {
+      map['cutoff_ms'] = Variable<int>(cutoffMs.value);
+    }
+    if (cutoffDay.present) {
+      map['cutoff_day'] = Variable<int>(cutoffDay.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleLifecycleCutoffsCompanion(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('cutoffMs: $cutoffMs, ')
+          ..write('cutoffDay: $cutoffDay, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class WorkEffortEstimates extends Table
+    with TableInfo<WorkEffortEstimates, WorkEffortEstimate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  WorkEffortEstimates(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _subtaskIdMeta = const VerificationMeta(
+    'subtaskId',
+  );
+  late final GeneratedColumn<String> subtaskId = GeneratedColumn<String>(
+    'subtask_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta(
+    'minutes',
+  );
+  late final GeneratedColumn<int> minutes = GeneratedColumn<int>(
+    'minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (minutes BETWEEN 1 AND 525600)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    taskId,
+    subtaskId,
+    minutes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'work_effort_estimates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkEffortEstimate> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('subtask_id')) {
+      context.handle(
+        _subtaskIdMeta,
+        subtaskId.isAcceptableOrUnknown(data['subtask_id']!, _subtaskIdMeta),
+      );
+    }
+    if (data.containsKey('minutes')) {
+      context.handle(
+        _minutesMeta,
+        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_minutesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkEffortEstimate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkEffortEstimate(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      subtaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtask_id'],
+      ),
+      minutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes'],
+      )!,
+    );
+  }
+
+  @override
+  WorkEffortEstimates createAlias(String alias) {
+    return WorkEffortEstimates(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((task_id IS NOT NULL AND subtask_id IS NULL AND id = \'task:\' || task_id)OR(task_id IS NULL AND subtask_id IS NOT NULL AND id = \'subtask:\' || subtask_id))',
+    'FOREIGN KEY(task_id, owner_id)REFERENCES tasks(id, owner_id)ON DELETE CASCADE',
+    'FOREIGN KEY(subtask_id, owner_id)REFERENCES subtasks(id, owner_id)ON DELETE CASCADE',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class WorkEffortEstimate extends DataClass
+    implements Insertable<WorkEffortEstimate> {
+  final String id;
+  final String ownerId;
+  final String? taskId;
+  final String? subtaskId;
+  final int minutes;
+  const WorkEffortEstimate({
+    required this.id,
+    required this.ownerId,
+    this.taskId,
+    this.subtaskId,
+    required this.minutes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    if (!nullToAbsent || subtaskId != null) {
+      map['subtask_id'] = Variable<String>(subtaskId);
+    }
+    map['minutes'] = Variable<int>(minutes);
+    return map;
+  }
+
+  WorkEffortEstimatesCompanion toCompanion(bool nullToAbsent) {
+    return WorkEffortEstimatesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      subtaskId: subtaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtaskId),
+      minutes: Value(minutes),
+    );
+  }
+
+  factory WorkEffortEstimate.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkEffortEstimate(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      taskId: serializer.fromJson<String?>(json['task_id']),
+      subtaskId: serializer.fromJson<String?>(json['subtask_id']),
+      minutes: serializer.fromJson<int>(json['minutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'task_id': serializer.toJson<String?>(taskId),
+      'subtask_id': serializer.toJson<String?>(subtaskId),
+      'minutes': serializer.toJson<int>(minutes),
+    };
+  }
+
+  WorkEffortEstimate copyWith({
+    String? id,
+    String? ownerId,
+    Value<String?> taskId = const Value.absent(),
+    Value<String?> subtaskId = const Value.absent(),
+    int? minutes,
+  }) => WorkEffortEstimate(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    subtaskId: subtaskId.present ? subtaskId.value : this.subtaskId,
+    minutes: minutes ?? this.minutes,
+  );
+  WorkEffortEstimate copyWithCompanion(WorkEffortEstimatesCompanion data) {
+    return WorkEffortEstimate(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      subtaskId: data.subtaskId.present ? data.subtaskId.value : this.subtaskId,
+      minutes: data.minutes.present ? data.minutes.value : this.minutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkEffortEstimate(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('minutes: $minutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ownerId, taskId, subtaskId, minutes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkEffortEstimate &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.taskId == this.taskId &&
+          other.subtaskId == this.subtaskId &&
+          other.minutes == this.minutes);
+}
+
+class WorkEffortEstimatesCompanion extends UpdateCompanion<WorkEffortEstimate> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String?> taskId;
+  final Value<String?> subtaskId;
+  final Value<int> minutes;
+  final Value<int> rowid;
+  const WorkEffortEstimatesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkEffortEstimatesCompanion.insert({
+    required String id,
+    required String ownerId,
+    this.taskId = const Value.absent(),
+    this.subtaskId = const Value.absent(),
+    required int minutes,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       minutes = Value(minutes);
+  static Insertable<WorkEffortEstimate> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? taskId,
+    Expression<String>? subtaskId,
+    Expression<int>? minutes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (taskId != null) 'task_id': taskId,
+      if (subtaskId != null) 'subtask_id': subtaskId,
+      if (minutes != null) 'minutes': minutes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkEffortEstimatesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String?>? taskId,
+    Value<String?>? subtaskId,
+    Value<int>? minutes,
+    Value<int>? rowid,
+  }) {
+    return WorkEffortEstimatesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      taskId: taskId ?? this.taskId,
+      subtaskId: subtaskId ?? this.subtaskId,
+      minutes: minutes ?? this.minutes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (subtaskId.present) {
+      map['subtask_id'] = Variable<String>(subtaskId.value);
+    }
+    if (minutes.present) {
+      map['minutes'] = Variable<int>(minutes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkEffortEstimatesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('taskId: $taskId, ')
+          ..write('subtaskId: $subtaskId, ')
+          ..write('minutes: $minutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TimeOrganizationAttributions extends Table
+    with TableInfo<TimeOrganizationAttributions, TimeOrganizationAttribution> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TimeOrganizationAttributions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _segmentIdMeta = const VerificationMeta(
+    'segmentId',
+  );
+  late final GeneratedColumn<String> segmentId = GeneratedColumn<String>(
+    'segment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES time_segments(id)ON DELETE RESTRICT',
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (revision >= 0)',
+  );
+  static const VerificationMeta _capturedAtMsMeta = const VerificationMeta(
+    'capturedAtMs',
+  );
+  late final GeneratedColumn<int> capturedAtMs = GeneratedColumn<int>(
+    'captured_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _projectTitleMeta = const VerificationMeta(
+    'projectTitle',
+  );
+  late final GeneratedColumn<String> projectTitle = GeneratedColumn<String>(
+    'project_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _categoryTitleMeta = const VerificationMeta(
+    'categoryTitle',
+  );
+  late final GeneratedColumn<String> categoryTitle = GeneratedColumn<String>(
+    'category_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _tagsJsonMeta = const VerificationMeta(
+    'tagsJson',
+  );
+  late final GeneratedColumn<String> tagsJson = GeneratedColumn<String>(
+    'tags_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    segmentId,
+    revision,
+    capturedAtMs,
+    projectId,
+    projectTitle,
+    categoryId,
+    categoryTitle,
+    tagsJson,
+    reason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'time_organization_attributions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimeOrganizationAttribution> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('segment_id')) {
+      context.handle(
+        _segmentIdMeta,
+        segmentId.isAcceptableOrUnknown(data['segment_id']!, _segmentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_segmentIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('captured_at_ms')) {
+      context.handle(
+        _capturedAtMsMeta,
+        capturedAtMs.isAcceptableOrUnknown(
+          data['captured_at_ms']!,
+          _capturedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_capturedAtMsMeta);
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    }
+    if (data.containsKey('project_title')) {
+      context.handle(
+        _projectTitleMeta,
+        projectTitle.isAcceptableOrUnknown(
+          data['project_title']!,
+          _projectTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('category_title')) {
+      context.handle(
+        _categoryTitleMeta,
+        categoryTitle.isAcceptableOrUnknown(
+          data['category_title']!,
+          _categoryTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tags_json')) {
+      context.handle(
+        _tagsJsonMeta,
+        tagsJson.isAcceptableOrUnknown(data['tags_json']!, _tagsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagsJsonMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {segmentId, revision};
+  @override
+  TimeOrganizationAttribution map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimeOrganizationAttribution(
+      segmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}segment_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      capturedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}captured_at_ms'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      ),
+      projectTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_title'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      categoryTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_title'],
+      ),
+      tagsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tags_json'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+    );
+  }
+
+  @override
+  TimeOrganizationAttributions createAlias(String alias) {
+    return TimeOrganizationAttributions(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((project_id IS NULL)=(project_title IS NULL))',
+    'CHECK((category_id IS NULL)=(category_title IS NULL))',
+    'CHECK((revision = 0 AND reason IS NULL)OR(revision > 0 AND length(trim(reason)) > 0 AND reason IS NOT NULL))',
+    'PRIMARY KEY(segment_id, revision)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TimeOrganizationAttribution extends DataClass
+    implements Insertable<TimeOrganizationAttribution> {
+  final String segmentId;
+  final int revision;
+  final int capturedAtMs;
+  final String? projectId;
+  final String? projectTitle;
+  final String? categoryId;
+  final String? categoryTitle;
+  final String tagsJson;
+  final String? reason;
+  const TimeOrganizationAttribution({
+    required this.segmentId,
+    required this.revision,
+    required this.capturedAtMs,
+    this.projectId,
+    this.projectTitle,
+    this.categoryId,
+    this.categoryTitle,
+    required this.tagsJson,
+    this.reason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['segment_id'] = Variable<String>(segmentId);
+    map['revision'] = Variable<int>(revision);
+    map['captured_at_ms'] = Variable<int>(capturedAtMs);
+    if (!nullToAbsent || projectId != null) {
+      map['project_id'] = Variable<String>(projectId);
+    }
+    if (!nullToAbsent || projectTitle != null) {
+      map['project_title'] = Variable<String>(projectTitle);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || categoryTitle != null) {
+      map['category_title'] = Variable<String>(categoryTitle);
+    }
+    map['tags_json'] = Variable<String>(tagsJson);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    return map;
+  }
+
+  TimeOrganizationAttributionsCompanion toCompanion(bool nullToAbsent) {
+    return TimeOrganizationAttributionsCompanion(
+      segmentId: Value(segmentId),
+      revision: Value(revision),
+      capturedAtMs: Value(capturedAtMs),
+      projectId: projectId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projectId),
+      projectTitle: projectTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projectTitle),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      categoryTitle: categoryTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryTitle),
+      tagsJson: Value(tagsJson),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+    );
+  }
+
+  factory TimeOrganizationAttribution.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimeOrganizationAttribution(
+      segmentId: serializer.fromJson<String>(json['segment_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      capturedAtMs: serializer.fromJson<int>(json['captured_at_ms']),
+      projectId: serializer.fromJson<String?>(json['project_id']),
+      projectTitle: serializer.fromJson<String?>(json['project_title']),
+      categoryId: serializer.fromJson<String?>(json['category_id']),
+      categoryTitle: serializer.fromJson<String?>(json['category_title']),
+      tagsJson: serializer.fromJson<String>(json['tags_json']),
+      reason: serializer.fromJson<String?>(json['reason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'segment_id': serializer.toJson<String>(segmentId),
+      'revision': serializer.toJson<int>(revision),
+      'captured_at_ms': serializer.toJson<int>(capturedAtMs),
+      'project_id': serializer.toJson<String?>(projectId),
+      'project_title': serializer.toJson<String?>(projectTitle),
+      'category_id': serializer.toJson<String?>(categoryId),
+      'category_title': serializer.toJson<String?>(categoryTitle),
+      'tags_json': serializer.toJson<String>(tagsJson),
+      'reason': serializer.toJson<String?>(reason),
+    };
+  }
+
+  TimeOrganizationAttribution copyWith({
+    String? segmentId,
+    int? revision,
+    int? capturedAtMs,
+    Value<String?> projectId = const Value.absent(),
+    Value<String?> projectTitle = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    Value<String?> categoryTitle = const Value.absent(),
+    String? tagsJson,
+    Value<String?> reason = const Value.absent(),
+  }) => TimeOrganizationAttribution(
+    segmentId: segmentId ?? this.segmentId,
+    revision: revision ?? this.revision,
+    capturedAtMs: capturedAtMs ?? this.capturedAtMs,
+    projectId: projectId.present ? projectId.value : this.projectId,
+    projectTitle: projectTitle.present ? projectTitle.value : this.projectTitle,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    categoryTitle: categoryTitle.present
+        ? categoryTitle.value
+        : this.categoryTitle,
+    tagsJson: tagsJson ?? this.tagsJson,
+    reason: reason.present ? reason.value : this.reason,
+  );
+  TimeOrganizationAttribution copyWithCompanion(
+    TimeOrganizationAttributionsCompanion data,
+  ) {
+    return TimeOrganizationAttribution(
+      segmentId: data.segmentId.present ? data.segmentId.value : this.segmentId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      capturedAtMs: data.capturedAtMs.present
+          ? data.capturedAtMs.value
+          : this.capturedAtMs,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      projectTitle: data.projectTitle.present
+          ? data.projectTitle.value
+          : this.projectTitle,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      categoryTitle: data.categoryTitle.present
+          ? data.categoryTitle.value
+          : this.categoryTitle,
+      tagsJson: data.tagsJson.present ? data.tagsJson.value : this.tagsJson,
+      reason: data.reason.present ? data.reason.value : this.reason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeOrganizationAttribution(')
+          ..write('segmentId: $segmentId, ')
+          ..write('revision: $revision, ')
+          ..write('capturedAtMs: $capturedAtMs, ')
+          ..write('projectId: $projectId, ')
+          ..write('projectTitle: $projectTitle, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryTitle: $categoryTitle, ')
+          ..write('tagsJson: $tagsJson, ')
+          ..write('reason: $reason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    segmentId,
+    revision,
+    capturedAtMs,
+    projectId,
+    projectTitle,
+    categoryId,
+    categoryTitle,
+    tagsJson,
+    reason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimeOrganizationAttribution &&
+          other.segmentId == this.segmentId &&
+          other.revision == this.revision &&
+          other.capturedAtMs == this.capturedAtMs &&
+          other.projectId == this.projectId &&
+          other.projectTitle == this.projectTitle &&
+          other.categoryId == this.categoryId &&
+          other.categoryTitle == this.categoryTitle &&
+          other.tagsJson == this.tagsJson &&
+          other.reason == this.reason);
+}
+
+class TimeOrganizationAttributionsCompanion
+    extends UpdateCompanion<TimeOrganizationAttribution> {
+  final Value<String> segmentId;
+  final Value<int> revision;
+  final Value<int> capturedAtMs;
+  final Value<String?> projectId;
+  final Value<String?> projectTitle;
+  final Value<String?> categoryId;
+  final Value<String?> categoryTitle;
+  final Value<String> tagsJson;
+  final Value<String?> reason;
+  final Value<int> rowid;
+  const TimeOrganizationAttributionsCompanion({
+    this.segmentId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.capturedAtMs = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.projectTitle = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.categoryTitle = const Value.absent(),
+    this.tagsJson = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimeOrganizationAttributionsCompanion.insert({
+    required String segmentId,
+    required int revision,
+    required int capturedAtMs,
+    this.projectId = const Value.absent(),
+    this.projectTitle = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.categoryTitle = const Value.absent(),
+    required String tagsJson,
+    this.reason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : segmentId = Value(segmentId),
+       revision = Value(revision),
+       capturedAtMs = Value(capturedAtMs),
+       tagsJson = Value(tagsJson);
+  static Insertable<TimeOrganizationAttribution> custom({
+    Expression<String>? segmentId,
+    Expression<int>? revision,
+    Expression<int>? capturedAtMs,
+    Expression<String>? projectId,
+    Expression<String>? projectTitle,
+    Expression<String>? categoryId,
+    Expression<String>? categoryTitle,
+    Expression<String>? tagsJson,
+    Expression<String>? reason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (segmentId != null) 'segment_id': segmentId,
+      if (revision != null) 'revision': revision,
+      if (capturedAtMs != null) 'captured_at_ms': capturedAtMs,
+      if (projectId != null) 'project_id': projectId,
+      if (projectTitle != null) 'project_title': projectTitle,
+      if (categoryId != null) 'category_id': categoryId,
+      if (categoryTitle != null) 'category_title': categoryTitle,
+      if (tagsJson != null) 'tags_json': tagsJson,
+      if (reason != null) 'reason': reason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimeOrganizationAttributionsCompanion copyWith({
+    Value<String>? segmentId,
+    Value<int>? revision,
+    Value<int>? capturedAtMs,
+    Value<String?>? projectId,
+    Value<String?>? projectTitle,
+    Value<String?>? categoryId,
+    Value<String?>? categoryTitle,
+    Value<String>? tagsJson,
+    Value<String?>? reason,
+    Value<int>? rowid,
+  }) {
+    return TimeOrganizationAttributionsCompanion(
+      segmentId: segmentId ?? this.segmentId,
+      revision: revision ?? this.revision,
+      capturedAtMs: capturedAtMs ?? this.capturedAtMs,
+      projectId: projectId ?? this.projectId,
+      projectTitle: projectTitle ?? this.projectTitle,
+      categoryId: categoryId ?? this.categoryId,
+      categoryTitle: categoryTitle ?? this.categoryTitle,
+      tagsJson: tagsJson ?? this.tagsJson,
+      reason: reason ?? this.reason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (segmentId.present) {
+      map['segment_id'] = Variable<String>(segmentId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (capturedAtMs.present) {
+      map['captured_at_ms'] = Variable<int>(capturedAtMs.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (projectTitle.present) {
+      map['project_title'] = Variable<String>(projectTitle.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (categoryTitle.present) {
+      map['category_title'] = Variable<String>(categoryTitle.value);
+    }
+    if (tagsJson.present) {
+      map['tags_json'] = Variable<String>(tagsJson.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimeOrganizationAttributionsCompanion(')
+          ..write('segmentId: $segmentId, ')
+          ..write('revision: $revision, ')
+          ..write('capturedAtMs: $capturedAtMs, ')
+          ..write('projectId: $projectId, ')
+          ..write('projectTitle: $projectTitle, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryTitle: $categoryTitle, ')
+          ..write('tagsJson: $tagsJson, ')
+          ..write('reason: $reason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ZamaanDatabase extends GeneratedDatabase {
   _$ZamaanDatabase(QueryExecutor e) : super(e);
   $ZamaanDatabaseManager get managers => $ZamaanDatabaseManager(this);
@@ -14182,6 +15495,13 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     'clock_events_by_segment',
     'CREATE INDEX clock_events_by_segment ON timer_clock_events (segment_id)',
   );
+  late final ScheduleLifecycleCutoffs scheduleLifecycleCutoffs =
+      ScheduleLifecycleCutoffs(this);
+  late final WorkEffortEstimates workEffortEstimates = WorkEffortEstimates(
+    this,
+  );
+  late final TimeOrganizationAttributions timeOrganizationAttributions =
+      TimeOrganizationAttributions(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14233,6 +15553,9 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
     onePendingClockReview,
     oneClockReconstruction,
     clockEventsBySegment,
+    scheduleLifecycleCutoffs,
+    workEffortEstimates,
+    timeOrganizationAttributions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -14249,6 +15572,20 @@ abstract class _$ZamaanDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('work_deadlines', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('work_effort_estimates', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'subtasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('work_effort_estimates', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -21292,6 +22629,32 @@ final class $TimeSegmentsReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    TimeOrganizationAttributions,
+    List<TimeOrganizationAttribution>
+  >
+  _timeOrganizationAttributionsRefsTable(_$ZamaanDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.timeOrganizationAttributions,
+        aliasName:
+            'time_segments__id__time_organization_attributions__segment_id',
+      );
+
+  $TimeOrganizationAttributionsProcessedTableManager
+  get timeOrganizationAttributionsRefs {
+    final manager = $TimeOrganizationAttributionsTableManager(
+      $_db,
+      $_db.timeOrganizationAttributions,
+    ).filter((f) => f.segmentId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _timeOrganizationAttributionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $TimeSegmentsFilterComposer
@@ -21375,6 +22738,32 @@ class $TimeSegmentsFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> timeOrganizationAttributionsRefs(
+    Expression<bool> Function($TimeOrganizationAttributionsFilterComposer f) f,
+  ) {
+    final $TimeOrganizationAttributionsFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.timeOrganizationAttributions,
+          getReferencedColumn: (t) => t.segmentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $TimeOrganizationAttributionsFilterComposer(
+                $db: $db,
+                $table: $db.timeOrganizationAttributions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -21489,6 +22878,32 @@ class $TimeSegmentsAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> timeOrganizationAttributionsRefs<T extends Object>(
+    Expression<T> Function($TimeOrganizationAttributionsAnnotationComposer a) f,
+  ) {
+    final $TimeOrganizationAttributionsAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.timeOrganizationAttributions,
+          getReferencedColumn: (t) => t.segmentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $TimeOrganizationAttributionsAnnotationComposer(
+                $db: $db,
+                $table: $db.timeOrganizationAttributions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $TimeSegmentsTableManager
@@ -21507,6 +22922,7 @@ class $TimeSegmentsTableManager
           PrefetchHooks Function({
             bool timeCorrectionsRefs,
             bool timerClockEventsRefs,
+            bool timeOrganizationAttributionsRefs,
           })
         > {
   $TimeSegmentsTableManager(_$ZamaanDatabase db, TimeSegments table)
@@ -21561,12 +22977,18 @@ class $TimeSegmentsTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({timeCorrectionsRefs = false, timerClockEventsRefs = false}) {
+              ({
+                timeCorrectionsRefs = false,
+                timerClockEventsRefs = false,
+                timeOrganizationAttributionsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (timeCorrectionsRefs) db.timeCorrections,
                     if (timerClockEventsRefs) db.timerClockEvents,
+                    if (timeOrganizationAttributionsRefs)
+                      db.timeOrganizationAttributions,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -21611,6 +23033,26 @@ class $TimeSegmentsTableManager
                           referencedColumn: 'segment_id',
                           typedResults: items,
                         ),
+                      if (timeOrganizationAttributionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TimeSegment,
+                          TimeSegments,
+                          TimeOrganizationAttribution,
+                          TimeOrganizationAttributions
+                        >(
+                          currentTable: table,
+                          referencedTable: $TimeSegmentsReferences
+                              ._timeOrganizationAttributionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $TimeSegmentsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timeOrganizationAttributionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'segment_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -21634,6 +23076,7 @@ typedef $TimeSegmentsProcessedTableManager =
       PrefetchHooks Function({
         bool timeCorrectionsRefs,
         bool timerClockEventsRefs,
+        bool timeOrganizationAttributionsRefs,
       })
     >;
 typedef $TimeCorrectionsCreateCompanionBuilder =
@@ -24021,6 +25464,861 @@ typedef $TimerClockEventsProcessedTableManager =
       TimerClockEvent,
       PrefetchHooks Function({bool segmentId})
     >;
+typedef $ScheduleLifecycleCutoffsCreateCompanionBuilder =
+    ScheduleLifecycleCutoffsCompanion Function({
+      required String scheduleId,
+      required String ownerId,
+      required int cutoffMs,
+      required int cutoffDay,
+      Value<int> rowid,
+    });
+typedef $ScheduleLifecycleCutoffsUpdateCompanionBuilder =
+    ScheduleLifecycleCutoffsCompanion Function({
+      Value<String> scheduleId,
+      Value<String> ownerId,
+      Value<int> cutoffMs,
+      Value<int> cutoffDay,
+      Value<int> rowid,
+    });
+
+class $ScheduleLifecycleCutoffsFilterComposer
+    extends Composer<_$ZamaanDatabase, ScheduleLifecycleCutoffs> {
+  $ScheduleLifecycleCutoffsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cutoffMs => $composableBuilder(
+    column: $table.cutoffMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cutoffDay => $composableBuilder(
+    column: $table.cutoffDay,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ScheduleLifecycleCutoffsOrderingComposer
+    extends Composer<_$ZamaanDatabase, ScheduleLifecycleCutoffs> {
+  $ScheduleLifecycleCutoffsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cutoffMs => $composableBuilder(
+    column: $table.cutoffMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cutoffDay => $composableBuilder(
+    column: $table.cutoffDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ScheduleLifecycleCutoffsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, ScheduleLifecycleCutoffs> {
+  $ScheduleLifecycleCutoffsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get cutoffMs =>
+      $composableBuilder(column: $table.cutoffMs, builder: (column) => column);
+
+  GeneratedColumn<int> get cutoffDay =>
+      $composableBuilder(column: $table.cutoffDay, builder: (column) => column);
+}
+
+class $ScheduleLifecycleCutoffsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          ScheduleLifecycleCutoffs,
+          ScheduleLifecycleCutoff,
+          $ScheduleLifecycleCutoffsFilterComposer,
+          $ScheduleLifecycleCutoffsOrderingComposer,
+          $ScheduleLifecycleCutoffsAnnotationComposer,
+          $ScheduleLifecycleCutoffsCreateCompanionBuilder,
+          $ScheduleLifecycleCutoffsUpdateCompanionBuilder,
+          (
+            ScheduleLifecycleCutoff,
+            BaseReferences<
+              _$ZamaanDatabase,
+              ScheduleLifecycleCutoffs,
+              ScheduleLifecycleCutoff
+            >,
+          ),
+          ScheduleLifecycleCutoff,
+          PrefetchHooks Function()
+        > {
+  $ScheduleLifecycleCutoffsTableManager(
+    _$ZamaanDatabase db,
+    ScheduleLifecycleCutoffs table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ScheduleLifecycleCutoffsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ScheduleLifecycleCutoffsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ScheduleLifecycleCutoffsAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> scheduleId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> cutoffMs = const Value.absent(),
+                Value<int> cutoffDay = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleLifecycleCutoffsCompanion(
+                scheduleId: scheduleId,
+                ownerId: ownerId,
+                cutoffMs: cutoffMs,
+                cutoffDay: cutoffDay,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scheduleId,
+                required String ownerId,
+                required int cutoffMs,
+                required int cutoffDay,
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleLifecycleCutoffsCompanion.insert(
+                scheduleId: scheduleId,
+                ownerId: ownerId,
+                cutoffMs: cutoffMs,
+                cutoffDay: cutoffDay,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    ScheduleLifecycleCutoffs,
+                    ScheduleLifecycleCutoff
+                  >(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    ScheduleLifecycleCutoffs,
+                    ScheduleLifecycleCutoff
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ScheduleLifecycleCutoffsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      ScheduleLifecycleCutoffs,
+      ScheduleLifecycleCutoff,
+      $ScheduleLifecycleCutoffsFilterComposer,
+      $ScheduleLifecycleCutoffsOrderingComposer,
+      $ScheduleLifecycleCutoffsAnnotationComposer,
+      $ScheduleLifecycleCutoffsCreateCompanionBuilder,
+      $ScheduleLifecycleCutoffsUpdateCompanionBuilder,
+      (
+        ScheduleLifecycleCutoff,
+        BaseReferences<
+          _$ZamaanDatabase,
+          ScheduleLifecycleCutoffs,
+          ScheduleLifecycleCutoff
+        >,
+      ),
+      ScheduleLifecycleCutoff,
+      PrefetchHooks Function()
+    >;
+typedef $WorkEffortEstimatesCreateCompanionBuilder =
+    WorkEffortEstimatesCompanion Function({
+      required String id,
+      required String ownerId,
+      Value<String?> taskId,
+      Value<String?> subtaskId,
+      required int minutes,
+      Value<int> rowid,
+    });
+typedef $WorkEffortEstimatesUpdateCompanionBuilder =
+    WorkEffortEstimatesCompanion Function({
+      Value<String> id,
+      Value<String> ownerId,
+      Value<String?> taskId,
+      Value<String?> subtaskId,
+      Value<int> minutes,
+      Value<int> rowid,
+    });
+
+class $WorkEffortEstimatesFilterComposer
+    extends Composer<_$ZamaanDatabase, WorkEffortEstimates> {
+  $WorkEffortEstimatesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $WorkEffortEstimatesOrderingComposer
+    extends Composer<_$ZamaanDatabase, WorkEffortEstimates> {
+  $WorkEffortEstimatesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtaskId => $composableBuilder(
+    column: $table.subtaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $WorkEffortEstimatesAnnotationComposer
+    extends Composer<_$ZamaanDatabase, WorkEffortEstimates> {
+  $WorkEffortEstimatesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtaskId =>
+      $composableBuilder(column: $table.subtaskId, builder: (column) => column);
+
+  GeneratedColumn<int> get minutes =>
+      $composableBuilder(column: $table.minutes, builder: (column) => column);
+}
+
+class $WorkEffortEstimatesTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          WorkEffortEstimates,
+          WorkEffortEstimate,
+          $WorkEffortEstimatesFilterComposer,
+          $WorkEffortEstimatesOrderingComposer,
+          $WorkEffortEstimatesAnnotationComposer,
+          $WorkEffortEstimatesCreateCompanionBuilder,
+          $WorkEffortEstimatesUpdateCompanionBuilder,
+          (
+            WorkEffortEstimate,
+            BaseReferences<
+              _$ZamaanDatabase,
+              WorkEffortEstimates,
+              WorkEffortEstimate
+            >,
+          ),
+          WorkEffortEstimate,
+          PrefetchHooks Function()
+        > {
+  $WorkEffortEstimatesTableManager(
+    _$ZamaanDatabase db,
+    WorkEffortEstimates table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $WorkEffortEstimatesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $WorkEffortEstimatesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $WorkEffortEstimatesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                Value<int> minutes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkEffortEstimatesCompanion(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                minutes: minutes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                Value<String?> taskId = const Value.absent(),
+                Value<String?> subtaskId = const Value.absent(),
+                required int minutes,
+                Value<int> rowid = const Value.absent(),
+              }) => WorkEffortEstimatesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                taskId: taskId,
+                subtaskId: subtaskId,
+                minutes: minutes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<WorkEffortEstimates, WorkEffortEstimate>(table),
+                  BaseReferences<
+                    _$ZamaanDatabase,
+                    WorkEffortEstimates,
+                    WorkEffortEstimate
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $WorkEffortEstimatesProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      WorkEffortEstimates,
+      WorkEffortEstimate,
+      $WorkEffortEstimatesFilterComposer,
+      $WorkEffortEstimatesOrderingComposer,
+      $WorkEffortEstimatesAnnotationComposer,
+      $WorkEffortEstimatesCreateCompanionBuilder,
+      $WorkEffortEstimatesUpdateCompanionBuilder,
+      (
+        WorkEffortEstimate,
+        BaseReferences<
+          _$ZamaanDatabase,
+          WorkEffortEstimates,
+          WorkEffortEstimate
+        >,
+      ),
+      WorkEffortEstimate,
+      PrefetchHooks Function()
+    >;
+typedef $TimeOrganizationAttributionsCreateCompanionBuilder =
+    TimeOrganizationAttributionsCompanion Function({
+      required String segmentId,
+      required int revision,
+      required int capturedAtMs,
+      Value<String?> projectId,
+      Value<String?> projectTitle,
+      Value<String?> categoryId,
+      Value<String?> categoryTitle,
+      required String tagsJson,
+      Value<String?> reason,
+      Value<int> rowid,
+    });
+typedef $TimeOrganizationAttributionsUpdateCompanionBuilder =
+    TimeOrganizationAttributionsCompanion Function({
+      Value<String> segmentId,
+      Value<int> revision,
+      Value<int> capturedAtMs,
+      Value<String?> projectId,
+      Value<String?> projectTitle,
+      Value<String?> categoryId,
+      Value<String?> categoryTitle,
+      Value<String> tagsJson,
+      Value<String?> reason,
+      Value<int> rowid,
+    });
+
+final class $TimeOrganizationAttributionsReferences
+    extends
+        BaseReferences<
+          _$ZamaanDatabase,
+          TimeOrganizationAttributions,
+          TimeOrganizationAttribution
+        > {
+  $TimeOrganizationAttributionsReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static TimeSegments _segmentIdTable(_$ZamaanDatabase db) =>
+      db.timeSegments.createAlias(
+        'time_organization_attributions__segment_id__time_segments__id',
+      );
+
+  $TimeSegmentsProcessedTableManager get segmentId {
+    final $_column = $_itemColumn<String>('segment_id')!;
+
+    final manager = $TimeSegmentsTableManager(
+      $_db,
+      $_db.timeSegments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_segmentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $TimeOrganizationAttributionsFilterComposer
+    extends Composer<_$ZamaanDatabase, TimeOrganizationAttributions> {
+  $TimeOrganizationAttributionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get capturedAtMs => $composableBuilder(
+    column: $table.capturedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectTitle => $composableBuilder(
+    column: $table.projectTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryTitle => $composableBuilder(
+    column: $table.categoryTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagsJson => $composableBuilder(
+    column: $table.tagsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $TimeSegmentsFilterComposer get segmentId {
+    final $TimeSegmentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsFilterComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeOrganizationAttributionsOrderingComposer
+    extends Composer<_$ZamaanDatabase, TimeOrganizationAttributions> {
+  $TimeOrganizationAttributionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get capturedAtMs => $composableBuilder(
+    column: $table.capturedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectTitle => $composableBuilder(
+    column: $table.projectTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryTitle => $composableBuilder(
+    column: $table.categoryTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tagsJson => $composableBuilder(
+    column: $table.tagsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $TimeSegmentsOrderingComposer get segmentId {
+    final $TimeSegmentsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsOrderingComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeOrganizationAttributionsAnnotationComposer
+    extends Composer<_$ZamaanDatabase, TimeOrganizationAttributions> {
+  $TimeOrganizationAttributionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get capturedAtMs => $composableBuilder(
+    column: $table.capturedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get projectTitle => $composableBuilder(
+    column: $table.projectTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryTitle => $composableBuilder(
+    column: $table.categoryTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tagsJson =>
+      $composableBuilder(column: $table.tagsJson, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  $TimeSegmentsAnnotationComposer get segmentId {
+    final $TimeSegmentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.segmentId,
+      referencedTable: $db.timeSegments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TimeSegmentsAnnotationComposer(
+            $db: $db,
+            $table: $db.timeSegments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $TimeOrganizationAttributionsTableManager
+    extends
+        RootTableManager<
+          _$ZamaanDatabase,
+          TimeOrganizationAttributions,
+          TimeOrganizationAttribution,
+          $TimeOrganizationAttributionsFilterComposer,
+          $TimeOrganizationAttributionsOrderingComposer,
+          $TimeOrganizationAttributionsAnnotationComposer,
+          $TimeOrganizationAttributionsCreateCompanionBuilder,
+          $TimeOrganizationAttributionsUpdateCompanionBuilder,
+          (
+            TimeOrganizationAttribution,
+            $TimeOrganizationAttributionsReferences,
+          ),
+          TimeOrganizationAttribution,
+          PrefetchHooks Function({bool segmentId})
+        > {
+  $TimeOrganizationAttributionsTableManager(
+    _$ZamaanDatabase db,
+    TimeOrganizationAttributions table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TimeOrganizationAttributionsFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $TimeOrganizationAttributionsOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $TimeOrganizationAttributionsAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> segmentId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int> capturedAtMs = const Value.absent(),
+                Value<String?> projectId = const Value.absent(),
+                Value<String?> projectTitle = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> categoryTitle = const Value.absent(),
+                Value<String> tagsJson = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimeOrganizationAttributionsCompanion(
+                segmentId: segmentId,
+                revision: revision,
+                capturedAtMs: capturedAtMs,
+                projectId: projectId,
+                projectTitle: projectTitle,
+                categoryId: categoryId,
+                categoryTitle: categoryTitle,
+                tagsJson: tagsJson,
+                reason: reason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String segmentId,
+                required int revision,
+                required int capturedAtMs,
+                Value<String?> projectId = const Value.absent(),
+                Value<String?> projectTitle = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> categoryTitle = const Value.absent(),
+                required String tagsJson,
+                Value<String?> reason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimeOrganizationAttributionsCompanion.insert(
+                segmentId: segmentId,
+                revision: revision,
+                capturedAtMs: capturedAtMs,
+                projectId: projectId,
+                projectTitle: projectTitle,
+                categoryId: categoryId,
+                categoryTitle: categoryTitle,
+                tagsJson: tagsJson,
+                reason: reason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    TimeOrganizationAttributions,
+                    TimeOrganizationAttribution
+                  >(table),
+                  $TimeOrganizationAttributionsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({segmentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (segmentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.segmentId,
+                        referencedTable: $TimeOrganizationAttributionsReferences
+                            ._segmentIdTable(db),
+                        referencedColumn:
+                            $TimeOrganizationAttributionsReferences
+                                ._segmentIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $TimeOrganizationAttributionsProcessedTableManager =
+    ProcessedTableManager<
+      _$ZamaanDatabase,
+      TimeOrganizationAttributions,
+      TimeOrganizationAttribution,
+      $TimeOrganizationAttributionsFilterComposer,
+      $TimeOrganizationAttributionsOrderingComposer,
+      $TimeOrganizationAttributionsAnnotationComposer,
+      $TimeOrganizationAttributionsCreateCompanionBuilder,
+      $TimeOrganizationAttributionsUpdateCompanionBuilder,
+      (TimeOrganizationAttribution, $TimeOrganizationAttributionsReferences),
+      TimeOrganizationAttribution,
+      PrefetchHooks Function({bool segmentId})
+    >;
 
 class $ZamaanDatabaseManager {
   final _$ZamaanDatabase _db;
@@ -24078,4 +26376,13 @@ class $ZamaanDatabaseManager {
       $WorkDeadlinesTableManager(_db, _db.workDeadlines);
   $TimerClockEventsTableManager get timerClockEvents =>
       $TimerClockEventsTableManager(_db, _db.timerClockEvents);
+  $ScheduleLifecycleCutoffsTableManager get scheduleLifecycleCutoffs =>
+      $ScheduleLifecycleCutoffsTableManager(_db, _db.scheduleLifecycleCutoffs);
+  $WorkEffortEstimatesTableManager get workEffortEstimates =>
+      $WorkEffortEstimatesTableManager(_db, _db.workEffortEstimates);
+  $TimeOrganizationAttributionsTableManager get timeOrganizationAttributions =>
+      $TimeOrganizationAttributionsTableManager(
+        _db,
+        _db.timeOrganizationAttributions,
+      );
 }

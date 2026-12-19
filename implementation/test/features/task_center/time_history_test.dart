@@ -19,7 +19,9 @@ import 'package:zamaan/features/task_center/data/repositories/work_record_access
 import 'package:zamaan/features/task_center/domain/entities/task_goal.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/features/task_center/presentation/history/history_filters.dart';
 import 'package:zamaan/features/task_center/presentation/history/time_history_cubit.dart';
+import 'package:zamaan/features/task_center/presentation/reports/report_summary.dart';
 import 'package:zamaan/shared/data/repositories/drift_local_identity.dart';
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 
@@ -38,7 +40,7 @@ final class _AuditReadProbe extends SqlStore {
   /// Last fetched row count per audit result set, independent of elapsed time.
   final counts = <String, int>{};
 
-  /// Observes the two audit queries while delegating all persistence mechanics.
+  /// Observes correction, clock and organization audit query result sizes.
   @override
   Selectable<QueryRow> select(
     String sql, [
@@ -50,6 +52,8 @@ final class _AuditReadProbe extends SqlStore {
         ? 'corrections'
         : sql.contains('SELECT c.* FROM timer_clock_events')
         ? 'clock'
+        : sql.contains('SELECT c.* FROM time_organization_attributions')
+        ? 'organization'
         : null;
     if (key == null) return query;
     return _CountedAudit(query, (count) => counts[key] = count);
@@ -204,8 +208,8 @@ void main() {
   );
 
   // Representative synthetic history: 5,000 original intervals, two retained
-  // corrections and one restart observation each. Seed in SQL to avoid timing
-  // thousands of unrelated editor operations; exercise actual production reads.
+  // corrections, one restart observation and one organization snapshot each.
+  // Seed in SQL so the probes measure production reads and the report projection.
   test('7.17-A scoped history fetches only matching audit rows', () async {
     const total = 5000;
     const selected = 12;
@@ -244,6 +248,11 @@ void main() {
         FROM time_segments WHERE owner_id=?""",
         [owner],
       );
+      await db.customStatement(
+        """INSERT INTO time_organization_attributions(segment_id,revision,captured_at_ms,tags_json)
+        SELECT id,0,started_at_ms,'[]' FROM time_segments WHERE owner_id=?""",
+        [owner],
+      );
     });
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
     final probe = _AuditReadProbe(db);
@@ -255,7 +264,11 @@ void main() {
     watch.stop();
     final scopedMicros = watch.elapsedMicroseconds;
     expect(scoped.length, selected);
-    expect(probe.counts, {'corrections': selected * 2, 'clock': selected});
+    expect(probe.counts, {
+      'corrections': selected * 2,
+      'clock': selected,
+      'organization': selected,
+    });
     expect(scoped.every((entry) => entry.target == task), isTrue);
     expect(scoped.every((entry) => entry.revision == 2), isTrue);
     expect(
@@ -275,7 +288,12 @@ void main() {
     final global = await reader.watchHistory().first;
     watch.stop();
     expect(global.length, total);
-    expect(probe.counts, {'corrections': total * 2, 'clock': total});
+    final globalMicros = watch.elapsedMicroseconds;
+    expect(probe.counts, {
+      'corrections': total * 2,
+      'clock': total,
+      'organization': total,
+    });
     // Exact equality protects all original/corrected fields, audit order and
     // provenance, not just totals or target IDs.
     expect(scoped, global.where((entry) => entry.target == task).toList());
@@ -284,11 +302,26 @@ void main() {
     expect(probe.counts, {
       'corrections': (total - selected) * 2,
       'clock': total - selected,
+      'organization': total - selected,
     });
+    watch
+      ..reset()
+      ..start();
+    final report = ReportSummary.fromHistory(
+      global,
+      const HistoryFilter(),
+      clock,
+    );
+    watch.stop();
+    expect(report.closedCount, total);
+    expect(report.correctedCount, total);
+    expect(report.groups, hasLength(2));
+    expect(report.timerMicros, BigInt.from(total * 62000000));
     debugPrint(
       '7.17-A CAPACITY: segments=$total scoped=$selected '
-      'scopedAuditRows=${selected * 3} globalAuditRows=${total * 3} '
-      'scopedMicros=$scopedMicros globalMicros=${watch.elapsedMicroseconds}',
+      'scopedAuditRows=${selected * 4} globalAuditRows=${total * 4} '
+      'scopedMicros=$scopedMicros globalMicros=$globalMicros '
+      'reportMicros=${watch.elapsedMicroseconds}',
     );
   });
 

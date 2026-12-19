@@ -720,3 +720,21 @@ Locally accepted. This increment includes task discovery and quick lifecycle act
 ## Phase 8.0-D - Time Tracking, Goals, History & Reporting Experience
 
 Locally accepted. Shared timers, Gregorian/Jalali report periods, daily breakdowns and exact history drill-down are ready for review. Physical Android qualification remains open within this assignment. See the [milestone](development/milestones/8.0-D.md).
+
+
+## Phase 8.1 — lifecycle, product integration and workspace refinement
+
+Local candidate based on verified, published Phase 8.0-D
+`a8634ebe51775e063199920610fad7445ac95bb6`. The candidate adds explicit
+task/subtask cancellation, task archive and restore, independent schedule
+retirement and reminder cleanup, time attribution and historical correction,
+and exact-target estimated versus recorded effort. The archive payload adds
+portable records for these features. [Evidence and remaining gates](development/milestones/8.1.md).
+
+## Phase 8.1-A — Android qualification and lifecycle stabilization
+
+Local stabilization candidate. Lifecycle review authority is bound to the exact
+reviewed work item. The isolated APKs built and the API 34 emulator ran the task
+lifecycle and persistence smoke. Physical Android qualification awaits an
+authorized device connection and successful installation. See the
+[qualification record](development/milestones/8.1-A.md).

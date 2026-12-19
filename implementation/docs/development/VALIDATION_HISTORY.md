@@ -1069,3 +1069,28 @@ Reused 174 passes from two inspected developer logs. Independently ran the three
 ## Phase 8.0-D local engineering acceptance (2026-12-19)
 
 36 distinct focused unit/widget cases passed across one six-suite run and targeted repairs. Analysis found zero issues, and 14 changed Dart paths passed no-write formatting. Phase 8.0-C was published and independently verified at `2baace1230500a8f8aed04f259f22dbbf0e8b4b1` using its accepted validation evidence. ADB reported no device. [Commands and evidence](milestones/8.0-D.md).
+
+
+## Phase 8.1 lifecycle and historical time
+
+Executed on Windows with Flutter 3.50.1 and Dart 3.14.0. The final serial
+command passed 543 unit/widget cases. A stalled Calendar test subprocess
+was stopped, marking 19 unfinished Calendar cases as errors. The isolated
+82-case repair passed all 31 Calendar cases and rechecked lifecycle,
+time-attribution and reminder workflows. Their evidence union covers 562
+distinct passed unit/widget cases with native integration entry points
+outside this run. Separate routed widget checks passed the estimate/archive
+smoke, large-text Persian confirmation and recovery rollback/lost-response
+scenes. Final analysis found zero issues and no-write format passed 49
+handwritten Dart files. An earlier isolated Android debug APK built, but
+physical installation was blocked by the device; no Android runtime cases
+ran. [Commands and evidence](milestones/8.1.md).
+
+## Phase 8.1-A lifecycle authorization and Android qualification
+
+The cross-target lifecycle regression failed before the fix and passed afterward.
+The two Windows commands passed 21 focused unit/widget cases. Static analysis,
+four-file formatting and Android debug packaging passed. An isolated API 34
+x86_64 emulator ran the app smoke. The physical phone was unavailable, so its
+previous installation refusal remains the latest physical install result.
+[Commands and evidence](milestones/8.1-A.md).

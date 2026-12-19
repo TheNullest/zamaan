@@ -4,6 +4,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:zamaan/features/task_center/data/repositories/drift_work_insights_repository.dart';
+import 'package:zamaan/features/task_center/data/repositories/drift_work_lifecycle_repository.dart';
+import 'package:zamaan/features/task_center/domain/entities/schedule/materialization_window.dart';
+import 'package:zamaan/features/task_center/domain/repositories/task/work_lifecycle_repository.dart';
+
 import 'package:drift/native.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions, Variable;
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +89,329 @@ void main() {
     await identity.dispose();
     await db.close();
     if (temporary != null) await temporary!.delete(recursive: true);
+  });
+
+  test(
+    'cancel/reopen protects retained work and independent child schedules',
+    () async {
+      final parent = WorkTarget.task('task');
+      final child = WorkTarget.subtask('child');
+      final lifecycle = DriftWorkLifecycleRepository(access);
+      final daily = RecurrenceRule(
+        calendar: ScheduleCalendar.gregorian,
+        frequency: RecurrenceFrequency.daily,
+        interval: 1,
+        anchor: CivilDate(2026, 1, 1),
+        time: const ScheduleTime.date(),
+        invalidDatePolicy: InvalidDatePolicy.skip,
+      );
+      final parentSchedule = right(
+        await schedules.create(id: 'parent', target: parent, rule: daily),
+      );
+      final childSchedule = right(
+        await schedules.create(id: 'child', target: child, rule: daily),
+      );
+      final window = MaterializationWindow(
+        from: clock,
+        until: clock.add(const Duration(days: 3)),
+        civilFrom: CivilDate(2026, 1, 1).dayNumber(ScheduleCalendar.gregorian),
+        civilUntil: CivilDate(2026, 1, 4).dayNumber(ScheduleCalendar.gregorian),
+      );
+      final placed = right(await schedules.materialize(parentSchedule, window));
+
+      // An observed approval is invalidated by a new timer. Pausing it is
+      // insufficient. Complete the linked occurrence only after stopping it.
+      final initial = right(await lifecycle.review(parent));
+      expect(initial.independentlyScheduledChildren, 1);
+      right(
+        await time.start(
+          sessionId: 'timer',
+          target: parent,
+          occurrenceId: placed.first.id,
+        ),
+      );
+      expect(
+        (await lifecycle.change(
+          parent,
+          WorkLifecycleAction.cancel,
+          initial,
+          current: () => true,
+        )).isLeft(),
+        true,
+      );
+      clock = clock.add(const Duration(minutes: 10));
+      right(await time.pause('timer'));
+      final paused = right(await lifecycle.review(parent));
+      expect(paused.timers, 1);
+      expect(
+        (await lifecycle.change(
+          parent,
+          WorkLifecycleAction.cancel,
+          paused,
+          current: () => true,
+        )).isLeft(),
+        true,
+      );
+      right(await time.stop('timer'));
+      right(await schedules.completeOccurrence(placed.first.id));
+
+      final ready = right(await lifecycle.review(parent));
+      expect(
+        (await lifecycle.change(
+          parent,
+          WorkLifecycleAction.cancel,
+          ready,
+          current: () => false,
+        )).isLeft(),
+        true,
+      );
+      right(
+        await lifecycle.change(
+          parent,
+          WorkLifecycleAction.cancel,
+          ready,
+          current: () => true,
+        ),
+      );
+      expect(
+        (await time.start(sessionId: 'blocked', target: parent)).isLeft(),
+        true,
+      );
+      expect(
+        (await schedules.create(
+          id: 'blocked',
+          target: parent,
+          rule: daily,
+        )).isLeft(),
+        true,
+      );
+      expect(
+        right(await schedules.materialize(parentSchedule, window))
+            .map((row) => row.id),
+        [placed.first.id],
+      );
+      expect(
+        right(await schedules.materialize(childSchedule, window)),
+        hasLength(3),
+      );
+      expect(
+        right(await time.recordedDuration(parent)),
+        const Duration(minutes: 10),
+      );
+
+      right(
+        await lifecycle.change(
+          parent,
+          WorkLifecycleAction.reopen,
+          right(await lifecycle.review(parent)),
+          current: () => true,
+        ),
+      );
+      expect(
+        right(await schedules.materialize(parentSchedule, window))
+            .map((row) => row.id),
+        [placed.first.id],
+      );
+      expect(
+        right(await schedules.forTarget(parent)).single.lifecycleRetired,
+        true,
+      );
+      right(
+        await schedules.create(id: 'new-parent', target: parent, rule: daily),
+      );
+      right(await time.start(sessionId: 'reopened', target: parent));
+
+      // A child cancellation uses its own schedule cutoff. The running parent
+      // is outside its review and must keep the same session and future rule.
+      final childReview = right(await lifecycle.review(child));
+      expect(childReview.timers, 0);
+      right(
+        await lifecycle.change(
+          child,
+          WorkLifecycleAction.cancel,
+          childReview,
+          current: () => true,
+        ),
+      );
+      expect(right(await lifecycle.review(child)).status, 'cancelled');
+      expect(right(await lifecycle.review(parent)).timers, 1);
+      expect(
+        right(await schedules.materialize(childSchedule, window)),
+        isEmpty,
+      );
+      right(
+        await lifecycle.change(
+          child,
+          WorkLifecycleAction.reopen,
+          right(await lifecycle.review(child)),
+          current: () => true,
+        ),
+      );
+      expect(right(await lifecycle.review(child)).status, 'pending');
+      expect(
+        right(await schedules.materialize(childSchedule, window)),
+        isEmpty,
+      );
+    },
+  );
+
+  test('lifecycle review cannot authorize a different target with identical effects', () async {
+    final lifecycle = DriftWorkLifecycleRepository(access);
+    final parent = WorkTarget.task('task');
+    final child = WorkTarget.subtask('child');
+    // The fixture starts both targets pending with no timers or schedules.
+    // A review opened for the parent must never cancel the similarly placed
+    // child, even though its displayed consequences would be identical.
+    final parentReview = right(await lifecycle.review(parent));
+    final result = await lifecycle.change(
+      child,
+      WorkLifecycleAction.cancel,
+      parentReview,
+      current: () => true,
+    );
+    expect(result.isLeft(), isTrue);
+    expect(right(await lifecycle.review(parent)).status, 'pending');
+    expect(right(await lifecycle.review(child)).status, 'pending');
+  });
+
+  test(
+    'archive preserves completed task status and blocks new execution',
+    () async {
+      final parent = WorkTarget.task('task');
+      final lifecycle = DriftWorkLifecycleRepository(access);
+      await db.customStatement(
+        "UPDATE tasks SET status_code='done' WHERE id='task'",
+      );
+      right(
+        await lifecycle.change(
+          parent,
+          WorkLifecycleAction.archive,
+          right(await lifecycle.review(parent)),
+          current: () => true,
+        ),
+      );
+      final archived = right(await lifecycle.review(parent));
+      expect(archived.archived, true);
+      expect(archived.status, 'done');
+      expect(
+        (await time.start(sessionId: 'archived', target: parent)).isLeft(),
+        true,
+      );
+      right(
+        await lifecycle.change(
+          parent,
+          WorkLifecycleAction.unarchive,
+          archived,
+          current: () => true,
+        ),
+      );
+      final restored = right(await lifecycle.review(parent));
+      expect(restored.archived, false);
+      expect(restored.status, 'done');
+      right(await time.start(sessionId: 'late-work', target: parent));
+    },
+  );
+
+  test('effort and organization use exact closed intervals across movement and correction', () async {
+    final parent = WorkTarget.task('task');
+    final child = WorkTarget.subtask('child');
+    final insights = DriftWorkInsightsRepository(access);
+    final owner = identity.userId;
+    await db.customStatement(
+      '''
+      INSERT INTO projects(id,owner_id,title,color_code,icon_code,created_at_ms)
+      VALUES('old',?,'Original project',0,1,0),('new',?,'Current project',0,1,0)
+      ''',
+      [owner, owner],
+    );
+    await db.customStatement(
+      "UPDATE tasks SET project_id='old' WHERE id='task'",
+    );
+    right(
+      await insights.setEstimate(
+        parent,
+        owner: owner,
+        expected: null,
+        minutes: 45,
+        current: () => true,
+      ),
+    );
+    expect(
+      (await insights.setEstimate(
+        parent,
+        owner: owner,
+        expected: null,
+        minutes: 30,
+        current: () => true,
+      )).isLeft(),
+      true,
+    );
+
+    right(await time.start(sessionId: 'child-timer', target: child));
+    clock = clock.add(const Duration(minutes: 10));
+    right(await time.pause('child-timer'));
+    await db.customStatement(
+      "UPDATE tasks SET project_id='new' WHERE id='task'",
+    );
+    right(await time.resume('child-timer'));
+    clock = clock.add(const Duration(minutes: 5));
+    right(await time.stop('child-timer'));
+    right(
+      await time.recordManual(
+        sessionId: 'legacy-like',
+        target: parent,
+        from: clock.subtract(const Duration(minutes: 20)),
+        until: clock,
+      ),
+    );
+    final rows = await time.watchHistory().first;
+    final original = rows.firstWhere(
+      (row) => row.organization?.project?.id == 'old',
+    );
+    expect(
+      rows.where((row) => row.organization?.project?.id == 'new'),
+      hasLength(1),
+    );
+    expect(
+      rows.singleWhere((row) => row.target == parent).organization,
+      isNull,
+    );
+    expect(await insights.watchEffort(parent, owner).first, (
+      minutes: 45,
+      actual: const Duration(minutes: 20),
+    ));
+    expect(await insights.watchEffort(child, owner).first, (
+      minutes: null,
+      actual: const Duration(minutes: 15),
+    ));
+    right(
+      await insights.reassociateTime(
+        original.original.id,
+        owner: owner,
+        expectedRevision: 0,
+        reason: 'Correct the project',
+        current: () => true,
+      ),
+    );
+    expect(
+      (await insights.reassociateTime(
+        original.original.id,
+        owner: owner,
+        expectedRevision: 0,
+        reason: 'Stale',
+        current: () => true,
+      )).isLeft(),
+      true,
+    );
+    final corrected = (await time.watchHistory().first).singleWhere(
+      (row) => row.original.id == original.original.id,
+    );
+    expect(corrected.organizationHistory.map((row) => row.project?.id), [
+      'old',
+      'new',
+    ]);
+    expect(corrected.organization?.reason, 'Correct the project');
+    expect(corrected.duration, original.duration);
   });
 
   /// Computes rule from the supplied inputs using the explicit implementation below. No
@@ -1028,7 +1356,7 @@ void main() {
     ]);
   });
 
-  test('active timer and local identity recover after closing and reopening a native database', () async {
+  test('active timer, original organization and estimate survive native database reopening', () async {
     await identity.dispose();
     await db.close();
     final dir = await Directory.systemTemp.createTemp('zamaan-recovery-');
@@ -1036,19 +1364,44 @@ void main() {
     final file = File('${dir.path}/test.sqlite');
     await connect(ZamaanDatabase(openNativeDatabase(file)));
     final owner = identity.userId;
+    final target = WorkTarget.task('task');
+    await db.customStatement(
+      "INSERT INTO projects(id,owner_id,title,color_code,icon_code,created_at_ms) VALUES('original',?,'Original project',0,1,0)",
+      [owner],
+    );
+    await db.customStatement(
+      "UPDATE tasks SET project_id='original' WHERE id='task'",
+    );
     right(
-      await time.start(sessionId: 'recover', target: WorkTarget.task('task')),
+      await DriftWorkInsightsRepository(access).setEstimate(
+        target,
+        owner: owner,
+        expected: null,
+        minutes: 25,
+        current: () => true,
+      ),
+    );
+    right(await time.start(sessionId: 'recover', target: target));
+    // Change the live label before closing. Reopening must use the persisted
+    // original label, even while the recovered timer is still active.
+    await db.customStatement(
+      "UPDATE projects SET title='Renamed' WHERE id='original'",
     );
     await identity.dispose();
     await db.close();
     await connect(ZamaanDatabase(openNativeDatabase(file)), seed: false);
     expect(identity.userId, owner);
     expect((await time.watchActive().first)!.id, 'recover');
+    final history = (await time.watchHistory(target: target).first).single;
+    expect(history.organization?.project?.title, 'Original project');
+    final effort = DriftWorkInsightsRepository(access)
+        .watchEffort(target, owner);
+    expect(await effort.first, (minutes: 25, actual: Duration.zero));
     clock = clock.add(const Duration(minutes: 2));
     right(await time.stop('recover'));
-    expect(
-      right(await time.recordedDuration(WorkTarget.task('task'))),
-      const Duration(minutes: 2),
-    );
+    expect(await effort.first, (
+      minutes: 25,
+      actual: const Duration(minutes: 2),
+    ));
   });
 }

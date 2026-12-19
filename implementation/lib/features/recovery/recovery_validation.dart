@@ -469,7 +469,57 @@ Future<void> _validateDeadlines(SqlStore sql) async {
   }
 }
 
-/// Validates the complete archive using the real v10 schema and FK enforcement.
+/// Rejects organization revisions that could not come from history or would
+/// fail when decoded in History and Reports. A correction can legitimately
+/// be the first retained row when the legacy original is unknown.
+Future<void> _validateWorkAttribution(SqlStore sql) async {
+  final rows = await sql.select('''
+    SELECT a.*,s.task_id,s.subtask_id,s.state,e.ended_at_ms
+    FROM time_organization_attributions a
+    JOIN time_segments e ON e.id=a.segment_id
+    JOIN time_sessions s ON s.id=e.session_id AND s.owner_id=e.owner_id
+    ORDER BY a.segment_id,a.revision
+    ''').get();
+  String? previousSegment;
+  int? previousRevision;
+  for (final row in rows) {
+    final segment = row.read<String>('segment_id');
+    final revision = row.read<int>('revision');
+    final tags = jsonDecode(row.read<String>('tags_json')) as List<Object?>;
+    final reason = row.readNullable<String>('reason');
+    if ((row.readNullable<String>('task_id') == null &&
+            row.readNullable<String>('subtask_id') == null) ||
+        (revision > 0 &&
+            (reason == null ||
+                reason.trim().isEmpty ||
+                reason.length > 500 ||
+                row.readNullable<int>('ended_at_ms') == null ||
+                row.read<String>('state') != 'stopped')) ||
+        (segment == previousSegment
+            ? revision != previousRevision! + 1
+            : revision != 0 && revision != 1)) {
+      _invalid();
+    }
+    String? lastTag;
+    for (final pair in tags) {
+      if (pair is! List<Object?> ||
+          pair.length != 2 ||
+          pair[0] is! String ||
+          pair[1] is! String) {
+        _invalid();
+      }
+      final id = pair[0] as String;
+      if (id.isEmpty || (lastTag != null && id.compareTo(lastTag) <= 0)) {
+        _invalid();
+      }
+      lastTag = id;
+    }
+    previousSegment = segment;
+    previousRevision = revision;
+  }
+}
+
+/// Validates the complete archive using the real v11 schema and FK enforcement.
 /// Re-reading from SQLite also verifies canonical key ordering and exact values.
 Future<_ValidatedDataset> _validate(_Dataset data) async {
   if (data.profiles.isEmpty) throw const _Rejected(RecoveryStatus.noProfiles);
@@ -486,6 +536,7 @@ Future<_ValidatedDataset> _validate(_Dataset data) async {
       await _validateSchedules(sql);
       await _validateActivity(sql);
       await _validateDeadlines(sql);
+      await _validateWorkAttribution(sql);
       final reminderZones = await _validateReminders(sql);
       final readBack = await _capture(sql, 0);
       if (!data.sameData(readBack, selection: data.selection)) _invalid();
