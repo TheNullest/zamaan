@@ -238,7 +238,7 @@ class DriftTaskRecords {
     if (s.userId != owner) {
       throw StateError('Subtask belongs to another profile.');
     }
-    if (s.title.trim().isEmpty || s.title.length > 100) {
+    if (!s.isTitleValid) {
       throw ArgumentError('A subtask title of 1–100 characters is required.');
     }
     s.validate();

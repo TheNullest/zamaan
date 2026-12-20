@@ -1,0 +1,41 @@
+{
+  "phase": "9.1-B",
+  "baseline": "041bf8ad2c841df8d26f26e2b2a1fbf98b0e1bb7",
+  "branch": "feature/presentation-layer",
+  "priorLocalIncrement": {
+    "manifest": "implementation/docs/development/manifests/9.1-A-local.json",
+    "sha256": "3f94748d4226d74473d8c81e2794687fbb8f4eca53ef8ea78adfaacdc4513d4c",
+    "verifiedPaths": 9
+  },
+  "pathCount": 5,
+  "paths": [
+    {
+      "path": "implementation/docs/development/manifests/9.1-B-local.json",
+      "change": "add",
+      "sha256": null
+    },
+    {
+      "path": "implementation/docs/development/milestones/9.1-B.md",
+      "change": "add",
+      "sha256": "a3fc6f5b845131860acdbffcc6e8fa9bbd3acb55fdd16d2da05bf3cd372e75a9"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/dashboard_agenda.dart",
+      "change": "modify",
+      "sha256": "ed5cb4fd47d2c1b754ca4458d96b247ab060b97128f63e703c59f859f57d7bda"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/tasks/views/today_tasks_view.dart",
+      "change": "modify",
+      "sha256": "ee3c1e8f1c7753271639739009af1df674d1ece6d59a89e50e1ff8e8bd44c9c5"
+    },
+    {
+      "path": "implementation/test/features/task_center/dashboard_widgets_test.dart",
+      "change": "modify",
+      "sha256": "dbeba2426c931e916736471954a733d3d78d464f5ad039649f30785961a8b954"
+    }
+  ],
+  "hashProvenance": "Exact Windows working bytes before Git filtering. The manifest excludes its own hash.",
+  "focusedHostPassed": 1,
+  "analyzerIssues": 0
+}

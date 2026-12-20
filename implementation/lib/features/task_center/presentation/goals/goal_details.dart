@@ -101,7 +101,8 @@ String targetLabel(
 
 /// Renders exact amounts supplied by the caller as a supplementary bar.
 /// Occurrence verdicts come exclusively from the snapshot. Cumulative
-/// comparisons use integer amounts before computing a display ratio.
+/// comparisons use integer amounts before computing a display ratio. The
+/// visible verdict remains readable independently of the bar and its color.
 Widget goalMeter(
   GoalTarget target,
   GoalProgressValue progress, {
@@ -138,11 +139,25 @@ Widget goalMeter(
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            label,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  reached ? Icons.check_circle_outline : Icons.flag_outlined,
+                  size: 18,
+                  color: theme.colorScheme.secondary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           LinearProgressIndicator(
@@ -384,6 +399,15 @@ class _GoalDetailsState extends State<GoalDetails> {
                   ),
                 ],
                 if (pending != null) ...[
+                  if (history == null)
+                    Text(
+                      goalText(
+                        context,
+                        'Current target · ${targetLabel(_base.value, widget.unit, context: context)}',
+                        'هدف فعلی · ${targetLabel(_base.value, widget.unit, context: context)}',
+                      ),
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                   Text(
                     history == null
                         ? goalText(

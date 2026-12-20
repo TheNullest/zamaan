@@ -256,6 +256,12 @@ void main() {
         find.byKey(const ValueKey('task-title')),
         'Organized task',
       );
+      // Simple creation keeps organization optional and preserves the draft.
+      final organize = find.text('Organize task');
+      expect(find.text('Manage'), findsNothing);
+      await tester.ensureVisible(organize);
+      await tester.tap(organize);
+      await tester.pumpAndSettle();
       // Create options through the nested management route without losing the task draft.
       await tester.tap(find.text('Manage'));
       await tester.pumpAndSettle();
@@ -295,10 +301,14 @@ void main() {
       await tester.ensureVisible(find.text('Add subtask'));
       await tester.tap(find.text('Add subtask'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Subtask title'),
-        'Child',
-      );
+      // An overlength child title fails before either record is persisted.
+      final childTitle = find.widgetWithText(TextFormField, 'Subtask title');
+      await tester.enterText(childTitle, List.filled(101, 'x').join());
+      await tester.tap(find.text('Save task'));
+      await tester.pumpAndSettle();
+      expect(find.text('Use 1–100 characters.'), findsOneWidget);
+      expect((await sl<TaskRepository>().get()).getOrElse(() => []), isEmpty);
+      await tester.enterText(childTitle, 'Child');
       await tester.ensureVisible(find.text('Save task'));
       await tester.tap(find.text('Save task'));
       await tester.pumpAndSettle();
@@ -315,12 +325,16 @@ void main() {
       expect(original.projectId, project.id);
       expect(original.categoryId, category.id);
       expect(original.fixedTagIds.toSet(), tags.map((t) => t.id).toSet());
-      expect(
-        (await sl<SubtaskRepository>().getByTaskId(original.id))
-            .getOrElse(() => [])
-            .single
-            .title,
-        'Child',
+      final child = (await sl<SubtaskRepository>().getByTaskId(original.id))
+          .getOrElse(() => [])
+          .single;
+      expect(child.title, 'Child');
+      // Simulate a retained title outside the current write limit. Saving
+      // parent organization should leave the unchanged child eligible to read.
+      final retainedTitle = List.filled(101, 'y').join();
+      await sl<ZamaanDatabase>().customStatement(
+        'UPDATE subtasks SET title = ? WHERE id = ?',
+        [retainedTitle, child.id],
       );
       // The routed task list is lazy beneath the mobile agenda and filters.
       final organized = find.text('Organized task');
@@ -383,6 +397,13 @@ void main() {
       expect(cleared.projectId, isNull);
       expect(cleared.categoryId, isNull);
       expect(cleared.fixedTagIds, isEmpty);
+      expect(
+        (await sl<SubtaskRepository>().getByTaskId(original.id))
+            .getOrElse(() => [])
+            .single
+            .title,
+        retainedTitle,
+      );
       expect(
         (await sl<ProjectRepository>().delete(project.id)).isRight(),
         isTrue,

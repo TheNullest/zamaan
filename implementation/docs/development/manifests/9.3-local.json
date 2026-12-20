@@ -1,0 +1,142 @@
+{
+    "phase":  "9.3",
+    "branch":  "feature/presentation-layer",
+    "publishedBaseline":  "041bf8ad2c841df8d26f26e2b2a1fbf98b0e1bb7",
+    "verifiedLocalBaseline":  {
+                                  "path":  "implementation/docs/development/manifests/9.2-local.json",
+                                  "sha256":  "66bfa87758542cdafee4ea839d0b9d1492a1c66abf95b5f70c3d271f3580f2d6",
+                                  "payloadsVerifiedAtPreflight":  33
+                              },
+    "pathCount":  19,
+    "paths":  [
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "change":  "modify",
+                      "phase92Sha256":  "589641d39a0aa0bf482c0bb30743392cfdc811c01dcb34288236ca540d296725",
+                      "sha256":  "7c85e1186f368a0fc355dd32f9d6fa770098f29f1e30cae55ab0030a3084281d"
+                  },
+                  {
+                      "path":  "implementation/docs/development/manifests/9.3-local.json",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "change":  "modify",
+                      "phase92Sha256":  "a601f1cbeedb93814c2f4cfcbb5c7a100019eb2d6dd9c1410d9ce03efa2c13a9",
+                      "sha256":  "c34007d17ba4018670120c613d1c22ce9a37f40b644eb4797c05b1e164936c3e"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/9.3.md",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "5c31caf537dab67ac52121adbb13e33ede1b3475bb8cf315b4e60818deff8452"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "change":  "modify",
+                      "phase92Sha256":  "6575b161678d3064c769fe3931b5e004117324b9eec3f574bde6265373e9170f",
+                      "sha256":  "621ec2c36fa87cb7f127f852cd859eb24be6e84005460b8a2d3cdab256a3afde"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "change":  "modify",
+                      "phase92Sha256":  "2731f1c28985b2b0b8e9f87a2df6201bde6483371a9f4f7fd2cbd86c268bef1c",
+                      "sha256":  "f6aa7b1c60a91b44bd3beb6887c70f9f2910802a34f67c2367d112eceba312f5"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "change":  "modify",
+                      "phase92Sha256":  "31eaad0a2a029641ec78a390c94cf4c417ca0ba9a7cd23b2fd6035d3ddbdc63c",
+                      "sha256":  "68310f58024bc84909dee2521d44ddcba2fe41deb38cbc4f551f53b4e0cde11b"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/goals/goal_details.dart",
+                      "change":  "modify",
+                      "phase92Sha256":  "e2f167121fddf4e24230322a3f8594e96f9c31cee55de852da75dd34b6c1e8ca",
+                      "sha256":  "c79639ceb52a108f0aa78165de0f4e1e6fdaf919da5fb874ea83a3bbe06fcf61"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/goals/task_goals_view.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "53778ecc15f4910f3d91259792fbb27b410b043903c39f8b73b8466c83f53548"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/history/time_entry_editor.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "2c4ee0bf5bd70f2fa6b0df21f9882f4c8ccafb7c79f0edd23df39f88c473620b"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/history/views/history_view.dart",
+                      "change":  "modify",
+                      "phase92Sha256":  "080c8979d1f29517a58e2cc53bab9c42fa0768055608f0a7a0b0531880c9d57b",
+                      "sha256":  "ac784bf4ca17f8fa35efd7e928103daf0842cc28b658e2c9ef50510546493c7e"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/scheduling/occurrence_editor.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "94a83062c48f6f29000c702ac56923aaa1632df1ca5ff677e2143bc77485d78c"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/task_form_view.dart",
+                      "change":  "modify",
+                      "phase92Sha256":  "c4a82e5b0c2e6aac4772742a94336da588536db7fe9d16ab3de72b766bd99a7c",
+                      "sha256":  "df4df34f9e585cf8966553741f4234c66f052fe38e96e74f212a8fcb907b0533"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/work_effort_panel.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "3037df2095a8302ce7afd42b191915ae3eb97108fe3128ec398a79a448d0b192"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/tasks/views/work_lifecycle_menu.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "e40220ebda65970b27ed55a98043e4ac345938131a5402a48c4cab9b574325e6"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/preferences/display_preferences.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "ff630810b204cb46724241b9642de051dc4a44e94135a278e3a79a27dfde726a"
+                  },
+                  {
+                      "path":  "implementation/test/features/reminders/reminder_management_widgets_test.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "928edeef14a3df139836b74e4d5bd0919905e84a400f134e1f84c5ba7bd07810"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/task_form_workspace_test.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "a1c8fcc94530e6e411aa5a74c55a96acdfa4d4e2afb7920ad38329a84dccd3a7"
+                  },
+                  {
+                      "path":  "implementation/test/features/task_center/time_history_widgets_test.dart",
+                      "change":  "add",
+                      "phase92Sha256":  null,
+                      "sha256":  "5b148cb47ed69f69928fb82383413c2f3e921fbe3ccdd201987388964607dbf8"
+                  }
+              ],
+    "hashProvenance":  "Exact Windows working bytes before Git filtering. Scope expressed as delta from verified Phase 9.2 working bytes. The manifest excludes its own digest.",
+    "excludedPreexistingPaths":  [
+                                     "implementation/android/gradle.properties",
+                                     "implementation/.vscode/launch.json",
+                                     "pubspec.yaml"
+                                 ],
+    "validation":  {
+                       "consolidatedHostPassed":  574,
+                       "consolidatedHostFailed":  1,
+                       "hiddenHarnessEntriesExcluded":  44,
+                       "reminderTargetedPassed":  3,
+                       "distinctHostPassedAcrossRuns":  575,
+                       "analyzerIssues":  0,
+                       "nativeIntegrationEntries":  0
+                   }
+}

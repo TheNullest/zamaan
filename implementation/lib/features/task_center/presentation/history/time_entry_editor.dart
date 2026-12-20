@@ -1,10 +1,11 @@
-// Owns a manual/correction draft with explicit Gregorian device-local input, UTC previews
+// Owns a manual/correction draft with device-local civil input, UTC previews
 // and positive elapsed durations. Correction associations remain locked.
 //
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
 import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
 import 'time_history_cubit.dart';
 import 'history_filters.dart';
@@ -14,7 +15,7 @@ import '../scheduling/schedule_draft.dart' show normalizeScheduleDigits;
 /// explicit.
 typedef TimeTargetOption = ({WorkTarget target, String label});
 
-/// Owns a manual/correction draft with explicit Gregorian device-local input, UTC
+/// Owns a manual/correction draft with device-local civil input, UTC
 /// previews and positive elapsed durations. Correction associations remain locked.
 class TimeEntryEditor extends StatefulWidget {
   /// Creates TimeEntryEditor from its explicit dependencies and values.
@@ -48,7 +49,7 @@ class TimeEntryEditor extends StatefulWidget {
   /// [initialUntil]: Optional initial end instant for the manual draft.
   final DateTime? initialFrom, initialUntil;
 
-  /// Optional read-only Jalali preview; date selection and writes stay Gregorian.
+  /// Uses a Jalali date picker and labels while retaining the same UTC instants.
   final bool jalaliDisplay;
 
   /// Creates the view-owned draft/controller lifecycle state.
@@ -115,18 +116,19 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
   String _text(String english, String persian) =>
       historyText(context, english, persian);
 
-  /// Collects Gregorian device-local input, rejecting normalized nonexistent times and
-  /// preserving cancelled selections.
+  /// Collects civil input in the selected calendar. Nonexistent device-local
+  /// times and cancelled selections leave the exact original instant intact.
   Future<void> _pick(bool start, bool date) async {
     final value = start ? _from : _until;
     DateTime? next;
     if (date) {
-      final selected = await showDatePicker(
-        context: context,
-        initialDate: value,
-        firstDate: DateTime(1),
-        lastDate: DateTime(9999, 12, 31),
+      final range = await showHistoryRange(
+        context,
+        current: DateTimeRange(start: value, end: value),
+        jalali: widget.jalaliDisplay,
+        singleDay: true,
       );
+      final selected = range?.start;
       if (selected == null ||
           !mounted ||
           DateUtils.isSameDay(selected, value)) {
@@ -260,8 +262,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     if (saved && mounted) Navigator.pop(context);
   }
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners.
+  /// Shows the retained record separately from the editable interval. The
+  /// Cubit owns validation, overlap detection and the checked append.
   @override
   Widget build(
     BuildContext context,
@@ -283,8 +285,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
               children: [
                 Text(
                   _text(
-                    'Gregorian dates in the device timezone. Review UTC offsets below; saved instants use UTC.',
-                    'تاریخ‌ها میلادی و در منطقهٔ زمانی دستگاه هستند. اختلاف با UTC را بررسی کنید؛ زمان‌ها با UTC ذخیره می‌شوند.',
+                    'Times use the device timezone. UTC instants and offsets are shown for each boundary.',
+                    'زمان‌ها در منطقهٔ زمانی دستگاه هستند. زمان UTC و اختلاف آن برای هر مرز نمایش داده می‌شود.',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -328,7 +330,13 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
                 if (context.read<TimeHistoryCubit>().selection
                     case final selection?)
                   Text('${_text('Occurrence:', 'رخداد:')} ${selection.label}'),
-                if (widget.correcting?.occurrenceId case final occurrenceId?)
+                if (widget.correcting?.occurrenceId case final occurrenceId?
+                    when occurrenceId !=
+                        context
+                            .read<TimeHistoryCubit>()
+                            .selection
+                            ?.occurrence
+                            .id)
                   Text(
                     '${_text('Original occurrence:', 'رخداد اصلی:')} $occurrenceId',
                   ),
@@ -340,12 +348,21 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
                       'این ثبت فقط برای وظیفه یا به‌صورت مستقل است. برای فعالیت مرتبط، ابتدا رخداد را انتخاب کنید.',
                     ),
                   ),
+                if (widget.correcting case final entry?) ...[
+                  const SizedBox(height: 12),
+                  _retainedInterval(entry),
+                  const SizedBox(height: 16),
+                  Text(
+                    _text('Proposed interval', 'بازهٔ پیشنهادی'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
                 _dateRow('Start', _from, true, state.saving),
                 _dateRow('End', _until, false, state.saving),
                 Text(
                   _text(
-                    'Elapsed: ${_until.difference(_from).inSeconds} seconds',
-                    'مدت: ${_until.difference(_from).inSeconds} ثانیه',
+                    'Elapsed: ${MaterialLocalizations.of(context).formatDecimal(_until.difference(_from).inSeconds)} seconds',
+                    'مدت: ${MaterialLocalizations.of(context).formatDecimal(_until.difference(_from).inSeconds)} ثانیه',
                   ),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -392,8 +409,8 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
                 ],
                 Text(
                   _text(
-                    'Overlaps are allowed. A warning appears after saving if another recorded interval overlaps.',
-                    'هم‌پوشانی مجاز است. در صورت هم‌پوشانی با بازهٔ دیگری، پس از ذخیره هشدار نمایش داده می‌شود.',
+                    'Overlapping intervals are kept and counted in recorded time. Reports show unique time separately. Any overlap is reported after saving.',
+                    'بازه‌های هم‌پوشان حفظ و در زمان ثبت‌شده محاسبه می‌شوند. گزارش‌ها زمان یکتا را جداگانه نشان می‌دهند. هم‌پوشانی پس از ذخیره اعلام می‌شود.',
                   ),
                 ),
                 if (_error != null || (_submitted && state.error != null))
@@ -426,8 +443,46 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
     ),
   );
 
-  /// Renders Gregorian input controls, optional Jalali preview, actual UTC
-  /// offset and selected instant without converting the draft through text.
+  /// Shows immutable original boundaries and the latest committed correction.
+  Widget _retainedInterval(TimeHistoryEntry entry) => EditorSection(
+    title: _text('Original interval', 'بازهٔ اصلی'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${_text('Start', 'شروع')} · ${_boundaryLabel(entry.original.startsAt)}',
+        ),
+        if (entry.original.endsAt case final end?)
+          Text('${_text('End', 'پایان')} · ${_boundaryLabel(end)}'),
+        if (entry.revision > 0) ...[
+          const SizedBox(height: 12),
+          Text(
+            _text('Current corrected interval', 'بازهٔ اصلاح‌شدهٔ فعلی'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          Text('${_text('Start', 'شروع')} · ${_boundaryLabel(entry.startsAt)}'),
+          if (entry.endsAt case final end?)
+            Text('${_text('End', 'پایان')} · ${_boundaryLabel(end)}'),
+        ],
+      ],
+    ),
+  );
+
+  /// Formats a stored boundary with enough offset context to distinguish a
+  /// repeated local time from a different instant at the same clock reading.
+  /// Subminute boundaries expose their UTC instant to retain exact precision.
+  String _boundaryLabel(DateTime instant) {
+    final local = instant.toLocal();
+    final date = historyDateLabel(context, local, widget.jalaliDisplay);
+    final time = TimeOfDay.fromDateTime(local).format(context);
+    final label = '$date · $time · \u2066${offsetLabel(local)}\u2069';
+    return local.second == 0 && local.millisecond == 0 && local.microsecond == 0
+        ? label
+        : '$label\n\u2066${instant.toUtc().toIso8601String()}\u2069';
+  }
+
+  /// Renders civil controls, actual UTC offset and selected instant without
+  /// converting unchanged draft values through text.
   Widget _dateRow(String label, DateTime value, bool start, bool saving) {
     final localizations = MaterialLocalizations.of(context);
     return Column(
@@ -440,7 +495,9 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
               child: TextButton(
                 key: ValueKey('${label.toLowerCase()}-date'),
                 onPressed: saving ? null : () => _pick(start, true),
-                child: Text(localizations.formatMediumDate(value)),
+                child: Text(
+                  historyDateLabel(context, value, widget.jalaliDisplay),
+                ),
               ),
             ),
             Flexible(
@@ -459,13 +516,9 @@ class _TimeEntryEditorState extends State<TimeEntryEditor> {
             ),
           ],
         ),
-        if (widget.jalaliDisplay)
-          Text(
-            historyDateLabel(context, value, true),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
         Text(
           '${value.timeZoneName} ${offsetLabel(value)} | ${value.toUtc().toIso8601String()}',
+          textDirection: TextDirection.ltr,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],

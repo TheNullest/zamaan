@@ -284,11 +284,16 @@ void main() {
           const Size(390, 844),
           const Locale('en'),
         );
+        // The compact Simple editor opens planning on demand. Reminder
+        // configuration remains reachable through the exact task's schedule.
+        expect(find.text('Add schedule'), findsNothing);
+        final planning = find.text('Task planning');
         await tester.scrollUntilVisible(
-          find.text('Add schedule'),
+          planning,
           180,
           scrollable: find.byType(Scrollable).first,
         );
+        await _tap(tester, planning);
         await _tap(tester, find.text('Add schedule'));
         await _tap(tester, find.text(ReminderText.add.english));
         await _tap(tester, find.text(ReminderText.apply.english));

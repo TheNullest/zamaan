@@ -1,0 +1,61 @@
+{
+  "phase": "9.1-A",
+  "baseline": "041bf8ad2c841df8d26f26e2b2a1fbf98b0e1bb7",
+  "branch": "feature/presentation-layer",
+  "pathCount": 9,
+  "paths": [
+    {
+      "path": "implementation/docs/development/manifests/9.1-A-local.json",
+      "change": "add",
+      "sha256": null
+    },
+    {
+      "path": "implementation/docs/development/MILESTONE_INDEX.md",
+      "change": "modify",
+      "sha256": "c6275e568ef6eb6b08e93063afc115567c01ff6df113c3bfdba36c5d137ec2e2"
+    },
+    {
+      "path": "implementation/docs/development/milestones/9.1-A.md",
+      "change": "add",
+      "sha256": "507704e939ad4cbd64cb5cacc7abc71ee5e55b767a4c0f0aadf9276f8b48b6a0"
+    },
+    {
+      "path": "implementation/docs/development/VALIDATION_HISTORY.md",
+      "change": "modify",
+      "sha256": "36b33eb781ed0b7249be0bd455cdbcafa1caf6dec944d003fc02bae723ec372f"
+    },
+    {
+      "path": "implementation/docs/HANDOFF.md",
+      "change": "modify",
+      "sha256": "2562a6539db605248e7f31dd001b258c2bba442f2e5ac4d7f39730ace2740e45"
+    },
+    {
+      "path": "implementation/docs/ROADMAP.md",
+      "change": "modify",
+      "sha256": "7ae39a97045fadec8b4943133e09b31c2d830ed7c07e19798996ca10e1f8a18f"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/screens/home_screen.dart",
+      "change": "modify",
+      "sha256": "bb029584cb55f7a759c810eab89363b403b298cb33d7273f79fed78dc84f8655"
+    },
+    {
+      "path": "implementation/lib/shared/presentation/home/widgets/main_tab_app_bar.dart",
+      "change": "modify",
+      "sha256": "d272cb9ad66f40e3af9d7a31e7b2773dbc9384ab0b4330dde2ef66a63b7319a5"
+    },
+    {
+      "path": "implementation/test/shared/adaptive_home_navigation_test.dart",
+      "change": "modify",
+      "sha256": "8cb656ac1701310ee4caa0c7301cb4fd91e4d86f9865a7f67cb7d62b7b0bea33"
+    }
+  ],
+  "hashProvenance": "Exact Windows working bytes before Git filtering. The manifest excludes its own hash.",
+  "excludedPreexistingPaths": [
+    "implementation/.vscode/launch.json",
+    "implementation/android/gradle.properties",
+    "pubspec.yaml"
+  ],
+  "focusedHostPassed": 7,
+  "analyzerIssues": 0
+}

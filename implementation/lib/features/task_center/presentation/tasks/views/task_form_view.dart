@@ -229,7 +229,7 @@ class TaskFormView extends StatelessWidget {
                       ),
                     for (var index = 0; index < draft.subtasks.length; index++)
                       if (!draft.subtasks[index].archived)
-                        _subtaskCard(context, draft, index),
+                        _responsiveSubtask(draft, index),
                     if (archived > 0)
                       // A radio panel keeps disclosure state out of the parent
                       // scroll storage used by nested editors.
@@ -256,7 +256,7 @@ class TaskFormView extends StatelessWidget {
                                   index++
                                 )
                                   if (draft.subtasks[index].archived)
-                                    _subtaskCard(context, draft, index),
+                                    _responsiveSubtask(draft, index),
                               ],
                             ),
                           ),
@@ -293,9 +293,12 @@ class TaskFormView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (draft.error case final error?)
-                      Text(
-                        _editorText(context, error, _persianSaveError(error)),
-                        style: TextStyle(color: theme.colorScheme.error),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _editorText(context, error, _persianSaveError(error)),
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
                       ),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
@@ -321,7 +324,9 @@ class TaskFormView extends StatelessWidget {
 
   /// Places task details and tools beside organization and schedules when
   /// space allows. Resizing changes widths without moving fields to new parents.
-  /// The task title advances to the following field using the platform keyboard.
+  /// New tasks start at the title. Simple creation collapses organization
+  /// choices while the workflow retains the draft and its assignments. Saved
+  /// task planning starts open in the wide or Advanced editor.
   Widget _overview(BuildContext context, TaskFormLoaded draft) {
     final theme = Theme.of(context);
     final task = draft.task;
@@ -334,6 +339,7 @@ class TaskFormView extends StatelessWidget {
         DisplayModeScope.watch(context)?.mode == DisplayMode.advanced;
     final status = _EditorStatus(
       status: task.taskStatus,
+      archived: task.archived,
       priority: advanced && saved
           ? _editorText(
               context,
@@ -368,7 +374,17 @@ class TaskFormView extends StatelessWidget {
                         Semantics(
                           header: true,
                           child: Text(
-                            _editorText(context, 'Task details', 'جزئیات کار'),
+                            saved
+                                ? _editorText(
+                                    context,
+                                    'Task details',
+                                    'جزئیات کار',
+                                  )
+                                : _editorText(
+                                    context,
+                                    'Essentials',
+                                    'اطلاعات اصلی',
+                                  ),
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -400,6 +416,12 @@ class TaskFormView extends StatelessWidget {
                     TextFormField(
                       key: const ValueKey('task-title'),
                       initialValue: task.title,
+                      autofocus: !saved,
+                      forceErrorText: _titleError(
+                        context,
+                        draft,
+                        task.isTitleValid,
+                      ),
                       enabled: !draft.isSaving,
                       textInputAction: TextInputAction.next,
                       textDirection: _draftDirection(context, task.title),
@@ -477,16 +499,10 @@ class TaskFormView extends StatelessWidget {
                           title: task.title,
                           status: task.taskStatus,
                           archived: task.archived,
+                          labeled: true,
                           enabled: form.canReviewLifecycle,
                           current: () => form.canReviewLifecycle,
                           onChanged: () => form.load(task.id),
-                        ),
-                      if (insights case final effort?)
-                        WorkEffortPanel(
-                          key: ValueKey(target),
-                          repository: effort,
-                          owner: task.userId,
-                          target: target,
                         ),
                       if (timer != null && canExecute) ...[
                         const Divider(),
@@ -510,33 +526,50 @@ class TaskFormView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (saved &&
-                      deadlines != null &&
-                      deadlineIdentity != null) ...[
-                    DeadlineSection(
-                      key: ValueKey(('deadline', target)),
-                      target: target,
-                      repository: deadlines!,
-                      identity: deadlineIdentity!,
-                      enabled: !draft.isSaving,
+                  if (saved && _hasPlanningTools) ...[
+                    EditorSection(
+                      child: _planning(
+                        context,
+                        target: target,
+                        owner: task.userId,
+                        expanded: wide || advanced,
+                        canEdit: !draft.isSaving && !task.archived,
+                        canSchedule: !draft.isSaving && canExecute,
+                      ),
                     ),
                     const SizedBox(height: gap),
                   ],
-                  if (saved && schedules != null) ...[
-                    ScheduleSection(
-                      key: ValueKey('schedule-task-${task.id}'),
-                      target: target,
-                      repository: schedules!,
-                      enabled: !draft.isSaving && canExecute,
+                  if (saved || advanced)
+                    EditorSection(
+                      child: TaskAssignments(
+                        key: const ValueKey('task-assignments'),
+                        task: task,
+                        enabled: !draft.isSaving,
+                      ),
+                    )
+                  else
+                    EditorSection(
+                      child: ExpansionTile(
+                        key: const PageStorageKey('new-task-organization'),
+                        tilePadding: EdgeInsets.zero,
+                        maintainState: true,
+                        leading: const Icon(Icons.folder_outlined),
+                        title: Text(
+                          _editorText(
+                            context,
+                            'Organize task',
+                            'سازمان‌دهی کار',
+                          ),
+                        ),
+                        children: [
+                          TaskAssignments(
+                            key: const ValueKey('task-assignments'),
+                            task: task,
+                            enabled: !draft.isSaving,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: gap),
-                  ],
-                  EditorSection(
-                    child: TaskAssignments(
-                      task: task,
-                      enabled: !draft.isSaving,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -546,11 +579,30 @@ class TaskFormView extends StatelessWidget {
     );
   }
 
+  /// Uses real available width for a child's initial disclosure, independently
+  /// of the viewport dimensions reported by the host.
+  Widget _responsiveSubtask(TaskFormLoaded draft, int index) => LayoutBuilder(
+    key: ValueKey(draft.subtasks[index].id),
+    builder: (context, box) => _subtaskCard(
+      context,
+      draft,
+      index,
+      wide:
+          box.maxWidth >=
+          ZamaanDesign.splitWidth * MediaQuery.textScalerOf(context).scale(1),
+    ),
+  );
+
   /// Keeps each child's title, status and actions in one keyed card. Schedule
   /// navigation uses the saved child identity and leaves the parent draft open.
   /// Archived cards show their retained records and allow explicit restoration.
-  /// The keyboard advances to notes when Advanced mode exposes that field.
-  Widget _subtaskCard(BuildContext context, TaskFormLoaded draft, int index) {
+  /// Planning tools have independent disclosure and retain exact child scope.
+  Widget _subtaskCard(
+    BuildContext context,
+    TaskFormLoaded draft,
+    int index, {
+    required bool wide,
+  }) {
     final child = draft.subtasks[index];
     final recordedMinutes = child.totalSpentTime?.inMinutes ?? 0;
     final minutes = MaterialLocalizations.of(context)
@@ -563,7 +615,6 @@ class TaskFormView extends StatelessWidget {
     final advanced =
         DisplayModeScope.watch(context)?.mode == DisplayMode.advanced;
     return Padding(
-      key: ValueKey(child.id),
       padding: const EdgeInsets.only(bottom: 12),
       child: EditorSection(
         child: Column(
@@ -598,7 +649,13 @@ class TaskFormView extends StatelessWidget {
               ],
             ),
             TextFormField(
+              key: ValueKey(('subtask-title', child.id)),
               initialValue: child.title,
+              forceErrorText: _titleError(
+                context,
+                draft,
+                form.isSubtaskTitleValidForSave(child),
+              ),
               enabled: canEdit,
               textDirection: _draftDirection(context, child.title),
               textInputAction: advanced
@@ -654,6 +711,7 @@ class TaskFormView extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: _EditorStatus(
                   status: child.status,
+                  archived: child.archived,
                   priority: advanced
                       ? _editorText(
                           context,
@@ -683,6 +741,7 @@ class TaskFormView extends StatelessWidget {
                       title: child.title,
                       status: child.status,
                       archived: child.archived,
+                      labeled: true,
                       enabled: form.canReviewLifecycle,
                       current: () => form.canReviewLifecycle,
                       onChanged: () => form.load(child.taskId),
@@ -734,36 +793,86 @@ class TaskFormView extends StatelessWidget {
                     ),
                 ],
               ),
-              if (deadlines != null && deadlineIdentity != null)
-                DeadlineSection(
-                  key: ValueKey(('deadline', target)),
+              if (_hasPlanningTools)
+                _planning(
+                  context,
                   target: target,
-                  repository: deadlines!,
-                  identity: deadlineIdentity!,
-                  enabled: canOpen && !child.archived,
-                ),
-              if (schedules != null)
-                ScheduleSection(
-                  key: ValueKey('schedule-subtask-${child.id}'),
-                  target: target,
-                  repository: schedules!,
-                  enabled:
+                  owner: child.userId,
+                  expanded: advanced || wide,
+                  canEdit: canOpen && !child.archived,
+                  canSchedule:
                       canOpen &&
                       !child.archived &&
                       child.status != TaskStatus.cancelled,
-                ),
-              if (insights case final effort?)
-                WorkEffortPanel(
-                  key: ValueKey(target),
-                  repository: effort,
-                  target: target,
-                  owner: child.userId,
-                  editable: !child.archived,
                 ),
             ],
           ],
         ),
       ),
+    );
+  }
+
+  /// Whether this host supplies any independently persisted planning tools.
+  bool get _hasPlanningTools =>
+      (deadlines != null && deadlineIdentity != null) ||
+      schedules != null ||
+      insights != null;
+
+  /// Groups the already checked deadline, schedule/reminder and effort
+  /// workflows under the exact saved target. Maintaining state preserves
+  /// inline form input when the disclosure is collapsed.
+  Widget _planning(
+    BuildContext context, {
+    required WorkTarget target,
+    required String owner,
+    required bool expanded,
+    required bool canEdit,
+    required bool canSchedule,
+  }) {
+    final subtask = target.kind == WorkTargetKind.subtask;
+    return ExpansionTile(
+      key: PageStorageKey(('work-planning', target)),
+      tilePadding: EdgeInsets.zero,
+      maintainState: true,
+      initiallyExpanded: expanded,
+      leading: const Icon(Icons.event_note_outlined),
+      title: Text(
+        subtask
+            ? _editorText(context, 'Subtask planning', 'برنامه‌ریزی زیرکار')
+            : _editorText(context, 'Task planning', 'برنامه‌ریزی کار'),
+      ),
+      subtitle: Text(
+        _editorText(
+          context,
+          'Schedules, reminders, deadline and effort',
+          'زمان‌بندی، یادآورها، مهلت و تلاش',
+        ),
+      ),
+      children: [
+        if (schedules case final repository?)
+          ScheduleSection(
+            key: ValueKey('schedule-${target.kind.name}-${target.id}'),
+            target: target,
+            repository: repository,
+            enabled: canSchedule,
+          ),
+        if (deadlines != null && deadlineIdentity != null)
+          DeadlineSection(
+            key: ValueKey(('deadline', target)),
+            target: target,
+            repository: deadlines!,
+            identity: deadlineIdentity!,
+            enabled: canEdit,
+          ),
+        if (insights case final repository?)
+          WorkEffortPanel(
+            key: ValueKey(target),
+            repository: repository,
+            owner: owner,
+            target: target,
+            editable: canEdit,
+          ),
+      ],
     );
   }
 
@@ -911,13 +1020,19 @@ String _editorText(BuildContext context, String english, String persian) =>
 /// Keeps recovery guidance visible in Persian while the draft remains open.
 String _persianSaveError(String error) => switch (error) {
   'A removed subtask still has a schedule, goal, or time history. Reopen the task to keep it.' => 'زیرکار حذف‌شده برنامه، هدف یا تاریخچهٔ زمان دارد. برای حفظ آن کار را دوباره باز کنید.',
-  'Enter a title for the task and each subtask.' =>
-    'برای کار و هر زیرکار عنوانی وارد کنید.',
+  invalidWorkTitleMessage =>
+    'برای کار و هر زیرکار عنوانی بین ۱ تا ۱۰۰ نویسه وارد کنید.',
   'Task or subtasks changed. Reopen the task before saving.' =>
     'کار یا زیرکارها تغییر کرده‌اند. کار را دوباره باز کنید.',
   _ =>
     'ذخیره انجام نشد. ورودی‌ها و سوابق مرتبط را بررسی کنید و دوباره تلاش کنید.',
 };
+
+/// Marks only invalid titles after the workflow rejects a save.
+String? _titleError(BuildContext context, TaskFormLoaded draft, bool valid) =>
+    !valid && draft.error == invalidWorkTitleMessage
+    ? _editorText(context, 'Use 1–100 characters.', '۱ تا ۱۰۰ نویسه وارد کنید.')
+    : null;
 
 /// Explicit, bilingual draft completion action. Save is the only persistence
 /// boundary, and this action never stops timers or changes schedules or goals.
@@ -967,15 +1082,22 @@ final class _CompletionDraftAction extends StatelessWidget {
 class _EditorStatus extends StatelessWidget {
   /// [status] reflects the current workflow record. [priority] is optional
   /// Advanced-mode context and never changes completion.
-  const _EditorStatus({required this.status, this.priority});
+  const _EditorStatus({
+    required this.status,
+    required this.archived,
+    this.priority,
+  });
 
   /// Stored lifecycle state.
   final TaskStatus status;
 
+  /// Archive membership is independent of the retained execution status.
+  final bool archived;
+
   /// Optional localized priority label.
   final String? priority;
 
-  /// Pairs completion state with a distinct icon and a visible label.
+  /// Pairs completion state with a visible label and archive membership.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1005,6 +1127,7 @@ class _EditorStatus extends StatelessWidget {
             Text(
               [
                 _editorText(context, english, status.nameInPersian),
+                if (archived) _editorText(context, 'Archived', 'بایگانی‌شده'),
                 ?priority,
               ].join(' · '),
               style: theme.textTheme.labelMedium,

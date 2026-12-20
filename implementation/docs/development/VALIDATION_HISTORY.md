@@ -1153,3 +1153,14 @@ repository fixtures. A physical Android session added isolated v13 migration,
 v6 exchange with a disposable Windows SQLite installation, actual reminder
 delivery after process closure and Persian keyboard evidence.
 [Phase 9.0 results and evidence boundaries](milestones/9.0.md).
+
+Phase 9.1-A passed seven focused host cases and static analysis.
+[Commands and scope](milestones/9.1-A.md).
+
+## Phase 9.2 consolidated host validation
+
+The full Flutter host suite passed 582 cases. Eight focused editor and organization cases passed after the final historical-title compatibility fix. Eight rendered cases passed in separate runs. Formatting and analysis passed, and the 9.1 A/B/C starting manifests were verified against working bytes. The [milestone](milestones/9.2.md) records commands, warnings and qualification limits.
+
+## Phase 9.3 consolidated host validation
+
+The consolidated host run reported 574 passing cases and one reminder fixture failure. The reminder suite passed all three cases after opening the new planning disclosure, for 575 distinct passes across the consolidated run and repair. Hosts also rendered representative editor forms. Analysis and formatting passed. No new native integration or physical qualification was executed. [Evidence](milestones/9.3.md)

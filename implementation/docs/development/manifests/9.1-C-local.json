@@ -1,0 +1,43 @@
+{
+  "phase": "9.1-C",
+  "baseline": "041bf8ad2c841df8d26f26e2b2a1fbf98b0e1bb7",
+  "branch": "feature/presentation-layer",
+  "priorLocalIncrements": [
+    {
+      "manifest": "implementation/docs/development/manifests/9.1-A-local.json",
+      "sha256": "3f94748d4226d74473d8c81e2794687fbb8f4eca53ef8ea78adfaacdc4513d4c",
+      "verifiedPaths": 9
+    },
+    {
+      "manifest": "implementation/docs/development/manifests/9.1-B-local.json",
+      "sha256": "2c918adc8f73831e6a5a7e7e46bca986f41020b1c715162a94c1ac140cb2e5e4",
+      "verifiedPaths": 5
+    }
+  ],
+  "pathCount": 4,
+  "paths": [
+    {
+      "path": "implementation/docs/development/manifests/9.1-C-local.json",
+      "change": "add",
+      "sha256": null
+    },
+    {
+      "path": "implementation/docs/development/milestones/9.1-C.md",
+      "change": "add",
+      "sha256": "4e8235a56454f3e05f2422fea8f60e95c5e13653f57cfdff69d23b7ee96888a7"
+    },
+    {
+      "path": "implementation/lib/features/task_center/presentation/calendar/views/calendar_cells.dart",
+      "change": "modify",
+      "sha256": "2919d3ae15673ef739781ff59e1f2940f161dc7b4fc58a03d5fb8dacf80adee0"
+    },
+    {
+      "path": "implementation/test/features/task_center/calendar_occurrence_integration_cases.dart",
+      "change": "modify",
+      "sha256": "47ab0ec6be0efcb7c655daf2a4951b88041d4a7d340fda754419aa93c8a7f00f"
+    }
+  ],
+  "hashProvenance": "Exact Windows working bytes before Git filtering. The manifest excludes its own hash.",
+  "focusedHostPassed": 3,
+  "analyzerIssues": 0
+}

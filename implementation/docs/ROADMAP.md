@@ -775,3 +775,16 @@ The [local Phase 9.0 increment](development/milestones/9.0.md) improves task
 and calendar localization, timer feedback, report presentation and Android
 release preparation. Physical Android, signed distribution, recovery
 approval and native performance and accessibility qualification remain open.
+
+## Phase 9.1-A — Focused product polish
+
+The [local increment](development/milestones/9.1-A.md) moves compact task
+creation above the workspace content and verifies adaptive action ownership.
+
+## Phase 9.2 — Product and UI/UX refinement
+
+The [local candidate](development/milestones/9.2.md) consolidates 9.1-A/B/C and improves task creation, calendar navigation and work summaries. The next refinement continues saved-task and subtask management, then covers the remaining bilingual visual and accessibility checks before release qualification.
+
+## Phase 9.3 — Advanced workflow and functional refinement
+
+The [local candidate](development/milestones/9.3.md) refines saved work planning, lifecycle review, time entry and correction, effort and goal workflows. The next verification increment covers representative native keyboard, screen-reader, reminder and release cases.

@@ -80,27 +80,50 @@ class _GoalsFormState extends State<_GoalsForm> {
   TaskGoalScope _timeScope = TaskGoalScope.cumulative,
       _countScope = TaskGoalScope.cumulative;
 
-  /// Wrap choices at large scales without truncating their meaning.
+  /// Wraps scope choices and explains the currently selected comparison before
+  /// creation. Scope remains owned by the independent duration/quantity draft.
   Widget _scope(
     String kind,
     TaskGoalScope selected,
     bool busy,
     ValueChanged<TaskGoalScope> change,
-  ) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      for (final scope in TaskGoalScope.values)
-        ChoiceChip(
-          key: ValueKey('$kind-${scope.name}'),
-          label: Text(
-            scope == TaskGoalScope.cumulative
-                ? goalText(context, 'Cumulative', 'تجمعی')
-                : goalText(context, 'Per occurrence', 'برای هر رخداد'),
-          ),
-          selected: selected == scope,
-          onSelected: busy ? null : (_) => setState(() => change(scope)),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final scope in TaskGoalScope.values)
+            ChoiceChip(
+              key: ValueKey('$kind-${scope.name}'),
+              label: Text(
+                scope == TaskGoalScope.cumulative
+                    ? goalText(context, 'Cumulative', 'تجمعی')
+                    : goalText(context, 'Per occurrence', 'برای هر رخداد'),
+              ),
+              selected: selected == scope,
+              onSelected: busy ? null : (_) => setState(() => change(scope)),
+            ),
+        ],
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: Text(
+          selected == TaskGoalScope.cumulative
+              ? goalText(
+                  context,
+                  'Compare the total for this work item with one target.',
+                  'مجموع این کار یا زیرکار با یک هدف مقایسه می‌شود.',
+                )
+              : goalText(
+                  context,
+                  'Compare each scheduled occurrence with its own target.',
+                  'هر رخداد زمان‌بندی‌شده با هدف خودش مقایسه می‌شود.',
+                ),
+          style: Theme.of(context).textTheme.bodySmall,
         ),
+      ),
     ],
   );
 
@@ -601,6 +624,7 @@ class _GoalsFormState extends State<_GoalsForm> {
 
   /// Shows the current definition independently of historical bindings, with
   /// expandable cumulative quantity history and explicit audit corrections.
+  /// The revision label follows the locale used for the current target.
   Widget _goalCard(BuildContext context, TaskGoalsState state, TaskGoal goal) {
     final value = state.progress[goal.id];
     final unit = goal.value is QuantityGoalTarget
@@ -648,7 +672,7 @@ class _GoalsFormState extends State<_GoalsForm> {
               goalText(
                 context,
                 'Current revision ${goal.revision} · ${goal.scope == TaskGoalScope.cumulative ? "Cumulative" : "Per occurrence"}',
-                'نسخهٔ فعلی ${goal.revision} · ${goal.scope == TaskGoalScope.cumulative ? "تجمعی" : "برای هر رخداد"}',
+                'نسخهٔ فعلی ${goalNumber(context, goal.revision.toString())} · ${goal.scope == TaskGoalScope.cumulative ? "تجمعی" : "برای هر رخداد"}',
               ),
             ),
 

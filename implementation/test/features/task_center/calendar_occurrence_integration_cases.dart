@@ -245,6 +245,20 @@ void _occurrenceIntegrationCases() {
       // must use the original slot, not the selected destination day.
       nav.select(CivilDate(2030, 1, 5));
       await tester.pumpAndSettle();
+      await sl<DisplayPreferences>().setMode(DisplayMode.simple);
+      await tester.pumpAndSettle();
+      final movedSummary = find.byKey(ValueKey(moved.id));
+      // Simple mode surfaces both execution state and the move on this card.
+      expect(
+        find.descendant(of: movedSummary, matching: find.text('Planned')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: movedSummary, matching: find.text('Moved')),
+        findsOneWidget,
+      );
+      await sl<DisplayPreferences>().setMode(DisplayMode.advanced);
+      await tester.pumpAndSettle();
       await _openBrief(tester, moved);
       await _tapOccurrenceAction(tester, 'Restore occurrence');
       await _tapOccurrenceAction(tester, 'Confirm change');

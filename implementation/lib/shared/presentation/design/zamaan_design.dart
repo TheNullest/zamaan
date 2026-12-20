@@ -18,10 +18,24 @@ abstract final class ZamaanDesign {
   /// Maximum editor content width to limit line length on desktop.
   static const editorWidth = 1080.0;
 
-  /// Existing light scheme with its existing visual treatment.
+  /// Builds the light theme with the same outlined fields as dark mode.
   static ThemeData get light => ThemeData.from(
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-  );
+  ).copyWith(inputDecorationTheme: _fields());
+
+  /// Provides a common field shape and keeps Material's semantic error border.
+  static InputDecorationTheme _fields({Color? fill, Color? focus}) =>
+      InputDecorationTheme(
+        filled: fill != null,
+        fillColor: fill,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
+        focusedBorder: focus == null
+            ? null
+            : OutlineInputBorder(
+                borderRadius: BorderRadius.circular(radius),
+                borderSide: BorderSide(color: focus, width: 2),
+              ),
+      );
 
   /// Maps the approved palette to Material roles for dark surfaces and controls.
   static ThemeData get dark {
@@ -74,15 +88,7 @@ abstract final class ZamaanDesign {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(foregroundColor: secondary),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: elevated,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: secondary, width: 2),
-        ),
-      ),
+      inputDecorationTheme: _fields(fill: elevated, focus: secondary),
     );
   }
 }
@@ -99,14 +105,15 @@ class EditorSection extends StatelessWidget {
   final Widget child;
 
   /// Uses inherited directionality, type scale and semantic surface colors.
+  /// Material owns the panel fill so descendant actions can paint ink over it.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+    return Material(
+      color: theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(ZamaanDesign.radius),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(ZamaanDesign.space),

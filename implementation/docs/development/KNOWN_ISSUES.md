@@ -750,3 +750,13 @@ start, device-clock anomalies and TalkBack remain open. Production signing,
 system-transfer exclusion, recovery approval, dependency and notice review,
 signed split verification and representative device performance remain due.
 See [Phase 9.0](milestones/9.0.md).
+
+## Phase 9.2 continuation and qualification
+
+Compact saved-item planning and lifecycle action hierarchy, correction-form review, and broader bilingual and accessibility coverage remain pending. Signed distribution, physical Android release qualification and production recovery approval remain open. [Phase 9.2 scope](milestones/9.2.md)
+
+## Phase 9.3 qualification
+
+The compact saved-work and time correction workflows have local host evidence. Native bilingual keyboard, TalkBack and other screen-reader checks, signed distribution and production recovery approval remain open. [Validation scope](milestones/9.3.md)
+
+The opt-in reminder screenshot fixture with an evidence font assumes that MyApp builds MaterialApp directly. It currently builds RegionalLocaleBuilder, so the font override fails before rendering. Reminder widget behavior passes with ordinary settings.

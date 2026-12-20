@@ -210,18 +210,19 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
     },
   );
 
-  /// Opens a fixed day allocation through the existing civil date picker.
+  /// Opens a fixed day allocation seeded with today's local civil date.
   Future<void> _planDay() async {
     final jalali =
         RegionalPreferenceScope.watch(context)?.calendar ==
         ScheduleCalendar.jalali;
+    final today = DateUtils.dateOnly(DateTime.now());
     final result = await showHistoryRange(
       context,
-      current: null,
+      current: DateTimeRange(start: today, end: today),
       jalali: jalali,
       singleDay: true,
     );
-    if (!mounted || result == null) return;
+    if (!mounted || !widget.editable || result == null) return;
     final date = result.start;
     final day = CivilDate(
       date.year,
@@ -252,7 +253,8 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
     );
   }
 
-  /// Shows the latest explicit saves with their previous values and timestamps.
+  /// Shows revisions for this exact lifetime, dated or occurrence budget, with
+  /// previous and saved values kept distinct.
   Future<void> _history() async {
     final rows = widget.repository.estimateHistory(
       widget.target,
@@ -267,7 +269,15 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: Text(dashboardText(context, 'Recent revisions', 'تغییرات اخیر')),
+        title: Text(
+          _lifetime
+              ? dashboardText(context, 'Estimate revisions', 'نسخه‌های برآورد')
+              : dashboardText(
+                  context,
+                  'Allocation revisions',
+                  'نسخه‌های تخصیص',
+                ),
+        ),
         content: FutureBuilder<List<EffortRevision>>(
           future: rows,
           builder: (context, snapshot) {
@@ -349,25 +359,54 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
                       'تلاش برنامه‌ریزی‌شده',
                     ),
             ),
-            content: TextFormField(
-              initialValue: input,
-              onChanged: (value) => input = value,
-              enabled: !busy,
-              keyboardType: TextInputType.number,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: dashboardText(
-                  dialog,
-                  'Total minutes',
-                  'مجموع دقیقه',
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.label case final label?) Text(label),
+                Text(
+                  _lifetime
+                      ? dashboardText(
+                          dialog,
+                          'One lifetime budget for this work item.',
+                          'یک بودجه برای کل دورهٔ همین کار یا زیرکار.',
+                        )
+                      : dashboardText(
+                          dialog,
+                          'This allocation applies only to the selected date or occurrence.',
+                          'این تخصیص فقط برای تاریخ یا رخداد انتخاب‌شده است.',
+                        ),
                 ),
-                helperText: dashboardText(
-                  dialog,
-                  'Leave blank to clear',
-                  'برای پاک کردن، خالی بگذارید',
+                const SizedBox(height: 8),
+                Text(
+                  dashboardText(
+                    dialog,
+                    'Current value · ${_amount(dialog, expected.minutes)}',
+                    'مقدار فعلی · ${_amount(dialog, expected.minutes)}',
+                  ),
                 ),
-                errorText: error,
-              ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  initialValue: input,
+                  onChanged: (value) => input = value,
+                  enabled: !busy,
+                  keyboardType: TextInputType.number,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(
+                    labelText: dashboardText(
+                      dialog,
+                      'Total minutes',
+                      'مجموع دقیقه',
+                    ),
+                    helperText: dashboardText(
+                      dialog,
+                      'Leave blank to clear',
+                      'برای پاک کردن، خالی بگذارید',
+                    ),
+                    errorText: error,
+                  ),
+                ),
+              ],
             ),
             actions: [
               TextButton(
@@ -408,6 +447,7 @@ class _WorkEffortPanelState extends State<WorkEffortPanel> {
                           occurrenceId: _occurrenceId,
                           current: () =>
                               mounted &&
+                              widget.editable &&
                               dialog.mounted &&
                               route?.isActive != false,
                         );

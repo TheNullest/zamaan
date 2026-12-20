@@ -23,6 +23,10 @@ final class TaskFormLoading extends TaskFormState {
   const TaskFormLoading();
 }
 
+/// Draft validation feedback shared by the save workflow and field rendering.
+const invalidWorkTitleMessage =
+    'Enter a title of 1–100 characters for the task and each subtask.';
+
 /// Editable task/child snapshot with save/error metadata. The child list is immutable but
 /// business success still requires atomic persistence.
 final class TaskFormLoaded extends TaskFormState {

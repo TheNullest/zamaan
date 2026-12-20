@@ -37,10 +37,10 @@ class HomeScreen extends StatelessWidget {
 
   /// Keeps the same body ancestry at all widths. Changing the chrome must not
   /// remount the indexed navigator or restart its retained workflow owners.
+  /// Compact non-dashboard branches place task creation in their toolbars.
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final scheme = Theme.of(context).colorScheme;
       final width = constraints.maxWidth;
       final layout = width >= sidebarBreakpoint
           ? NavItemLayout.horizontal
@@ -104,23 +104,6 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             bottomNavigationBar: side ? null : _bottomNavigation(context),
-            // Narrow Tasks owns its contextual action. Otherwise the shell owns
-            // creation, and the dashboard observes the same decision above.
-            floatingActionButton: side || dashboard
-                ? null
-                : FloatingActionButton(
-                    heroTag: null,
-                    key: const ValueKey('home-new-task'),
-                    elevation: 0,
-                    focusElevation: 0,
-                    hoverElevation: 0,
-                    highlightElevation: 0,
-                    backgroundColor: scheme.primary,
-                    foregroundColor: scheme.onPrimary,
-                    tooltip: _text(context, 'New task', 'کار جدید'),
-                    onPressed: () => context.push(RoutePaths.taskForm),
-                    child: const Icon(Icons.add),
-                  ),
           ),
         ),
       );

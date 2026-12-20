@@ -871,6 +871,7 @@ class _TasksViewState extends State<TasksView> {
   /// Keeps ordinary controls task-only. Linked sessions remain accessible in
   /// the retained timer overview and through the existing occurrence picker.
   /// The status badge remains informational while the row opens the task editor.
+  /// Paused sessions have a visible label and empty time totals stay out of rows.
   Widget _taskRow(
     BuildContext context,
     TaskEntity task,
@@ -894,6 +895,7 @@ class _TasksViewState extends State<TasksView> {
             .firstOrNull ??
         matches.firstOrNull;
     final active = current?.session.state == TimerSessionState.running;
+    final paused = current?.session.state == TimerSessionState.paused;
     final completed = task.taskStatus.isCompleted;
     final catalog = context.watch<OrganizationCubit?>()?.state;
     final project = catalog?.projects
@@ -910,10 +912,11 @@ class _TasksViewState extends State<TasksView> {
       _ => task.taskStatus.name,
     };
     final details = [
-      if (!active) _duration(context, task.totalSpentTime),
       task.archived
           ? dashboardText(context, 'Archived', 'بایگانی‌شده')
           : dashboardText(context, status, task.taskStatus.nameInPersian),
+      if (!active && task.totalSpentTime != Duration.zero)
+        _duration(context, task.totalSpentTime),
       if (advanced)
         dashboardText(context, task.priority.name, task.priority.nameInPersian),
       ?project,
@@ -977,15 +980,23 @@ class _TasksViewState extends State<TasksView> {
                                     : colors.onSurfaceVariant,
                               ),
                             ),
-                          if (active)
+                          if (active || paused)
                             Text(
-                              dashboardText(
-                                context,
-                                'Timer running',
-                                'زمان‌سنج فعال است',
-                              ),
+                              active
+                                  ? dashboardText(
+                                      context,
+                                      'Timer running',
+                                      'زمان‌سنج فعال است',
+                                    )
+                                  : dashboardText(
+                                      context,
+                                      'Timer paused',
+                                      'زمان‌سنج مکث کرده است',
+                                    ),
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.secondary,
+                                color: active
+                                    ? colors.secondary
+                                    : colors.onSurfaceVariant,
                               ),
                             ),
                           if (!active || advanced)

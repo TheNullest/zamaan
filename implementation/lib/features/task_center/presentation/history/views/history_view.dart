@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_accounting.dart';
 import 'package:zamaan/features/task_center/domain/entities/time_session.dart';
+import 'package:zamaan/features/task_center/domain/entities/work_target.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/preferences/regional_preferences.dart';
@@ -449,7 +450,9 @@ class _HistoryContentState extends State<_HistoryContent> {
   }
 
   /// Activity controls keep their original write scope. The summary clips
-  /// all matching closed records to the period while details are paged.
+  /// all matching closed records to the period while details are paged. Fixed
+  /// ranges inherited from Reports show their exact inclusive date bounds.
+  /// Overlap results announce the committed outcome with a localized count.
   Widget _activityPanel(
     TimeHistoryState state,
     List<TimeHistoryEntry> rows,
@@ -459,6 +462,9 @@ class _HistoryContentState extends State<_HistoryContent> {
     final theme = Theme.of(context);
     final selection = cubit.selection;
     final result = state.lastResult;
+    final customDates = _filter.period == HistoryPeriod.custom
+        ? _filter.range
+        : null;
     final closed =
         state.page?.closedCount ??
         rows.where((row) => row.duration != null).length;
@@ -502,16 +508,19 @@ class _HistoryContentState extends State<_HistoryContent> {
         if (result != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              result.overlappingSegmentIds.isEmpty
-                  ? _text('Time saved.', 'زمان ذخیره شد.')
-                  : _text(
-                      'Saved with overlaps: ${result.overlappingSegmentIds.length} other record(s). Overlapping intervals were retained.',
-                      'با هم‌پوشانی ذخیره شد: ${result.overlappingSegmentIds.length} رکورد دیگر. بازه‌های هم‌پوشان حفظ شدند.',
-                    ),
-              key: const ValueKey('time-save-result'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                result.overlappingSegmentIds.isEmpty
+                    ? _text('Time saved.', 'زمان ذخیره شد.')
+                    : _text(
+                        'Saved with overlaps: ${result.overlappingSegmentIds.length} other record(s). Overlapping intervals were retained.',
+                        'با هم‌پوشانی ذخیره شد: ${MaterialLocalizations.of(context).formatDecimal(result.overlappingSegmentIds.length)} رکورد دیگر. بازه‌های هم‌پوشان حفظ شدند.',
+                      ),
+                key: const ValueKey('time-save-result'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
             ),
           ),
@@ -553,6 +562,17 @@ class _HistoryContentState extends State<_HistoryContent> {
                     ),
                 ],
               ),
+              if (customDates case final dates?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 4),
+                  child: Text(
+                    dates.start == dates.end
+                        ? historyDateLabel(context, dates.start, _filter.jalali)
+                        : '${historyDateLabel(context, dates.start, _filter.jalali)}'
+                              ' – ${historyDateLabel(context, dates.end, _filter.jalali)}',
+                    key: const ValueKey('history-filter-date-range'),
+                  ),
+                ),
               if (_filter.period == HistoryPeriod.custom &&
                   _filter.range != null)
                 Text(
@@ -777,7 +797,8 @@ class _HistoryContentState extends State<_HistoryContent> {
   }
 
   /// A record's original identity, effective interval, exact association and
-  /// every retained correction remain available. No history is shortened.
+  /// every retained correction remain available. The correction action is
+  /// reachable before the potentially long clock and correction histories.
   Widget _record(
     TimeHistoryEntry entry,
     TimeHistoryState state,
@@ -864,7 +885,27 @@ class _HistoryContentState extends State<_HistoryContent> {
                   )
                 : entry.target == null
                 ? _text('Standalone entry', 'ثبت مستقل')
-                : _text('Task only', 'فقط وظیفه'),
+                : entry.target!.kind == WorkTargetKind.subtask
+                ? _text('Subtask only', 'فقط زیرکار')
+                : _text('Task only', 'فقط کار'),
+          ),
+          if (!entry.canCorrect)
+            Text(
+              _text(
+                'Stop this session before correcting its history.',
+                'پیش از اصلاح تاریخچه، این جلسه را پایان دهید.',
+              ),
+            ),
+          TextButton.icon(
+            onPressed:
+                !entry.canCorrect ||
+                    state.saving ||
+                    _opening ||
+                    selection?.current == false
+                ? null
+                : () => _edit(entry),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(_text('Correct record', 'اصلاح رکورد')),
           ),
           Text(
             '${_text('Original:', 'اصلی:')} ${entry.original.startsAt.toIso8601String()} ${_text('to', 'تا')} ${entry.original.endsAt?.toIso8601String() ?? _text('Open', 'باز')}',
@@ -889,24 +930,6 @@ class _HistoryContentState extends State<_HistoryContent> {
                 '${_text('Correction', 'اصلاح')} ${correction.revision}: ${correction.startsAt.toIso8601String()} ${_text('to', 'تا')} ${correction.endsAt.toIso8601String()}\n${correction.reason}\n${_text('Recorded', 'ثبت‌شده')} ${correction.createdAt.toIso8601String()}',
               ),
             ),
-          if (!entry.canCorrect)
-            Text(
-              _text(
-                'Stop this session before correcting its history.',
-                'پیش از اصلاح تاریخچه، این جلسه را پایان دهید.',
-              ),
-            ),
-          TextButton.icon(
-            onPressed:
-                !entry.canCorrect ||
-                    state.saving ||
-                    _opening ||
-                    selection?.current == false
-                ? null
-                : () => _edit(entry),
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(_text('Correct record', 'اصلاح رکورد')),
-          ),
         ],
       ),
     );

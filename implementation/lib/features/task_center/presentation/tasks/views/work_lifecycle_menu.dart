@@ -13,6 +13,7 @@ import 'timer_controls.dart';
 class WorkLifecycleMenu extends StatelessWidget {
   /// [owner] and [current] pin writes to the view that initiated the review.
   /// [onChanged] can reload a clean editor after the transaction commits.
+  /// [labeled] exposes the action name next to the icon in saved editors.
   const WorkLifecycleMenu({
     required this.repository,
     required this.timer,
@@ -22,6 +23,7 @@ class WorkLifecycleMenu extends StatelessWidget {
     required this.status,
     this.archived = false,
     this.enabled = true,
+    this.labeled = false,
     this.current,
     this.onChanged,
     super.key,
@@ -51,13 +53,16 @@ class WorkLifecycleMenu extends StatelessWidget {
   /// False while the originating editor contains uncommitted changes.
   final bool enabled;
 
+  /// Whether this host has space for a visible lifecycle action label.
+  final bool labeled;
+
   /// Additional guard supplied by the editor's lifecycle.
   final bool Function()? current;
 
   /// Called after a successful independent lifecycle mutation.
   final VoidCallback? onChanged;
 
-  /// Shows the commands appropriate to the saved target and current status.
+  /// Shows applicable commands and exposes why review is disabled in editors.
   @override
   Widget build(BuildContext context) {
     final actions = [
@@ -131,6 +136,31 @@ class WorkLifecycleMenu extends StatelessWidget {
           }
         }
       },
+      child: labeled
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+              child: Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Icon(Icons.more_vert, size: 20),
+                  Text(
+                    enabled
+                        ? dashboardText(
+                            context,
+                            'Work actions',
+                            'اقدام‌های وضعیت کار',
+                          )
+                        : dashboardText(
+                            context,
+                            'Save edits to use work actions',
+                            'برای اقدام‌های وضعیت، تغییرات را ذخیره کنید',
+                          ),
+                  ),
+                ],
+              ),
+            )
+          : null,
     );
   }
 }

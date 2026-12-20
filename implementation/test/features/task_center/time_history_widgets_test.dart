@@ -19,6 +19,7 @@ import 'package:zamaan/features/task_center/presentation/history/views/history_v
 import 'package:zamaan/shared/domain/entities/user_entity.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/navigation/route_paths.dart';
+import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/main.dart';
 
 /// Registers isolated behavior scenarios. Setup creates synthetic state; teardown
@@ -205,6 +206,8 @@ void main() {
       await tester.tap(correctionAction);
       await tester.pumpAndSettle();
       expect(find.text('Correct time record'), findsOneWidget);
+      expect(find.text('Original interval'), findsOneWidget);
+      expect(find.text('Proposed interval'), findsOneWidget);
       expect(
         tester
             .widget<TimeEntryEditor>(find.byType(TimeEntryEditor))
@@ -265,7 +268,7 @@ void main() {
             .text,
         '25',
       );
-      expect(find.text('Elapsed: 1500 seconds'), findsOneWidget);
+      expect(find.text('Elapsed: 1,500 seconds'), findsOneWidget);
       expect(await sl<TimeTrackingRepository>().watchHistory().first, isEmpty);
       await sl<ZamaanDatabase>().customStatement('DROP TRIGGER fail_segment');
       await save(tester);
@@ -440,6 +443,73 @@ void main() {
       expect(find.textContaining(from.toIso8601String()), findsOneWidget);
       expect(await sl<TimeTrackingRepository>().watchHistory().first, isEmpty);
       await unmount(tester);
+    },
+  );
+
+  // Select a real Jalali day in a compact RTL form. The save must keep
+  // the exact selected child and preserve the untouched start instant.
+  testWidgets(
+    'Jalali manual date selection preserves time and child identity',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final from = DateTime(2025, 3, 20, 10, 15, 23);
+      final until = DateTime(2025, 3, 20, 11, 45, 37);
+      final child = WorkTarget.subtask('child');
+      try {
+        await tester.pumpWidget(
+          BlocProvider(
+            create: (_) => sl<TimeHistoryCubit>(),
+            child: MaterialApp(
+              theme: ZamaanDesign.dark,
+              locale: const Locale('fa'),
+              supportedLocales: zamaanLocales,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => TimeEntryEditor(
+                        options: [(target: child, label: 'زیرکار')],
+                        fixedTarget: child,
+                        jalaliDisplay: true,
+                        initialFrom: from,
+                        initialUntil: until,
+                      ),
+                    ),
+                    child: const Text('آزمون ویرایشگر'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('آزمون ویرایشگر'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('end-date')));
+        await tester.pumpAndSettle();
+        final date = find.byKey(const ValueKey('jalali-range-start'));
+        await tester.enterText(date, '۱۴۰۴-۰۱-۰۱');
+        await tester.tap(find.byKey(const ValueKey('apply-jalali-range')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('۱۴۰۴-۰۱-۰۱'), findsOneWidget);
+        await tester.tap(find.text('ذخیرهٔ زمان'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TimeEntryEditor), findsNothing);
+        final rows = await tester.runAsync(
+          () => sl<TimeTrackingRepository>().watchHistory().first,
+        );
+        final entry = rows!.single;
+        expect(entry.target, child);
+        expect(entry.startsAt, from.toUtc());
+        expect(entry.endsAt, DateTime(2025, 3, 21, 11, 45, 37).toUtc());
+      } finally {
+        await unmount(tester);
+      }
     },
   );
 

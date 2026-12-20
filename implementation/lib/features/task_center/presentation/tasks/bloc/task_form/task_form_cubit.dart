@@ -341,15 +341,27 @@ class TaskFormCubit extends Cubit<TaskFormState> {
     removeSubtask(index);
   }
 
-  /// Validates and commits against the original snapshot. A failed save keeps
-  /// the draft intact and never silently rebases it onto newer stored data.
+  /// Checks the title of a child that would be written by the checked save.
+  /// An unchanged historical child stays readable even if its title predates
+  /// the current constraint. The repository applies the same snapshot test.
+  bool isSubtaskTitleValidForSave(SubtaskEntity child) {
+    if (child.isTitleValid) return true;
+    final previous = _baseline?.subtasks
+        .where((item) => item.id == child.id)
+        .firstOrNull;
+    return previous != null && TaskDraftSnapshot.sameChild(previous, child);
+  }
+
+  /// Validates draft titles before committing against the original snapshot.
+  /// A failed save retains the draft and its original concurrency baseline.
   Future<void> saveTask() async {
     final s = state;
     if (!_active || s is! TaskFormLoaded || s.isSaving) {
       return;
     }
-    if (!s.task.isTitleValid || s.subtasks.any((c) => c.title.trim().isEmpty)) {
-      emit(s.copyWith(error: 'Enter a title for the task and each subtask.'));
+    if (!s.task.isTitleValid ||
+        s.subtasks.any((child) => !isSubtaskTitleValidForSave(child))) {
+      emit(s.copyWith(error: invalidWorkTitleMessage));
       return;
     }
     final generation = _generation;

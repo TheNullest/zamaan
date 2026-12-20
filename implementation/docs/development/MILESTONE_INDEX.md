@@ -500,3 +500,15 @@ required for Phase 8.3 Git publication.
 conditional engineering acceptance. [Phase 9.0 scope and validation](milestones/9.0.md),
 [packaging procedure](milestones/9.0-android-packaging.md) and
 [local inventory](manifests/9.0-local.json).
+
+## Phase 9.1-A local increment
+
+[Compact workspace task creation and validation](milestones/9.1-A.md).
+
+## Phase 9.2 local candidate
+
+[Consolidated 9.1-A/B/C and 9.2 refinement](milestones/9.2.md) · [Local inventory](manifests/9.2-local.json).
+
+## Phase 9.3 local candidate
+
+[Advanced workflow refinement](milestones/9.3.md) · [Delta from verified Phase 9.2 working bytes](manifests/9.3-local.json).

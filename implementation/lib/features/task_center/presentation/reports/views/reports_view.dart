@@ -644,7 +644,8 @@ class _ReportsViewState extends State<ReportsView> {
     return dates.start == dates.end ? first : '$first — $last';
   }
 
-  /// No open segment contributes to these exact period metrics.
+  /// Displays the exact period totals and the unique share of recorded time.
+  /// Open segments do not contribute to either metric.
   Widget _summary(
     BuildContext context,
     ReportSummary report,
@@ -673,6 +674,13 @@ class _ReportsViewState extends State<ReportsView> {
           report.uniqueDuration,
           'reports-unique-duration',
         ),
+        if (report.coverage.recordedMicros > BigInt.zero &&
+            report.coverage.duplicatedMicros > BigInt.zero)
+          _distributionBar(
+            context,
+            report.coverage.uniqueMicros,
+            report.coverage.recordedMicros,
+          ),
         const SizedBox(height: 8),
         _sourceLine(
           context,

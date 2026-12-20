@@ -1859,3 +1859,16 @@ accepts an external signing configuration. The authorized physical session
 verified v11/v12 to v13 migration, v6 Android/Windows exchange, process and
 reminder recovery behaviors, and Persian keyboard entry. Production signing,
 recovery approval and the remaining physical qualification cases are open.
+
+## Phase 9.1-A compact workspace polish
+
+New task moved into the compact workspace toolbar to keep Calendar and list
+actions accessible. [Scope and focused validation](development/milestones/9.1-A.md).
+
+## Phase 9.2 local product refinement
+
+The candidate consolidates 9.1-A/B/C with Simple task creation, exact-target title feedback, calendar date jumps, and clearer dashboard, timer, report, history and goal summaries. The [milestone](development/milestones/9.2.md) records evidence and the continuation scope for saved-task and subtask planning, correction forms and bilingual visual review. Publication is separately authorized.
+
+## Phase 9.3 saved-work and correction refinement
+
+The local candidate groups exact-target planning, reveals checked occurrence steps, supports Jalali time entry and distinguishes original and proposed intervals. It clarifies estimate and goal comparison scopes. See [Phase 9.3](development/milestones/9.3.md) for validation, preserved authority and the remaining native qualification.

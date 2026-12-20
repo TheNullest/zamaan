@@ -100,6 +100,7 @@ void main() {
           ),
           findsOneWidget,
         );
+        await _revealPlanning(tester, child);
         await tap(find.byKey(ValueKey(('deadline-edit', child))));
         await tap(find.byKey(ValueKey(('deadline-calendar', child))));
         await tap(find.text('Jalali').last);
@@ -127,6 +128,23 @@ void main() {
         await tester.enterText(
           find.byKey(ValueKey(('deadline-zone', child))),
           'UTC',
+        );
+        // Disclosure changes are presentation-only. Reopening retains the
+        // uncommitted deadline fields on this exact child.
+        await tap(find.text('Subtask planning'));
+        expect(find.byKey(ValueKey(('deadline-save', child))), findsNothing);
+        await tap(find.text('Subtask planning'));
+        expect(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: find.byKey(ValueKey(('deadline-time', child))),
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .controller
+              .text,
+          '08:00',
         );
         await tap(find.byKey(ValueKey(('deadline-save', child))));
         expect(
@@ -374,14 +392,19 @@ void main() {
       }
 
       for (final (name, size) in [
-        ('desktop', const Size(1440, 1000)),
         ('mobile', const Size(390, 844)),
+        ('desktop', const Size(1440, 1000)),
       ]) {
         await tester.binding.setSurfaceSize(size);
         await tester.pumpWidget(_app(router, surface));
         await tester.pumpAndSettle();
         await _capture(tester, surface, '$name-task');
+        if (name == 'mobile') {
+          expect(find.text('Task planning'), findsOneWidget);
+        }
         final child = find.byKey(const ValueKey('schedule-subtask-child'));
+        if (name == 'mobile') expect(child, findsNothing);
+        await _revealPlanning(tester, WorkTarget.subtask('child'));
         await tester.scrollUntilVisible(
           child,
           180,
@@ -406,6 +429,7 @@ void main() {
       await tester.pumpAndSettle();
       returnToTop();
       await tester.pumpAndSettle();
+      await _revealPlanning(tester, WorkTarget.subtask('child'));
       await tester.scrollUntilVisible(add, 150, scrollable: scroll);
       await Scrollable.ensureVisible(tester.element(add), alignment: .5);
       await tester.pumpAndSettle();
@@ -531,6 +555,30 @@ void main() {
       await closed;
     }
   });
+}
+
+/// Reveals the exact target's planning disclosure before finding its controls.
+Future<void> _revealPlanning(WidgetTester tester, WorkTarget target) async {
+  final tile = find.byKey(PageStorageKey(('work-planning', target)));
+  final scroll = find
+      .descendant(
+        of: find.byKey(const PageStorageKey('task-editor-scroll')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  await tester.scrollUntilVisible(tile, 160, scrollable: scroll);
+  final toggle = find
+      .descendant(of: tile, matching: find.byType(ListTile))
+      .first;
+  final schedule = find.byKey(
+    ValueKey('schedule-${target.kind.name}-${target.id}'),
+  );
+  if (schedule.evaluate().isNotEmpty) return;
+  await tester.ensureVisible(toggle);
+  await tester.pumpAndSettle();
+  await tester.tap(toggle.hitTestable());
+  await tester.pumpAndSettle();
+  expect(schedule, findsOneWidget);
 }
 
 /// Hosts the production routes with the same theme and preference scope.

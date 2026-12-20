@@ -215,41 +215,53 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
     );
   }
 
-  /// Groups start dates in the captured window. Only planned future entries
-  /// belong in Upcoming. Today retains completed work as visible context.
+  /// Shows actionable placements before missed and closed work today. Uses
+  /// one clock sample and the occurrence's own missed rule for the entire view.
   Widget _buildGroups(
     BuildContext context,
     CalendarRows result,
     int today,
     TextStyle? muted,
   ) {
+    final now = _calendar.navigation.clock();
     final rows = [
       for (final occurrence in result.rows)
         if (result.sources[occurrence.scheduleId] case final source?)
-          (row: occurrence, title: source.title, day: _displayDay(occurrence)),
+          (
+            row: occurrence,
+            title: source.title,
+            day: _displayDay(occurrence),
+            missed: occurrence.isMissedAt(now),
+          ),
     ];
-    // The placement query is stable within a day. Sort civil days explicitly
-    // because floating and timed placements use different storage columns.
-    final upcomingDays =
-        rows
-            .where(
-              (entry) =>
-                  entry.day > today &&
-                  entry.row.state == ScheduledOccurrenceState.planned,
-            )
-            .map((entry) => entry.day)
-            .toSet()
-            .toList()
-          ..sort();
-    final todayRows = rows.where((entry) => entry.day == today).take(3);
-    final upcoming = [
-      for (final day in upcomingDays)
-        ...rows.where(
+    final todayEntries = rows.where((entry) => entry.day == today);
+    // Keep the repository's placement order within each status group.
+    final todayRows = [
+      ...todayEntries.where(
+        (entry) =>
+            entry.row.state == ScheduledOccurrenceState.planned &&
+            !entry.missed,
+      ),
+      ...todayEntries.where((entry) => entry.missed),
+      ...todayEntries.where(
+        (entry) => entry.row.state != ScheduledOccurrenceState.planned,
+      ),
+    ];
+    final upcoming = rows
+        .where(
           (entry) =>
-              entry.day == day &&
+              entry.day > today &&
               entry.row.state == ScheduledOccurrenceState.planned,
-        ),
-    ].take(3);
+        )
+        .toList();
+    // Floating and timed placements use different storage columns. Preserve
+    // the query order for ties while sorting the combined civil days.
+    final orderedUpcoming = upcoming.indexed.toList()
+      ..sort((a, b) {
+        final byDay = a.$2.day.compareTo(b.$2.day);
+        return byDay == 0 ? a.$1.compareTo(b.$1) : byDay;
+      });
+    const previewLimit = 3;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -270,7 +282,7 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
               'Upcoming · next 6 days',
               'پیش رو · ۶ روز آینده',
             ),
-            upcoming,
+            orderedUpcoming.map((entry) => entry.$2).toList(),
             dashboardText(
               context,
               'Nothing scheduled in the next 6 days.',
@@ -288,7 +300,7 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Text(empty, style: muted),
             ),
-          for (final entry in entries)
+          for (final entry in entries.take(previewLimit))
             ListTile(
               contentPadding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
@@ -307,19 +319,52 @@ class _DashboardAgendaState extends State<DashboardAgenda> {
               subtitle: Text(
                 [
                   if (entry.day != today) _dateLabel(context, entry.day),
-                  if (entry.row.startsAt case final start?)
-                    TimeOfDay.fromDateTime(start.toLocal()).format(context)
-                  else
-                    dashboardText(context, 'All day', 'تمام روز'),
+                  _placementTime(context, entry.row),
+                  if (entry.row.state == ScheduledOccurrenceState.completed)
+                    dashboardText(context, 'Completed', 'انجام‌شده'),
                   if (entry.row.state == ScheduledOccurrenceState.cancelled)
                     dashboardText(context, 'Cancelled', 'لغوشده'),
-                  if (entry.row.isMissedAt(_calendar.navigation.clock()))
+                  if (entry.missed)
                     dashboardText(context, 'Missed', 'ازدست‌رفته'),
                 ].join(' · '),
+              ),
+            ),
+          if (entries.length > previewLimit)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.calendar),
+                child: Text(
+                  dashboardText(
+                    context,
+                    'View more in Calendar',
+                    'دیدن موارد بیشتر در تقویم',
+                  ),
+                ),
               ),
             ),
         ],
       ],
     );
+  }
+
+  /// Formats the placement's actual endpoints. Floating placements keep
+  /// their civil-day label and do not acquire a time of day.
+  String _placementTime(BuildContext context, ScheduleOccurrence row) {
+    final start = row.startsAt;
+    if (start == null) return dashboardText(context, 'All day', 'تمام روز');
+    final first = TimeOfDay.fromDateTime(start.toLocal()).format(context);
+    final end = row.placement.endsAt;
+    if (end == null) return first;
+    final localEnd = end.toLocal();
+    final last = TimeOfDay.fromDateTime(localEnd).format(context);
+    final endDay = CivilDate(
+      localEnd.year,
+      localEnd.month,
+      localEnd.day,
+    ).dayNumber(ScheduleCalendar.gregorian);
+    return endDay == _displayDay(row)
+        ? '$first – $last'
+        : '$first – ${_dateLabel(context, endDay)} $last';
   }
 }

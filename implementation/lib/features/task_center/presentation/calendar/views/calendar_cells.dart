@@ -553,42 +553,19 @@ class _OccurrenceTile extends StatelessWidget {
   }
 
   /// Uses metadata from the same committed snapshot, including the revision
-  /// check for recurrence. Edit and activity controls have independent targets.
+  /// check for recurrence in both modes. Edit and activity controls have
+  /// independent targets.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final rule = source.definition;
-    final missed = row.isMissedAt(nav.clock());
-    final state = switch (row.state) {
-      ScheduledOccurrenceState.planned =>
-        missed
-            ? _calendarText(context, 'missed', 'ازدست‌رفته')
-            : _calendarText(context, 'planned', 'برنامه‌ریزی‌شده'),
-      ScheduledOccurrenceState.completed => _calendarText(
-        context,
-        'completed',
-        'انجام‌شده',
-      ),
-      ScheduledOccurrenceState.cancelled => _calendarText(
-        context,
-        'cancelled',
-        'لغوشده',
-      ),
-    };
     final details = [
       source.target.kind == WorkTargetKind.subtask
           ? _calendarText(context, 'subtask', 'زیرکار')
           : _calendarText(context, 'task', 'کار'),
-      if (missed ||
-          row.state != ScheduledOccurrenceState.planned ||
-          nav.advanced)
-        state,
-      if (nav.advanced &&
-          rule?.revision == row.scheduleRevision &&
+      if (rule?.revision == row.scheduleRevision &&
           rule?.rule.frequency != null)
         _calendarText(context, 'Recurring', 'تکرارشونده'),
-      if (nav.advanced && row.moved)
-        _calendarText(context, 'Moved', 'جابه‌جاشده'),
       if (nav.advanced && row.protected)
         _calendarText(context, 'Protected', 'محافظت‌شده'),
       if (onOpen == null)
@@ -683,9 +660,28 @@ class _OccurrenceTile extends StatelessWidget {
     );
   }
 
-  /// Places the task title first, with time and row context grouped below.
+  /// Pairs timing with readable status labels in both display modes.
+  /// A move describes placement and may coexist with any execution state.
   Widget _content(BuildContext context, String details) {
     final theme = Theme.of(context);
+    final (label, icon) = switch (row.state) {
+      ScheduledOccurrenceState.planned when row.isMissedAt(nav.clock()) => (
+        _calendarText(context, 'Missed', 'ازدست‌رفته'),
+        Icons.warning_amber_outlined,
+      ),
+      ScheduledOccurrenceState.planned => (
+        _calendarText(context, 'Planned', 'برنامه‌ریزی‌شده'),
+        Icons.circle_outlined,
+      ),
+      ScheduledOccurrenceState.completed => (
+        _calendarText(context, 'Completed', 'انجام‌شده'),
+        Icons.check_circle_outline,
+      ),
+      ScheduledOccurrenceState.cancelled => (
+        _calendarText(context, 'Cancelled', 'لغوشده'),
+        Icons.cancel_outlined,
+      ),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -696,11 +692,23 @@ class _OccurrenceTile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        _CalendarBadge(
-          text: _timing(context),
-          icon: row.startsAt == null
-              ? Icons.event_outlined
-              : Icons.schedule_outlined,
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            _CalendarBadge(
+              text: _timing(context),
+              icon: row.startsAt == null
+                  ? Icons.event_outlined
+                  : Icons.schedule_outlined,
+            ),
+            _CalendarBadge(text: label, icon: icon),
+            if (row.moved)
+              _CalendarBadge(
+                text: _calendarText(context, 'Moved', 'جابه‌جاشده'),
+                icon: Icons.swap_horiz,
+              ),
+          ],
         ),
         const SizedBox(height: 6),
         Text(

@@ -300,10 +300,17 @@ void main() {
           reason: 'Compact New task control.',
         );
         expect(
-          tester.widget<FloatingActionButton>(mobileCreate).tooltip,
+          tester.widget<IconButton>(mobileCreate).tooltip,
           'کار جدید',
           reason: 'Persian compact New task tooltip.',
         );
+        // The toolbar reserves space for creation above the workspace body.
+        // A floating action could obscure occurrence or report controls.
+        expect(
+          find.ancestor(of: mobileCreate, matching: find.byType(AppBar)),
+          findsOneWidget,
+        );
+        expect(find.byType(FloatingActionButton), findsNothing);
         expect(mobileCreate.hitTestable(), findsOneWidget);
         await tester.tap(mobileCreate);
         await tester.pumpAndSettle();

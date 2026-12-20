@@ -18,6 +18,8 @@ import '../../../domain/repositories/schedule_repository.dart';
 import '../../../domain/usecases/schedule/schedule_edits.dart';
 import '../../organization/organization_cubit.dart';
 import '../../activity/occurrence_activity_selection.dart';
+import '../../history/history_filters.dart'
+    show historyLocalDay, showHistoryRange;
 import '../../scheduling/occurrence_editor.dart';
 import '../../scheduling/schedule_text.dart';
 import '../../scheduling/series_editor.dart';
@@ -313,6 +315,12 @@ final class _CalendarViewState extends State<CalendarView> {
           onPressed: next == null ? null : () => nav.navigate(next - nav.day),
           icon: const Icon(Icons.chevron_right),
         ),
+        IconButton.outlined(
+          key: const ValueKey('calendar-jump-to-date'),
+          tooltip: _calendarText(context, 'Jump to date', 'رفتن به تاریخ'),
+          onPressed: nav.busy || nav.owner == null ? null : _jumpToDate,
+          icon: const Icon(Icons.event_outlined),
+        ),
       ],
     );
     return Column(
@@ -450,6 +458,35 @@ final class _CalendarViewState extends State<CalendarView> {
         ],
       ],
     );
+  }
+
+  /// Opens the existing calendar-specific picker and applies only a civil
+  /// selection. The selected display mode and stored preferences stay intact.
+  Future<void> _jumpToDate() async {
+    final owner = nav.owner;
+    final calendar = nav.calendar;
+    final day = historyLocalDay(nav.day);
+    // Keep an open picker from updating a replacement profile, even if the
+    // original profile is selected again before the dialog closes.
+    var revoked = false;
+    void observeOwner() => revoked |= nav.owner != owner;
+    final navigation = nav;
+    navigation.addListener(observeOwner);
+    try {
+      final selected = await showHistoryRange(
+        context,
+        current: DateTimeRange(start: day, end: day),
+        jalali: calendar == ScheduleCalendar.jalali,
+        singleDay: true,
+      );
+      if (!mounted || revoked || selected == null || nav.calendar != calendar) {
+        return;
+      }
+      final ordinal = _ordinal(selected.start);
+      nav.select(calendar.dateFromDayNumber(ordinal));
+    } finally {
+      navigation.removeListener(observeOwner);
+    }
   }
 
   /// Verifies the captured row and definition against the still-current

@@ -90,9 +90,18 @@ void main() {
         "INSERT INTO task_tags(task_id,tag_id,owner_id) VALUES ('brief','focus',?),('review','focus',?)",
         [profile.id, profile.id],
       );
-      for (final (id, day) in [('review', 2), ('plan', 4), ('brief', 9)]) {
+      // Fill the upcoming preview with synthetic placements and leave one
+      // additional occurrence reachable through the overflow action.
+      for (final (id, day) in [
+        ('review', 2),
+        ('plan', 4),
+        ('notes', 5),
+        ('notes', 6),
+        ('notes', 7),
+        ('brief', 9),
+      ]) {
         (await sl<ScheduleRepository>().create(
-          id: 'schedule-$id',
+          id: 'schedule-$id-$day',
           target: WorkTarget.task(id),
           rule: RecurrenceRule(
             calendar: ScheduleCalendar.gregorian,
@@ -193,6 +202,16 @@ void main() {
           tester.getTopLeft(agendaSprint).dy,
           greaterThan(tester.getTopLeft(upcoming).dy),
         );
+        final more = find.widgetWithText(TextButton, 'View more in Calendar');
+        expect(more.hitTestable(), findsOneWidget);
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePaths.calendar,
+        );
+        router.go(RoutePaths.tasks);
+        await tester.pumpAndSettle();
         expect(
           find.descendant(
             of: find.byType(ListTile),
@@ -266,6 +285,13 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         expect(find.text('00:00:43').hitTestable(), findsOneWidget);
         await _capture(tester, key, 'desktop-active-timer');
+        // A paused timer needs a visible status even with no live counter.
+        await tester.tap(find.byTooltip('Pause saved timer').hitTestable());
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: task, matching: find.text('Timer paused')),
+          findsOneWidget,
+        );
         await tester.tap(find.byTooltip('Stop saved timer').hitTestable());
         await tester.pumpAndSettle();
         expect(find.text('Timer running'), findsNothing);

@@ -96,6 +96,30 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
   /// Whether the move form is currently selected.
   bool _moving = false;
 
+  /// Scroll anchor for the destination form.
+  final _moveAnchor = GlobalKey();
+
+  /// Scroll anchor for the placement change awaiting confirmation.
+  final _reviewAnchor = GlobalKey();
+
+  /// Scroll anchor for the execution change awaiting confirmation.
+  final _executionAnchor = GlobalKey();
+
+  /// Reveals the newly rendered step without changing the route, proposal or
+  /// focus. Invalidated or revoked steps have no live scroll target.
+  void _reveal(GlobalKey anchor) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_owned || anchor.currentContext == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          anchor.currentContext!,
+          alignment: .08,
+          duration: const Duration(milliseconds: 180),
+        ),
+      );
+    });
+  }
+
   /// Local disclosure independent of the profile's display mode.
   bool _expanded = false;
 
@@ -236,12 +260,14 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Opens a move draft. Stored move intent takes precedence over the base
   /// rule. Ordinary occurrences need the unique effective segment, not the
-  /// latest series rule. A second observation brackets that read.
+  /// latest series rule. A second observation brackets that read. Only an
+  /// accepted seed can reveal the destination form.
   Future<void> _openMove() async {
     if (!_canChange || _skipped(_cubit.state.observed!)) return;
     _cancelProposal();
     if (_draft != null) {
       setState(() => _moving = true);
+      _reveal(_moveAnchor);
       return;
     }
     final state = _cubit.state;
@@ -283,6 +309,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
         }
         _moving = true;
       });
+      _reveal(_moveAnchor);
     } catch (error) {
       if (!_currentSeed(generation, state)) return;
       setState(() {
@@ -573,11 +600,19 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Responsive route using shared semantic theme and spacing. Confirmation
   /// stays inline so owner revocation hides it together with the old details.
+  /// Opening a checked proposal brings the relevant confirmation into view.
   @override
   Widget build(
     BuildContext context,
-  ) => BlocBuilder<ScheduleEditCubit, ScheduleEditState>(
+  ) => BlocConsumer<ScheduleEditCubit, ScheduleEditState>(
     bloc: _cubit,
+    listenWhen: (previous, current) =>
+        (current.proposal != null && previous.proposal != current.proposal) ||
+        (current.completionProposal != null &&
+            previous.completionProposal != current.completionProposal),
+    listener: (_, state) => _reveal(
+      state.completionProposal == null ? _reviewAnchor : _executionAnchor,
+    ),
     builder: (context, state) {
       final preferences = DisplayModeScope.watch(context);
       final advanced = preferences?.mode == DisplayMode.advanced;
@@ -652,6 +687,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                                 ),
                                 if (moveVisible)
                                   SizedBox(
+                                    key: _moveAnchor,
                                     width: right,
                                     child: _form(context, advanced, _canChange),
                                   ),
@@ -659,6 +695,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
                                         ScheduleEditPhase.confirming &&
                                     state.proposal != null)
                                   SizedBox(
+                                    key: _reviewAnchor,
                                     width: width,
                                     child: _confirmation(
                                       context,
@@ -882,7 +919,10 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
           ),
           if (state.phase == ScheduleEditPhase.confirming &&
               state.completionProposal != null)
-            _executionConfirmation(context, state.completionProposal!),
+            KeyedSubtree(
+              key: _executionAnchor,
+              child: _executionConfirmation(context, state.completionProposal!),
+            ),
         ],
         Text(ScheduleText.retainWork.of(context)),
       ]),
@@ -1006,6 +1046,7 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
 
   /// Displays the exact confirmed intent. No projected UTC destination or
   /// successful restoration is promised until the repository acknowledges it.
+  /// Reminder consequences describe committed eligibility, not device delivery.
   Widget _confirmation(
     BuildContext context,
     OccurrenceEditProposal proposal,
@@ -1063,17 +1104,31 @@ final class _OccurrenceEditorState extends State<OccurrenceEditor> {
           ),
         },
       Text(ScheduleText.onlyOccurrence.of(context)),
+      if (!proposal.storedPlacement)
+        Text(switch (proposal.action) {
+          OccurrenceEditAction.move => _lifecycleText(
+            context,
+            'Future reminders follow the new placement after the move is saved.',
+            'پس از ذخیرهٔ جابه‌جایی، یادآورهای آینده از زمان‌بندی جدید پیروی می‌کنند.',
+          ),
+          OccurrenceEditAction.skip => _lifecycleText(
+            context,
+            'Pending reminders for this occurrence will be removed.',
+            'یادآورهای در انتظار برای این رخداد حذف می‌شوند.',
+          ),
+          OccurrenceEditAction.restore => _lifecycleText(
+            context,
+            'Eligible future reminders can be scheduled again after restoration.',
+            'پس از بازگردانی، یادآورهای واجد شرایطِ آینده می‌توانند دوباره زمان‌بندی شوند.',
+          ),
+        }),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           OutlinedButton(
             onPressed: _owned ? () => _cubit.cancel(proposal) : null,
-            child: Text(
-              proposal.storedPlacement
-                  ? ScheduleText.cancelChange.of(context)
-                  : ScheduleText.cancelChange.of(context),
-            ),
+            child: Text(ScheduleText.cancelChange.of(context)),
           ),
           FilledButton(
             onPressed: _owned ? () => _confirm(proposal) : null,

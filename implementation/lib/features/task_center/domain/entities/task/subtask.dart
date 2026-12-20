@@ -13,6 +13,9 @@ import 'package:zamaan/shared/domain/enums/task_status.dart';
 /// not the legacy TaskActivityEntity draft. Constructors alone do not validate
 /// referential integrity; the repository/editor enforces it before commit.
 class SubtaskEntity extends BaseOwnedEntity {
+  /// Whether this title satisfies the editor and storage length constraint.
+  bool get isTitleValid => title.trim().isNotEmpty && title.length <= 100;
+
   //========================
   // Constructors
   //========================

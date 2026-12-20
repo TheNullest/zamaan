@@ -179,6 +179,8 @@ final class DisplayModePicker extends StatelessWidget {
   final bool compact;
 
   /// Offers both modes and reports storage failures without affecting the view.
+  /// In a compact toolbar the full mode name is available through the tooltip
+  /// below a phone-width threshold, leaving space for the route title.
   @override
   Widget build(BuildContext context) {
     final preferences = DisplayModeScope.watch(context);
@@ -188,7 +190,7 @@ final class DisplayModePicker extends StatelessWidget {
     final iconOnly =
         compact &&
         MediaQuery.sizeOf(context).width <
-            300 * MediaQuery.textScalerOf(context).scale(1);
+            440 * MediaQuery.textScalerOf(context).scale(1);
     final persian = Localizations.localeOf(context).languageCode == 'fa';
     final currentMode = preferences.mode.localizedLabel(context);
     return Column(

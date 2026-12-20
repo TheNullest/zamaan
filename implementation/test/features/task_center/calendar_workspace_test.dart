@@ -412,6 +412,19 @@ void main() {
         final day = nav.day;
         expect(find.text('برنامهٔ امروز'), findsOneWidget);
         expect(find.text('۴ رخداد'), findsOneWidget);
+        final jump = find.byKey(const ValueKey('calendar-jump-to-date'));
+        // The Gregorian picker can be cancelled without moving the agenda.
+        await tester.tap(jump);
+        await tester.pumpAndSettle();
+        final picker = find.byType(DatePickerDialog);
+        expect(picker, findsOneWidget);
+        final cancel = MaterialLocalizations.of(tester.element(picker))
+            .cancelButtonLabel;
+        await tester.tap(
+          find.descendant(of: picker, matching: find.text(cancel)),
+        );
+        await tester.pumpAndSettle();
+        expect(nav.day, day);
         await tester.tap(find.byTooltip('نوع تقویم'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('جلالی'));
@@ -422,6 +435,24 @@ void main() {
         expect(date, findsOneWidget);
         expect(Directionality.of(tester.element(date)), TextDirection.rtl);
         await _capture(tester, surface, 'mobile-simple-jalali-persian');
+
+        // Invalid Jalali coordinates keep the picker open. Persian digits
+        // select the intended civil ordinal using the same domain calendar.
+        await tester.tap(jump);
+        await tester.pumpAndSettle();
+        final input = find.byKey(const ValueKey('jalali-range-start'));
+        final confirm = find.byKey(const ValueKey('apply-jalali-range'));
+        await tester.enterText(input, '۱۴۰۸-۱۰-۳۱');
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(confirm, findsOneWidget);
+        expect(nav.day, day);
+        await tester.enterText(input, '۱۴۰۸-۱۰-۱۴');
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(nav.day, day + 1);
+        await tester.tap(find.text('امروز'));
+        await tester.pumpAndSettle();
 
         await tester.tap(find.byTooltip('روز بعد'));
         await tester.pumpAndSettle();

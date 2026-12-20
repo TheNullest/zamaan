@@ -124,6 +124,7 @@ final class _WorkspaceTimerStripState extends State<WorkspaceTimerStrip> {
   );
 
   /// Shows the live projection or retained count without maintaining a timer.
+  /// The running label remains explicit when a retained duration is estimated.
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: _revoked,
@@ -153,11 +154,15 @@ final class _WorkspaceTimerStripState extends State<WorkspaceTimerStrip> {
             : running?.reconstructed == true
             ? historyText(
                 context,
-                'Estimated · ${formatTimerDuration(state.elapsed, context: context)}',
-                'برآورد · ${formatTimerDuration(state.elapsed, context: context)}',
+                'Running · estimated ${formatTimerDuration(state.elapsed, context: context)}',
+                'در حال اجرا · برآورد ${formatTimerDuration(state.elapsed, context: context)}',
               )
             : running != null
-            ? formatTimerDuration(state.elapsed, context: context)
+            ? historyText(
+                context,
+                'Running · ${formatTimerDuration(state.elapsed, context: context)}',
+                'در حال اجرا · ${formatTimerDuration(state.elapsed, context: context)}',
+              )
             : historyText(
                 context,
                 '${state.timers.length} paused',
@@ -179,13 +184,6 @@ final class _WorkspaceTimerStripState extends State<WorkspaceTimerStrip> {
             subtitle: Text(
               status,
               key: const ValueKey('workspace-timer-status'),
-              textDirection:
-                  running != null &&
-                      !running.reconstructed &&
-                      !state.clockIssue &&
-                      state.error == null
-                  ? TextDirection.ltr
-                  : null,
             ),
             trailing: Tooltip(
               message: historyText(
