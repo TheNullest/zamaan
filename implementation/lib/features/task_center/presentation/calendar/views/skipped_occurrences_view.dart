@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:zamaan/shared/presentation/navigation/workspace_navigator.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 
@@ -240,7 +241,9 @@ final class _SkippedOccurrencesViewState extends State<SkippedOccurrencesView> {
     }
     _editorOpen = true;
     try {
-      await Navigator.of(context, rootNavigator: true).push<bool>(
+      // Keep restoration inside the workspace rather than the installation
+      // shell so the detail route retains regional and reminder scopes.
+      await workspaceNavigator(context).push<bool>(
         MaterialPageRoute<bool>(
           builder: (routeContext) {
             // The recovery listener is already mounted and records even a

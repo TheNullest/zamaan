@@ -16,6 +16,8 @@ import 'package:zamaan/features/task_center/presentation/activity/occurrence_act
 import 'package:zamaan/features/task_center/presentation/tasks/bloc/timer_cubit.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 
+import 'workspace_navigator.dart';
+
 /// Composes the current activity authority for direct integration checks.
 /// Routed callbacks instead retain their own [OccurrenceActivityComposition].
 OccurrenceActivityAuthority createOccurrenceActivityAuthority() =>
@@ -50,10 +52,11 @@ final class OccurrenceActivityComposition {
   );
 
   /// Opens an explicit picker for a fixed saved target or a global target choice.
-  /// The picker owns its selection and all route-scoped resources until return.
+  /// The picker inherits regional preferences and owns its selection and
+  /// route-scoped resources until return.
   Future<void> open(BuildContext context, WorkTarget? target) async {
     if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) return;
-    await Navigator.of(context, rootNavigator: true).push<void>(
+    await workspaceNavigator(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => OccurrenceActivityPicker(
           repository: services<ScheduleRepository>(),

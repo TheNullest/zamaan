@@ -1,0 +1,128 @@
+{
+    "phase":  "9.4",
+    "branch":  "feature/presentation-layer",
+    "baseline":  "60900a7bf56053dfee58a728d947d0298a27c314",
+    "baselineTree":  "e38cec951f5f113293107053325282051cf822c8",
+    "pathCount":  15,
+    "paths":  [
+                  {
+                      "path":  "implementation/docs/ARCHITECTURE.md",
+                      "change":  "modify",
+                      "baselineBlob":  "73f0edb8c61374e9a5a71ae637f48f94cc865da5",
+                      "sha256":  "db16d49deea3583424140e1a3b45c9ab27dcde593b18310ccb25707d6efa00b0"
+                  },
+                  {
+                      "path":  "implementation/docs/development/KNOWN_ISSUES.md",
+                      "change":  "modify",
+                      "baselineBlob":  "9b1c2d3359effcff9b116d0bb12a6a2155c9e8b9",
+                      "sha256":  "a7ab1b148e984ab585cd5404f351a20b53b344162358e8e399eff8995ab86e64"
+                  },
+                  {
+                      "path":  "implementation/docs/development/manifests/9.4-local.json",
+                      "change":  "add",
+                      "baselineBlob":  null,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "implementation/docs/development/MILESTONE_INDEX.md",
+                      "change":  "modify",
+                      "baselineBlob":  "5b0f69653a59119901493608332dda031c3e4be7",
+                      "sha256":  "9210b111e4f068d1849f85813cbb909f945a4038c6d106d114d5cbc0bf89049e"
+                  },
+                  {
+                      "path":  "implementation/docs/development/milestones/9.4.md",
+                      "change":  "add",
+                      "baselineBlob":  null,
+                      "sha256":  "31912165d86a48bfd8c1c73dc57a70114c0f9437add9c123118bb7527a13577e"
+                  },
+                  {
+                      "path":  "implementation/docs/development/VALIDATION_HISTORY.md",
+                      "change":  "modify",
+                      "baselineBlob":  "b5d0017d55d04fe42e51d22f3afed48ec392b161",
+                      "sha256":  "552c3e0a9462b37e704cab4242f96b8d874e6dcf853a17d31b61ed17b5c489bc"
+                  },
+                  {
+                      "path":  "implementation/docs/HANDOFF.md",
+                      "change":  "modify",
+                      "baselineBlob":  "97f566aac94cab85f81ff0fd0cf82bce0c92b953",
+                      "sha256":  "2f79525817e758d92ba6001479c8fd88a10e01615485e18da708cb4f5cd6eef5"
+                  },
+                  {
+                      "path":  "implementation/docs/ROADMAP.md",
+                      "change":  "modify",
+                      "baselineBlob":  "1931e1db65d2b1c112c14872e25e492e8413a9d3",
+                      "sha256":  "3cefc77e33b82700d53686eed4db0cb60a66b8333910c1256433947200027ed7"
+                  },
+                  {
+                      "path":  "implementation/lib/features/auth/presentation/screens/auth_bootstrap_screen.dart",
+                      "change":  "modify",
+                      "baselineBlob":  "b5e9d4d2f643cad354853127ec097c4952f7d255",
+                      "sha256":  "298554dc8876af63115eded15f50f2613d9a0de840fd07ee54ae9ee15d3f0f4d"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/calendar/views/calendar_view.dart",
+                      "change":  "modify",
+                      "baselineBlob":  "b0ef4a84e3302e517772914280c183e28fec93ad",
+                      "sha256":  "bc113aa9609bf3237e5073c2e5430e0154d4cd8e9c172ca20ea30dc5d4088111"
+                  },
+                  {
+                      "path":  "implementation/lib/features/task_center/presentation/calendar/views/skipped_occurrences_view.dart",
+                      "change":  "modify",
+                      "baselineBlob":  "12b6f32f8f3e2550dc3cc47e96e0b880dc76c95e",
+                      "sha256":  "3be6bf5efcad9c3ae9443e0844b96eedccd25e26dba4e1c7ffa613aee4cf34b8"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/navigation/occurrence_activity_composition.dart",
+                      "change":  "modify",
+                      "baselineBlob":  "7843d56edf832bfd9a3a68c7c6b36f94cc771cbe",
+                      "sha256":  "0385eabc80b906323477a178025a7b111e4e70b5ecd0d79746bf3e196756429a"
+                  },
+                  {
+                      "path":  "implementation/lib/shared/presentation/navigation/workspace_navigator.dart",
+                      "change":  "add",
+                      "baselineBlob":  null,
+                      "sha256":  "ddaf53b0aaad04623778de6ac381c1bbad309a2c3a8466570717c2f4d93f0ce3"
+                  },
+                  {
+                      "path":  "implementation/test/features/reminders/reminder_management_widgets_test.dart",
+                      "change":  "modify",
+                      "baselineBlob":  "e2984fce91b6c8cf203bb7392985d6f74e9f0a7b",
+                      "sha256":  "d0a12652e0edef8da06db1343d1680e264b8b9b6bb6a426bd145fd14978ecff9"
+                  },
+                  {
+                      "path":  "implementation/test/widget_test.dart",
+                      "change":  "modify",
+                      "baselineBlob":  "6b1fa98682ed1d39334036318eca4221460cd619",
+                      "sha256":  "77fc933aed8bc8427f79e8058a6a074776d84bac2165b425dd6493d6ca78d87c"
+                  }
+              ],
+    "hashProvenance":  "Exact Windows working bytes before Git filtering. Baseline blob IDs are separate Git object identities. The manifest excludes its own digest.",
+    "publication":  {
+                        "paths":  45,
+                        "directPayloadHashes":  43,
+                        "additionalManifestHashes":  [
+                                                         {
+                                                             "path":  "implementation/docs/development/manifests/9.2-local.json",
+                                                             "sha256":  "66bfa87758542cdafee4ea839d0b9d1492a1c66abf95b5f70c3d271f3580f2d6",
+                                                             "blob":  "2b295608a44a99de910a4386edb9b86ad969fd22"
+                                                         },
+                                                         {
+                                                             "path":  "implementation/docs/development/manifests/9.3-local.json",
+                                                             "sha256":  "8cf594d15f72c26993c87e5c232c1a34cd747d0ae4867db062d45ded0dfedc4a",
+                                                             "blob":  "1d7b87246e776b3b72790e6975af4aa4c0a74531"
+                                                         }
+                                                     ]
+                    },
+    "excludedPreexistingPaths":  [
+                                     "implementation/android/gradle.properties",
+                                     "implementation/.vscode/launch.json",
+                                     "pubspec.yaml"
+                                 ],
+    "validation":  {
+                       "focusedHostPassed":  10,
+                       "windowsNativeDistinctPassed":  5,
+                       "physicalExactNotificationObserved":  true,
+                       "physicalApproximateAlarmDispatchObserved":  true,
+                       "physicalApproximateNotificationObserved":  false
+                   }
+}

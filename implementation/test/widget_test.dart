@@ -368,6 +368,9 @@ void main() {
   testWidgets('local onboarding and task editing persist through Drift', (
     tester,
   ) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
     await init(
       database: ZamaanDatabase(NativeDatabase.memory()),
       preferenceStorage: _SmokePreferences(),
@@ -376,7 +379,20 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Local profile');
-    await tester.tap(find.text('Continue locally'));
+    // The primary onboarding action uses the filled theme foreground and
+    // background pair, including on the pure-black dark theme.
+    final continueLocally = find.widgetWithText(
+      FilledButton,
+      'Continue locally',
+    );
+    expect(continueLocally, findsOneWidget);
+    final colors = Theme.of(tester.element(continueLocally)).colorScheme;
+    expect(colors.brightness, Brightness.dark);
+    final contrast =
+        (colors.onPrimary.computeLuminance() + .05) /
+        (colors.primary.computeLuminance() + .05);
+    expect(contrast, greaterThanOrEqualTo(4.5));
+    await tester.tap(continueLocally);
     await tester.pumpAndSettle();
     expect(find.text('No tasks yet. Add your first task.'), findsOneWidget);
     final createTask = find.byKey(const ValueKey('dashboard-new-task'));

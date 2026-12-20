@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zamaan/shared/domain/repositories/current_user_provider.dart';
 import 'package:zamaan/shared/presentation/design/zamaan_design.dart';
 import 'package:zamaan/shared/presentation/home/widgets/main_tab_app_bar.dart';
+import 'package:zamaan/shared/presentation/navigation/workspace_navigator.dart';
 
 import '../../../../reminders/application/reminder_contracts.dart';
 import '../../../../reminders/presentation/reminder_scope.dart';
@@ -542,7 +543,8 @@ final class _CalendarViewState extends State<CalendarView> {
 
   /// Opens one sibling edit route from the captured structured calendar row.
   /// Both actions share the same latch, ownership checks and return behavior.
-  /// The editor owns its Cubit; persistence streams alone update the calendar.
+  /// The editor inherits workspace preferences and reminders. Persistence
+  /// streams alone update the calendar after the editor's checked commands.
   Future<void> _openRowEditor(
     CalendarRows snapshot,
     ScheduleOccurrence row, {
@@ -587,7 +589,7 @@ final class _CalendarViewState extends State<CalendarView> {
       // Cache the first route widget so subsequent route rebuilds do not
       // replace an already-mounted editor; it owns profile revocation.
       Widget? seriesPage;
-      await Navigator.of(context, rootNavigator: true).push<bool>(
+      await workspaceNavigator(context).push<bool>(
         MaterialPageRoute<bool>(
           builder: (routeContext) {
             if (series) {
@@ -636,7 +638,7 @@ final class _CalendarViewState extends State<CalendarView> {
     }
   }
 
-  /// Opens an exact activity context with a localized placement label.
+  /// Opens an exact activity context below the workspace's regional scopes.
   /// A captured row cannot silently turn into another occurrence or profile.
   Future<void> _openActivity(
     CalendarRows snapshot,
@@ -735,9 +737,8 @@ final class _CalendarViewState extends State<CalendarView> {
       );
       selection = captured;
       if (!captured.current) return;
-      await Navigator.of(
+      await workspaceNavigator(
         context,
-        rootNavigator: true,
       ).push<void>(MaterialPageRoute<void>(builder: (_) => builder(captured)));
     } finally {
       unawaited(guard.cancel());
@@ -747,7 +748,7 @@ final class _CalendarViewState extends State<CalendarView> {
   }
 
   /// Opens a separate recovery query even if normal materialization failed.
-  /// Capture selected day and effective filters, not the wider calendar window.
+  /// Captures the selected day and filters and retains the workspace scopes.
   Future<void> _openSkipped() async {
     final owner = nav.owner;
     if (!mounted ||
@@ -775,7 +776,7 @@ final class _CalendarViewState extends State<CalendarView> {
       onDone: () => revoked = true,
     );
     try {
-      await Navigator.of(context, rootNavigator: true).push<void>(
+      await workspaceNavigator(context).push<void>(
         MaterialPageRoute<void>(
           builder: (routeContext) {
             if (revoked || identity.userId != owner) {

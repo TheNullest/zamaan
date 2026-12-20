@@ -167,13 +167,15 @@ Future<ScheduleDefinition> _seedRange() async {
   return schedule;
 }
 
-/// Runs actual localized widgets at a representative width in logical pixels.
+/// Runs actual localized widgets at a representative width. [withStartup]
+/// exercises the production outer navigator around the initialized workspace.
 Future<GlobalKey> _open(
   WidgetTester tester,
   String route,
   Size size,
-  Locale locale,
-) async {
+  Locale locale, {
+  bool withStartup = false,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   tester.binding.platformDispatcher.localesTestValue = [locale];
@@ -205,7 +207,9 @@ Future<GlobalKey> _open(
   await tester.pumpWidget(
     RepaintBoundary(
       key: frame,
-      child: textFont == null
+      child: withStartup
+          ? ZamaanStartup(initialize: () async {}, locale: locale)
+          : textFont == null
           ? const MyApp()
           : Builder(
               builder: (context) {
@@ -382,6 +386,7 @@ void main() {
           RoutePaths.calendar,
           const Size(1280, 900),
           const Locale('fa'),
+          withStartup: true,
         );
         // The redesigned toolbar uses the interface locale, independently
         // of the calendar selected for the displayed civil date.

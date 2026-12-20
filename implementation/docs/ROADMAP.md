@@ -788,3 +788,7 @@ The [local candidate](development/milestones/9.2.md) consolidates 9.1-A/B/C and 
 ## Phase 9.3 — Advanced workflow and functional refinement
 
 The [local candidate](development/milestones/9.3.md) refines saved work planning, lifecycle review, time entry and correction, effort and goal workflows. The next verification increment covers representative native keyboard, screen-reader, reminder and release cases.
+
+## Phase 9.4 — Native UX and release readiness
+
+Phases 9.1-A/B/C, 9.2 and 9.3 are published. The [local 9.4 increment](development/milestones/9.4.md) validates physical Android exact delivery, approximate alarm dispatch and lifecycle reconciliation, and representative Windows editing and persistence. It fixes onboarding contrast and Calendar editor scope. Release remains gated on pending native and signed qualification.

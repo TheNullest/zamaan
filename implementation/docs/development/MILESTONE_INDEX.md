@@ -512,3 +512,7 @@ conditional engineering acceptance. [Phase 9.0 scope and validation](milestones/
 ## Phase 9.3 local candidate
 
 [Advanced workflow refinement](milestones/9.3.md) · [Delta from verified Phase 9.2 working bytes](manifests/9.3-local.json).
+
+## Consolidated publication and Phase 9.4 local qualification
+
+[9.1–9.3 publication and 9.4 native evidence](milestones/9.4.md) · [Local integrity inventory](manifests/9.4-local.json).

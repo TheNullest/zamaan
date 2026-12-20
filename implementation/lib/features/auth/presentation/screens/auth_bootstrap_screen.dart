@@ -99,8 +99,8 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
     }
   }
 
-  /// Renders current inputs/state; persistence commands remain delegated to workflow
-  /// owners. Recovery can run before a local identity exists.
+  /// Shows the local-profile action using the theme's filled primary contrast
+  /// pair. Recovery remains available before a local identity exists.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -138,7 +138,7 @@ class _AuthBootstrapScreenState extends State<AuthBootstrapScreen> {
                 AnimatedBuilder(
                   animation: _viewModel,
                   builder: (context, _) {
-                    return ElevatedButton(
+                    return FilledButton(
                       onPressed: _viewModel.isLoading ? null : _submit,
                       child: _viewModel.isLoading
                           ? const SizedBox(

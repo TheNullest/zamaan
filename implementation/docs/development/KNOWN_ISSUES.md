@@ -760,3 +760,7 @@ Compact saved-item planning and lifecycle action hierarchy, correction-form revi
 The compact saved-work and time correction workflows have local host evidence. Native bilingual keyboard, TalkBack and other screen-reader checks, signed distribution and production recovery approval remain open. [Validation scope](milestones/9.3.md)
 
 The opt-in reminder screenshot fixture with an evidence font assumes that MyApp builds MaterialApp directly. It currently builds RegionalLocaleBuilder, so the font override fails before rendering. Reminder widget behavior passes with ordinary settings.
+
+## Phase 9.4 open native and release gates
+
+Approximate alarm dispatch had OS accounting evidence after wireless ADB reconnected. The approximate notification post was outside live observation. TalkBack, phone-wide reboot, offline network changes, clock anomalies and 16 KiB runtime remain unqualified. The Windows quantity-goal and onboarding fixtures need a native follow-up. Signed stores, production certificate continuity, dependency review and production recovery approval remain open. [Phase 9.4 evidence](milestones/9.4.md)

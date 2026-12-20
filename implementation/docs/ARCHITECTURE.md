@@ -1155,3 +1155,7 @@ evaluation package and debug signer. A build without a production signer
 produces an unsigned ordinary bundle. The existing Dart recovery gate also
 requires the isolated package and explicit evaluation slot. See the
 [Android packaging procedure](development/milestones/9.0-android-packaging.md).
+
+## Phase 9.4 workspace route ownership
+
+Full-screen Calendar and occurrence activity routes use the workspace GoRouter navigator below the workspace reminder and regional/display scopes. The outer startup navigator owns installation-level recovery and startup. Standalone editor hosts use their local root navigator. Checked activity, recurrence and reminder authorities continue to validate the captured identities and profile lifetime.

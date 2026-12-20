@@ -1872,3 +1872,7 @@ The candidate consolidates 9.1-A/B/C with Simple task creation, exact-target tit
 ## Phase 9.3 saved-work and correction refinement
 
 The local candidate groups exact-target planning, reveals checked occurrence steps, supports Jalali time entry and distinguishes original and proposed intervals. It clarifies estimate and goal comparison scopes. See [Phase 9.3](development/milestones/9.3.md) for validation, preserved authority and the remaining native qualification.
+
+## Phases 9.1–9.3 publication and Phase 9.4 native checks
+
+The approved combined checkpoint is published at `60900a7bf56053dfee58a728d947d0298a27c314`. The [Phase 9.4 milestone](development/milestones/9.4.md) records the verified inventory, manifest identities, isolated native Android and Windows results, and two local presentation fixes. Phase 9.4 remains unstaged. Physical TalkBack, reboot and clock checks, signed distribution and production recovery approval remain open.

@@ -1164,3 +1164,7 @@ The full Flutter host suite passed 582 cases. Eight focused editor and organizat
 ## Phase 9.3 consolidated host validation
 
 The consolidated host run reported 574 passing cases and one reminder fixture failure. The reminder suite passed all three cases after opening the new planning disclosure, for 575 distinct passes across the consolidated run and repair. Hosts also rendered representative editor forms. Analysis and formatting passed. No new native integration or physical qualification was executed. [Evidence](milestones/9.3.md)
+
+## Consolidated 9.1–9.3 publication and Phase 9.4 checks
+
+Publication verified 45 paths, 43 direct payload hashes and the historical manifest chain and reused accepted test evidence. Phase 9.4 ran ten scoped host cases and five distinct passing Windows native cases. Physical Android verified an exact post from an exited app and approximate alarm dispatch with package-scoped permission and skip/restore reconciliation. Pending checks and attempted fixture failures are recorded in the [milestone](milestones/9.4.md).
